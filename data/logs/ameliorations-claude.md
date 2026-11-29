@@ -22,3 +22,8 @@
 - Recherche : tolérance aux fautes sur les noms (« boieng 777 », « Airbis A350 », « Embrear 190 », lettres inversées comprises), mots courants jamais pris pour une fiche (« avion » ouvrait la fiche de la compagnie L'Avion ; « cause » ouvrait un hélicoptère militaire), « accident du vol Rio Paris 2009 » renvoie la question-réponse vérifiée au lieu de la réponse générale sur la sécurité, villes reconnues malgré « (Roissy…) » ou « Toulouse/Blagnac ». 7 questions fixes ajoutées à tests/questions.json.
 - Chantier du jour (feuille de route) : carte « les avions de la ligne » d'après les vols ADSB.lol (data/vols/lignes/), testée sur téléphone et ordinateur.
 - À noter : le dépôt cotes-et-routes-vols n'est pas accessible à cette tâche (lecture GitHub refusée) ; le robot lignes-vols.yml et le testeur de questions n'avaient encore jamais tourné (premiers passages prévus à 7 h 41 et 8 h 04 UTC).
+
+## 29 novembre 2026 (visite quotidienne)
+- Santé : tous les robots au vert (aucun échec sur les 60 derniers passages), testeur 114/114. Sources en panne connues : CENIPA (Brésil, 403) et les 11 sociétés boursières hors Euronext (Nasdaq ne renvoie rien pour les certificats ADR) ; non testable depuis l’espace de travail de Claude, laissé en l’état.
+- 15 questions-réponses vérifiées (6 sur les grands accidents : TWA 800, Air Algérie 5017, Air India 171 — enquête en cours, Air Transat 236, Turkish Airlines 981 à Ermenonville, Air France 358 à Toronto).
+- Enrichissement (design/site-v40.js) : passagers (règlement 261/2004, objets permis), météo aéronautique (dangers, nuages), technologies (chronologie), sécurité (règles nées d’un accident), records (grandes premières). 22 rubriques sur 114 enrichies.
