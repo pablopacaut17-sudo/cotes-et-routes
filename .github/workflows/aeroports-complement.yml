@@ -158,7 +158,7 @@ jobs:
                       e = RT[k]
                       if k in alias:
                           b = have[alias[k]]
-                          out.append([k] + b[1:2] + [b[2] + ' (ancien code ' + k + ', aujourd’hui ' + alias[k] + ')'] + b[3:])
+                          out.append([k] + b[1:2] + [b[2] + ((' (ancien code ' + k + ', aujourd’hui ') if k in ANCIENS else (' (autre code ' + k + ', voir ')) + alias[k] + ')'] + b[3:])
                           continue
                       if a is None:
                           g = bool(GARE.search(e[0] or ''))
@@ -244,7 +244,8 @@ jobs:
               OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
               print(f'{len(out)} aéroports ajoutés ({len(alias)} anciens codes), {sum((len(r[11]) for r in out))} pistes OurAirports, {len(PISTES)} aéroports complétés par OpenStreetMap, {len(alt)} altitudes')
           PISTES = {}
-          CONNUS = {'KVD': 'GNJ', 'XNB': 'DXB'}
+          CONNUS = {'KVD': 'GNJ'}  # XNB est une gare routière de Dubaï, pas un ancien code de DXB
+          ANCIENS = {'FRU', 'KIV', 'KVD', 'PBI', 'SXF'}  # vrais changements de code ; MLH (Bâle-Mulhouse) et TJX (San Diego-Tijuana) restent en usage
           if __name__ == '__main__':
               main()
           PYEOF

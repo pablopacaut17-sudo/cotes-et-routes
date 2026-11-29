@@ -289,6 +289,7 @@ jobs:
               main()
           PYEOF
           python /tmp/accidents.py
+          [ -f .github/fusion-accidents.py ] && python3 .github/fusion-accidents.py || true  # doublons Wikidata/NTSB, exploitants chiffrés (chasseur d'erreurs)
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true

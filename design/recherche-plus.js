@@ -644,6 +644,11 @@
       });
     });
   }
+  // Question précise (« envergure du 787-9 », « accident Germanwings 9525 ») déjà résolue par le site : la longue fiche Wikipédia passe après la réponse
+  function placeFiche(f, q, ans) {
+    var precis = / (envergure|longueur|hauteur|largeur|combien|quand|code|codes|oaci|iata|moteurs?|places|sieges|passagers|autonomie|vitesse|poids|masse|plafond|premier vol|accident|crash|catastrophe|distance|duree) /.test(' ' + norm(q) + ' ');
+    return f && precis && ans.textContent.trim() ? 'beforeend' : 'afterbegin';
+  }
   function verifier() {
     var ans = document.getElementById('gAns'); if (!ans) return;
     var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = document.getElementById(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); });
@@ -685,8 +690,8 @@
     }
     if (q && q !== derniereF) {
       derniereF = q; ficheQ = null;
-      trouverFiche(q).then(function (f) { if (q !== derniereF) return; ficheQ = f; if (f && !ans.querySelector('.rp-fiche')) ans.insertAdjacentHTML('afterbegin', carteFiche(f)); }).catch(function () {});
-    } else if (ficheQ && !ans.querySelector('.rp-fiche')) ans.insertAdjacentHTML('afterbegin', carteFiche(ficheQ));
+      trouverFiche(q).then(function (f) { if (q !== derniereF) return; ficheQ = f; if (f && !ans.querySelector('.rp-fiche')) ans.insertAdjacentHTML(placeFiche(f, q, ans), carteFiche(f)); }).catch(function () {});
+    } else if (ficheQ && !ans.querySelector('.rp-fiche')) ans.insertAdjacentHTML(placeFiche(ficheQ, q, ans), carteFiche(ficheQ));
     if (!q || q === derniere || ans.querySelector('.rp-acc')) return;
     var generique = /L’avion est-il sûr/.test(ans.textContent);  // réponse générale sur la sécurité : un accident précis est peut-être demandé (« accident Buga 1995 »)
     var dejaFiche = ans.querySelector('.rp-fiche');

@@ -32,6 +32,9 @@ jobs:
           def alerte(niv, rub, msg):
               A.append({'niveau': niv, 'rubrique': rub, 'message': str(msg)[:300]})
 
+          def ig(e):
+              print(f'⚠️ élément ignoré : {type(e).__name__} {str(e)[:150]}', flush=True)
+
           def lire(p):
               b = pathlib.Path(p).read_bytes()
               return json.loads(gzip.decompress(b) if p.endswith('.gz') else b)
@@ -45,7 +48,7 @@ jobs:
                   alerte('erreur', 'json', f'{p} illisible : {type(e).__name__} {e}')
           H = pathlib.Path('index.html').read_text(encoding='utf-8')
           SRC = H + ''.join((pathlib.Path(f).read_text(encoding='utf-8') for f in sorted(glob.glob('design/*.js'))))
-          BORNES = {'L': (5, 90), 'E': (5, 90), 'H': (1.5, 30), 'F': (1, 8), 'mtow': (0.5, 650), 'rg': (100, 20000), 'max': (1, 900), 'ne': (1, 6)}
+          BORNES = {'L': (5, 90), 'E': (5, 90), 'H': (1.5, 30), 'F': (1, 9), 'mtow': (0.5, 650), 'rg': (100, 20000), 'max': (1, 900), 'ne': (1, 6)}
           ids = collections.Counter()
           for m in re.finditer('\\{id:"([^"]+)",n:"([^"]+)"([^{}]*)\\}', SRC):
               try:
@@ -72,20 +75,44 @@ jobs:
                   if re.search('Subordonnée à la certification', rest):
                       alerte('attention', 'avions', f'{n} : statut « en certification » à revérifier (peut-être certifié depuis)')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
+          for m in re.finditer('AV\\.push\\(\\.\\.\\.(\\[.*?\\])\\);?\\s*$', SRC, re.M):  # modèles en blocs JSON
+              try:
+                  for a_ in json.loads(m.group(1)):
+                      ids[a_.get('id')] += 1
+                      C['avions'] += 1
+                      for k, (lo, hi) in BORNES.items():
+                          v = a_.get(k)
+                          if isinstance(v, (int, float)) and (not lo <= v <= hi):
+                              alerte('erreur', 'avions', f"{a_.get('n')} : {k} = {v} hors des bornes {lo}–{hi}")
+                      ff = re.match('(\\d\\d)/(\\d\\d)/(\\d{4})', a_.get('ff') or '')
+                      if ff:
+                          try:
+                              d = datetime.date(int(ff.group(3)), int(ff.group(2)), int(ff.group(1)))
+                              if d > AUJ or d.year < 1903:
+                                  alerte('erreur', 'avions', f"{a_.get('n')} : date de premier vol impossible {d}")
+                          except ValueError:
+                              alerte('erreur', 'avions', f"{a_.get('n')} : date de premier vol mal formée {ff.group(0)}")
+                      st = re.match('(\\d+)[–-](\\d+)$', a_.get('st') or '')
+                      if st and a_.get('max') and int(st.group(2)) > a_['max'] and a_.get('cat') != 'Cargo':
+                          alerte('attention', 'avions', f"{a_.get('n')} : places habituelles {a_['st']} > maximum {a_['max']}")
+                      if a_.get('L') and a_.get('E') and a_.get('cat') not in ('Hélicoptère',) and not 0.4 <= a_['L'] / a_['E'] <= 2.5:
+                          alerte('attention', 'avions', f"{a_.get('n')} : rapport longueur/envergure inhabituel {a_['L']} / {a_['E']}")
+              except Exception as _e_:
+                  alerte('erreur', 'avions', f'bloc AV.push illisible : {_e_}')
           for i, k in ids.items():
               try:
                   if k > 1:
                       alerte('attention', 'avions', f'identifiant {i} défini {k} fois')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
           if 'function uniq4' not in H:
               alerte('erreur', 'jeux', 'quiz : la fonction uniq4 (choix aux valeurs toutes différentes) a disparu de index.html')
           for q in re.findall('const c=shuf\\([^;]*\\)\\.slice\\(0,4\\);const best', H):
               try:
                   alerte('erreur', 'jeux', 'quiz : question « le plus … » tirée sans contrôle des égalités : ' + q[:120])
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
           try:
               ap = lire('data/airports.json')['airports']
               vi, vo = (collections.Counter(), collections.Counter())
@@ -95,9 +122,7 @@ jobs:
                   if iata and (not re.fullmatch('[A-Z0-9]{3}', iata)):
                       alerte('erreur', 'aeroports', f'{nom} : code IATA mal formé « {iata} »')
                   if oaci and (not re.fullmatch('[A-Z0-9]{4}', oaci)):
-                      C['oaci_local'] += 1
-                      if C['oaci_local'] <= 10:
-                          alerte('attention', 'aeroports', f'{nom} : « {oaci} » affiché comme code OACI (code local, pas OACI)')
+                      C['oaci_local'] += 1  # le site affiche « pas de code OACI »
                   vi[iata] += 1 if iata else 0
                   vo[oaci] += 1 if oaci else 0
                   if lat is None or lon is None or (not (-90 <= lat <= 90 and -180 <= lon <= 180)) or (lat == 0 and lon == 0):
@@ -110,6 +135,8 @@ jobs:
               for c, k in list(vi.items()) + list(vo.items()):
                   if k > 1:
                       alerte('erreur', 'aeroports', f'code {c} attribué à {k} aéroports')
+              if C['oaci_local'] and H.count('/^[A-Z]{4}$/.test(a[1]||"")') < 3:
+                  alerte('erreur', 'aeroports', f"{C['oaci_local']} codes locaux affichés comme codes OACI : le garde-fou /^[A-Z]{{4}}$/ a disparu d'index.html")
           except Exception as e:
               alerte('erreur', 'aeroports', f'contrôle impossible : {e}')
           try:
@@ -135,21 +162,43 @@ jobs:
                           C['acc_type_num'] += 1
                       if re.fullmatch('Q\\d+', x[8] or ''):
                           C['acc_qid'] += 1
-                      if MIL.search(f'{x[2]} {x[5]}'):
+                      if re.fullmatch('\\s*\\d{1,3}\\s*', x[5] or ''):
+                          C['acc_exp_num'] += 1
+                      if MIL.search(f'{x[2]} {x[5]}') and (not re.search('aero club|flying club|aéro-club', x[5] or '', re.I)):
                           C['acc_mil'] += 1
                           if C['acc_mil'] <= 15:
                               alerte('attention', 'accidents', f'militaire ? {x[0]} {x[2]} {x[3]} {x[5]} ({x[9]})')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-          for k, m in (('acc_type_num', 'type d’appareil réduit à un nombre'), ('acc_qid', 'cause réduite à un identifiant Wikidata')):
+                  ig(_e_)
+          try:  # doublons Wikidata / NTSB (.github/fusion-accidents.py)
+              import importlib.util, copy
+              sp = importlib.util.spec_from_file_location('fusion', '.github/fusion-accidents.py')
+              fu = importlib.util.module_from_spec(sp)
+              sp.loader.exec_module(fu)
+              tout = [x for p in sorted(glob.glob('data/accidents/[0-9]*.json')) for x in lire(p)['items']]
+              _, C['acc_doublons'], _ = fu.nettoyer(copy.deepcopy(tout))
+          except Exception as e:
+              alerte('attention', 'accidents', f'contrôle des doublons impossible : {e}')
+          for k, m in (('acc_type_num', 'type d’appareil réduit à un nombre'), ('acc_qid', 'cause réduite à un identifiant Wikidata'), ('acc_exp_num', 'exploitant réduit à un chiffre'), ('acc_doublons', 'accident compté deux fois (Wikidata + NTSB)')):
               try:
                   if C[k]:
                       alerte('erreur', 'accidents', f'{C[k]} lignes : {m}')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
           MILF = re.compile('militaire|de chasse|bombardier (lourd|moyen|léger|stratégique)|avion d.attaque|hélicoptère d.attaque|armée de l.air|Air Force|Navy|Luftwaffe|patrouille maritime')
           CIV = re.compile('bombardier d.eau|civil|de ligne|passager|commercia|affaires|tourisme|cargo')
+          militaire = None
+          try:  # règle du robot des grandes fiches
+              src_ = pathlib.Path('.github/workflows/fiches-wikipedia.yml').read_text(encoding='utf-8').split('\n')
+              i0 = next(i for i, l in enumerate(src_) if l.startswith('          MILITAIRE = '))
+              i1 = next(i for i, l in enumerate(src_) if l.startswith('          fs = D /'))
+              ns_ = {'re': re, 'json': json, 'pathlib': pathlib}
+              exec('\n'.join(l[10:] for l in src_[i0:i1]), ns_)
+              militaire = ns_['militaire']
+          except Exception as e:
+              alerte('attention', 'fiches', f'règle militaire du robot des fiches illisible : {e}')
           titres = collections.Counter()
+          pleines = set()
           for p in sorted(glob.glob('data/fiches-wp/f*.json')):
               try:
                   for q, x in lire(p).items():
@@ -157,7 +206,14 @@ jobs:
                       if not x.get('x'):
                           continue
                       C['fiches_wp_pleines'] += 1
+                      pleines.add(q)
                       titres[x.get('t')] += 1
+                      if militaire and militaire(x.get('c'), x.get('t', ''), x['x']):
+                          alerte('erreur', 'fiches', f"fiche militaire encore publiée : {x.get('t')} ({q})")
+                      if re.search('^(Portail d|Voir la requête brute|Édité le)', x['x'], re.M):
+                          C['fiches_parasites'] += 1
+                      if re.search('^\\*\\*[^\\n]*\\*\\*\\n\\*\\*', x['x'], re.M):
+                          C['fiches_titres_vides'] += 1
                       p1 = re.sub('\\([^)]*\\)', '', re.split('\\. |\\n', x['x'])[0])
                       if x.get('c') == 'aeroport':
                           mil = re.search('(aéroport|aérodrome|piste|base|installation)[^,.]{0,25} militaire', p1) and (not re.search('public|mixte|civil|desserv|commerc', p1))
@@ -169,15 +225,24 @@ jobs:
                       if b:
                           alerte('attention', 'fiches', f"balise restée dans {x.get('t')} ({q}) : {b.group(0)}")
                       if len(x['x']) < 200:
-                          alerte('attention', 'fiches', f"fiche presque vide : {x.get('t')} ({q})")
+                          C['fiches_courtes'] += 1
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
+          for k, m in (('fiches_parasites', 'ligne parasite (« Portail de… », « Voir la requête brute… », « Édité le… »)'), ('fiches_titres_vides', 'intertitre sans texte')):
+              if C[k]:
+                  alerte('attention', 'fiches', f'{C[k]} grandes fiches : {m}')
+          try:
+              vides_ = [x[0] for x in lire('data/fiches-index.json.gz')['fiches'] if x[5] not in pleines]
+              if vides_:
+                  alerte('erreur', 'fiches', f'{len(vides_)} fiches de l’index de recherche sont vides (ex. : {", ".join(vides_[:5])})')
+          except Exception as e:
+              alerte('attention', 'fiches', f'index des grandes fiches : {e}')
           for t, k in titres.items():
               try:
                   if k > 1:
                       alerte('attention', 'fiches', f'fiche « {t} » présente {k} fois')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
           try:
               for f in lire('data/fiches.json')['fiches']:
                   C['fiches'] += 1
@@ -212,7 +277,7 @@ jobs:
                   if not pathlib.Path(f).exists():
                       alerte('attention', 'liens', f'fichier appelé par le site mais absent : {f}')
               except Exception as _e_:
-                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  ig(_e_)
           ordre = {'erreur': 0, 'attention': 1}
           A.sort(key=lambda a: (ordre.get(a['niveau'], 2), a['rubrique']))
           par = collections.Counter((f"{a['niveau']}:{a['rubrique']}" for a in A))

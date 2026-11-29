@@ -52,17 +52,21 @@ jobs:
           REQ = 'SELECT ?i ?t ?n (GROUP_CONCAT(DISTINCT ?al; separator="|") AS ?als) (GROUP_CONCAT(DISTINCT ?c; separator="|") AS ?codes) WHERE {\n  %s ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . ?i wikibase:sitelinks ?n .\n  OPTIONAL { ?i skos:altLabel ?al FILTER(LANG(?al) = "fr") } %s } GROUP BY ?i ?t ?n'
           MILITAIRE = re.compile('[Mm]ilitaire|de chasse|[Cc]hasseur|\\bbombardier\\b|torpill|avion d.attaque|de combat|d.assaut|[Dd]rone|missile|[Aa]rmée de l.air|Air Force|Navy|Luftwaffe|[Aa]rmée impériale|[Mm]arine impériale|[Bb]ase aérienne|[Aa]éronavale|ravitailleur|de reconnaissance|patrouille maritime')
           MIL2 = re.compile('hélicoptère d.attaque|antichar|bombardier (stratégique|lourd|moyen|léger)|avion d.observation|Air Corps|Marine Corps')
+          MIL3 = re.compile('anti-?sous-marin|Fleet Air Arm|Corps des Marines|de bombardement|appui aérien|intercepteur|porte-avions|attaque légère|antiguérilla|bombardiers|guerre électronique|AWACS|opérations spéciales|d.observation d.artillerie|Royal Air Force|Royal Navy|US Army|U\\.S\\. Army|forces armées|[Aa]rmée de terre|[Aa]rmée (américaine|britannique|française|allemande|soviétique)|Marine nationale|entraînement (militaire|des pilotes militaires)')  # première phrase seulement (chasseur d'erreurs)
+          EXCLUS = set(json.loads(pathlib.Path('data/fiches-exclues.json').read_text(encoding='utf-8')).get('titres', [])) if pathlib.Path('data/fiches-exclues.json').exists() else set()
           CIVIL = re.compile('bombardier d.eau|agricole|incendie|civil|de ligne|passager|commercia|d.affaires|de tourisme|de loisir|cargo|régional|transport aérien')
 
           def militaire(cat, titre, texte):
               """Aviation militaire écartée. Les aéroports sont déjà triés par Wikidata (bases aériennes exclues) ; un accident
               d'un vol de ligne (« Vol … ») reste, même si l'armée y est mêlée ; un avion décrit aussi comme civil reste."""
               debut, p1 = (texte[:450], re.sub('\\([^)]*\\)', '', re.split('\\. |\\n', texte)[0]))
+              if titre in EXCLUS:
+                  return True
               if cat == 'aeroport':
                   return bool(re.match('(Base |Naval |Station RAF|RAF |RNAS |Royal Marines|.*(Army Air ?field|Air (National Guard )?(Base|Station)|Coast Guard))', titre) or (re.search('(aéroport|aérodrome|piste|base|installation)[^,.]{0,25} militaire', p1) and not re.search('public|mixte|civil|desserv|commerc', p1)))
               if cat == 'accident':
-                  return not titre.startswith('Vol ') and bool(MILITAIRE.search(texte[:300]))
-              if (MILITAIRE.search(p1) or MIL2.search(p1)) and not CIVIL.search(p1):
+                  return (not titre.startswith('Vol ') or bool(re.match('Vol (de l.)?(U\\.?S\\.? ?Air Force|USAF|Royal Air Force)', titre))) and bool(MILITAIRE.search(texte[:300]) or MIL2.search(texte[:300]) or MIL3.search(texte[:300])) and not re.search('de ligne|passagers|commercia|civil|[Aa]irlines|compagnie', texte[:300])
+              if (MILITAIRE.search(p1) or MIL2.search(p1) or MIL3.search(p1)) and not CIVIL.search(p1):
                   return True
               return cat == 'avion' and bool(MILITAIRE.search(debut) or MIL2.search(debut)) and not CIVIL.search(debut)
           fs = D / 'sujets.json'
@@ -109,9 +113,9 @@ jobs:
                           if COUPE.match(m.group(2)):
                               break
                           if len(m.group(1)) <= 3:
-                              out.append('**' + m.group(2) + '**')
+                              out[-1:] = (out[-1:] if out and not out[-1].startswith('**') else []) + ['**' + m.group(2) + '**']  # titre sans texte (tableau retiré) : remplacé
                           continue
-                      if len(l) < 25:
+                      if len(l) < 25 or re.match('Portail d|Voir la requête brute|Édité le', l):
                           continue
                       out.append(l)
                       n += len(l)
