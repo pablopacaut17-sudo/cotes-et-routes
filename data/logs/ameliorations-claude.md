@@ -27,3 +27,12 @@
 - Santé : tous les robots au vert (aucun échec sur les 60 derniers passages), testeur 114/114. Sources en panne connues : CENIPA (Brésil, 403) et les 11 sociétés boursières hors Euronext (Nasdaq ne renvoie rien pour les certificats ADR) ; non testable depuis l’espace de travail de Claude, laissé en l’état.
 - 15 questions-réponses vérifiées (6 sur les grands accidents : TWA 800, Air Algérie 5017, Air India 171 — enquête en cours, Air Transat 236, Turkish Airlines 981 à Ermenonville, Air France 358 à Toronto).
 - Enrichissement (design/site-v40.js) : passagers (règlement 261/2004, objets permis), météo aéronautique (dangers, nuages), technologies (chronologie), sécurité (règles nées d’un accident), records (grandes premières). 22 rubriques sur 114 enrichies.
+
+## 29 novembre 2026 (tâche « Amélioration », automatique)
+- Questions des lecteurs : aucune issue « Question » ouverte.
+- Réponses de l'IA : robot reponses-ia.yml relancé (passage de 7 h 02 aussi) : 0 réponse à vérifier, 0 question sans réponse, 0 signalement.
+- Santé : 100 derniers passages de robots sans échec ; signalement « Robot testeur » n° 17 (12 accidents tirés au hasard) déjà corrigé (recherche-plus.js, « precise ») : 37/37 en local.
+- Croissance : compteur 15 428 353 (28/11 matin) → 16 946 858 (29/11 01:57), soit ≈ +1,5 million en 18 h.
+- Recherche : les 297 questions-réponses vérifiées (data/faq/) sont désormais trouvées par des mots-clés courts (« indemnisation retard vol », « remboursement vol annulé », « air sec cabine », « vitesse rotation turbine réacteur ») : synonymes et carte « Réponse vérifiée » en tête quand elle couvre tous les mots (recherche-plus.js). « remboursement » n'ouvre plus la Bourse (site-v25.js, \bbourse) ; les données (retards, Bourse…) passent sous une question-réponse qui répond déjà. Fiche aéroport : ville et pays sous le nom anglais (« Aguenar – Hadj Bey Akhamok Airport » → Tamanrasset, Algérie). Le robot testeur lit aussi la réponse des questions-réponses (#v30R). 6 questions fixes ajoutées.
+- Réparation : sur téléphone, les réponses avec tableau (lignes Paris-Montréal, Eurostat) élargissaient la page à 920 px (défilement horizontal) ; les tableaux défilent maintenant dans leur cadre (finition.css).
+- Chantiers du jour : registres supplémentaires examinés (G-INFO payant et protégé → écarté ; CASA sans licence publiée → en attente) ; question à voix haute (design/voix.js).

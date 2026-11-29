@@ -67,3 +67,7 @@ svg.fin-ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;margin-righ
 .fin-nl li{padding:8px 0;border-top:1px solid rgba(127,140,160,.2);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
 .fin-nl li span{opacity:.75;font-size:.92em}
 .fin-nl-n{font-size:.85em;opacity:.7}
+/* Réponses de la recherche : jamais plus larges que l'écran (tableaux des lignes, Eurostat… défilent dans leur cadre sur téléphone) */
+#gAns .sheet{grid-template-columns:minmax(0,1fr)!important}
+#gAns .sheet>div{min-width:0}
+#gAns table{display:block;max-width:100%;overflow-x:auto}

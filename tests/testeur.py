@@ -82,7 +82,8 @@ def poser_cr(page, q):
     page.fill(champ, q)
     page.press(champ, "Enter")
     page.wait_for_timeout(4000)
-    return page.inner_text("#gAns") + "\n" + page.inner_text("#gRes")
+    v30 = page.locator("#v30R")  # réponse des questions-réponses affichée sous la recherche (design/site-v30.js)
+    return page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
 
 
 def verifier(t, rep):

@@ -322,12 +322,20 @@
   /* Questions-réponses vérifiées (data/faq/) : proposées quand la recherche n'a donné que la réponse générale
      sur la sécurité (« accident du vol Rio Paris 2009 ») et qu'aucun accident de la base ne correspond. */
   var faqChg = null;
+  // Mots de même sens ramenés à un seul (« indemnisation retard » trouve « Quels sont mes droits si mon vol est… retardé »)
+  var SYN_FAQ = { indemnisation: 'droit', indemnite: 'droit', indemnise: 'droit', indemniser: 'droit', remboursement: 'droit', rembourse: 'droit', rembourser: 'droit',
+    compensation: 'droit', dedommagement: 'droit', annulation: 'annul', annule: 'annul', annulee: 'annul', retarde: 'retard', retardee: 'retard',
+    oreille: 'oreil', bouche: 'bouch', bouchee: 'bouch', bouchent: 'bouch', pressurisation: 'pressuris', pressurise: 'pressuris', pressurisee: 'pressuris',
+    reacteur: 'moteur', reacteurs: 'moteur', valise: 'bagage', enceinte: 'grossesse', avions: 'avion' };
   function jetonsFaq(t) {
-    var o = {}; norm(t).split(' ').forEach(function (w) { if (w.length > 1 && !VIDES_FAQ[w]) o[w.length > 3 ? w.replace(/[sx]$/, '') : w] = 1; }); return o;
+    var o = {}; norm(t).split(' ').forEach(function (w) {
+      if (w.length <= 1 || VIDES_FAQ[w]) return;
+      var x = SYN_FAQ[w] || (w.length > 3 ? w.replace(/[sx]$/, '') : w); x = SYN_FAQ[x] || x; o[x] = 1;
+    }); return o;
   }
   var VIDES_FAQ = {};
-  'le la les l un une des de du d et ou a au aux en dans sur sous pour par avec sans est sont c ce cet cette ces qu que qui quoi quel quelle quels quelles comment pourquoi combien quand il elle ils on se sa son ses leur leurs plus moins tres y ne pas s passe lors'.split(' ').forEach(function (w) { VIDES_FAQ[w] = 1; });
-  function chercherFaq(q) {
+  'le la les l un une des de du d et ou a au aux en dans sur sous pour par avec sans est sont c ce cet cette ces qu que qui quoi quel quelle quels quelles comment pourquoi combien quand il elle ils on se sa son ses leur leurs plus moins tres y ne pas s passe lors mes mon ma si'.split(' ').forEach(function (w) { VIDES_FAQ[w] = 1; });
+  function chercherFaq(q, seuil) {
     if (!faqChg) faqChg = Promise.all([fetch('data/faq/index.json').then(function (r) { return r.json(); }), fetch('data/faq/verifiees.json').then(function (r) { return r.json(); }).catch(function () { return {}; })]);
     return faqChg.then(function (x) {
       var I = x[0], V = x[1] || {}, a = jetonsFaq(q), na = Object.keys(a).length; if (!na) return null;
@@ -338,7 +346,7 @@
         var sc = u / na * 0.7 + u / Math.max(1, nb) * 0.3;
         if (u >= Math.min(2, na) && sc > bs) { bs = sc; best = e; }
       });
-      if (!best || bs < 0.55) return null;
+      if (!best || bs < (seuil || 0.55) || (seuil && !(V.verifiees || {})[best[0]])) return null;
       return fetch('data/faq/' + ('000' + Math.floor(best[0] / (I.taille || 500))).slice(-4) + '.json').then(function (r) { return r.json(); }).then(function (f) {
         var r = f.reponses[String(best[0])]; if (!r) return null;
         var ok = !!(V.verifiees || {})[best[0]];
@@ -365,7 +373,7 @@
       + '<h3 style="font-size:1.3rem">' + E(f.titre) + '</h3>' + md(f.texte)
       + '<p class="note">Sources : ' + E(f.sources.join(', ')) + ' · mise à jour le ' + E(f.maj) + '.</p></div></div>';
   }
-  var derniere = '', derniereF = '', derniereD = '', ficheQ = null;
+  var derniere = '', derniereF = '', derniereD = '', derniereQ = '', ficheQ = null;
   /* « Où était F-GSQA hier ? » : vols d'un avion (par immatriculation) dans l'archive ADSB.lol des derniers jours
      (dépôt cotes-et-routes-vols, même origine que le site). Deux journées au plus sont lues (≈ 2,5 Mo chacune). */
   var VOLS = '../cotes-et-routes-vols/', volsIdx = null, volsJours = {};
@@ -663,6 +671,17 @@
         if (!h || q !== derniereD || ans.querySelector('.rp-lignes')) return;
         ans.insertAdjacentHTML(/ (avion|avions|appareil|appareils|type|types|modele|modeles) /.test(' ' + norm(q) + ' ') ? 'afterbegin' : 'beforeend', h);
       });
+    }
+    if (q && q !== derniereQ) {  // question-réponse vérifiée qui couvre tous les mots de la question (« air sec cabine », « indemnisation retard vol ») : en tête
+      derniereQ = q;
+      chercherFaq(q, 0.8).then(function (h) {
+        if (!h || q !== derniereQ || ans.querySelector('.rp-faq')) return;
+        var t = (h.match(/<h3[^>]*>([^<]+)<\/h3>/) || [])[1] || '';
+        var deja = (ans.textContent || '') + ((document.getElementById('v30R') || {}).textContent || '');
+        if (t && deja.indexOf(t.replace(/&amp;/g, '&').replace(/&quot;/g, '"')) >= 0) return;
+        var g = document.getElementById('gRes'); if (g && /Aucun résultat/.test(g.textContent)) g.innerHTML = '';
+        ans.insertAdjacentHTML('afterbegin', h);
+      }).catch(function () {});
     }
     if (q && q !== derniereF) {
       derniereF = q; ficheQ = null;

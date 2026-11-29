@@ -3631,7 +3631,7 @@ function airportInfoAnswer(q){
       if(typeof OSK!=="undefined"&&OSK){const g=osAgg(a[1]);if(g)rows.push(["Départs observés par jour (OpenSky)",`≈ ${fmt(g.dep)}`]);}
       if(!MOV[c])rows.push(["Vols par jour","Pas de chiffre officiel dans l’encyclopédie ; le robot OpenSky l’indiquera pour les 300 plus grands aéroports"]);}
     if(!rows.length)rows.push(["Codes",`${a[0]} · ${a[1]}`],["Pistes",a[16].length],["Altitude",a[8]!=null?fmt(a[8])+" m":"—"]);
-    return `<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.35rem">${a[2]} <span class="code">${a[0]}</span></h3><dl class="specs">${rows.map(r=>`<dt>${r[0]}</dt><dd><b>${r[1]}</b></dd>`).join("")}</dl><p style="margin-top:8px"><a href="#annuaire" data-dir-open="${c}">Fiche complète de l’aéroport</a></p></div></div>`;}).join("");}
+    return `<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.35rem">${a[2]} <span class="code">${a[0]}</span></h3>${a[3]&&!norm(a[2]).includes(norm(a[3]))?`<p class="note" style="margin:2px 0 6px">${a[3]}${a[4]?", "+CNAME(a[4]):""}</p>`:""}<dl class="specs">${rows.map(r=>`<dt>${r[0]}</dt><dd><b>${r[1]}</b></dd>`).join("")}</dl><p style="margin-top:8px"><a href="#annuaire" data-dir-open="${c}">Fiche complète de l’aéroport</a></p></div></div>`;}).join("");}
 function airlineAnswer(q){
   const qq=" "+q+" ";const al=AL.find(a=>qq.includes(" "+norm(a[0])+" ")||(a[1].length===2&&new RegExp(" "+a[1].toLowerCase()+" ").test(qq)&&/compagnie|code|alliance|hub/.test(q)));if(!al)return null;
   if(!/alliance|hub|base|code|fondee|creation|cree|flotte|avions?|appareils?|combien|pays|siege|passagers/.test(q))return null;
@@ -5027,6 +5027,7 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/ia.js" defer></script>
 <script src="design/trafic.js" defer></script>
 <script src="design/recherche-plus.js" defer></script>
+<script src="design/voix.js" defer></script>
 <script src="design/finition.js" defer></script>
 <script src="design/langue.js" defer></script>
 <script src="design/site-v39.js" defer></script>
