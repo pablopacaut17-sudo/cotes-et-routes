@@ -42,3 +42,22 @@ Corrections d'accidents persistantes : `data/corrections-accidents.json` (appliq
 - 36 grandes fiches d'aéroports sont devenues très courtes après nettoyage (une phrase) ; le robot des fiches les écartera à la prochaine relecture (< 300 caractères).
 - Recherche : « Qu'est-ce qu'un transpondeur 7700 ? » affiche d'abord la liste des urgences en cours (dont des codes 7500 probablement erronés) avant la définition.
 - fiches-wikipedia.yml et accidents.yml dépassent 19 Ko (20,4 et 19,4 Ko).
+
+## 2026-11-30
+
+**Vérifié** : 0 signalement de visiteur ; issue « Robot testeur » n° 20 (1 échec : « accident Oiz 1985 ») ; rapport du robot de contrôle (2 alertes) ; 30 questions posées à la recherche du site (copie locale, Playwright) + testeur complet en local (23 questions fixes + 25 tirées au hasard : 48/48) ; « Devine l'avion » : générateur de questions rejoué sur les 229 avions du jeu (doublons de libellés, dates, catégories) ; 24 fiches d'avions ; 15 questions-réponses récentes (#297 à #311) ; 25 grands accidents (≥ 100 morts) ; 12 grandes fiches tirées au hasard ; 6 rubriques ouvertes sans nouvelle erreur de script.
+
+**Erreurs corrigées**
+- Recherche : « accident Oiz 1985 » (vol Iberia 610) renvoyait la réponse générale « L'avion est-il sûr ? » : les noms de lieu de 3 lettres étaient ignorés → acceptés quand la question n'a pas d'autre nom et donne une année (design/recherche-plus.js).
+- Recherche : « autonomie du Global 7500 » affichait la liste des avions en urgence (7500 pris pour le code transpondeur) et « Qu'est-ce qu'un transpondeur 7700 ? » ne donnait pas la définition → nouvelle réponse vérifiée sur les codes 7700/7600/7500 (index.html) et module des urgences réservé aux vraies demandes d'urgences (design/site-v25.js).
+- Devine l'avion : la question « Dans quelle catégorie est cet avion ? » pouvait avoir deux bonnes réponses (un ATR 72 est aussi « Régional », un E190 aussi « Monocouloir », le Dreamlifter aussi « Gros porteur », le Concorde aussi « Monocouloir ») → catégories qui se recouvrent exclues des choix (design/site-v15.js).
+- Accidents (data/corrections-accidents.json, fichiers de l'année et index) : Linate 2001 affichait l'immatriculation du Cessna (D-IEVX) pour le MD-87 de SAS (SE-DMA) et la ligne NTSB en double (114 morts) est retirée ; Air China 129 (2002) compté deux fois (129 et 138 morts) → 129 ; China Airlines 611 (2002) compté deux fois (225 et 206 morts : le NTSB ne comptait que les passagers) → 225, B-18255 ; Turkish Airlines 981 situé « aéroport de Paris-Orly » → forêt d'Ermenonville, DC-10-10 TC-JAV ; collision de Zagreb 1976 attribuée à British Airways seule → British Airways et Inex-Adria, Trident 3B et DC-9-32 ; Guangzhou 1990 → Xiamen Airlines et China Southern Airlines ; Iran Air Tours 962 sans exploitant → Iran Air Tours, Tu-154M.
+- Avions : Global 8000, premier vol « 2024 » → 2025 (premier exemplaire de série).
+- Grande fiche Saha Airlines : phrase fantaisiste (« Une rumeur dit qu'elle appartient au milliardaire Will Oast Saha ») et liste de flotte vide retirées ; accident de 2019 précisé.
+- Robot de contrôle : « Air Force Academy, CO » (nom d'une ville du Colorado, avions civils enquêtés par le NTSB) n'est plus signalé comme militaire.
+
+**Reste à faire**
+- Photos de « Devine l'avion » toujours non vérifiées (Wikipédia et Wikimedia inaccessibles depuis l'environnement du chasseur).
+- Lignes NTSB d'accidents à l'étranger : le nombre de morts ne compte parfois que les passagers (CI611 : 206 au lieu de 225), ce qui empêche la fusion avec la ligne Wikidata → à détecter dans le robot de contrôle.
+- La fiche Saha Airlines sera relue sur Wikipédia par le robot des fiches dans 90 jours au plus : la phrase retirée peut revenir si l'article n'est pas corrigé.
+- fiches-wikipedia.yml et accidents.yml dépassent toujours 19 Ko.

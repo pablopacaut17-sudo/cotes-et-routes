@@ -164,7 +164,7 @@ jobs:
                           C['acc_qid'] += 1
                       if re.fullmatch('\\s*\\d{1,3}\\s*', x[5] or ''):
                           C['acc_exp_num'] += 1
-                      if MIL.search(f'{x[2]} {x[5]}') and (not re.search('aero club|flying club|aéro-club', x[5] or '', re.I)):
+                      if MIL.search(f"{x[2].replace('Air Force Academy, CO', '')} {x[5]}") and (not re.search('aero club|flying club|aéro-club', x[5] or '', re.I)):
                           C['acc_mil'] += 1
                           if C['acc_mil'] <= 15:
                               alerte('attention', 'accidents', f'militaire ? {x[0]} {x[2]} {x[3]} {x[5]} ({x[9]})')
