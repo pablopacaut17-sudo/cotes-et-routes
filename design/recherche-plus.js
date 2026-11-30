@@ -42,7 +42,7 @@
   function charger() {
     if (index) return Promise.resolve(index);
     if (!chargement) chargement = lire('data/accidents-index.json.gz').then(function (d) {
-      index = d.accidents.map(function (a) { return { a: a, mots: normA(a[1] + ' ' + a[4] + ' ' + a[2]).split(' ').filter(function (w) { return w.length >= 4; }) }; });
+      index = d.accidents.map(function (a) { return { a: a, mots: normA(a[1] + ' ' + a[4] + ' ' + a[2]).split(' ').filter(function (w) { return w.length >= 3; }) }; });  // lieux de 3 lettres (« Oiz »)
       return index;
     });
     return chargement;
@@ -50,8 +50,10 @@
   function chercher(q) {
     var qn = normA(q);
     if (!MOTS_ACCIDENT.test(qn)) return Promise.resolve(null);
-    var mots = qn.split(' ').filter(function (w) { return w.length >= 4 && !VIDES[w] && !/^\d+$/.test(w); });
     var annee = (qn.match(/\b(19[2-9]\d|20[0-4]\d)\b/) || [])[1];
+    var tri = function (n) { return qn.split(' ').filter(function (w) { return w.length >= n && !VIDES[w] && !/^\d+$/.test(w); }); };
+    var mots = tri(4);
+    if (!mots.length && annee) mots = tri(3);  // seul un nom de 3 lettres, avec l'année : « accident Oiz 1985 » (mais « vol Rio Paris 2009 » garde « paris »)
     if (!mots.length) return Promise.resolve(null);
     return charger().then(function (L) {
       var res = [];
