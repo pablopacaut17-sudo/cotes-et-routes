@@ -1,12 +1,12 @@
 {
- "date": "2026-11-29 07:40 UTC",
+ "date": "2026-11-30 03:47 UTC",
  "controles": {
-  "json": 3182,
+  "json": 3202,
   "avions": 240,
   "aeroports": 4007,
   "oaci_local": 38,
   "villes_multi_aeroports": 125,
-  "accidents": 162431,
+  "accidents": 162435,
   "acc_mil": 2,
   "acc_doublons": 0,
   "fiches_wp": 8158,
@@ -17,8 +17,7 @@
   "liens": 26
  },
  "resume": {
-  "attention:accidents": 2,
-  "attention:liens": 1
+  "attention:accidents": 2
  },
  "erreurs": 0,
  "alertes": [
@@ -31,11 +30,6 @@
    "niveau": "attention",
    "rubrique": "accidents",
    "message": "militaire ? 2025-08-21 Air Force Academy, CO CESSNA 172  (NTSB)"
-  },
-  {
-   "niveau": "attention",
-   "rubrique": "liens",
-   "message": "fichier appelé par le site mais absent : data/vols/nouvelles-lignes.json"
   }
  ]
 }
