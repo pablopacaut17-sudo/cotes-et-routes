@@ -44,6 +44,20 @@ jobs:
           PLUS_FR = ['aéroport Nice OR Lyon OR Marseille', 'aéroport Toulouse OR Bordeaux OR Nantes', 'aéroport Beauvais OR Lille OR Strasbourg OR Montpellier', 'aéroport Bâle-Mulhouse OR Genève OR Bruxelles OR Brest OR Biarritz', 'Roissy OR Orly OR "Charles-de-Gaulle"', 'vols annulés OR retards avion', 'grève aérien OR grève pilotes OR grève contrôleurs', 'Lufthansa OR "British Airways" OR Emirates OR "Qatar Airways"', '"Air Corsica" OR "Air Caraïbes" OR "French bee" OR "Air Austral" OR "Air Tahiti Nui"', 'Wizz OR Transavia OR Volotea OR "Air Arabia"', 'A320 OR A350 OR A380 OR "737 MAX" OR 787 OR A220', 'aérien Corse OR Antilles OR Réunion OR Guyane', 'avion insolite OR passager avion']
           PLUS_EN = ['airline', 'airport', 'Airbus aircraft', 'Boeing aircraft', 'aviation accident OR "emergency landing"', 'flight cancelled OR flights delayed']
           LEGERES = ['"compagnie aérienne" OR "compagnies aériennes"', 'aéroport', 'Airbus OR Boeing -défense', '"nouvelle ligne" avion OR "ligne aérienne"', 'accident avion', '"Air France" OR easyJet OR Ryanair OR Transavia']
+          # 30/11/2026 : complément (Pablo : « il en manque ») ; Google renvoie au plus 100 titres par recherche et par jour,
+          # donc plus de recherches différentes = plus d'articles. Passage du 30/04/2026 au 01/06/2016.
+          COMPLEMENT = ['Roissy OR CDG OR "Paris-Charles-de-Gaulle"', 'Orly', 'aéroport Nice OR Marseille OR Lyon OR Toulouse', 'aéroport Bordeaux OR Nantes OR Lille OR Montpellier OR Strasbourg OR Brest',
+                        'aéroport Genève OR Bruxelles OR Zaventem OR Charleroi OR Luxembourg OR Montréal', 'aéroport Antilles OR Réunion OR Tahiti OR Guyane OR Nouméa OR Mayotte',
+                        'aéroport Maroc OR Tunisie OR Algérie OR Sénégal OR "Côte d’Ivoire"', '"Air Canada" OR "Air Transat" OR Porter', '"Royal Air Maroc" OR Tunisair OR "Air Algérie" OR "Air Sénégal"',
+                        'Emirates OR Qatar OR Etihad OR Turkish', 'Lufthansa OR Swiss OR "Brussels Airlines" OR Iberia', '"British Airways" OR "Virgin Atlantic" OR Norwegian',
+                        '"Air Corsica" OR "Air Austral" OR "Air Caraïbes" OR "French bee" OR "Air Tahiti"', 'Delta OR United OR "American Airlines"',
+                        'A320 OR A321 OR A330 OR A350 OR A380 OR A220', '"737 MAX" OR 777 OR 787 OR "Dreamliner"', 'Concorde OR "avion supersonique" OR "avion électrique" OR "avion à hydrogène"',
+                        'Airbus commandes OR livraisons', 'Boeing commandes OR livraisons OR certification', 'grève pilotes OR grève hôtesses OR grève aéroport',
+                        '"contrôle aérien" grève OR retards', 'vols annulés OR retards vols OR "passagers bloqués"', 'BEA enquête OR "rapport final" accident',
+                        'turbulences avion OR "atterrissage d’urgence" OR déroutement', '"compagnie aérienne" faillite OR rachat OR fusion', '"low cost" avion OR "compagnie à bas coût"',
+                        'aéroport travaux OR terminal OR extension', 'pollution aérien OR "taxe aérienne" OR "flygskam"', 'pilote formation OR école OR recrutement',
+                        'aviation légère OR aéroclub OR voltige', 'hélicoptère SAMU OR secours OR "Airbus Helicopters"', 'Toulouse Airbus OR Blagnac',
+                        'EN:airline news', 'EN:airport expansion OR new terminal', 'EN:Airbus OR Boeing orders deliveries', 'EN:aviation safety incident']
           ETAT = pathlib.Path('data/news/rattrapage.json')
           LOG = pathlib.Path('data/logs/actualite-rattrapage.txt')
           T = pathlib.Path('/tmp/rattrapage-nouveaux.json')
@@ -84,7 +98,7 @@ jobs:
                   ETAT.write_text(json.dumps(D['etat'], ensure_ascii=False, indent=1), encoding='utf-8')
                   e = D['etat']
                   LOG.parent.mkdir(parents=True, exist_ok=True)
-                  LOG.write_text('Dernier passage : ' + now.strftime('%Y-%m-%d %H:%M UTC') + '\n' + ('✅ Rattrapage terminé.' if e.get('fini') else f"Rattrapage en cours. Couverture complète : jours traités du {COMPLET} au {jour_suivant(e['jour'], -1)}. Couverture allégée : remontée jusqu’au {jour_suivant(e['ancien'], 1)} (objectif {DEBUT}). Couverture complète des années passées : remontée jusqu’au {jour_suivant(e.get('dense', COMPLET), 1) if e.get('dense', COMPLET) < COMPLET else 'pas encore commencée'}.") + f'\n{ajout} articles ajoutés à ce passage ; {sum(months.values())} archivés ; {len(srcs)} journaux différents\n' + '\n'.join(D['rapport']) + '\n', encoding='utf-8')
+                  LOG.write_text('Dernier passage : ' + now.strftime('%Y-%m-%d %H:%M UTC') + '\n' + ('✅ Rattrapage terminé.' if e.get('fini') else f"Rattrapage en cours. Couverture complète : jours traités du {COMPLET} au {jour_suivant(e['jour'], -1)}. Couverture allégée : remontée jusqu’au {jour_suivant(e['ancien'], 1)} (objectif {DEBUT}). Couverture complète des années passées : remontée jusqu’au {jour_suivant(e.get('dense', COMPLET), 1) if e.get('dense', COMPLET) < COMPLET else 'pas encore commencée'}. Complément (recherches supplémentaires) : remonté jusqu’au {jour_suivant(e.get('comp', '2026-04-30'), 1)}.") + f'\n{ajout} articles ajoutés à ce passage ; {sum(months.values())} archivés ; {len(srcs)} journaux différents\n' + '\n'.join(D['rapport']) + '\n', encoding='utf-8')
                   print(ajout, 'articles ajoutés')
                   return
               e = json.loads(ETAT.read_text(encoding='utf-8')) if ETAT.exists() else {}
@@ -99,6 +113,8 @@ jobs:
                           v['fini'] = False
                   e.update({'debut': DEBUT, 'fini': False})
               e.setdefault('dense', jour_suivant(COMPLET, -1))
+              if e.get('fini') and e.get('comp', '9') >= DEBUT:
+                  e['fini'] = False
               if e.get('fini'):
                   print('Rattrapage déjà terminé.')
                   T.write_text(json.dumps({'new': [], 'rapport': ['Rien à faire.'], 'etat': e}), encoding='utf-8')
@@ -119,6 +135,11 @@ jobs:
                   if not un_jour(e['dense'], A['RECHERCHES'] + PLUS_FR + ['EN:' + q for q in PLUS_EN], new, rapport):
                       break
                   e['dense'] = jour_suivant(e['dense'], -1)
+              e.setdefault('comp', '2026-04-30')
+              while not panne and e['jour'] > fin and e['ancien'] < DEBUT and e['dense'] < DEBUT and e['comp'] >= DEBUT and (time.time() - t0 < BUDGET):
+                  if not un_jour(e['comp'], COMPLEMENT, new, rapport):
+                      break
+                  e['comp'] = jour_suivant(e['comp'], -1)
               for name, url in A['FEEDS']:
                   try:
                       f = e['flux'].setdefault(name, {'page': 2, 'fini': False, 'plus_ancien': '9999'})
@@ -145,7 +166,7 @@ jobs:
                           rapport.append(f"… {name} : page {f['page'] - 1} atteinte ({f['plus_ancien'][:10]})")
                   except Exception as _e_:
                       print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-              e['fini'] = e['jour'] > fin and e['ancien'] < DEBUT and e['dense'] < DEBUT and all((v['fini'] for k, v in e['flux'].items()))
+              e['fini'] = e['jour'] > fin and e['ancien'] < DEBUT and e['dense'] < DEBUT and e.get('comp', '9') < DEBUT and all((v['fini'] for k, v in e['flux'].items()))
               T.write_text(json.dumps({'new': new, 'rapport': rapport, 'etat': e}, ensure_ascii=False), encoding='utf-8')
               print(len(new), 'titres relevés')
               print('\n'.join(rapport))
