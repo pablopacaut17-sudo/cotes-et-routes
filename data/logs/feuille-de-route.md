@@ -35,12 +35,13 @@ jour** (point 4, avant toute autre idée), le teste, puis le coche ici avec la d
 
 ## Regard du passionné (à relire chaque matin par la tâche Amélioration)
 Chaque matin, la tâche Amélioration se met à la place d'un passionné d'aviation (spotter, voyageur fréquent, élève pilote, curieux), ajoute ici au moins une idée nouvelle de ce qui lui manque, puis réalise la première idée non cochée (demande de Pablo du 28/11/2026). Idées notées le 28/11/2026, à traiter une par une :
-- [ ] Photo libre d'un avion précis par son immatriculation (catégories Wikimedia Commons « <immat> (aircraft) »), avec crédit.
+- [x] **Photo libre d'un avion précis par son immatriculation** (fait le 30/11/2026, design/recherche-plus.js, photoImmat) : la carte d'immatriculation (« F-GSQA ») affiche la photo la plus récente de la catégorie Wikimedia Commons « <immat> (aircraft) », avec auteur, licence, date et lien vers les autres photos ; rien si la catégorie n'existe pas. Testé sur téléphone (390 px) et ordinateur avec des réponses simulées (Commons injoignable depuis l'espace de travail) : à vérifier en ligne.
 - [ ] Âge de l'avion et date de livraison sur la carte d'immatriculation (registres ouverts : FAA, Irlande, Brésil… ; Wikidata pour les autres).
 - [ ] Avions neufs livrés cette semaine (première apparition d'une immatriculation dans l'archive ADSB.lol, avions de ligne seulement).
 - [ ] Vols de convoyage et vols d'essai remarquables (indicatifs AIB/BOE, aéroports Toulouse, Hambourg, Seattle) dans l'onglet Spotting.
 - [ ] Ligne la plus longue / la plus courte de chaque compagnie, et avions les plus vus par aéroport.
 - [ ] Glossaire relié : chaque terme technique (ETOPS, ILS, METAR…) cliquable dans toutes les fiches.
 - [ ] Lien à partager pour chaque réponse (bouton « Copier le lien » : adresse #q=<question> qui rouvre la recherche) — idée du 29/11/2026.
+- [ ] Fiche « type d'avion » : nombre d'exemplaires vus en vol cette semaine dans l'archive ADSB.lol et compagnies qui l'exploitent le plus (« combien d'A380 volent encore ») — idée du 30/11/2026.
 - [ ] Vérifier au bilan que l'onglet « En ce moment » marche sur le site en ligne (CORS de l'API ADSB.lol) ; sinon, garder le lien vers la carte.
 - [x] **Rattrapage de l'actualité accéléré** (28/11/2026, demande de Pablo : fini en 5 jours) : actualite-rattrapage.yml, budget 25 → 48 min par passage, pause 1,5 → 1 s entre recherches (≈ 2 fois plus vite ; il restait 2016-06 → 2023-07). Surveiller les pauses de Google (⏸️) dans data/logs/actualite-rattrapage.txt ; si elles se multiplient, remettre la pause à 1,5 s.

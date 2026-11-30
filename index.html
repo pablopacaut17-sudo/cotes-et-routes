@@ -3720,10 +3720,10 @@ function gSearch(raw){
   const fm=faqMatch(raw);if(fm.length)$("gAns").innerHTML=fm.map(f=>`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.3rem">${f[0]}</h3><p>${f[1]}</p><p class="note">Source : ${f[3]}</p></div></div>`).join("");
   const toks=q.split(/[^a-z0-9]+/).filter(w=>w&&!QSTOP.has(w));
   const has=t=>{const n=norm(t);return toks.length?toks.every(w=>n.includes(w)):n.includes(q);}, Q=raw.trim().toUpperCase();
-  const avHits=AV.filter(a=>has(a.c+" "+a.n));
+  const hasAv=t=>{const n=norm(t);return toks.length?toks.every(w=>w.length<=3&&/^[a-z]+$/.test(w)?new RegExp("\\b"+w).test(n):n.includes(w)):n.includes(q);};const avHits=AV.filter(a=>hasAv(a.c+" "+a.n));/* codes courts (NCE…) : début de mot seulement, pas « advaNCEd » */
   if(avHits.length&&avHits.length<=12){const want=/fiche|techni|caracteris|spec|info/.test(q);if(want)$("gAns").innerHTML=avAnswer(avHits)+$("gAns").innerHTML;else if(!$("gAns").innerHTML)$("gAns").innerHTML=avAnswer(avHits);}
   if(!avHits.length&&OUTSCOPE.test(q)&&!$("gAns").innerHTML)$("gAns").innerHTML=`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><p>Cet appareil est militaire ou c’est un petit avion de tourisme : il est en dehors du périmètre de l’encyclopédie, consacrée aux avions de ligne, avions d’affaires, avions-cargos et hélicoptères civils.</p></div></div>`;
-  AV.forEach(a=>{if(has(a.c+" "+a.n+" "+a.eng+" "+a.eis))out.push([0,"Avion",`${avL(a)}`,`${fmt(a.L,2)} m × ${fmt(a.E,2)} m · ${a.st} sièges · ${a.status}`,"avions",()=>openSheet(a.id)]);});
+  AV.forEach(a=>{if(hasAv(a.c+" "+a.n+" "+a.eng+" "+a.eis))out.push([0,"Avion",`${avL(a)}`,`${fmt(a.L,2)} m × ${fmt(a.E,2)} m · ${a.st} sièges · ${a.status}`,"avions",()=>openSheet(a.id)]);});
   if(DIR){const ex=[],pt=[];for(const a of DIR.airports){if(a[0]===Q||a[1]===Q)ex.push(a);else if(pt.length<60&&has(a[0]+" "+a[1]+" "+a[2]+" "+(a[3]||"")+" "+CNAME(a[4])+" "+(a[14]||"")))pt.push(a);}
     [...ex,...pt].forEach(a=>out.push([ex.includes(a)?-1:0,"Aéroport",`${a[2]} (${a[0]}${/^[A-Z]{4}$/.test(a[1]||"")?" · "+a[1]:""})`,`${a[3]||""}${a[14]?", "+a[14]:""} · ${CNAME(a[4])} · ${a[10]} piste${a[10]>1?"s":""}${a[11]?", la plus longue "+fmt(a[11])+" m":""}`,"annuaire",()=>showSheet("dirSheet",dirInfo(a[0]))]));}
   AL.forEach(a=>{if(has(a.join(" ")))out.push([a[1]===Q||a[2]===Q?-1:1,"Compagnie",`${a[0]} (${a[1]} · ${a[2]})`,`${a[3]} · hub ${a[5]} · ${a[6]}`,"compagnies",()=>showSheet("alSheet",alInfo(a[1]))]);});

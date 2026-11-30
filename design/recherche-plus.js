@@ -93,6 +93,8 @@
   'avion avions ligne lignes vols aeroport aeroports compagnie compagnies piste pistes ciel histoire nombre distance temps monde voyage voyages passagers passager retard retards meteo accident crash prix billet billets bagage bagages escale direct cargo pilote pilotes equipage hublot aile ailes moteur moteurs'.split(' ').forEach(function (w) { COMMUNS[w] = 1; });
   /* Fautes de frappe sur les noms (« boieng 777 », « Airbis A350 », « Embrear ») : chaque mot inconnu de 5 lettres ou plus
      est remplacé par le mot le plus proche du vocabulaire des fiches (même première lettre, une faute, deux au-delà de 8 lettres). */
+  var GENERIQUES = {};
+  'saint sainte st ste international internationale regional regionale aerodrome aerodromes municipal airport airfield'.split(' ').forEach(function (w) { GENERIQUES[w] = 1; });
   var vocab = null;
   function corriger(q, L) {
     if (!vocab) {
@@ -125,6 +127,7 @@
         noms.forEach(function (n) {
           var mots = norm(n).split(' ').filter(function (m) { return m && !VIDES_F[m]; });
           if (!mots.length || (mots.length === 1 && (mots[0].length < 5 || COMMUNS[mots[0]]))) return;
+          if (mots.every(function (m) { return COMMUNS[m] || GENERIQUES[m]; })) return;  // alias vides de sens (« Aéroport de Saint »)
           if (mots.every(function (m) { return qn.indexOf(' ' + m + ' ') >= 0; })) score = Math.max(score, mots.join(' ').length);
         });
         (x[2] || []).forEach(function (c) { if (codes[c] && c.length >= 3) score = Math.max(score, 3); });
@@ -346,7 +349,7 @@
         var sc = u / na * 0.7 + u / Math.max(1, nb) * 0.3;
         if (u >= Math.min(2, na) && sc > bs) { bs = sc; best = e; }
       });
-      if (!best || bs < (seuil || 0.55) || (seuil && !(V.verifiees || {})[best[0]])) return null;
+      if (!best || bs < (seuil || 0.55) - 1e-9 || (seuil && !(V.verifiees || {})[best[0]])) return null;
       return fetch('data/faq/' + ('000' + Math.floor(best[0] / (I.taille || 500))).slice(-4) + '.json').then(function (r) { return r.json(); }).then(function (f) {
         var r = f.reponses[String(best[0])]; if (!r) return null;
         var ok = !!(V.verifiees || {})[best[0]];
@@ -413,6 +416,27 @@
     var r = R.filter(function (x) { return x[0].test(im); })[0];
     return r ? '<p class="note">Fiche administrative : <a href="' + r[2] + '" target="_blank" rel="noopener">' + r[1] + '</a> (recherche par immatriculation sur le site officiel ; ce registre n’est pas publié en données ouvertes).</p>' : '';
   }
+  /* Photo libre de l'avion lui-même (et non d'un avion du même type) : catégorie Wikimedia Commons « <immatriculation> (aircraft) »,
+     avec l'auteur et la licence de la photo (CC BY, CC BY-SA, domaine public…). Rien n'est affiché si la catégorie n'existe pas. */
+  function photoImmat(el) {
+    if (!el || el.dataset.ok) return; el.dataset.ok = 1;
+    var im = el.getAttribute('data-im');
+    var u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=categorymembers&gcmtype=file&gcmlimit=12'
+      + '&gcmtitle=' + encodeURIComponent('Category:' + im + ' (aircraft)') + '&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640'
+      + '&iiextmetadatafilter=Artist|LicenseShortName|DateTimeOriginal';
+    fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var P = d && d.query && d.query.pages; if (!P) return;
+      var L = Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { var i = (p.imageinfo || [])[0]; return i && /jpeg|png|webp/.test(i.mime || '') && i.thumburl; });
+      if (!L.length) return;
+      L.sort(function (a, b) { var da = ((a.imageinfo[0].extmetadata || {}).DateTimeOriginal || {}).value || '', db = ((b.imageinfo[0].extmetadata || {}).DateTimeOriginal || {}).value || ''; return db.localeCompare(da); });
+      var i = L[0].imageinfo[0], m = i.extmetadata || {};
+      var txt = function (h) { var t = document.createElement('div'); t.innerHTML = String(h || ''); return (t.textContent || '').replace(/\s+/g, ' ').trim(); };
+      var auteur = txt((m.Artist || {}).value).slice(0, 80), lic = txt((m.LicenseShortName || {}).value), date = txt((m.DateTimeOriginal || {}).value).slice(0, 10);
+      el.innerHTML = '<figure style="margin:10px 0 4px"><a href="' + E(i.descriptionurl) + '" target="_blank" rel="noopener"><img src="' + E(i.thumburl) + '" alt="' + E(im) + ' (photo Wikimedia Commons)" loading="lazy" style="width:100%;max-width:480px;height:auto;border-radius:10px;display:block"></a>'
+        + '<figcaption class="note">Photo de ' + E(im) + (date && /^\d{4}/.test(date) ? ' (' + E(date.split(/[-: ]/).slice(0, 3).reverse().join('/').replace(/^\/+/, '')) + ')' : '') + ' : ' + E(auteur || 'auteur sur Wikimedia Commons') + (lic ? ' · ' + E(lic) : '')
+        + ' · <a href="' + E(i.descriptionurl) + '" target="_blank" rel="noopener">Wikimedia Commons</a>' + (L.length > 1 ? ' · <a href="https://commons.wikimedia.org/wiki/' + encodeURIComponent('Category:' + im + ' (aircraft)') + '" target="_blank" rel="noopener">' + L.length + (L.length >= 12 ? '+' : '') + ' photos</a>' : '') + '</figcaption></figure>';
+    }).catch(function () {});
+  }
   function carteImmat(q) {
     var im = immatDe(q); if (!im) return Promise.resolve(null);
     var cle = im.replace(/-/g, '');
@@ -426,11 +450,11 @@
           var c = d.champs, iI = c.indexOf('immatriculation');
           d.vols.forEach(function (v) { if (String(v[iI] || '').replace(/-/g, '').toUpperCase() === cle) { vols.push([jours[k], v, c]); type = type || v[c.indexOf('type')]; } });
         });
-        if (!vols.length) return '<div class="sheet rp-immat" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Vols observés · ADSB.lol</p><p>Aucun vol de <b>' + E(im) + '</b> n’a été capté le ' + jours.map(function (j) { return j.split('-').reverse().join('/'); }).join(' ni le ') + ' par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, ou hors de portée des antennes).</p>' + btnSuivi(im) + regOfficiel(im) + '</div></div>';
+        if (!vols.length) return '<div class="sheet rp-immat" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Vols observés · ADSB.lol</p><p>Aucun vol de <b>' + E(im) + '</b> n’a été capté le ' + jours.map(function (j) { return j.split('-').reverse().join('/'); }).join(' ni le ') + ' par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, ou hors de portée des antennes).</p>' + '<div class="rp-photo-im" data-im="' + E(im) + '"></div>' + btnSuivi(im) + regOfficiel(im) + '</div></div>';
         var nomA = function (c) { if (!c) return 'lieu inconnu'; var a = (apts || []).filter(function (z) { return z[0] === c || z[1] === c; })[0]; return a ? String(a[3]).split(/[(,\/]/)[0].trim() + ' (' + c + ')' : c; };
         vols.sort(function (a, b) { return (b[0] + b[1][4]).localeCompare(a[0] + a[1][4]); });
         return '<div class="sheet rp-immat" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Vols observés · ADSB.lol</p>'
-          + '<h3 style="font-size:1.2rem">' + E(im) + (type ? ' · ' + E(NOMS_T[type] || type) : '') + ' : ses derniers vols</h3><ul>'
+          + '<h3 style="font-size:1.2rem">' + E(im) + (type ? ' · ' + E(NOMS_T[type] || type) : '') + ' : ses derniers vols</h3>' + '<div class="rp-photo-im" data-im="' + E(im) + '"></div>' + '<ul>'
           + vols.slice(0, 12).map(function (w) {
             var v = w[1], c = w[2], g = function (n) { return v[c.indexOf(n)]; };
             return '<li><b>' + E(w[0].split('-').reverse().join('/')) + ', ' + E(g('debut_utc')) + '–' + E(g('fin_utc')) + ' UTC</b> : ' + E(nomA(g('depart'))) + ' → ' + E(nomA(g('arrivee')))
@@ -671,6 +695,7 @@
         if (!h || q !== derniereD || ans.querySelector('.rp-immat')) return;
         var g = document.getElementById('gRes'); if (g && /Aucun résultat/.test(g.textContent)) g.innerHTML = '';
         ans.insertAdjacentHTML('afterbegin', h);
+        photoImmat(ans.querySelector('.rp-photo-im'));
       }).catch(function () {});
       carteLignes(q).then(function (h) {
         if (!h || q !== derniereD || ans.querySelector('.rp-lignes')) return;
