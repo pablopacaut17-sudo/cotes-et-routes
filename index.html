@@ -3616,6 +3616,7 @@ function findAirports(q){const out=[];const qq=" "+q+" ";for(const [k,c] of Obje
 function airportInfoAnswer(q){
   if(!DIR||!/aeroport|piste|pistes|code|oaci|iata|passagers|trafic|frequentation|mouvements|vols par jour|altitude/.test(q))return null;
   if(/plus (haut|bas|long|longue|connecte|de pistes|au nord|au sud)|combien d aeroports|led|feux|balisage|lumiere/.test(q))return null;
+  if(!/aeroport/.test(q)&&/\b(boeing|airbus|embraer|bombardier|atr|cessna|concorde|a ?3[0-8]\d|7[0-8]7|e ?1[79]\d|crj ?\d+)\b/.test(q))return null; // « passagers dans un Boeing 787 » : un avion, pas Boeing Field
   const aps=findAirports(q);if(!aps.length)return null;
   return aps.slice(0,3).map(c=>{const a=DIRM[c];const rows=[];
     if(/code|oaci|iata/.test(q))rows.push(["Code IATA",`<span class="code">${a[0]}</span>`],["Code OACI",/^[A-Z]{4}$/.test(a[1]||"")?`<span class="code">${a[1]}</span>`:`aucun (code local <span class="code">${a[1]||"—"}</span>)`]);
@@ -3663,6 +3664,7 @@ function countryAnswer(q){if(!DIR||!RN)return null;
 
 
 function oemAnswer(q){if(!/cree|creation|fonde|fondation|siege|usine|usines|assemblage|livr|carnet|commandes|gamme|histoire|qui est|c est quoi/.test(q))return null;
+  if(/\bsieges\b|places|passagers/.test(q)&&/\d/.test(q))return null; // « sièges d'un ATR 72 » : les places de l'avion, pas le siège social
   const o=OEM.find(x=>(" "+q+" ").includes(" "+norm(x.n)+" "));if(!o)return null;
   return `<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.35rem">${o.n}</h3><p class="note">${o.m}</p><dl class="specs">${o.d.map(([k,v])=>`<dt>${k}</dt><dd><b>${v}</b></dd>`).join("")}</dl></div></div>`;}
 
@@ -3707,7 +3709,7 @@ function fleetStatsAnswer(q){
     return card("Statistiques IATA 2025","Les types d’avions qui ont effectué le plus de vols en 2025",olist([["Boeing 737 (toutes versions)","10,8 millions de vols"],["Airbus A320","8,7 millions"],["Airbus A321","4,2 millions"],["Embraer E170/E190","2,7 millions"],["Airbus A319","1,4 million"],["Boeing 787","795 000"],["Airbus A220","530 000"],["Airbus A350","434 000"],["Airbus A380","90 000"]].slice(0,N),x=>`<b>${x[0]}</b> : ${x[1]}`)+`<p class="note">Source : IATA. Un classement mis à jour chaque jour s’affichera ici quand le robot OpenSky aura tourné.</p>`);}
   return null;}
 function gSearch(raw){
-  const q=norm(raw).trim(); const out=[];
+  const q=norm(raw).trim().replace(/\b(crach|krash|crahs|crasch)\b/g,"crash").replace(/\b(acc?id[ae]nt|accidant)(s?)\b/g,"accident$2").replace(/\bcatastrof\w*/g,"catastrophe"); const out=[]; // fautes courantes : « crach », « acident »
   if(q.length<2){$("gCount").textContent="Tapez au moins deux caractères.";$("gRes").innerHTML="";$("gAns").innerHTML="";return;}
   if(/qu est ce|c est quoi|que veut dire|definition|signifie/.test(q)){const ga=glossAnswer(q);if(ga&&!faqMatch(raw).length){$("gAns").innerHTML=ga;$("gCount").textContent="";$("gRes").innerHTML="";return;}}
   {const sm=fuelAnswer(q)||ecoAnswer(q)||fleetAgeAnswer(q)||accidentAnswer(q)||lightingAnswer(q)||fleetStatsAnswer(q)||oemAnswer(q)||countryAnswer(q)||airportInfoAnswer(q)||airlineAnswer(q)||engineAnswer(q)||compareAnswer(q)||superAnswer(q)||airportAnswer(q)||routeCountAnswer(q);if(sm){$("gAns").innerHTML=sm;$("gCount").textContent="";$("gRes").innerHTML="";return;}}
@@ -4665,7 +4667,7 @@ $("acTable").addEventListener("click",e=>{const r=e.target.closest("tr[data-ac]"
 ["acQ"].forEach(id=>$(id).addEventListener("input",renderAcc));["acDec","acCat","acSort"].forEach(id=>$(id).addEventListener("change",renderAcc));renderAcc();
 {const m=new Map();ACC.forEach(a=>m.set(a[8],(m.get(a[8])||0)+1));bars("acByCat",[...m].sort((x,y)=>y[1]-x[1]).map(([k,v])=>[k,v]),"",0);}
 $("acRules").innerHTML=[["Hublots arrondis","Après les accidents du Comet (1954)."],["Contrôle radar généralisé et création de la FAA","Après la collision du Grand Canyon (1956)."],["Travail en équipage (CRM)","Après Eastern 401 (1972) et Tenerife (1977)."],["Ordres anticollision prioritaires","Après Überlingen (2002) : le TCAS prime sur le contrôleur."],["Inertage des réservoirs","Après TWA 800 (1996)."],["Portes de cockpit blindées","Après le 11 septembre 2001."],["Deux personnes dans le cockpit","Après Germanwings 9525 (2015), dans de nombreux pays."],["Suivi mondial des avions","Après la disparition de MH370 (2014)."]].map(r=>`<div class="pair"><b>${r[0]}</b><p>${r[1]}</p></div>`).join("");
-function accidentAnswer(q){const qc=q.replace(/[^a-z0-9]/g,"");
+function accidentAnswer(q){q=q.replace(/\brio( de janeiro)? paris\b/,"$& af447").replace(/\bmont sainte? odile\b/,"$& air inter 148");const qc=q.replace(/[^a-z0-9]/g,"");
   const crashW=/crash|accident|catastrophe|ecras|drame|tragedie|disparition|abattu|attentat|passe avec/.test(q);
   const codeHits=ACC.map((a,i)=>[a,i]).filter(([a])=>acAliases(a).split(" ").some(x=>x.length>=4&&/\d/.test(x)&&qc.includes(x)));
   const hits=codeHits.length?codeHits:ACC.map((a,i)=>[a,i]).filter(([a])=>{

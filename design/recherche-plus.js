@@ -3,8 +3,8 @@
    cherche dans l'index data/accidents-index.json.gz (accidents d'au moins 2 morts) en acceptant les fautes
    d'orthographe et les variantes (Tamanrasset / Tamanrassett), puis affiche les accidents correspondants. */
 (function () {
-  var MOTS_ACCIDENT = /crash|accident|catastrophe|ecras|drame|tragedie|disparu|disparition|abattu|attentat|incident|enquete|cause|mort|victime|bilan/;
-  var VIDES = { crash: 1, accident: 1, catastrophe: 1, cause: 1, causes: 1, avion: 1, aerien: 1, aerienne: 1, vol: 1, mort: 1, morts: 1, bilan: 1, quelle: 1, quel: 1,
+  var MOTS_ACCIDENT = /crash|crach|krash|accident|ac+id[ae]n|catastrophe|catastrof|ecras|drame|tragedie|disparu|disparition|abattu|attentat|incident|enquete|cause|mort|victime|bilan/;
+  var VIDES = { crash: 1, crach: 1, krash: 1, accident: 1, acident: 1, accidant: 1, acidant: 1, accidents: 1, catastrofe: 1, catastrophe: 1, cause: 1, causes: 1, avion: 1, aerien: 1, aerienne: 1, vol: 1, mort: 1, morts: 1, bilan: 1, quelle: 1, quel: 1,
     pourquoi: 1, comment: 1, ecrase: 1, ecrasement: 1, enquete: 1, victimes: 1, victime: 1, incident: 1, drame: 1, tragedie: 1, annee: 1, combien: 1, raison: 1, apres: 1, avant: 1 };
   var index = null, chargement = null;
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -333,7 +333,7 @@
     oreille: 'oreil', bouche: 'bouch', bouchee: 'bouch', bouchent: 'bouch', pressurisation: 'pressuris', pressurise: 'pressuris', pressurisee: 'pressuris',
     reacteur: 'moteur', reacteurs: 'moteur', valise: 'bagage', enceinte: 'grossesse', avions: 'avion' };
   function jetonsFaq(t) {
-    var o = {}; norm(t).split(' ').forEach(function (w) {
+    var o = {}; norm(t).replace(/\b(\d{1,3}) (\d{3})\b/g, '$1$2').split(' ').forEach(function (w) {  // « 10 000 » = « 10000 »
       if (w.length <= 1 || VIDES_FAQ[w]) return;
       var x = SYN_FAQ[w] || (w.length > 3 ? w.replace(/[sx]$/, '') : w); x = SYN_FAQ[x] || x; o[x] = 1;
     }); return o;
@@ -751,4 +751,53 @@
     var a = document.getElementById('gAns'); if (a) mo.observe(a, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+  // Fautes de frappe très courantes (« crach », « acident ») corrigées avant la recherche,
+  // pour que tous les modules de réponse les reconnaissent.
+  var FAUTES = [[/\b(crach|krash|crahs|crasch)\b/gi, 'crash'], [/\b(acc?id[ae]nt|accidant)(s?)\b/gi, 'accident$2'], [/\bcatastrof(e|es)?\b/gi, 'catastrophe'],
+    [/\b(aeroprt|aeroporr|aéroprt|aréoport|areoport)\b/gi, 'aéroport'], [/\b(boieng|boing|beoing)\b/gi, 'Boeing'], [/\b(airbis|aibus|airbuss)\b/gi, 'Airbus']];
+  function sansFautes(v) { var w = String(v || ''); FAUTES.forEach(function (f) { w = w.replace(f[0], f[1]); }); return w; }
+  window.CR_SANS_FAUTES = sansFautes;
+  if (typeof window.syncSearch === 'function' && !window.syncSearch.rp) {
+    var syncOrig = window.syncSearch;
+    window.syncSearch = function (v, id) { return syncOrig.call(this, sansFautes(v), id); };
+    window.syncSearch.rp = 1;
+  }
+  /* Lien à partager : chaque réponse de la recherche a son adresse (…/cotes-et-routes/#q=<question>) qui rouvre la même recherche. */
+  function questionCourante() {
+    var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = document.getElementById(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); });
+    return q;
+  }
+  function majPartage() {
+    var ans = document.getElementById('gAns'); if (!ans) return;
+    var b = document.getElementById('rpPart');
+    if (!b) {
+      b = document.createElement('p'); b.id = 'rpPart'; b.style.cssText = 'margin:10px 0 0';
+      b.innerHTML = '<button type="button" class="cr-btn" style="font-size:.9rem">Copier le lien de cette réponse</button> <span class="note" aria-live="polite"></span>';
+      ans.parentNode.insertBefore(b, ans.nextSibling);
+      b.querySelector('button').addEventListener('click', function () {
+        var q = questionCourante(); if (!q) return;
+        var u = location.origin + location.pathname + '#q=' + encodeURIComponent(q).replace(/%20/g, '+');
+        var dit = b.querySelector('span');
+        var fini = function (m) { dit.textContent = m; setTimeout(function () { dit.textContent = ''; }, 4000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { fini('Lien copié : collez-le dans un message.'); }, function () { window.prompt('Lien de cette réponse :', u); });
+        else window.prompt('Lien de cette réponse :', u);
+      });
+    }
+    var plein = questionCourante().length >= 2 && (ans.textContent.trim() || !/Aucun résultat/.test((document.getElementById('gRes') || {}).textContent || 'Aucun résultat'));
+    b.hidden = !plein;
+  }
+  function ouvrirLien() {
+    var m = /^#q=(.+)$/.exec(location.hash || ''); if (!m) return;
+    var q; try { q = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return; }
+    q = q.slice(0, 200); var essais = 0;
+    (function poser() {
+      if (typeof window.syncSearch !== 'function' || !document.getElementById('gq2')) { if (++essais < 40) setTimeout(poser, 250); return; }
+      ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = document.getElementById(id); if (x) x.value = q; });
+      try { window.syncSearch(q, 'gq'); } catch (e) {}
+      setTimeout(function () { try { window.syncSearch(q, 'gq'); } catch (e) {} }, 2500);  // les données (annuaire, fiches) arrivent après le premier affichage
+    })();
+  }
+  setInterval(majPartage, 1000);
+  window.addEventListener('hashchange', ouvrirLien);
+  if (document.readyState === 'complete') ouvrirLien(); else window.addEventListener('load', ouvrirLien);
 })();

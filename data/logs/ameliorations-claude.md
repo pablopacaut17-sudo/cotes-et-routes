@@ -56,3 +56,13 @@
 - 15 questions-réponses vérifiées (6 sur les grands accidents : American 191, Helios 522, Colgan 3407, Asiana 214, Air Florida 90, Alaska 261).
 - Enrichissement (design/site-v42.js) : enquêtes (ce que 18 grandes enquêtes ont changé, étapes d’une enquête), dangers en vol (12 phénomènes, 4 éruptions), espace (13 jalons du vol habité et du tourisme spatial), aéroclubs (8 fédérations, 6 licences de loisir), ciel (12 repères d’observation). 32 rubriques sur 114 enrichies.
 - Réparation : sur téléphone, le tableau du « Ciel en ce moment » (v21-tab) élargissait la page à près de 2 000 px ; il défile désormais dans son cadre.
+
+## 1er décembre 2026 (tâche « Amélioration », automatique)
+- Questions des lecteurs : aucune issue « Question » ouverte. Réponses de l'IA : robot reponses-ia.yml relancé à la main (pas encore passé à 6 h 07) : 0 réponse à vérifier, 0 question sans réponse, 0 signalement.
+- Santé : aucun échec de robot depuis le 25/11 ; testeur des pages 114/114 ; aucun signalement « Robot testeur » ouvert.
+- Croissance : compteur 21 120 512 (30/11 02:06) → 23 767 802 (01/12 02:53), soit ≈ +2,65 millions en 24 h.
+- Réparation (valeurs fausses) : « piste la plus longue du monde » donnait Baidoa (6 086 m, erreur d'OurAirports) et Shire (5 340 m : périmètre d'une piste OpenStreetMap dessinée en contour fermé). Vérificateur des valeurs : longueur > 5 600 m retirée, pistes OSM en contour fermé retirées (8 valeurs) ; aeroports-complement.yml mesure désormais ces contours par leur plus grande diagonale.
+- Recherche : fautes courantes corrigées avant la recherche (« crach », « acident », « aréoport », « boing »…) ; « passagers dans un Boeing 787 » n'ouvre plus l'aéroport Boeing Field ; « sièges ATR 72 » donne les places et non le siège social d'ATR ; « crash Rio Paris » → AF447 ; « 10000 mètres » = « 10 000 mètres » dans les questions-réponses. 2 questions-réponses vérifiées (qui a inventé l'avion ; compagnie la plus sûre). 6 questions fixes ajoutées.
+- Fiches Wikipédia : 25 fiches militaires repérées (Kawasaki T-4, Gripen, Strikemaster, Pilatus PC-7, accidents de C-130 militaires…) ajoutées à data/fiches-exclues.json.
+- Chantier du jour : lien à partager pour chaque réponse (#q=…) ; âge de l'avion examiné (déjà affiché quand un registre ouvert le donne).
+

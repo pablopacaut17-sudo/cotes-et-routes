@@ -28,7 +28,9 @@ jobs:
           cat > /tmp/verif.py <<'PYEOF'
           """Cotes & Routes : vérificateur des valeurs. Deux fois par jour, après les robots qui récupèrent les données,
           il retire les chiffres impossibles ou contradictoires (on préfère une case vide à un chiffre faux) :
-          - pistes (hors hélisurfaces et plans d'eau) : longueur < 200 m, largeur < 8 m ou > 100 m, piste aussi large que longue ;
+          - pistes (hors hélisurfaces et plans d'eau) : longueur < 200 m ou > 5 600 m (la plus longue piste publique du monde,
+            Qamdo Bamda, mesure 5 500 m), largeur < 8 m ou > 100 m, piste aussi large que longue ; pistes OpenStreetMap
+            dessinées en contour fermé (début = fin : la longueur calculée est un périmètre) ;
           - altitude d'aéroport hors de -450 m à 4 500 m ;
           - passagers d'une année 5 fois plus haut ou plus bas que les deux années voisines (qui, elles, concordent),
             hors 2020-2021 (Covid) ; plus de 130 millions de passagers par an (le record mondial est d'environ 110 millions) ;
@@ -70,7 +72,7 @@ jobs:
                               L, W = (r[1], r[2])
                               if str(r[0]).upper().startswith('H') or str(r[0]).upper().endswith('W'):
                                   continue
-                              if L is not None and (L < 200 or (W and L <= 2 * W)):
+                              if L is not None and (L < 200 or L > 5600 or (W and L <= 2 * W)):
                                   note(p, a[0], 'piste ' + str(r[0]) + ' longueur', L, 'longueur impossible')
                                   r[1] = None
                               if W is not None and (not 8 <= W <= 100):
@@ -78,6 +80,14 @@ jobs:
                                   r[2] = None
                       except (IndexError, TypeError):
                           pass
+                  for k, v in (d.get('pistes_osm') or {}).items():
+                      for r in v or []:
+                          try:
+                              if r[1] is not None and (r[1] > 5600 or (r[5] is not None and (r[5], r[6]) == (r[7], r[8]))):
+                                  note(p, k, 'piste OSM ' + str(r[0]) + ' longueur', r[1], 'contour fermé (périmètre) ou longueur impossible')
+                                  r[1] = None
+                          except (IndexError, TypeError):
+                              pass
                   if len(R) > n0:
                       ecrire(p, d, True)
               except Exception as _e_:

@@ -190,6 +190,10 @@ jobs:
                           if km(m[0], m[1], r[7], r[8]) > 5:
                               continue
                           L = sum((km(g[j]['lat'], g[j]['lon'], g[j + 1]['lat'], g[j + 1]['lon']) for j in range(len(g) - 1))) * 1000
+                          if g[0] == g[-1]:  # piste dessinée en contour fermé : la somme est un périmètre, on prend la plus grande diagonale
+                              L = max((km(a['lat'], a['lon'], b['lat'], b['lon']) for a in g for b in g[:60])) * 1000
+                              far = max(g, key=lambda b: km(g[0]['lat'], g[0]['lon'], b['lat'], b['lon']))
+                              g = [g[0], far] if far != g[0] else g
                           if L < 150:
                               continue
                           tg = w.get('tags', {})
