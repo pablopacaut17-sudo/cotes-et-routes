@@ -1,6 +1,6 @@
-Dernier passage du rattrapage : 2026-12-01 15:19 UTC (code 0)
-/tmp/rattrapage.py:307: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+Dernier passage du rattrapage : 2026-12-01 19:07 UTC (code 0)
+/tmp/rattrapage.py:190: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   maint = datetime.datetime.utcnow()
 Journée à rattraper : 2026-11-07 (0 départs, médiane 27358)
-Plus de crédits OpenSky pour le moment (de nouveau disponibles dans 19.0 h) : nouvel essai au prochain passage.
+Journée 2026-11-07 absente de l’archive ADSB.lol (HTTP Error 404: Not Found).
 Relève incomplète (0 aéroports, 0 départs) : journée conservée telle quelle, nouvel essai au prochain passage.
