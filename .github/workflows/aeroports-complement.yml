@@ -262,7 +262,8 @@ jobs:
           git commit -qm "Annuaire complet : pistes et altitude de tous les aeroports"
           for essai in 1 2 3 4 5; do
             if git push; then exit 0; fi
-            git pull -q --rebase origin main
+            # en cas de conflit sur airports-plus.json (vérificateur passé entre-temps), garder le fichier fraîchement généré
+            git pull -q --rebase -X theirs origin main || git rebase --abort || true
             sleep 10
           done
           exit 1
