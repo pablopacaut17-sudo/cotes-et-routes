@@ -68,6 +68,8 @@ jobs:
                   page += 1
               fin = [r for r in runs if r.get('status') == 'completed']
               ech = {}
+              if repo == 'cotes-et-routes':  # robots supprimés ou déplacés depuis : ignorés
+                  fin = [r for r in fin if pathlib.Path(r.get('path', '')).exists()]
               for r in fin:
                   if r.get('conclusion') == 'failure':
                       ech.setdefault(r['name'], []).append(r['created_at'][11:16])
@@ -132,7 +134,8 @@ jobs:
               pass
           try:
               c = json.loads(pathlib.Path('data/logs/chasseur-erreurs.json').read_text(encoding='utf-8'))
-              L.append(f"- Chasseur d'erreurs automatique : {c.get('controles')} contrôles, {c.get('erreurs')} erreurs, {len(c.get('alertes', [])) if isinstance(c.get('alertes'), list) else c.get('alertes')} alertes")
+              ctl = c.get('controles'); ctl = sum(v for v in ctl.values() if isinstance(v, int)) if isinstance(ctl, dict) else ctl
+              L.append(f"- Chasseur d'erreurs automatique : {n(ctl)} éléments contrôlés, {c.get('erreurs')} erreurs, {len(c.get('alertes', [])) if isinstance(c.get('alertes'), list) else c.get('alertes')} alertes")
           except Exception:
               pass
           taille = sum(f.stat().st_size for f in pathlib.Path('.').rglob('*') if f.is_file() and '.git' not in f.parts) / 1e6
