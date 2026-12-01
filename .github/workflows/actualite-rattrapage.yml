@@ -39,7 +39,7 @@ jobs:
           A = {'__name__': 'actu'}
           M = 'PY' + 'EOF'
           exec(textwrap.dedent(Y.split("<<'" + M + "'\n", 1)[1].split('\n          ' + M, 1)[0]), A)
-          DEBUT = '2016-06-01'
+          DEBUT = '2010-04-01'  # 01/12/2026 : 200 mois demandés par Pablo
           COMPLET = '2024-11-01'
           PLUS_FR = ['aéroport Nice OR Lyon OR Marseille', 'aéroport Toulouse OR Bordeaux OR Nantes', 'aéroport Beauvais OR Lille OR Strasbourg OR Montpellier', 'aéroport Bâle-Mulhouse OR Genève OR Bruxelles OR Brest OR Biarritz', 'Roissy OR Orly OR "Charles-de-Gaulle"', 'vols annulés OR retards avion', 'grève aérien OR grève pilotes OR grève contrôleurs', 'Lufthansa OR "British Airways" OR Emirates OR "Qatar Airways"', '"Air Corsica" OR "Air Caraïbes" OR "French bee" OR "Air Austral" OR "Air Tahiti Nui"', 'Wizz OR Transavia OR Volotea OR "Air Arabia"', 'A320 OR A350 OR A380 OR "737 MAX" OR 787 OR A220', 'aérien Corse OR Antilles OR Réunion OR Guyane', 'avion insolite OR passager avion']
           PLUS_EN = ['airline', 'airport', 'Airbus aircraft', 'Boeing aircraft', 'aviation accident OR "emergency landing"', 'flight cancelled OR flights delayed']
@@ -57,7 +57,10 @@ jobs:
                         'turbulences avion OR "atterrissage d’urgence" OR déroutement', '"compagnie aérienne" faillite OR rachat OR fusion', '"low cost" avion OR "compagnie à bas coût"',
                         'aéroport travaux OR terminal OR extension', 'pollution aérien OR "taxe aérienne" OR "flygskam"', 'pilote formation OR école OR recrutement',
                         'aviation légère OR aéroclub OR voltige', 'hélicoptère SAMU OR secours OR "Airbus Helicopters"', 'Toulouse Airbus OR Blagnac',
-                        'EN:airline news', 'EN:airport expansion OR new terminal', 'EN:Airbus OR Boeing orders deliveries', 'EN:aviation safety incident']
+                        'EN:airline news', 'EN:airport expansion OR new terminal', 'EN:Airbus OR Boeing orders deliveries', 'EN:aviation safety incident',
+                        'EN:"American Airlines" OR Delta OR United OR Southwest', 'EN:Ryanair OR easyJet OR "Wizz Air" OR "British Airways"', 'EN:Emirates OR Qatar Airways OR Singapore Airlines OR Cathay',
+                        'EN:Heathrow OR Gatwick OR JFK OR LAX OR Dubai airport', 'EN:FAA OR NTSB OR EASA', 'EN:pilots strike OR air traffic control', 'EN:flight cancelled OR delayed OR diverted',
+                        'EN:A320neo OR A350 OR "737 MAX" OR 787', 'EN:airline merger OR bankruptcy OR acquisition', 'EN:sustainable aviation fuel OR electric aircraft', 'EN:helicopter crash OR emergency landing']
           ETAT = pathlib.Path('data/news/rattrapage.json')
           LOG = pathlib.Path('data/logs/actualite-rattrapage.txt')
           T = pathlib.Path('/tmp/rattrapage-nouveaux.json')
@@ -79,7 +82,7 @@ jobs:
                       except Exception as x:
                           err += 1
                           print('erreur', d, q, type(x).__name__, flush=True)
-                      time.sleep(1.0)
+                      time.sleep(0.5)
                   except Exception as _e_:
                       print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               if err > len(recherches) // 2:
@@ -109,7 +112,7 @@ jobs:
                   e.update({'version': 2, 'jour': COMPLET, 'fini': False})
               if e.get('debut') != DEBUT:
                   for v in e['flux'].values():
-                      if v.get('fini') and DEBUT <= v.get('plus_ancien', '9999') < '2016-11-01':
+                      if v.get('fini') and v.get('plus_ancien', '9999') < '2016-11-01':
                           v['fini'] = False
                   e.update({'debut': DEBUT, 'fini': False})
               e.setdefault('dense', jour_suivant(COMPLET, -1))
