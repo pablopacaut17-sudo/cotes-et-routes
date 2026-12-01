@@ -1,11 +1,5 @@
-Dernier passage du robot OpenSky : 2026-12-01 19:06 UTC
+Dernier passage du robot OpenSky : 2026-12-01 19:08 UTC
 ADSB.lol 2026-11-29 : 1026 aéroports, 77507 départs, 76995 arrivées
 Relève terminée en 0 min
 Archive : 23 jours en ligne, 627051 vols cumulés (3135255 données)
-Traceback (most recent call last):
-  File "/tmp/opensky.py", line 160, in <module>
-    main()
-  File "/tmp/opensky.py", line 158, in main
-    print(f"{day} : {ok} aéroports, {sum((v['dep'] for v in res.values()))} départs et {sum((v.get('arr', 0) for v in res.values()))} arrivées observés, {fail} erreurs")
-                                                                                                                                                          ^^^^
-NameError: name 'fail' is not defined
+2026-11-29 : 1026 aéroports, 77507 départs et 76995 arrivées observés, 0 erreurs
