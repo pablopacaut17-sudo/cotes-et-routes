@@ -68,6 +68,7 @@ jobs:
               day = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).date()
               old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {'days': {}}
               ok, detail, arrivees, res = adsb_vols.relever(day)
+              fail = 0
               print(f'Relève terminée en {round((time.time() - T0) / 60)} min')
               airborne = None
               if ok < 10:
