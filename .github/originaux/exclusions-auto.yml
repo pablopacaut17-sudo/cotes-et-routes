@@ -1,0 +1,52 @@
+name: Exclusions automatiques (fiches militaires repérées)
+
+# Après chaque passage du chasseur d'erreurs automatique : les grandes fiches qu'il signale comme militaires
+# (« fiche militaire encore publiée : Titre (Q…) ») sont ajoutées à data/fiches-exclues.json, que lit
+# fiches-wikipedia.yml pour les retirer du site. Sans IA : la tâche du matin n'a plus à le faire à la main.
+
+on:
+  workflow_run:
+    workflows: ["Chasseur d'erreurs (contrôle automatique)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: exclusions-auto, cancel-in-progress: false }
+
+jobs:
+  exclure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ajouter les fiches militaires signalées
+        run: |
+          python3 - <<'PYEOF'
+          import json, pathlib, re
+          r = pathlib.Path('data/logs/chasseur-erreurs.json')
+          e = pathlib.Path('data/fiches-exclues.json')
+          if not r.exists():
+              raise SystemExit('Pas de rapport.')
+          d = json.loads(r.read_text(encoding='utf-8'))
+          ex = json.loads(e.read_text(encoding='utf-8')) if e.exists() else {'titres': []}
+          deja = set(ex.get('titres', []))
+          nouveaux = []
+          for a in d.get('alertes', []):
+              m = re.match(r'fiche militaire encore publiée : (.+) \((Q\d+)\)$', str(a.get('message', '')))
+              if m and m.group(1) not in deja:
+                  deja.add(m.group(1))
+                  nouveaux.append(m.group(1))
+          if nouveaux:
+              ex['titres'] = sorted(deja)
+              e.write_text(json.dumps(ex, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print(len(nouveaux), 'fiche(s) militaire(s) ajoutée(s) aux exclusions :', ', '.join(nouveaux[:20]))
+          PYEOF
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fiches-exclues.json
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Fiches militaires repérées par le chasseur : exclues automatiquement"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
+          exit 1
