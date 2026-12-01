@@ -6,7 +6,7 @@ name: "Grandes fiches encyclopédiques (Wikipédia)"
 
 on:
   schedule:
-    - cron: "11 1,13 * * *"
+    - cron: "11 */3 * * *"  # 01/12/2026 : toutes les 3 h (robots à fond)
   push:
     paths:
       - ".github/workflows/fiches-wikipedia.yml"

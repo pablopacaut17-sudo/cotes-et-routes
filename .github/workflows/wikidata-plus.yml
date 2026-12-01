@@ -2,7 +2,7 @@ name: "Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupe
 
 on:
   schedule:
-    - cron: "47 2 * * 3"
+    - cron: "47 2 * * *"  # 01/12/2026 : chaque jour au lieu de chaque semaine
   push:
     paths:
       - ".github/workflows/wikidata-plus.yml"

@@ -4,7 +4,7 @@ name: Chasseur d'erreurs (contrôle automatique)
 # Ne modifie aucune donnée : il signale seulement.
 on:
   schedule:
-    - cron: "43 2 * * *"
+    - cron: "43 2,14 * * *"  # 01/12/2026 : deux fois par jour
   push:
     paths:
       - ".github/workflows/chasseur-erreurs.yml"

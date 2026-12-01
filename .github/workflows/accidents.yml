@@ -2,7 +2,7 @@ name: Base mondiale des accidents et incidents
 
 on:
   schedule:
-    - cron: "37 1 * * 1"
+    - cron: "37 1 * * *"  # 01/12/2026 : chaque jour
   push:
     paths:
       - ".github/workflows/accidents.yml"

@@ -2,7 +2,7 @@ name: "Vérificateur des valeurs (retire les chiffres impossibles)"
 
 on:
   schedule:
-    - cron: "17 11,23 * * *"
+    - cron: "17 */4 * * *"  # 01/12/2026 : toutes les 4 h
   push:
     paths:
       - ".github/workflows/verificateur-valeurs.yml"

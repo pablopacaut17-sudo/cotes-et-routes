@@ -2,7 +2,7 @@ name: Informations Wikidata
 
 on:
   schedule:
-    - cron: "0 4 * * 3"
+    - cron: "0 4 * * *"  # 01/12/2026 : chaque jour
   workflow_dispatch:
 
 permissions:

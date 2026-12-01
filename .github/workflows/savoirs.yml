@@ -2,7 +2,7 @@ name: "Types OACI, popularité, culture, meetings, personnalités, lancements, v
 
 on:
   schedule:
-    - cron: "29 3 * * *"
+    - cron: "29 3,15 * * *"  # 01/12/2026 : deux fois par jour
   push:
     paths:
       - ".github/workflows/savoirs.yml"
