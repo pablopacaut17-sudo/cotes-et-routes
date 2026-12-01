@@ -1,4 +1,4 @@
-name: Vols observés (OpenSky)
+name: Vols observés (ADSB.lol, ex-OpenSky)
 
 on:
   schedule:
@@ -41,7 +41,7 @@ jobs:
           API_ARR = 'https://opensky-network.org/api/flights/arrival'
           OUT = pathlib.Path('data') / 'opensky.json'
           N_AIRPORTS = int(os.environ.get('OPENSKY_AIRPORTS', '300'))
-          MAX_ARCHIVE_MB = int(os.environ.get('OPENSKY_MAX_MB', '900'))
+          MAX_ARCHIVE_MB = int(os.environ.get('OPENSKY_MAX_MB', '450'))  # tous les aéroports depuis ADSB.lol : site < 1 Go
           KEEP_MIN_DAYS = 366
 
           def token():
@@ -61,149 +61,17 @@ jobs:
               return [icao[c] for c in ranked[:N_AIRPORTS]]
 
           def main():
-              tok, t_tok = (token(), time.time())
-              day = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).date()
-              begin = int(datetime.datetime(day.year, day.month, day.day, tzinfo=datetime.timezone.utc).timestamp())
-              end = begin + 86400
-              old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {'days': {}}
-              res, ok, fail = ({}, 0, 0)
-              detail = {}
-              arrivees = {}
-              import threading, concurrent.futures
+              # 01/12/2026 : relève tirée de l'archive ADSB.lol (dépôt cotes-et-routes-vols) au lieu d'OpenSky (crédits épuisés chaque jour)
+              sys.path.insert(0, '.github')
+              import adsb_vols
               T0 = time.time()
-              LIMITE = float(os.environ.get('OPENSKY_MAX_MIN', '270')) * 60
-              etat = {'tok': tok, 't': t_tok, 'stop': False, 'rest': None, 'cout': 30, 'mode': 'jour'}
-              verrou = threading.Lock()
-
-              def jeton():
-                  with verrou:
-                      if time.time() - etat['t'] > 1500:
-                          etat['tok'], etat['t'] = (token(), time.time())
-                      return etat['tok']
-
-              def brut(kind, icao, b, e):
-                  req = urllib.request.Request(f'https://opensky-network.org/api/flights/{kind}?airport={icao}&begin={b}&end={e}', headers={'Authorization': f'Bearer {jeton()}'})
-                  try:
-                      with urllib.request.urlopen(req, timeout=120) as r:
-                          rest = r.headers.get('X-Rate-Limit-Remaining')
-                          if rest is not None:
-                              with verrou:
-                                  etat['rest'] = int(rest)
-                          return json.loads(r.read() or b'[]')
-                  except urllib.error.HTTPError as x:
-                      rest = x.headers.get('X-Rate-Limit-Remaining') if x.headers else None
-                      if rest is not None:
-                          with verrou:
-                              etat['rest'] = int(rest)
-                      raise
-
-              def appel(kind, icao):
-                  if etat['mode'] == 'moities':
-                      m = begin + 43200
-                      out = []
-                      for b, e in ((begin, m - 1), (m, end - 1)):
-                          try:
-                              out += brut(kind, icao, b, e)
-                          except urllib.error.HTTPError as x:
-                              if x.code != 404:
-                                  raise
-                      return out
-                  return brut(kind, icao, begin, end - 1)
-              try:
-                  L = airports()
-                  ic = L[0]
-                  brut('departure', ic, begin, begin + 43199)
-                  r1 = etat['rest']
-                  brut('departure', ic, begin + 43200, end - 1)
-                  r2 = etat['rest']
-                  brut('departure', ic, begin, end - 1)
-                  r3 = etat['rest']
-                  if None not in (r1, r2, r3):
-                      demi, jour = (max(0, r1 - r2), max(0, r2 - r3))
-                      if 2 * demi < jour:
-                          etat['mode'], etat['cout'] = ('moities', 2 * demi)
-                      else:
-                          etat['cout'] = jour or 30
-                  print(f"Crédits OpenSky restants : {etat['rest']} ; mode {etat['mode']}, coût par demande ≈ {etat['cout']}")
-              except Exception as x:
-                  h = getattr(x, 'headers', None) or {}
-                  ra = h.get('X-Rate-Limit-Retry-After-Seconds') if h else None
-                  print('Étalonnage impossible :', x, f'— crédits de vols de nouveau disponibles dans {round(int(ra) / 3600, 1)} h' if ra else '')
-
-              def un(icao):
-                  if etat['stop'] or time.time() - T0 > LIMITE:
-                      return (icao, None, None, 'temps')
-                  if etat['rest'] is not None and etat['rest'] < etat['cout']:
-                      etat['stop'] = True
-                      return (icao, None, None, 'quota')
-                  try:
-                      fl = appel('departure', icao)
-                  except urllib.error.HTTPError as e:
-                      if e.code == 404:
-                          fl = []
-                      elif e.code == 429:
-                          etat['stop'] = True
-                          return (icao, None, None, 'quota')
-                      else:
-                          return (icao, None, None, 'erreur %s' % e.code)
-                  except Exception as e:
-                      return (icao, None, None, 'erreur %s' % e)
-                  ar = None
-                  if not etat['stop'] and (etat['rest'] is None or etat['rest'] >= etat['cout']):
-                      try:
-                          ar = appel('arrival', icao)
-                      except urllib.error.HTTPError as e:
-                          if e.code == 404:
-                              ar = []
-                          elif e.code == 429:
-                              etat['stop'] = True
-                      except Exception:
-                          pass
-                  time.sleep(0.5)
-                  return (icao, fl, ar, None)
-              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-                  for icao, flights, arr, err in ex.map(un, airports()):
-                      try:
-                          if flights is None:
-                              if err and err.startswith('erreur'):
-                                  fail += 1
-                                  print(icao, err)
-                              continue
-                          dest, airl = ({}, {})
-                          detail[icao] = [[f.get('icao24') or '', (f.get('callsign') or '').strip(), f.get('estArrivalAirport') or '', f.get('firstSeen') or 0, f.get('lastSeen') or 0] for f in flights]
-                          for f in flights:
-                              d = f.get('estArrivalAirport')
-                              if d:
-                                  dest[d] = dest.get(d, 0) + 1
-                              cs = (f.get('callsign') or '').strip()
-                              if len(cs) >= 4 and cs[:3].isalpha():
-                                  airl[cs[:3]] = airl.get(cs[:3], 0) + 1
-                          res[icao] = {'dep': len(flights), 'dest': dict(sorted(dest.items(), key=lambda x: -x[1])[:40]), 'airl': dict(sorted(airl.items(), key=lambda x: -x[1])[:15])}
-                          if arr is not None:
-                              arrivees[icao] = [[f.get('icao24') or '', (f.get('callsign') or '').strip(), f.get('estDepartureAirport') or '', f.get('firstSeen') or 0, f.get('lastSeen') or 0] for f in arr]
-                              res[icao]['arr'] = len(arr)
-                          ok += 1
-                      except Exception as _e_:
-                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-              tok = etat['tok']
-              if etat['stop']:
-                  print(f'Budget de crédits OpenSky atteint : relève partielle enregistrée ({ok} aéroports).')
+              day = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).date()
+              old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {'days': {}}
+              ok, detail, arrivees, res = adsb_vols.relever(day)
               print(f'Relève terminée en {round((time.time() - T0) / 60)} min')
               airborne = None
-              try:
-                  req = urllib.request.Request('https://opensky-network.org/api/states/all', headers={'Authorization': f'Bearer {tok}'})
-                  with urllib.request.urlopen(req, timeout=120) as r:
-                      st = json.loads(r.read())
-                  S = [x for x in st.get('states') or [] if x and len(x) > 8 and (x[8] is False)]
-                  ctry = {}
-                  for x in S:
-                      ctry[x[2] or '?'] = ctry.get(x[2] or '?', 0) + 1
-                  airborne = {'time': st.get('time'), 'total': len(S), 'countries': dict(sorted(ctry.items(), key=lambda y: -y[1])[:25])}
-                  print(f'{len(S)} avions en vol détectés')
-              except Exception as e:
-                  print('Photographie des avions en vol impossible :', e)
               if ok < 10:
-                  sys.exit(f'Trop peu de réponses OpenSky ({ok}) : données conservées telles quelles.')
+                  sys.exit(f'Trop peu d’aéroports dans l’archive ADSB.lol ({ok}) : données conservées telles quelles.')
               days = old.get('days', {})
               days[str(day)] = res
               days = dict(sorted(days.items())[-400:])
@@ -211,7 +79,7 @@ jobs:
               snaps = old.get('airborne', [])
               if airborne:
                   snaps = (snaps + [airborne])[-400:]
-              OUT.write_text(json.dumps({'updated': str(day), 'source': 'The OpenSky Network (https://opensky-network.org)', 'days': days, 'airborne': snaps}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+              OUT.write_text(json.dumps({'updated': str(day), 'source': 'ADSB.lol (ODbL 1.0), via cotes-et-routes-vols ; avant le 01/12/2026 : The OpenSky Network', 'days': days, 'airborne': snaps}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
               fdir = OUT.parent / 'flights'
               fdir.mkdir(parents=True, exist_ok=True)
               with gzip.open(fdir / f'{day}.json.gz', 'wt', encoding='utf-8') as g:
