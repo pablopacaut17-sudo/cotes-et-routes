@@ -61,3 +61,22 @@ Corrections d'accidents persistantes : `data/corrections-accidents.json` (appliq
 - Lignes NTSB d'accidents à l'étranger : le nombre de morts ne compte parfois que les passagers (CI611 : 206 au lieu de 225), ce qui empêche la fusion avec la ligne Wikidata → à détecter dans le robot de contrôle.
 - La fiche Saha Airlines sera relue sur Wikipédia par le robot des fiches dans 90 jours au plus : la phrase retirée peut revenir si l'article n'est pas corrigé.
 - fiches-wikipedia.yml et accidents.yml dépassent toujours 19 Ko.
+
+## 2026-12-01
+
+**Vérifié** : 0 signalement de visiteur ; pas de nouvelle issue « Robot testeur » (n° 20 fermée) ; rapport du robot de contrôle (0 alerte) ; « Devine l'avion » joué sur une copie locale (36 questions sur les 3 niveaux) + familles des 229 avions du jeu ; 72 fiches d'avions d'affaires et d'hélicoptères (dimensions, autonomies, dates) ; 18 questions-réponses récentes (#312 à #329) ; 14 accidents de 40 à 99 morts + recherche automatique des doublons Wikidata/NTSB ; 10 grandes fiches tirées au hasard ; 12 questions posées à la recherche + testeur complet en local (50/50).
+
+**Erreurs corrigées**
+- Devine l'avion : la photo vient de l'article Wikipédia de la famille (737-700 et 737-800 partagent celle du « 737 Next Generation ») ; la question « Quel est cet avion ? » pouvait donc avoir deux bonnes réponses (737-700 / 737-800, A330-200 / A330-300…) et la photo montrer une autre version → question posée au niveau de la famille (« Boeing 737 », « Airbus A320 », « Bombardier CRJ »…), questions chiffrées posées seulement si toute la famille a la même réponse ; constructeurs qui se recouvrent (« Bombardier (Learjet) » / « Learjet », « Beechcraft » / « Beechcraft (Textron Aviation) ») jamais ensemble parmi les choix (design/site-v15.js).
+- Accidents : 29 grands accidents encore comptés deux fois parce que le NTSB donnait un autre bilan (Cerritos 1986 compté trois fois : 82 + 67 + 67 ; LAPA 3142 : 63 et 80 ; Air France 422, SilkAir 185, Pan Am 759, Delta 191, AA587, Colgan 3407…) → 2e passe dans .github/fusion-accidents.py (bilans proches, exploitant compatible) ; Lockerbie 270 morts (et non 243) ; EgyptAir 990 : 217 (et non 216) ; Vietnam Airlines 815 : 65 (et non 64) ; LAPA 3142 : 65 morts (63 + 2 au sol), exploitant LAPA, LV-WRZ ; Air France 422 : 727-230Adv HC-BSU (et non HCBRI).
+- Avions : Gulfstream G700, autonomie 13 890 → 14 353 km (7 750 nm depuis 2023) ; TBM 960 : 3 304 → 3 204 km (1 730 nm, Daher).
+- Recherche : « Quand a eu lieu le premier vol du Concorde ? » affichait en tête la réponse sur les frères Wright → une question-réponse n'est plus mise en tête si un mot précis de la question (Concorde) n'y figure pas ; « Qu'est-ce que l'ATIS ? » affichait une liste d'aéroports → la question-réponse sur l'ATIS est trouvée (design/recherche-plus.js). Deux questions ajoutées à tests/questions.json.
+- Grandes fiches : Ukraine International Airlines « dessert » l'Europe… alors que ses vols sont suspendus depuis février 2022, et phrase fausse « Seuls les vols militaires ont été maintenus » retirée ; « ont tous été tuées » (vol Widerøe 710).
+- Robot de contrôle : son contrôle des doublons d'accidents utilise la nouvelle fusion (bilans différents).
+
+**Reste à faire**
+- Photos de « Devine l'avion » toujours non regardées une à une (Wikipédia et Wikimedia inaccessibles depuis l'environnement du chasseur) ; le risque « mauvaise version » est désormais neutralisé par les questions par famille.
+- Ellen Church : nombre de passagers du premier vol (14) non confirmé ; recherche « Qui était Ellen Church ? » sans réponse (la question-réponse n° 327 n'est trouvée que par « première hôtesse »).
+- Citation CJ4 Gen2 : autonomie affichée 3 714 km, le constructeur donne 2 165 nm (4 010 km) pour la Gen3 ; à confirmer pour la Gen2.
+- Lignes TSB sans appareil ni exploitant (ex. 1976-01-01, 62 morts) : non fusionnables, à examiner.
+- La grande fiche Ukraine International Airlines peut être réécrite par le robot des fiches à la prochaine relecture de Wikipédia.

@@ -338,6 +338,8 @@
       var x = SYN_FAQ[w] || (w.length > 3 ? w.replace(/[sx]$/, '') : w); x = SYN_FAQ[x] || x; o[x] = 1;
     }); return o;
   }
+  var GEN_FAQ = {};  // mots trop généraux pour écarter une question-réponse
+  'avion vol eu lieu faire fait peut peuvent doit doivent vrai vraiment exactement donc alors toujours encore normal possible souvent beaucoup aerien aerienne pilote passager ligne'.split(' ').forEach(function (w) { GEN_FAQ[w] = 1; });
   var VIDES_FAQ = {};
   'le la les l un une des de du d et ou a au aux en dans sur sous pour par avec sans est sont c ce cet cette ces qu que qui quoi quel quelle quels quelles comment pourquoi combien quand il elle ils on se sa son ses leur leurs plus moins tres y ne pas s passe lors mes mon ma si'.split(' ').forEach(function (w) { VIDES_FAQ[w] = 1; });
   function chercherFaq(q, seuil) {
@@ -345,10 +347,16 @@
     return faqChg.then(function (x) {
       var I = x[0], V = x[1] || {}, a = jetonsFaq(q), na = Object.keys(a).length; if (!na) return null;
       var best = null, bs = 0;
+      // « Qu'est-ce que l'ATIS ? » : une définition demandée, dont tous les mots figurent dans la question-réponse, suffit
+      var defin = seuil && /^(qu est ce qu|c est quoi|que veut dire|que signifie|definition)/.test(norm(q));
       I.questions.forEach(function (e) {
         if ((V.rejetees || {})[e[0]]) return;
-        var b = jetonsFaq(e[1]), nb = Object.keys(b).length, u = 0; for (var w in a) if (b[w]) u++;
+        var b = jetonsFaq(e[1]), nb = Object.keys(b).length, u = 0, manque = []; for (var w in a) { if (b[w]) u++; else manque.push(w); }
+        // en tête de la recherche, un mot précis de la question absent de la question-réponse l'écarte
+        // (« premier vol du Concorde » ≠ « premier vol motorisé ») — chasseur d'erreurs, 2026-12-01
+        if (seuil && manque.some(function (w) { return !GEN_FAQ[w]; })) return;
         var sc = u / na * 0.7 + u / Math.max(1, nb) * 0.3;
+        if (defin && u === na) sc = Math.max(sc, seuil);
         if (u >= Math.min(2, na) && sc > bs) { bs = sc; best = e; }
       });
       if (!best || bs < (seuil || 0.55) - 1e-9 || (seuil && !(V.verifiees || {})[best[0]])) return null;
