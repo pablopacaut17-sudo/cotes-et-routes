@@ -60,6 +60,44 @@ def nettoyer(rows):
                 if not x[2] and o[2]:
                     x[2] = o[2]
                 retire.add(i)
+    # 2e passe (2026-12-01) : bilans différents. Pour un accident à l'étranger, le NTSB ne compte parfois que les
+    # occupants d'un appareil ou se trompe (Cerritos 1986 : 67 contre 82 ; LAPA 3142 : 80 contre 63 + 2 au sol ;
+    # Air France 422 : 52 contre 53). Grand accident Wikidata (>= 20 morts) + autre ligne >= 10 morts à un jour près,
+    # immatriculation compatible, exploitant compatible (mots communs ou l'un des deux vide) et bilans proches
+    # (rapport >= 0,6) : même accident, on garde la ligne Wikidata.
+    autres2 = [i for i, x in enumerate(rows) if x[9] != 'Wikidata' and (x[6] or 0) >= 10 and i not in retire and (x[3] or x[4] or x[5])]
+    for x in rows:
+        if x[9] != 'Wikidata' or (x[6] or 0) < 20:
+            continue
+        dw = jour(x[0])
+        if not dw:
+            continue
+        for i in autres2:
+            o = rows[i]
+            if i in retire or o[6] == x[6]:
+                continue
+            do = jour(o[0])
+            if not do or abs((dw - do).days) > 1 or min(o[6], x[6]) / max(o[6], x[6]) < 0.6:
+                continue
+            ri = re.sub('[^A-Z0-9]', '', (x[4] or '').upper())
+            ro = re.sub('[^A-Z0-9]', '', (o[4] or '').upper())
+            if ri and ro and ri != ro:
+                continue
+            if not (mots(x[5]) & mots(o[5]) or not mots(x[5]) or not mots(o[5])):
+                continue
+            if not x[4] and o[4]:
+                x[4] = o[4]
+            if not x[3] and o[3]:
+                x[3] = o[3]
+            if not x[2] and o[2]:
+                x[2] = o[2]
+            if not x[5] and o[5] and o[5] != 'Propriétaire privé':
+                x[5] = o[5]
+            retire.add(i)
+            # collision : le NTSB décrit chaque appareil sur une ligne, avec le même dossier et le même bilan
+            for j in autres2:
+                if j not in retire and rows[j][10] == o[10] and rows[j][6] == o[6] and rows[j][0] == o[0]:
+                    retire.add(j)
     return [x for i, x in enumerate(rows) if i not in retire], len(retire), nex
 
 
