@@ -105,7 +105,8 @@ jobs:
           ct = raw('dix-mille-escales', 'journal/controle.json', 'donnees-controle') or {}
           if isinstance(ct, dict) and ct.get('totaux'):
               L.append('- Robot de contrôle : ' + ', '.join(f'{k} {n(v)}' for k, v in list(ct['totaux'].items())[:8]))
-          fiche = get(f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz', brut=True)
+          fiche = get(f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz', brut=True) or get(f'https://{U}.github.io/dme-donnees/villes/chalon-sur-saone-fr/donnees.json.gz', brut=True)
+          L.append('- Espaces de données : ' + ('fichiers des villes dans les espaces 2 et 3 (site principal allégé)' if get(f'https://raw.githubusercontent.com/{U}/dix-mille-escales/main/data/espaces-ok.txt') else 'fichiers des villes encore sur le site principal (test des espaces pas encore réussi)'))
           L.append('- Fiche d’une petite ville (Chalon-sur-Saône) : ' + ('s’ouvre ✓' if fiche else 'NE S’OUVRE PAS'))
           if not fiche:
               PB.append('Dix Mille Escales : les fiches des petites villes ne s’ouvrent pas')

@@ -57,11 +57,15 @@ jobs:
                   if der.get('conclusion') == 'failure' and (der.get('run_attempt', 1) >= 2 or (not ok and len(ko) >= 2)):
                       G.append({'depot': repo, 'robot': nom, 'depuis': ko[0]['created_at'], 'echecs': len(ko), 'lien': der.get('html_url')})
           for nom, url in [('Site Dix Mille Escales', f'https://{U}.github.io/dix-mille-escales/'),
-                           ('Fiche d’une petite ville (Dix Mille Escales)', f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz'),
+
                            ('Site Cotes & Routes', f'https://{U}.github.io/cotes-et-routes/'),
                            ('Archive de l’actualité (Cotes & Routes)', f'https://raw.githubusercontent.com/{U}/cotes-et-routes-actualite/main/data/news/index.json')]:
               if not get(url):
                   G.append({'depot': '', 'robot': nom, 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': url})
+          # Fiche d'une petite ville : sur le site principal ou dans le deuxième espace (après déplacement automatique)
+          if not any(get(u) for u in [f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz',
+                                      f'https://{U}.github.io/dme-donnees/villes/chalon-sur-saone-fr/donnees.json.gz']):
+              G.append({'depot': 'dix-mille-escales', 'robot': 'Fiche d’une petite ville (Chalon-sur-Saône)', 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': ''})
           p = pathlib.Path('data/logs/veille.json')
           avant = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
           cle = lambda L: sorted((g['depot'], g['robot']) for g in L)
