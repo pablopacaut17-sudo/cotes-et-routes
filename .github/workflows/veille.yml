@@ -44,6 +44,10 @@ jobs:
           depuis = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
           for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io']:
               d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&created=%3E{depuis}', api=True) or {}
+              # robots arrêtés : aucun passage depuis plus de 4 h (GitHub a déjà cessé les passages programmés une nuit)
+              tous = d.get('workflow_runs', [])
+              if repo in ('cotes-et-routes-actualite', 'cotes-et-routes', 'dix-mille-escales') and (not tous or max(r['created_at'] for r in tous) < (now - datetime.timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M:%SZ')):
+                  G.append({'depot': repo, 'robot': 'aucun robot n’a tourné depuis plus de 4 h', 'depuis': max((r['created_at'] for r in tous), default=''), 'echecs': 0, 'lien': f'https://github.com/{U}/{repo}/actions'})
               par = {}
               for r in d.get('workflow_runs', []):
                   if r.get('status') == 'completed' and r['name'] not in ('Relance automatique des robots en échec', 'Veille des pannes graves (les deux sites)'):
