@@ -1,16 +1,11 @@
 {
- "date": "2026-11-27 22:52",
+ "date": "2026-12-02 12:12",
  "verifies": 7000,
- "repares": 86,
+ "repares": 46,
  "douteux": [
   {
    "url": "https://pioupiou.com/fr/289",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/officiel/clubs-france.json"
-  },
-  {
-   "url": "https://facealamanche.over-blog.com/",
-   "erreur": "timed out",
    "fichier": "data/officiel/clubs-france.json"
   },
   {
@@ -21,6 +16,11 @@
   {
    "url": "https://hobbyclub.pagesperso-orange.fr/accueil.html",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/officiel/clubs-france.json"
+  },
+  {
+   "url": "https://www.accm60.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificat",
    "fichier": "data/officiel/clubs-france.json"
   },
   {
@@ -41,11 +41,6 @@
   {
    "url": "https://doubs-ulm.fr/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/officiel/clubs-france.json"
-  },
-  {
-   "url": "http://naturailebugey.over-blog.com/pages/Site_de_Parves-4660232.html",
-   "erreur": "timed out",
    "fichier": "data/officiel/clubs-france.json"
   },
   {
@@ -74,16 +69,6 @@
    "fichier": "data/officiel/wikidata-plus.json"
   },
   {
-   "url": "https://www.solentskymuseum.org/",
-   "erreur": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of proto",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
-   "url": "http://www.museo24.fi/?action=56(2065",
-   "erreur": "timed out",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
    "url": "http://inage-kaihinkouen.jp/03minkankoku/index.html",
    "erreur": "timed out",
    "fichier": "data/officiel/wikidata-plus.json"
@@ -95,11 +80,6 @@
   },
   {
    "url": "https://indianairforce.nic.in/content/air-force-museumcc",
-   "erreur": "timed out",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
-   "url": "https://www.car-airmuseum.com/",
    "erreur": "timed out",
    "fichier": "data/officiel/wikidata-plus.json"
   },
@@ -119,11 +99,6 @@
    "fichier": "data/officiel/wikidata-plus.json"
   },
   {
-   "url": "http://www.aeronauticalmuseum.com/",
-   "erreur": "timed out",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
    "url": "http://www.energia.ru/english/energia/history/museum/museum.html",
    "erreur": "timed out",
    "fichier": "data/officiel/wikidata-plus.json"
@@ -134,17 +109,7 @@
    "fichier": "data/officiel/wikidata-plus.json"
   },
   {
-   "url": "http://www.casc-spacemuseum.com/",
-   "erreur": "timed out",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
    "url": "http://www.bruntingthorpeaviation.com/",
-   "erreur": "timed out",
-   "fichier": "data/officiel/wikidata-plus.json"
-  },
-  {
-   "url": "http://americanairpowermuseum.com",
    "erreur": "timed out",
    "fichier": "data/officiel/wikidata-plus.json"
   },
@@ -181,11 +146,6 @@
   {
    "url": "http://aai.aero/allAirports/bhubaneshwar_generalinfo.jsp",
    "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "https://syamsudinnoor-airport.co.id/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/airports.json"
   },
   {
@@ -289,11 +249,6 @@
    "fichier": "data/airports.json"
   },
   {
-   "url": "http://dohahamadairport.com/",
-   "erreur": "_ssl.c:1063: The handshake operation timed out",
-   "fichier": "data/airports.json"
-  },
-  {
    "url": "http://www.omanairports.com/",
    "erreur": "timed out",
    "fichier": "data/airports.json"
@@ -315,7 +270,7 @@
   },
   {
    "url": "https://airport.tj/index.php/en",
-   "erreur": "timed out",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/airports.json"
   },
   {
@@ -365,11 +320,6 @@
   },
   {
    "url": "http://www.aai.aero/allAirports/gorakhpur.jsp",
-   "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "http://www.hhhtbtjc.com/",
    "erreur": "timed out",
    "fichier": "data/airports.json"
   },
@@ -429,11 +379,6 @@
    "fichier": "data/airports.json"
   },
   {
-   "url": "https://www.jaipurairport.com/",
-   "erreur": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of proto",
-   "fichier": "data/airports.json"
-  },
-  {
    "url": "http://www.lfv.se/templates/LFV_AirportStartPage____1672.aspx",
    "erreur": "[Errno 104] Connection reset by peer",
    "fichier": "data/airports.json"
@@ -459,11 +404,6 @@
    "fichier": "data/airports.json"
   },
   {
-   "url": "http://airkhv.ru/",
-   "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
    "url": "http://www.kenyaairports.co.ke/kaa/airports/kisumu/",
    "erreur": "timed out",
    "fichier": "data/airports.json"
@@ -479,17 +419,7 @@
    "fichier": "data/airports.json"
   },
   {
-   "url": "http://www.kupang-airport.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/airports.json"
-  },
-  {
    "url": "https://krr.aero/en/",
-   "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "http://www.airkirovsk.ru/",
    "erreur": "timed out",
    "fichier": "data/airports.json"
   },
@@ -521,11 +451,6 @@
   {
    "url": "http://aai.aero/allAirports/lucknow_generalinfo.jsp",
    "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "http://www.lombok-airport.co.id/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/airports.json"
   },
   {
@@ -571,11 +496,6 @@
   {
    "url": "http://www.massenaworks.com/town/airport.asp",
    "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "https://www.rsl.org.ls/node/197",
-   "erreur": "[Errno 104] Connection reset by peer",
    "fichier": "data/airports.json"
   },
   {
@@ -684,11 +604,6 @@
    "fichier": "data/airports.json"
   },
   {
-   "url": "https://adisumarmo-airport.com/en",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/airports.json"
-  },
-  {
    "url": "https://www.ahmadyani-airport.com/id",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/airports.json"
@@ -701,11 +616,6 @@
   {
    "url": "http://www.dca.gov.bw/index.php?sectid=248",
    "erreur": "timed out",
-   "fichier": "data/airports.json"
-  },
-  {
-   "url": "https://www.aeroportultransilvania.ro/en/",
-   "erreur": "The read operation timed out",
    "fichier": "data/airports.json"
   },
   {
@@ -834,71 +744,6 @@
    "fichier": "data/airports-plus.json"
   },
   {
-   "url": "http://www.asa.cv/aeroportos/aeroporto-da-praia/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/pernambuco/aeroporto-internacional-do-recife.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_matamoros.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.cairo-airport.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.vietnamairport.vn/tansonnhatairport/",
-   "erreur": "417",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.asa.cv/aeroportos/aeroporto-do-sal/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.helicopter.md",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://hawaii.gov/hnl",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airport.tj/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertorionegro.co/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.egsa-alger.dz",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://brestobl.com/spraw2/trans/10_1.html",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airserver.kz",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.airport.lk/hia/hia.php",
    "erreur": "[Errno 104] Connection reset by peer",
    "fichier": "data/wikidata.json"
@@ -934,16 +779,6 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://aeroportdeconakry.com",
-   "erreur": "[Errno 104] Connection reset by peer",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.targumuresairport.ro",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.maraero.com/",
    "erreur": "444",
    "fichier": "data/wikidata.json"
@@ -964,11 +799,6 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.canthoairport.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.minangkabau-airport.co.id",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
@@ -976,6 +806,76 @@
   {
    "url": "http://www.domodedovo.ru",
    "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.asa.cv/aeroportos/aeroporto-da-praia/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/pernambuco/aeroporto-internacional-do-recife.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_matamoros.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.adlgabon.com",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.cairo-airport.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.vietnamairport.vn/tansonnhatairport/",
+   "erreur": "417",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.asa.cv/aeroportos/aeroporto-do-sal/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.helicopter.md",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/hnl",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertorionegro.co/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.egsa-alger.dz",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.airserver.kz",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.camdenairport.com.au/Home/Home_1.aspx",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_puebla.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
@@ -994,93 +894,18 @@
    "fichier": "data/wikidata.json"
   },
   {
+   "url": "http://www.viracopos.com/home.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
    "url": "http://zahedan.airport.ir/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.kupang-airport.com",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://vvo.aero/en/",
    "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_puebla.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sultansyarifkasim2-airport.co.id/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.forli-airport.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.dlairport.com/English/home.aspx",
-   "erreur": "[SSL: UNSAFE_LEGACY_RENEGOTIATION_DISABLED] unsafe legacy renegotiatio",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.jmaa.com/",
-   "erreur": "400",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso/aeroporto-internacional-marechal-rondon.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.therockypointairport.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.halimperdanakusuma-airport.co.id/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.iaim.gob.ve",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.vietnamairport.vn/vinhairport/en/",
-   "erreur": "417",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.vietnamairport.vn/condaoairport/",
-   "erreur": "417",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.huseinsastranegara-airport.co.id/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.vietnamairport.vn/thoxuanairport/vi/",
-   "erreur": "417",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://arak.airport.ir/",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.vietnamairport.vn",
-   "erreur": "417",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1109,26 +934,6 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.hsairport.com",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://adisumarmo-airport.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.viracopos.com/home.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.daytonairport.com",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.aena-aeropuertos.es/leon/en",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
@@ -1139,53 +944,8 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.camdenairport.com.au/Home/Home_1.aspx",
+   "url": "http://www.aanhaiti.com/aan/",
    "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/santa-catarina/aeroporto-diomicio-freitas.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Albacete/en/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.cherbourg.aeroport.fr/",
-   "erreur": "[SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name (_ssl.c:1081)",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.vernonairport.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sxairport.org.cn/articleType/60",
-   "erreur": "[Errno 101] Network is unreachable",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_tamuin.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.koltsovo.ru",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.bristolfilton.co.uk/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.jnairport.com/",
-   "erreur": "[Errno 101] Network is unreachable",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1194,68 +954,28 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Vigo/es/Inicio.html",
-   "erreur": "timed out",
+   "url": "http://www.vietnamairport.vn",
+   "erreur": "417",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.hasanuddin-airport.co.id",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/santa-catarina/aeroporto-de-navegantes.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airportnn.ru",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.smbadaruddin2-airport.co.id",
+   "url": "https://www.asa.cv/aeroportos/aeroporto-da-boavista/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://bandaramutiarasaj.com/",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airport.pvl.kz",
+   "url": "http://asur.com.mx/",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.plymouthairport.com",
+   "url": "http://www.corpac.gob.pe/vuelos/cusco.asp",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-santos-dumont.html",
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/parana/aeroporto-internacional-de-foz-do-iguacu.html",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.kuressaare-airport.ee/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signe",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.barbadosairport.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.dinac.gov.py/v2/index.php?option=com_k2&view=itemlist&task=category&id=49:aeropuerto-internacional-silvio-pettirossi&Itemid=205",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.spokaneairports.net/",
-   "erreur": "409",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1264,18 +984,13 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.kissimmeeairport.com/",
-   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
+   "url": "http://www.koltsovo.ru",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.sacal.it/lamezia/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.lijiang-airport.com/",
-   "erreur": "[Errno 101] Network is unreachable",
+   "url": "http://www.aeropuertolachinita.gob.ve/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1304,11 +1019,6 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://dohahamadairport.com/ar",
-   "erreur": "_ssl.c:1063: The handshake operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.infraero.com.br/index.php/br/aeroportos/amapa/aeroporto-internacional-de-macapa.html",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
@@ -1329,63 +1039,18 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aeropuertolachinita.gob.ve/",
+   "url": "http://www.ntcaac.com",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.barbadosairport.com/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.plovdivairport.com/?lang=2",
+   "url": "http://www.dinac.gov.py/v2/index.php?option=com_k2&view=itemlist&task=category&id=49:aeropuerto-internacional-silvio-pettirossi&Itemid=205",
    "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airport.umbria.it",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.asa.cv/aeroportos/aeroporto-da-boavista/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://asur.com.mx/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.corpac.gob.pe/vuelos/cusco.asp",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/parana/aeroporto-internacional-de-foz-do-iguacu.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.odessa.aero/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.rakairport.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://rickenbackerinlandport.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.portoalegre-airport.com.br/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aeropuertocorozal.co/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1394,78 +1059,13 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://lombok-airport.co.id/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://aaq.aero/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aeropuertoantofagasta.cl/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.arvidsjaur-flygplats.se",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.atyrauairport.com",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://bastia.aeroport.fr/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.calvi.aeroport.fr",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-El-Hierro/es/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://collegeparkairport.aero/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.canada.ca/fr/force-aerienne/organisation/escadres/12-escadre.html",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/sergipe/aeroporto-de-aracaju-santa-maria.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sogeaor.it",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.airport.lk/rma",
-   "erreur": "[Errno 104] Connection reset by peer",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.split-airport.hr",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.burundaiavia.kz/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.hsairport.com",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1519,6 +1119,131 @@
    "fichier": "data/wikidata.json"
   },
   {
+   "url": "https://www.vietnamairport.vn/vinhairport/en/",
+   "erreur": "417",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.vietnamairport.vn/condaoairport/",
+   "erreur": "417",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.huseinsastranegara-airport.co.id/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.vietnamairport.vn/thoxuanairport/vi/",
+   "erreur": "417",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://arak.airport.ir/",
+   "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://development.cuyahogacounty.us/en-US/county-airport.aspx",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.iaim.gob.ve",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.sultansyarifkasim2-airport.co.id/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.forli-airport.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.dlairport.com/English/home.aspx",
+   "erreur": "[SSL: UNSAFE_LEGACY_RENEGOTIATION_DISABLED] unsafe legacy renegotiatio",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.jmaa.com/",
+   "erreur": "400",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso/aeroporto-internacional-marechal-rondon.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.therockypointairport.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.halimperdanakusuma-airport.co.id/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-santos-dumont.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.kuressaare-airport.ee/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signe",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.spokaneairports.net/",
+   "erreur": "409",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/santa-catarina/aeroporto-diomicio-freitas.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.plovdivairport.com/?lang=2",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.airport.umbria.it",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.jnairport.com/",
+   "erreur": "[Errno 101] Network is unreachable",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.sacal.it/lamezia/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.hasanuddin-airport.co.id",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Albacete/en/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.daytonairport.com",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
    "url": "http://kerman.airport.ir/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
@@ -1534,12 +1259,37 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Madrid-Torrejon/en",
-   "erreur": "timed out",
+   "url": "https://www.cherbourg.aeroport.fr/",
+   "erreur": "[SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name (_ssl.c:1081)",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.airkhv.ru",
+   "url": "http://www.vernonairport.com/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.sxairport.org.cn/articleType/60",
+   "erreur": "[Errno 101] Network is unreachable",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.canada.ca/fr/force-aerienne/organisation/escadres/12-escadre.html",
+   "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/sergipe/aeroporto-de-aracaju-santa-maria.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.bristolfilton.co.uk/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Vigo/es/Inicio.html",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
@@ -1569,18 +1319,93 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.zsairport.com.cn/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificat",
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/santa-catarina/aeroporto-de-navegantes.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aeroportodilampedusa.com",
+   "url": "http://www.airportnn.ru",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.odessa.aero/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.smbadaruddin2-airport.co.id",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.rakairport.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://rickenbackerinlandport.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.portoalegre-airport.com.br/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://bastia.aeroport.fr/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.calvi.aeroport.fr",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-El-Hierro/es/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aeropuertocorozal.co/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.airport.lk/rma",
+   "erreur": "[Errno 104] Connection reset by peer",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.split-airport.hr",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_tamuin.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://aaq.aero/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aeropuertoantofagasta.cl/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://blockisland.stateairportri.com/",
-   "erreur": "timed out",
+   "url": "http://www.arvidsjaur-flygplats.se",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.atyrauairport.com",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1599,8 +1424,28 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso-do-sul/aeroporto-internacional-de-corumba.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "url": "https://www.canada.ca/fr/force-aerienne/organisation/escadres/19-escadre.html",
+   "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://aai.aero/allAirports/shillong.jsp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_campeche.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aena-aeropuertos.es/csee/Satellite/Aeropuerto-Madrid-Torrejon/en",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://mdwhome.mdw.army.mil/taab/home",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1614,8 +1459,43 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_campeche.php",
+   "url": "http://www.kissimmeeairport.com/",
+   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.lijiang-airport.com/",
+   "erreur": "[Errno 101] Network is unreachable",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.dinac.gov.py/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.sultaniskandarmuda-airport.co.id/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.motca.gov.af/airports/tarinkowt.htm",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://gaca.gov.sa/web/en-gb/airport/gurayat-airport",
+   "erreur": "[Errno 101] Network is unreachable",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-grande-do-sul/aeroporto-internacional-rubem-berta-uruguaiana.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso-do-sul/aeroporto-internacional-de-corumba.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1684,33 +1564,38 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://qeshmairport.ir/",
+   "url": "http://www.aeroportodilampedusa.com",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.gellivare.se/Projekt/Lapland-Airport/",
+   "url": "http://www.sogeaor.it",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.nyfjch.com/",
+   "erreur": "444",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://blockisland.stateairportri.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.airport.pvl.kz",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.plymouthairport.com",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
    "url": "http://www.aeroport-rostov.ru",
    "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://arhaero.ru/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://dikson.kras.aero/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://sacal.it/it/crotone/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1744,37 +1629,32 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.dinac.gov.py/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sultaniskandarmuda-airport.co.id/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-grande-do-sul/aeroporto-internacional-rubem-berta-uruguaiana.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.infraero.com.br/index.php/br/aeroportos/paraiba/aeroporto-internacional-presidente-castro-pinto.html",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://aeropuertosantodomingo.mil.ve/",
+   "url": "https://abadan.airport.ir/",
+   "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.asa.cv/aerodromos/aerodromo-de-sao-nicolau",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.lydd-airport.co.uk/",
+   "erreur": "Remote end closed connection without response",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.ulk.aero/?lng=en",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aomori-airport.jp",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.asa.cv/",
+   "url": "http://www.asa.cv/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
@@ -1789,13 +1669,18 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.aeropuertomonteria.co",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "url": "http://qeshmairport.ir/",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_colima.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "url": "http://www.gellivare.se/Projekt/Lapland-Airport/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.hhhtbtjc.com/",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1834,18 +1719,13 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://mdwhome.mdw.army.mil/taab/home",
-   "erreur": "timed out",
+   "url": "http://depatiamir-airport.co.id/en/home",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.motca.gov.af/airports/tarinkowt.htm",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://gaca.gov.sa/web/en-gb/airport/gurayat-airport",
-   "erreur": "[Errno 101] Network is unreachable",
+   "url": "http://www.sultanthaha-airport.co.id/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
@@ -1859,136 +1739,6 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://map.co.door.wi.us/airport/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/minas-gerais/aeroporto-de-belo-horizonte.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://hawaii.gov/hnl/airport-information/dillingham-air-field",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.martinstateairport.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.vietnamairport.vn/buonmathuotairport/",
-   "erreur": "417",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://motca.gov.af/fa",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-bartolomeu-lisandro.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://depatiamir-airport.co.id/en/home",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sultanthaha-airport.co.id/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://ak-krasavia.ru/about/filials/eniseiskii/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_cuernavaca.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.karrathaairport.com.au/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://ardabil.airport.ir/",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.asa.cv/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.kenyaairports.co.ke/kaa/about/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://vaynahavia.com",
-   "erreur": "[Errno 101] Network is unreachable",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.canada.ca/fr/force-aerienne/organisation/escadres/19-escadre.html",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://aai.aero/allAirports/shillong.jsp",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://airola.ru/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-macae.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso-do-sul/aeroporto-internacional-de-ponta-pora.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-jacarepagua.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://abadan.airport.ir/",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.asa.cv/aerodromos/aerodromo-de-sao-nicolau",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.lydd-airport.co.uk/",
-   "erreur": "Remote end closed connection without response",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.ulk.aero/?lng=en",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.avonpark.cc/executive_airport.php",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
@@ -1999,8 +1749,73 @@
    "fichier": "data/wikidata.json"
   },
   {
+   "url": "http://www.aanhaiti.com/aan",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
    "url": "http://newport.stateairportri.com/",
    "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://villerdl.ca/fr/services/services-aux-entreprises/aeroport",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://dikson.kras.aero/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://sacal.it/it/crotone/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.vietnamairport.vn/buonmathuotairport/",
+   "erreur": "417",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://aeropuertosantodomingo.mil.ve/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aomori-airport.jp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.asa.cv/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://motca.gov.af/fa",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://map.co.door.wi.us/airport/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-bartolomeu-lisandro.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aeropuertomonteria.co",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_colima.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2041,6 +1856,56 @@
   {
    "url": "http://aai.aero/allAirports/balurghat.jsp",
    "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.tta.gov.tw/green/index.asp",
+   "erreur": "400",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_nogales.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/minas-gerais/aeroporto-de-belo-horizonte.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/hnl/airport-information/dillingham-air-field",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://ak-krasavia.ru/about/filials/eniseiskii/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_cuernavaca.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.karrathaairport.com.au/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://ardabil.airport.ir/",
+   "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.kenyaairports.co.ke/kaa/about/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://vaynahavia.com",
+   "erreur": "[Errno 101] Network is unreachable",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2119,13 +1984,38 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.tta.gov.tw/green/index.asp",
-   "erreur": "400",
+   "url": "http://airola.ru/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_nogales.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-macae.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/mato-grosso-do-sul/aeroporto-internacional-de-ponta-pora.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/rio-de-janeiro/aeroporto-de-jacarepagua.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://khatanga.kras.aero/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/para/aeroporto-de-santarem.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/goias/aeroporto-de-goiania.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2139,12 +2029,47 @@
    "fichier": "data/wikidata.json"
   },
   {
+   "url": "http://www.cumberlandairport.com/",
+   "erreur": "409",
+   "fichier": "data/wikidata.json"
+  },
+  {
    "url": "http://www.notodden-flyplass.no/",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
    "url": "http://aai.aero/allAirports/tuticorin_generalinfo.jsp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/lny",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://pokharaairport.com.np/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.martinstateairport.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aai.aero/allAirports/agartala_generalinfo.jsp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.quill-lakes.com/wynyard/airport/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.parrysoundairport.com/",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
@@ -2164,6 +2089,91 @@
    "fichier": "data/wikidata.json"
   },
   {
+   "url": "http://www.ap-varandey.ru/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.wonderboomairport.co.za/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www-rucker.army.mil/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://eskilstunaflygplats.se/",
+   "erreur": "[SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1081)",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/piaui/aeroporto-de-parnaiba.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_tehuacan.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aeroportul-tulcea.ro/index.php",
+   "erreur": "[Errno 101] Network is unreachable",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.transamerica.com.br/br/ilhadecomandatuba/hotel/aeroporto.aspx",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/hnm",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://columbusairports.com/airports-and-general-aviation/bolton-field-airport",
+   "erreur": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://klf.aero",
+   "erreur": "_ssl.c:1063: The handshake operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.stauning-lufthavn.dk",
+   "erreur": "454",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.eksv.dk",
+   "erreur": "454",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.bragg.army.mil/SAAF/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.co.suffolk.ny.us/departments/housing/gabreskiairport.aspx",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://GrandLakeRegionalAirport.com",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/jhm",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
    "url": "https://shahroud.airport.ir/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
@@ -2179,48 +2189,28 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://hawaii.gov/jhm",
-   "erreur": "timed out",
+   "url": "http://www.LantanaAirport.com",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signe",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.wonderboomairport.co.za/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www-rucker.army.mil/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://hawaii.gov/hnm",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://columbusairports.com/airports-and-general-aviation/bolton-field-airport",
-   "erreur": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.quill-lakes.com/wynyard/airport/",
+   "url": "http://www.nacl.co.zm/?page_id=395",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.parrysoundairport.com/",
+   "url": "http://northcentral.stateairportri.com/",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.cumberlandairport.com/",
-   "erreur": "409",
+   "url": "http://www.dca.gov.bw/index.php?sectid=250",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://hawaii.gov/pak",
-   "erreur": "timed out",
+   "url": "http://www.infraero.com.br/index.php/br/aeroportos/tocantins/aeroporto-de-palmas.html",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2229,13 +2219,43 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://hawaii.gov/lny",
+   "url": "http://www.flytupelo.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/upp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/mue",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
    "url": "http://www.washingtoncountyairport.com/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_ixtepec.php",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://airport.kashan.ir/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aai.aero/allAirports/pathankot.jsp",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://hawaii.gov/pak",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2279,108 +2299,8 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://eskilstunaflygplats.se/",
-   "erreur": "[SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1081)",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/piaui/aeroporto-de-parnaiba.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_tehuacan.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aeroportul-tulcea.ro/index.php",
-   "erreur": "[Errno 101] Network is unreachable",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.transamerica.com.br/br/ilhadecomandatuba/hotel/aeroporto.aspx",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.ap-varandey.ru/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://klf.aero",
-   "erreur": "_ssl.c:1063: The handshake operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.stauning-lufthavn.dk",
-   "erreur": "454",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.eksv.dk",
-   "erreur": "454",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.bragg.army.mil/SAAF/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.nacl.co.zm/?page_id=395",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.co.suffolk.ny.us/departments/housing/gabreskiairport.aspx",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://aeroport-magas.ru/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://GrandLakeRegionalAirport.com",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.flytupelo.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.aeropuertosasa.mx/aeropuerto_de_ixtepec.php",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://airport.kashan.ir/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://northcentral.stateairportri.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.dca.gov.bw/index.php?sectid=250",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/tocantins/aeroporto-de-palmas.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aai.aero/allAirports/pathankot.jsp",
-   "erreur": "timed out",
+   "url": "http://www.hublairport.com/",
+   "erreur": "422",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2389,78 +2309,8 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://hawaii.gov/upp",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://hawaii.gov/mue",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://pokharaairport.com.np/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.nyfjch.com/",
-   "erreur": "444",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://khatanga.kras.aero/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/para/aeroporto-de-santarem.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.infraero.com.br/index.php/br/aeroportos/goias/aeroporto-de-goiania.html",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aai.aero/allAirports/agartala_generalinfo.jsp",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.LantanaAirport.com",
-   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.hublairport.com/",
-   "erreur": "422",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "https://www.aitulum.com/",
    "erreur": "[SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name (_ssl.c:1081)",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.latam.com/es_ar/",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.klm.com",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.tandemaero.md/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.qatarairways.com/de/de/homepage.page",
-   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2499,43 +2349,28 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.jetstar.com/jp/ja/home",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.kishairline.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.airfrance.com/",
+   "url": "https://www.latam.com/es_ar/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://armenianairlines.am/en",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sabena.be",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aeroperlas.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://airbelgium.com/",
-   "erreur": "Remote end closed connection without response",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.united.com",
+   "url": "https://www.klm.com",
    "erreur": "The read operation timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.flytango.com",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.tandemaero.md/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.qatarairways.com/de/de/homepage.page",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2574,103 +2409,38 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.dot.lt/",
-   "erreur": "[Errno 101] Network is unreachable",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.compassairline.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.ozjet.com.au/",
+   "url": "http://www.aeroperlas.com/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.polet.ru/en/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "url": "https://www.united.com",
+   "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.acr-air.com/",
-   "erreur": "444",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.joy-air.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificat",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.mdv.md",
+   "url": "http://www.jetstar.com/jp/ja/home",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.xlairways.fr",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.aerobratsk.narod.ru/",
+   "url": "http://www.kishairline.com/",
    "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.euroasiaair.kz/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.nordwindairlines.ru",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.latam.com/pt_br/",
+   "url": "https://www.airfrance.com/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.virginsamoa.com/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.flyi.com",
+   "url": "https://armenianairlines.am/en",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.midwestairlines.com/",
+   "url": "http://www.sabena.be",
    "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.virginamerica.com",
-   "erreur": "400",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.latam.com",
-   "erreur": "The read operation timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.sonair.co.ao",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.jetalliance.at/",
-   "erreur": "[Errno -3] Temporary failure in name resolution",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://www.latam.com/es_ec/",
-   "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2709,38 +2479,38 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.twa.com",
+   "url": "http://www.abelag.com",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.mesaba.com/",
-   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
+   "url": "http://www.dot.lt/",
+   "erreur": "[Errno 101] Network is unreachable",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.flypluna.com",
+   "url": "http://www.compassairline.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.ozjet.com.au/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.grandchinaair.com",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "url": "http://www.polet.ru/en/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.royal-swazi.com",
-   "erreur": "timed out",
+   "url": "http://www.acr-air.com/",
+   "erreur": "444",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.swiftair.com/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.pcairline.com/",
-   "erreur": "timed out",
+   "url": "http://www.airbucharest.ro/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2764,23 +2534,68 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.flymetrojet.com",
+   "url": "http://www.twa.com",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.networkaviation.com.au/",
+   "url": "http://www.jalways.co.jp/english",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.fijiairways.com/",
    "erreur": "The read operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.orionair.es/",
+   "url": "http://www.aircosta.in/ebooking/home/default.aspx",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.solenta.co.za/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.flygofirst.com/",
+   "erreur": "[Errno 104] Connection reset by peer",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.palairlines.com",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://rayaairways.com",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.tassiliairlines.dz",
+   "url": "http://www.siacargo.com",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://sahaair.com",
    "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aslairlines.fr/",
+   "erreur": "Remote end closed connection without response",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.flypeach.com",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.meeladair.com/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2804,7 +2619,7 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.hawkair.ca",
+   "url": "http://www.virginsamoa.com/",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
@@ -2821,6 +2636,11 @@
   {
    "url": "http://www.eramair.com",
    "erreur": "444",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://web.archive.org/web/http://www.atlasjet.com/",
+   "erreur": "_ssl.c:1063: The handshake operation timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2849,38 +2669,18 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.grozny-avia.ru/",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.taesa.com.mx",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "https://ikar.aero",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
-   "url": "http://www.kosmasair.co.rs",
-   "erreur": "timed out",
-   "fichier": "data/wikidata.json"
-  },
-  {
    "url": "http://www.air-scotland.com",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.cargologicair.com/",
+   "url": "http://www.angara.aero",
    "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.sirius-aero.ru",
-   "erreur": "timed out",
+   "url": "http://www.cargologicair.com/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2899,8 +2699,93 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.dagair.ru/",
-   "erreur": "[Errno 101] Network is unreachable",
+   "url": "https://www.mesaba.com/",
+   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.flypluna.com",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.grandchinaair.com",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.swiftair.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aircruising.com.au/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.airwing.no",
+   "erreur": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.meridiana.it/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.ameriflight.com/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.flyblink.com/",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://britishinternationalhelicopters.com",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.flycaribbeanstar.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://eng.rusair.com/start.shtml",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.air100.fi/7",
+   "erreur": "[Errno -3] Temporary failure in name resolution",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.khors.com.ua",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.aladia.com/",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname m",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.amiriflight.gov.qa/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.laoskyway.com",
+   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.deraya.co.id/",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
@@ -2919,17 +2804,37 @@
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.qantas.com.au/qfreight/qfe/home/au/en",
-   "erreur": "The read operation timed out",
+   "url": "https://ikar.aero",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "https://www.blueislands.com/",
-   "erreur": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to ",
+   "url": "https://web.archive.org/web/20050404052522/http://www.aviaenergo.ru:80",
+   "erreur": "timed out",
    "fichier": "data/wikidata.json"
   },
   {
-   "url": "http://www.pacificwings.com",
+   "url": "http://www.aviavilsa.lt/",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.bhairlines.ba",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "https://www.flyblueair.com",
+   "erreur": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.batavia-air.com",
+   "erreur": "timed out",
+   "fichier": "data/wikidata.json"
+  },
+  {
+   "url": "http://www.dhl.com/en.html",
    "erreur": "timed out",
    "fichier": "data/wikidata.json"
   }
