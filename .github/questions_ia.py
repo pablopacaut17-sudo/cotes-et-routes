@@ -50,6 +50,7 @@ RUBRIQUES = {
     "bagages": "les bagages en avion", "droits-passagers": "les droits des passagers aériens",
     "sante-vol": "voyager en avion et la santé (décalage horaire, pression, oreilles)",
 }
+INTERDIT_REP = re.compile(r"\bdrones?\b|missiles?|avions? de (?:chasse|combat)|bombardement|armée de l.air", re.I)
 CONSIGNE_Q = ("Tu prépares la rubrique questions-réponses d'un site grand public sur l'aviation CIVILE (jamais militaire, jamais de drones). "
               "Propose des questions que se posent vraiment les passionnés et les passagers, précises, variées, en français, "
               "auxquelles un article de Wikipédia en français peut répondre. Pour chacune, donne le titre exact de l'article de Wikipédia en français "
@@ -57,7 +58,7 @@ CONSIGNE_Q = ("Tu prépares la rubrique questions-réponses d'un site grand publ
               '[{"q": "question ?", "article": "Titre exact"}, …]')
 CONSIGNE_R = ("Tu rédiges une réponse pour un site francophone sur l'aviation civile. Règle absolue : tu utilises UNIQUEMENT les textes "
               "de Wikipédia fournis ; tu n'ajoutes aucun chiffre, date, nom ou fait qui n'y figure pas. Si ces textes ne permettent pas "
-              "de répondre correctement à la question, tu le dis. Style : clair, précis, accessible, 60 à 180 mots, phrases complètes, "
+              "de répondre correctement à la question, tu le dis ; s'ils permettent d'y répondre en grande partie, tu réponds avec ce qu'ils disent. Style : clair, précis, accessible, 60 à 180 mots, phrases complètes, "
               "listes à puces « - » permises, gras **…** pour 1 ou 2 notions clés. Pas d'introduction du type « Selon Wikipédia ». "
               'Réponds UNIQUEMENT avec un objet JSON : {"possible": true|false, "reponse": "…", "articles_utilises": ["titre exact", …]}')
 
@@ -131,7 +132,7 @@ def wikipedia(q, article=None):
         return []
 
 
-STATS = {"questions_proposees": 0, "doublons": 0, "sans_article": 0, "impossibles": 0, "illisibles": 0, "wiki_erreur": 0}
+STATS = {"questions_proposees": 0, "trop_courtes": 0, "militaire": 0, "doublons": 0, "sans_article": 0, "impossibles": 0, "illisibles": 0, "wiki_erreur": 0}
 
 
 class Claude:
@@ -258,8 +259,14 @@ def main():
         if not r:
             STATS["illisibles"] += 1
             return False
-        if not r.get("possible") or len(r.get("reponse", "")) < 120 or INTERDIT.search(r.get("reponse", "")):
+        if not r.get("possible"):
             STATS["impossibles"] += 1
+            return False
+        if len(r.get("reponse", "")) < 120:
+            STATS["trop_courtes"] += 1
+            return False
+        if INTERDIT_REP.search(r.get("reponse", "")):
+            STATS["militaire"] += 1
             return False
         util = [a for a in arts if a["titre"] in (r.get("articles_utilises") or [])] or arts[:1]
         src = "Source : Wikipédia, " + " ; ".join(f"« {a['titre']} » ({a['url']})" for a in util)
