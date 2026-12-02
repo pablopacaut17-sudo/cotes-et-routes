@@ -118,14 +118,14 @@ def wikipedia(q, article=None):
         titres = titres[:3]
         if not titres:
             return []
-        e = get_json(base + "&prop=extracts&explaintext=1&exchars=4000&redirects=1&titles=" + urllib.parse.quote("|".join(titres)))
-        q_ = e.get("query", {})
-        renvoi = {r["from"]: r["to"] for r in q_.get("redirects", []) + q_.get("normalized", [])}
-        ordre = [renvoi.get(t, t) for t in titres]
-        pages = [p for p in q_.get("pages", {}).values() if p.get("extract")]
-        pages.sort(key=lambda p: ordre.index(p["title"]) if p["title"] in ordre else 9)
-        return [{"titre": p["title"], "url": "https://fr.wikipedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_")),
-                 "texte": p["extract"][:4000]} for p in pages]
+        arts = []
+        for t in titres:  # un article à la fois : Wikipédia ne renvoie le texte complet que d'une page par demande
+            e = get_json(base + "&prop=extracts&explaintext=1&exchars=5000&redirects=1&titles=" + urllib.parse.quote(t))
+            for p in e.get("query", {}).get("pages", {}).values():
+                if p.get("extract") and p["title"] not in [a["titre"] for a in arts]:
+                    arts.append({"titre": p["title"], "url": "https://fr.wikipedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_")),
+                                 "texte": p["extract"][:5000]})
+        return arts
     except Exception as ex:
         print("Wikipédia :", ex)
         STATS["wiki_erreur"] += 1
