@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Robot Questions-réponses (clé API de Pablo, accord écrit du 02/12/2026, jusqu'au 11/01/2027).
+
+Chaque nuit :
+ 1. traite d'abord les questions de visiteurs restées sans réponse (data/logs/ia-a-verifier.json) ;
+ 2. puis fait proposer par Claude Haiku des questions grand public nouvelles, rubrique par rubrique ;
+ 3. pour chaque question, va chercher 3 articles de Wikipédia en français (gratuit) et demande à Claude
+    de répondre UNIQUEMENT à partir de ces textes, ou de dire qu'il ne peut pas.
+Les réponses sont ajoutées à la banque data/faq/ avec la source, marquées « pas encore vérifiée » sur le site.
+Garde-fous : pas de militaire ni de drones, pas de doublon, plafond de dépense cumulée, arrêt le 11/01/2027.
+
+Sans le secret ANTHROPIC_API_KEY, le robot ne fait rien.
+"""
+import json, os, re, sys, time, glob, datetime, unicodedata, urllib.request, urllib.parse
+
+API = "https://api.anthropic.com/v1/messages"
+MODELE = os.environ.get("QR_MODELE") or "claude-haiku-5-5"
+MAX_REP = int(os.environ.get("MAX_QR") or 50)          # réponses par nuit
+PLAFOND = float(os.environ.get("QR_PLAFOND") or 6.0)   # dépense cumulée maximale de ce robot, en dollars
+PAR_NUIT = float(os.environ.get("QR_NUIT") or 0.20)    # dépense maximale par nuit, en dollars
+FIN = os.environ.get("QR_FIN") or "2027-01-11"
+PRIX_IN, PRIX_OUT = 1.0, 5.0                            # $ par million de jetons (estimation prudente Haiku)
+D = "data/faq"
+JOURNAL = "data/logs/questions-ia.json"
+UA = {"User-Agent": "robot-cotes-et-routes (https://pablopacaut17-sudo.github.io/cotes-et-routes/)"}
+INTERDIT = re.compile(r"militaire|drone|missile|avion de chasse|avions de chasse|avion de combat|avions de combat|"
+                      r"bombardement|armée de l.air|air force|guerre|frappe aérienne|chasseur-bombardier", re.I)
+RUBRIQUES = {
+    "comprendre": "comment vole un avion (aérodynamique expliquée simplement)",
+    "technologies": "les technologies des avions de ligne", "moteurs": "les moteurs d'avion",
+    "securite": "la sécurité aérienne", "enquetes": "les enquêtes sur les accidents d'avion",
+    "accidents-marquants": "les accidents d'avions de ligne qui ont fait évoluer la sécurité",
+    "controle-aerien": "le contrôle aérien", "meteo-aero": "la météo et l'aviation",
+    "passagers": "les questions pratiques des passagers en avion", "vieavion": "la vie à bord d'un avion de ligne",
+    "environnement": "l'aviation et l'environnement", "metiers": "les métiers de l'aviation civile",
+    "helicopteres": "les hélicoptères civils", "organismes": "les organismes de l'aviation civile (OACI, AESA, DGAC…)",
+    "aeroports": "le fonctionnement des aéroports", "aeroports-remarquables": "les aéroports remarquables du monde",
+    "cargo": "le fret aérien", "ailes": "les ailes et les gouvernes", "records": "les records de l'aviation civile",
+    "airbus": "Airbus et ses avions", "constructeurs": "les constructeurs d'avions civils",
+    "compagnies": "les compagnies aériennes", "lexique": "le vocabulaire de l'aviation",
+    "metar": "les messages météo METAR et TAF", "navigation": "la navigation aérienne",
+    "pionniers": "les pionniers de l'aviation", "avions-legende": "les avions de ligne de légende",
+    "aviation-loisir": "l'aviation de loisir (aéroclubs, ULM, planeur)", "ballons": "les ballons et dirigeables",
+    "histoire": "l'histoire de l'aviation civile", "musees": "les musées de l'aviation",
+    "economie": "l'économie du transport aérien", "ciel": "observer les avions dans le ciel",
+    "immat": "les immatriculations des avions", "spots": "le spotting (photographier les avions)",
+    "trafic": "le trafic aérien mondial", "industrie": "l'industrie aéronautique civile",
+    "lignes": "les lignes aériennes", "tourisme": "le tourisme aérien", "meetings": "les meetings aériens civils",
+    "cimetieres": "les cimetières d'avions", "pilotes": "devenir pilote de ligne",
+    "bagages": "les bagages en avion", "droits-passagers": "les droits des passagers aériens",
+    "sante-vol": "voyager en avion et la santé (décalage horaire, pression, oreilles)",
+}
+CONSIGNE_Q = ("Tu prépares la rubrique questions-réponses d'un site grand public sur l'aviation CIVILE (jamais militaire, jamais de drones). "
+              "Propose des questions que se posent vraiment les passionnés et les passagers, précises, variées, en français, "
+              "auxquelles un article de Wikipédia peut répondre. Réponds UNIQUEMENT avec un tableau JSON de chaînes, sans texte autour.")
+CONSIGNE_R = ("Tu rédiges une réponse pour un site francophone sur l'aviation civile. Règle absolue : tu utilises UNIQUEMENT les textes "
+              "de Wikipédia fournis ; tu n'ajoutes aucun chiffre, date, nom ou fait qui n'y figure pas. Si ces textes ne permettent pas "
+              "de répondre correctement à la question, tu le dis. Style : clair, précis, accessible, 60 à 180 mots, phrases complètes, "
+              "listes à puces « - » permises, gras **…** pour 1 ou 2 notions clés. Pas d'introduction du type « Selon Wikipédia ». "
+              'Réponds UNIQUEMENT avec un objet JSON : {"possible": true|false, "reponse": "…", "articles_utilises": ["titre exact", …]}')
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", str(s).lower())
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+VIDES = set("le la les l un une des de du d et ou a au aux en dans sur pour par avec est sont ce que qui quoi quel quelle quels "
+            "quelles comment pourquoi combien quand il elle on se sa son ses leur plus il y t qu c est-ce est ce".split())
+
+
+def mots(q):
+    return {m for m in norm(q).split() if m not in VIDES and len(m) > 1}
+
+
+def doublon(q, connus):
+    m = mots(q)
+    if not m:
+        return True
+    for k in connus:
+        if k and len(m & k) / max(len(m | k), 1) >= 0.7:
+            return True
+    return False
+
+
+def lire(p, defaut):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return defaut
+
+
+def ecrire(p, d, compact=True):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, **({"separators": (",", ":")} if compact else {"indent": 1}))
+
+
+def get_json(url, timeout=30):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return json.load(r)
+
+
+def wikipedia(q):
+    """Les 3 meilleurs articles de Wikipédia en français : titre, adresse, texte (début de l'article)."""
+    base = "https://fr.wikipedia.org/w/api.php?format=json&action=query"
+    try:
+        s = get_json(base + "&list=search&srlimit=3&srsearch=" + urllib.parse.quote(q))
+        titres = [x["title"] for x in s.get("query", {}).get("search", [])]
+        if not titres:
+            return []
+        e = get_json(base + "&prop=extracts&explaintext=1&exchars=4000&redirects=1&titles=" + urllib.parse.quote("|".join(titres)))
+        pages = [p for p in e.get("query", {}).get("pages", {}).values() if p.get("extract")]
+        pages.sort(key=lambda p: titres.index(p["title"]) if p["title"] in titres else 9)
+        return [{"titre": p["title"], "url": "https://fr.wikipedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_")),
+                 "texte": p["extract"][:4000]} for p in pages]
+    except Exception as ex:
+        print("Wikipédia :", ex)
+        return []
+
+
+class Claude:
+    def __init__(self, cle):
+        self.cle, self.jin, self.jout = cle, 0, 0
+
+    def cout(self):
+        return (self.jin * PRIX_IN + self.jout * PRIX_OUT) / 1e6
+
+    def __call__(self, systeme, texte, max_tokens=1500):
+        corps = json.dumps({"model": MODELE, "max_tokens": max_tokens, "system": systeme,
+                            "messages": [{"role": "user", "content": texte}]}).encode()
+        for essai in range(4):
+            try:
+                req = urllib.request.Request(API, data=corps, headers={"x-api-key": self.cle, "anthropic-version": "2023-06-01",
+                                                                       "content-type": "application/json"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    rep = json.load(r)
+                u = rep.get("usage", {})
+                self.jin += u.get("input_tokens", 0)
+                self.jout += u.get("output_tokens", 0)
+                t = "".join(b.get("text", "") for b in rep.get("content", []) if b.get("type") == "text").strip()
+                t = re.sub(r"^```(?:json)?|```$", "", t).strip()
+                return json.loads(t)
+            except urllib.error.HTTPError as ex:
+                if ex.code in (400, 401, 403, 404):
+                    raise
+                time.sleep(20 * (essai + 1))
+            except (json.JSONDecodeError, ValueError):
+                return None
+            except Exception:
+                time.sleep(20 * (essai + 1))
+        return None
+
+
+def appliquer(fichier):
+    """Ajoute les nouvelles questions-réponses à la banque telle qu'elle est maintenant sur le disque."""
+    N = lire(fichier, {})
+    nouvelles, aujourd = N.get("nouvelles", []), N.get("date")
+    E = lire("data/logs/ia-a-verifier.json", {})
+    if E:
+        E["sans_reponse"] = N.get("sans_reponse", E.get("sans_reponse", []))
+        E["sans_reponse_traites"] = N.get("traites", E.get("sans_reponse_traites", []))
+        ecrire("data/logs/ia-a-verifier.json", E, compact=False)
+    if not nouvelles:
+        return
+    I = lire(D + "/index.json", None)
+    taille = I.get("taille", 500)
+    connus = [mots(q) for _, q in I["questions"]]
+    prochain = max(n for n, _ in I["questions"]) + 1
+    parts = {}
+    for q, rep, rub in nouvelles:
+        if doublon(q, connus):
+            continue
+        connus.append(mots(q))
+        n = prochain; prochain += 1
+        I["questions"].append([n, q])
+        p = f"{D}/{n // taille:04d}.json"
+        if p not in parts:
+            parts[p] = lire(p, {"reponses": {}})
+        parts[p]["reponses"][str(n)] = [rep, aujourd]
+    for p, d in parts.items():
+        ecrire(p, d)
+    I["maj"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+    ecrire(D + "/index.json", I)
+
+
+def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--appliquer":
+        appliquer(sys.argv[2]); return
+    cle = (os.environ.get("ANTHROPIC_API_KEY") or "").strip().strip('"').strip("'")
+    J = lire(JOURNAL, {"depense_cumulee": 0.0, "nuits": [], "rubrique_suivante": 0})
+    aujourd = datetime.date.today().isoformat()
+    if not cle:
+        print("Secret ANTHROPIC_API_KEY absent : robot inactif."); return
+    if aujourd >= FIN and not os.environ.get("QR_PROLONGE"):
+        print("Période autorisée terminée (", FIN, ") : robot à l'arrêt."); return
+    reste = PLAFOND - J.get("depense_cumulee", 0)
+    if reste <= 0.05:
+        print("Plafond de dépense atteint :", J["depense_cumulee"], "$"); return
+
+    I = lire(D + "/index.json", None)
+    if not I or "questions" not in I:
+        print("Banque de questions illisible : arrêt."); sys.exit(1)
+    taille = I.get("taille", 500)
+    connus = [mots(q) for _, q in I["questions"]]
+    ia = Claude(cle)
+    nouvelles = []  # [question, réponse, rubrique ou None]
+
+    def repondre(q, rub):
+        if INTERDIT.search(q) or doublon(q, connus):
+            return False
+        arts = wikipedia(q)
+        if not arts:
+            return False
+        r = ia(CONSIGNE_R, "Question : " + q + "\n\nTextes de Wikipédia :\n" +
+               "\n\n".join(f"### {a['titre']}\n{a['texte']}" for a in arts), 1200)
+        if not r or not r.get("possible") or len(r.get("reponse", "")) < 120 or INTERDIT.search(r.get("reponse", "")):
+            return False
+        util = [a for a in arts if a["titre"] in (r.get("articles_utilises") or [])] or arts[:1]
+        src = "Source : Wikipédia, " + " ; ".join(f"« {a['titre']} » ({a['url']})" for a in util)
+        nouvelles.append([q.strip(), r["reponse"].strip() + "\n\n" + src + " — réponse rédigée par IA à partir de ces articles.", rub])
+        connus.append(mots(q))
+        return True
+
+    # 1. Questions de visiteurs restées sans réponse
+    E = lire("data/logs/ia-a-verifier.json", {})
+    for x in list(E.get("sans_reponse", []))[:20]:
+        if ia.cout() > min(reste, PAR_NUIT) or len(nouvelles) >= MAX_REP:
+            break
+        if x.get("essais_robot", 0) >= 2:
+            continue
+        if repondre(x.get("q", ""), None):
+            E["sans_reponse"].remove(x)
+            E.setdefault("sans_reponse_traites", []).append([x.get("slug", ""), x["q"], x.get("d")])
+        else:
+            x["essais_robot"] = x.get("essais_robot", 0) + 1
+    nb_visiteurs = len(nouvelles)
+
+    # 2. Nouvelles questions, rubrique par rubrique (rotation d'une nuit sur l'autre)
+    cles = list(RUBRIQUES)
+    i = J.get("rubrique_suivante", 0) % len(cles)
+    tours = 0
+    while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles):
+        rub = cles[i]; i = (i + 1) % len(cles); tours += 1
+        proches = [q for _, q in I["questions"] if mots(q) & mots(RUBRIQUES[rub])][:60]
+        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 15 questions NOUVELLES, différentes de celles-ci :\n- " +
+                "\n- ".join(proches or ["(aucune)"]), 1200) or []
+        for q in qs if isinstance(qs, list) else []:
+            if len(nouvelles) >= MAX_REP or ia.cout() >= min(reste, PAR_NUIT):
+                break
+            if isinstance(q, str) and 12 < len(q) < 200:
+                repondre(q, rub)
+    J["rubrique_suivante"] = i
+
+    # 3. Enregistrement dans la banque (aussi gardé à part pour le réappliquer si l'envoi entre en conflit)
+    ecrire("/tmp/qr-nouvelles.json", {"nouvelles": nouvelles, "date": aujourd,
+                                      "sans_reponse": E.get("sans_reponse", []), "traites": E.get("sans_reponse_traites", [])})
+    appliquer("/tmp/qr-nouvelles.json")
+    c = round(ia.cout(), 4)
+    J["depense_cumulee"] = round(J.get("depense_cumulee", 0) + c, 4)
+    J["nuits"] = (J.get("nuits", []) + [{"date": aujourd, "reponses": len(nouvelles), "dont_visiteurs": nb_visiteurs,
+                                          "jetons_entree": ia.jin, "jetons_sortie": ia.jout, "cout_estime": c}])[-60:]
+    J.update({"modele": MODELE, "plafond": PLAFOND, "fin": FIN, "maj": aujourd,
+              "total_reponses": sum(x["reponses"] for x in J["nuits"])})
+    ecrire(JOURNAL, J, compact=False)
+    print(f"{len(nouvelles)} réponses ajoutées ({nb_visiteurs} de visiteurs) ; coût estimé {c} $ ; cumulé {J['depense_cumulee']} $ / {PLAFOND} $")
+
+
+if __name__ == "__main__":
+    main()
