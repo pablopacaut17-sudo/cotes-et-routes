@@ -66,3 +66,12 @@
 - Fiches Wikipédia : 25 fiches militaires repérées (Kawasaki T-4, Gripen, Strikemaster, Pilatus PC-7, accidents de C-130 militaires…) ajoutées à data/fiches-exclues.json.
 - Chantier du jour : lien à partager pour chaque réponse (#q=…) ; âge de l'avion examiné (déjà affiché quand un registre ouvert le donne).
 
+## 2 décembre 2026 (tâche « Amélioration », automatique)
+- Urgence : « Rattrapage de l’actualité (125 mois) » en échec au rapport du matin = dernier passage dans ce dépôt avant son déménagement vers cotes-et-routes-actualite (le robot tourne bien là-bas ; le rapport ignore déjà les robots supprimés). Rien à réparer.
+- Erreur (issue n° 23, testeur) : la rubrique « actu » restait sur « Chargement… » car, la case « toute l’archive » étant cochée par défaut (v32), elle téléchargeait les 174 mois (plusieurs centaines de Mo). Le retour automatique du testeur avait remis l’adresse data/news/ (vide depuis le déménagement) : rubrique silencieusement vide. Corrigé : lecture dans cotes-et-routes-actualite rétablie, et sans mot-clé seul le mois choisi est chargé (index.html, site-v32.js). Testé : actu en 3 s, recherche « A321XLR » OK, 390 px sans défilement horizontal. Issue fermée.
+- À surveiller : le retour automatique du testeur peut remettre une adresse de données périmée ; vérifier qu’une rubrique « réparée » par retour en arrière affiche bien des données.
+- Enrichissement (design/site-v43.js, installé par installer-spotting.yml, robot 51) : « europe » (classement Eurostat des 404 aéroports, évolution sur un an et depuis 2019), « tourisme » (6 101 liaisons aéroport à aéroport Eurostat, noms de villes en français), « cargo » (fret aérien pays par pays, OACI/Banque mondiale). Données tenues à jour par les robots existants eurostat.yml et donnees-monde.yml (chaque semaine) : aucun travail manuel ensuite. 35 rubriques sur 114 enrichies.
+- Questions-réponses : 10 nouvelles (faq-verifiees.yml), dont 3 grands accidents (American Airlines 587, British Midland 92 à Kegworth, Avianca 52) ; RAT, pneus à l’azote, catégories ILS, tonne-kilomètre, fret par pays, aéroport et liaison les plus fréquentés d’Europe. Aucune issue « Question », aucune réponse de l’IA à vérifier, aucun signalement.
+- Chantier : « Questions sans réponse » vide aujourd’hui. Idée ajoutée au « Regard du passionné » : carte des liaisons européennes 2019 → aujourd’hui.
+- Reste : Banque mondiale ne publie plus les arrivées de touristes après 2020 (ST.INT.ARVL) : ne pas s’en servir pour « tourisme ».
+
