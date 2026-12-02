@@ -1,0 +1,140 @@
+{
+ "depense_cumulee": 1.0572,
+ "nuits": [
+  {
+   "date": "2026-12-02",
+   "reponses": 2,
+   "dont_visiteurs": 0,
+   "jetons_entree": 35110,
+   "jetons_sortie": 33420,
+   "cout_estime": 0.2022
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 0,
+   "dont_visiteurs": 0,
+   "jetons_entree": 5780,
+   "jetons_sortie": 25000,
+   "cout_estime": 0.1308,
+   "detail": {
+    "questions_proposees": 0,
+    "doublons": 0,
+    "sans_article": 0,
+    "impossibles": 0,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 0,
+   "dont_visiteurs": 0,
+   "jetons_entree": 3520,
+   "jetons_sortie": 15000,
+   "cout_estime": 0.0785,
+   "detail": {
+    "questions_proposees": 0,
+    "doublons": 0,
+    "sans_article": 0,
+    "impossibles": 0,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 5,
+   "dont_visiteurs": 0,
+   "jetons_entree": 20416,
+   "jetons_sortie": 24557,
+   "cout_estime": 0.1432,
+   "detail": {
+    "questions_proposees": 24,
+    "doublons": 1,
+    "sans_article": 0,
+    "impossibles": 18,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 5,
+   "dont_visiteurs": 0,
+   "jetons_entree": 21139,
+   "jetons_sortie": 26507,
+   "cout_estime": 0.1537,
+   "detail": {
+    "questions_proposees": 24,
+    "trop_courtes": 0,
+    "militaire": 0,
+    "doublons": 2,
+    "sans_article": 0,
+    "impossibles": 17,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 4,
+   "dont_visiteurs": 0,
+   "jetons_entree": 31219,
+   "jetons_sortie": 22550,
+   "cout_estime": 0.144,
+   "detail": {
+    "questions_proposees": 17,
+    "trop_courtes": 0,
+    "militaire": 0,
+    "doublons": 0,
+    "sans_article": 0,
+    "impossibles": 13,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "reponses": 48,
+   "dont_visiteurs": 0,
+   "jetons_entree": 13281,
+   "jetons_sortie": 38309,
+   "cout_estime": 0.2048,
+   "detail": {
+    "questions_proposees": 48,
+    "trop_courtes": 0,
+    "militaire": 0,
+    "doublons": 0,
+    "sans_article": 1,
+    "impossibles": 0,
+    "illisibles": 0,
+    "wiki_erreur": 0
+   }
+  }
+ ],
+ "rubrique_suivante": 37,
+ "modele": "claude-haiku-5-5",
+ "plafond": 6.0,
+ "fin": "2027-01-11",
+ "maj": "2026-12-02",
+ "total_reponses": 64,
+ "dernier_fichier": "qr-2026-12-02.json",
+ "articles_faits": [
+  "Transport aérien",
+  "Aviation civile",
+  "Organisation de l'aviation civile internationale",
+  "Association du transport aérien international",
+  "Contrôle de la circulation aérienne",
+  "Ciel unique européen",
+  "EUROCONTROL",
+  "Aéroport international Hartsfield-Jackson d'Atlanta",
+  "Aéroports les plus fréquentés au monde",
+  "Airbus Commercial Aircraft",
+  "Boeing",
+  "Airbus A380",
+  "Boeing 787",
+  "Embraer",
+  "Turboréacteur",
+  "Compagnie aérienne"
+ ]
+}
