@@ -52,7 +52,9 @@ RUBRIQUES = {
 }
 CONSIGNE_Q = ("Tu prépares la rubrique questions-réponses d'un site grand public sur l'aviation CIVILE (jamais militaire, jamais de drones). "
               "Propose des questions que se posent vraiment les passionnés et les passagers, précises, variées, en français, "
-              "auxquelles un article de Wikipédia peut répondre. Réponds UNIQUEMENT avec un tableau JSON de chaînes, sans texte autour.")
+              "auxquelles un article de Wikipédia en français peut répondre. Pour chacune, donne le titre exact de l'article de Wikipédia en français "
+              "le plus utile. Réponds UNIQUEMENT avec un tableau JSON, sans texte autour : "
+              '[{"q": "question ?", "article": "Titre exact"}, …]')
 CONSIGNE_R = ("Tu rédiges une réponse pour un site francophone sur l'aviation civile. Règle absolue : tu utilises UNIQUEMENT les textes "
               "de Wikipédia fournis ; tu n'ajoutes aucun chiffre, date, nom ou fait qui n'y figure pas. Si ces textes ne permettent pas "
               "de répondre correctement à la question, tu le dis. Style : clair, précis, accessible, 60 à 180 mots, phrases complètes, "
@@ -102,22 +104,34 @@ def get_json(url, timeout=30):
         return json.load(r)
 
 
-def wikipedia(q):
-    """Les 3 meilleurs articles de Wikipédia en français : titre, adresse, texte (début de l'article)."""
+def wikipedia(q, article=None):
+    """Jusqu'à 3 articles de Wikipédia en français : l'article proposé, puis une recherche par mots-clés."""
     base = "https://fr.wikipedia.org/w/api.php?format=json&action=query"
+    titres = [article] if article else []
     try:
-        s = get_json(base + "&list=search&srlimit=3&srsearch=" + urllib.parse.quote(q))
-        titres = [x["title"] for x in s.get("query", {}).get("search", [])]
+        for cherche in (" ".join(sorted(mots(q), key=len, reverse=True)[:4]), " ".join(sorted(mots(q), key=len, reverse=True)[:2])):
+            if len(titres) >= 3 or not cherche:
+                break
+            s = get_json(base + "&list=search&srlimit=3&srsearch=" + urllib.parse.quote(cherche))
+            titres += [x["title"] for x in s.get("query", {}).get("search", []) if x["title"] not in titres]
+        titres = titres[:3]
         if not titres:
             return []
         e = get_json(base + "&prop=extracts&explaintext=1&exchars=4000&redirects=1&titles=" + urllib.parse.quote("|".join(titres)))
-        pages = [p for p in e.get("query", {}).get("pages", {}).values() if p.get("extract")]
-        pages.sort(key=lambda p: titres.index(p["title"]) if p["title"] in titres else 9)
+        q_ = e.get("query", {})
+        renvoi = {r["from"]: r["to"] for r in q_.get("redirects", []) + q_.get("normalized", [])}
+        ordre = [renvoi.get(t, t) for t in titres]
+        pages = [p for p in q_.get("pages", {}).values() if p.get("extract")]
+        pages.sort(key=lambda p: ordre.index(p["title"]) if p["title"] in ordre else 9)
         return [{"titre": p["title"], "url": "https://fr.wikipedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_")),
                  "texte": p["extract"][:4000]} for p in pages]
     except Exception as ex:
         print("Wikipédia :", ex)
+        STATS["wiki_erreur"] += 1
         return []
+
+
+STATS = {"questions_proposees": 0, "doublons": 0, "sans_article": 0, "impossibles": 0, "illisibles": 0, "wiki_erreur": 0}
 
 
 class Claude:
@@ -203,6 +217,10 @@ def main():
     if aujourd >= FIN and not os.environ.get("QR_PROLONGE"):
         print("Période autorisée terminée (", FIN, ") : robot à l'arrêt."); return
     reste = PLAFOND - J.get("depense_cumulee", 0)
+    deja_jour = sum(x.get("cout_estime", 0) for x in J.get("nuits", []) if x.get("date") == aujourd)
+    if deja_jour >= PAR_NUIT - 0.01:
+        print("Budget du jour déjà utilisé :", round(deja_jour, 4), "$"); return
+    reste = min(reste, PAR_NUIT - deja_jour)
     if reste <= 0.05:
         print("Plafond de dépense atteint :", J["depense_cumulee"], "$"); return
 
@@ -214,15 +232,21 @@ def main():
     ia = Claude(cle)
     nouvelles = []  # [question, réponse, rubrique ou None]
 
-    def repondre(q, rub):
+    def repondre(q, rub, article=None):
         if INTERDIT.search(q) or doublon(q, connus):
+            STATS["doublons"] += 1
             return False
-        arts = wikipedia(q)
+        arts = wikipedia(q, article)
         if not arts:
+            STATS["sans_article"] += 1
             return False
         r = ia(CONSIGNE_R, "Question : " + q + "\n\nTextes de Wikipédia :\n" +
-               "\n\n".join(f"### {a['titre']}\n{a['texte']}" for a in arts), 1200)
-        if not r or not r.get("possible") or len(r.get("reponse", "")) < 120 or INTERDIT.search(r.get("reponse", "")):
+               "\n\n".join(f"### {a['titre']}\n{a['texte']}" for a in arts), 2000)
+        if not r:
+            STATS["illisibles"] += 1
+            return False
+        if not r.get("possible") or len(r.get("reponse", "")) < 120 or INTERDIT.search(r.get("reponse", "")):
+            STATS["impossibles"] += 1
             return False
         util = [a for a in arts if a["titre"] in (r.get("articles_utilises") or [])] or arts[:1]
         src = "Source : Wikipédia, " + " ; ".join(f"« {a['titre']} » ({a['url']})" for a in util)
@@ -251,13 +275,15 @@ def main():
     while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles):
         rub = cles[i]; i = (i + 1) % len(cles); tours += 1
         proches = [q for _, q in I["questions"] if mots(q) & mots(RUBRIQUES[rub])][:60]
-        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 15 questions NOUVELLES, différentes de celles-ci :\n- " +
-                "\n- ".join(proches or ["(aucune)"]), 1200) or []
-        for q in qs if isinstance(qs, list) else []:
+        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 20 questions NOUVELLES, différentes de celles-ci :\n- " +
+                "\n- ".join(proches or ["(aucune)"]), 2500) or []
+        for x in qs if isinstance(qs, list) else []:
             if len(nouvelles) >= MAX_REP or ia.cout() >= min(reste, PAR_NUIT):
                 break
+            q, art = (x.get("q", ""), x.get("article")) if isinstance(x, dict) else (x, None)
+            STATS["questions_proposees"] += 1
             if isinstance(q, str) and 12 < len(q) < 200:
-                repondre(q, rub)
+                repondre(q, rub, art if isinstance(art, str) and 1 < len(art) < 150 else None)
     J["rubrique_suivante"] = i
 
     # 3. Enregistrement dans la banque (aussi gardé à part pour le réappliquer si l'envoi entre en conflit)
@@ -267,10 +293,11 @@ def main():
     c = round(ia.cout(), 4)
     J["depense_cumulee"] = round(J.get("depense_cumulee", 0) + c, 4)
     J["nuits"] = (J.get("nuits", []) + [{"date": aujourd, "reponses": len(nouvelles), "dont_visiteurs": nb_visiteurs,
-                                          "jetons_entree": ia.jin, "jetons_sortie": ia.jout, "cout_estime": c}])[-60:]
+                                          "jetons_entree": ia.jin, "jetons_sortie": ia.jout, "cout_estime": c, "detail": STATS}])[-60:]
     J.update({"modele": MODELE, "plafond": PLAFOND, "fin": FIN, "maj": aujourd,
               "total_reponses": sum(x["reponses"] for x in J["nuits"])})
     ecrire(JOURNAL, J, compact=False)
+    print(STATS)
     print(f"{len(nouvelles)} réponses ajoutées ({nb_visiteurs} de visiteurs) ; coût estimé {c} $ ; cumulé {J['depense_cumulee']} $ / {PLAFOND} $")
 
 
