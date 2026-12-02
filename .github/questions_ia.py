@@ -136,7 +136,7 @@ STATS = {"questions_proposees": 0, "doublons": 0, "sans_article": 0, "impossible
 
 class Claude:
     def __init__(self, cle):
-        self.cle, self.jin, self.jout = cle, 0, 0
+        self.cle, self.jin, self.jout, self.echecs = cle, 0, 0, 0
 
     def cout(self):
         return (self.jin * PRIX_IN + self.jout * PRIX_OUT) / 1e6
@@ -155,7 +155,16 @@ class Claude:
                 self.jout += u.get("output_tokens", 0)
                 t = "".join(b.get("text", "") for b in rep.get("content", []) if b.get("type") == "text").strip()
                 t = re.sub(r"^```(?:json)?|```$", "", t).strip()
-                return json.loads(t)
+                try:
+                    return json.loads(t)
+                except ValueError:
+                    m = re.search(r"(\[.*\]|\{.*\})", t, re.S)
+                    try:
+                        return json.loads(m.group(1)) if m else None
+                    except ValueError:
+                        self.echecs += 1
+                        print("Réponse illisible (", rep.get("stop_reason"), ") :", t[:300].replace("\n", " "), "…", t[-150:].replace("\n", " "))
+                        return None
             except urllib.error.HTTPError as ex:
                 if ex.code in (400, 401, 403, 404):
                     raise
@@ -272,7 +281,7 @@ def main():
     cles = list(RUBRIQUES)
     i = J.get("rubrique_suivante", 0) % len(cles)
     tours = 0
-    while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles):
+    while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles) and ia.echecs < 3:
         rub = cles[i]; i = (i + 1) % len(cles); tours += 1
         proches = [q for _, q in I["questions"] if mots(q) & mots(RUBRIQUES[rub])][:60]
         qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 20 questions NOUVELLES, différentes de celles-ci :\n- " +
