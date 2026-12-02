@@ -1,0 +1,187 @@
+name: Rapport du matin (robot, les deux sites)
+
+# 01/12/2026 (Pablo : « que ce soient les robots qui bossent, pas l'IA ») : chaque matin, ce robot gratuit rassemble
+# tout l'état des deux sites et des trois dépôts annexes, l'écrit dans data/logs/bilans/robot-AAAA-MM-JJ.md
+# et ouvre une issue « Rapport du matin (robot) » (Pablo la reçoit par courriel). Le bilan Claude de 9 h 40 ne fait
+# plus que la lire et la résumer.
+
+on:
+  schedule:
+    - cron: "50 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  rapport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rassembler l'état des deux sites
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, gzip, datetime, pathlib, subprocess, urllib.request, re
+          U = 'pablopacaut17-sudo'
+          TOK = os.environ.get('GH_TOKEN', '')
+          now = datetime.datetime.now(datetime.timezone.utc)
+          hier = (now - datetime.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
+          L, PB = [], []
+
+          def get(url, api=False, brut=False):
+              h = {'User-Agent': 'cotes-et-routes-rapport'}
+              if api:
+                  h.update({'Authorization': 'Bearer ' + TOK, 'Accept': 'application/vnd.github+json'})
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60) as r:
+                      b = r.read()
+                  if brut:
+                      return b
+                  try:
+                      b = gzip.decompress(b)
+                  except Exception:
+                      pass
+                  t = b.decode('utf-8', 'replace')
+                  return json.loads(t) if t[:1] in '{[' else t
+              except Exception as e:
+                  return None
+
+          def raw(repo, chemin, branche='main'):
+              return get(f'https://raw.githubusercontent.com/{U}/{repo}/{branche}/{chemin}')
+
+          def n(x):
+              return f'{x:,}'.replace(',', ' ') if isinstance(x, (int, float)) else str(x)
+
+          # 1. Exécutions des robots sur 24 h, dépôt par dépôt
+          L.append('## Robots (dernières 24 h)')
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io']:
+              runs, page = [], 1
+              while page <= 5:
+                  d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&page={page}&created=%3E{hier}', api=True) or {}
+                  runs += d.get('workflow_runs', [])
+                  if len(d.get('workflow_runs', [])) < 100:
+                      break
+                  page += 1
+              fin = [r for r in runs if r.get('status') == 'completed']
+              ech = {}
+              if repo == 'cotes-et-routes':  # robots supprimés ou déplacés depuis : ignorés
+                  fin = [r for r in fin if pathlib.Path(r.get('path', '')).exists()]
+              for r in fin:
+                  if r.get('conclusion') == 'failure':
+                      ech.setdefault(r['name'], []).append(r['created_at'][11:16])
+              # échec « réparé tout seul » : un passage réussi du même robot après le dernier échec
+              def repare(nom):
+                  ok = [r['created_at'] for r in fin if r['name'] == nom and r.get('conclusion') == 'success']
+                  ko = [r['created_at'] for r in fin if r['name'] == nom and r.get('conclusion') == 'failure']
+                  return ok and max(ok) > max(ko)
+              reussis = sum(1 for r in fin if r.get('conclusion') == 'success')
+              L.append(f'- **{repo}** : {len(fin)} passages, {reussis} réussis, {sum(len(v) for v in ech.values())} échecs')
+              for nom, h in sorted(ech.items()):
+                  etat = 'réparé tout seul' if repare(nom) else 'ENCORE EN ÉCHEC'
+                  L.append(f'  - {nom} : {len(h)} échec(s) ({", ".join(h[:4])} UTC) → {etat}')
+                  if etat != 'réparé tout seul':
+                      PB.append(f'{repo} / {nom} en échec')
+
+          # 2. Dix Mille Escales
+          L.append('\n## Dix Mille Escales')
+          cp = get(f'https://{U}.github.io/dix-mille-escales/static/compteur.json?v={now:%Y%m%d%H}') or {}
+          if isinstance(cp, dict) and cp:
+              L.append(f"- Compteur : {n(cp.get('informations') or cp.get('total'))} informations ; {n(cp.get('lieux'))} lieux ; taille {cp.get('taille_site_mo')} Mo ; mis à jour {cp.get('date') or cp.get('maj') or '?'}")
+              if (cp.get('taille_site_mo') or 0) > 900:
+                  PB.append(f"Dix Mille Escales : {cp.get('taille_site_mo')} Mo, proche de la limite de 1 Go")
+          else:
+              PB.append('Dix Mille Escales : compteur du site illisible')
+          sv = raw('dix-mille-escales', 'journal/surveillance.json', 'donnees-surveillance') or {}
+          hist = sv.get('historique') if isinstance(sv, dict) else None
+          if isinstance(hist, list) and len(hist) >= 2:
+              a, b = hist[-2], hist[-1]
+              k = next((x for x in ('informations', 'total', 'infos') if x in b), None)
+              if k:
+                  L.append(f"- Progression : {n(b[k])} informations ({'+' if b[k] >= a.get(k, 0) else ''}{n(b[k] - a.get(k, 0))} depuis le relevé précédent)")
+          ct = raw('dix-mille-escales', 'journal/controle.json', 'donnees-controle') or {}
+          if isinstance(ct, dict) and ct.get('totaux'):
+              L.append('- Robot de contrôle : ' + ', '.join(f'{k} {n(v)}' for k, v in list(ct['totaux'].items())[:8]))
+          fiche = get(f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz', brut=True) or get(f'https://{U}.github.io/dme-donnees/villes/chalon-sur-saone-fr/donnees.json.gz', brut=True)
+          L.append('- Espaces de données : ' + ('fichiers des villes dans les espaces 2 et 3 (site principal allégé)' if get(f'https://raw.githubusercontent.com/{U}/dix-mille-escales/main/data/espaces-ok.txt') else 'fichiers des villes encore sur le site principal (test des espaces pas encore réussi)'))
+          L.append('- Fiche d’une petite ville (Chalon-sur-Saône) : ' + ('s’ouvre ✓' if fiche else 'NE S’OUVRE PAS'))
+          if not fiche:
+              PB.append('Dix Mille Escales : les fiches des petites villes ne s’ouvrent pas')
+
+          # 3. Cotes & Routes
+          L.append('\n## Cotes & Routes')
+          try:
+              b = json.loads(pathlib.Path('data/logs/bilan.json').read_text(encoding='utf-8'))
+              L.append(f"- Compteur : {n(b.get('total'))} données ({b.get('date')})")
+          except Exception:
+              PB.append('Cotes & Routes : bilan.json illisible')
+          try:
+              t = json.loads(pathlib.Path('data/logs/testeur.json').read_text(encoding='utf-8'))
+              ok = t.get('ok'); ok = len(ok) if isinstance(ok, list) else ok
+              L.append(f"- Testeur des pages : {ok}/{t.get('testees')} rubriques OK" + (f" ; en échec : {', '.join(list(t.get('echecs') or {})[:8])}" if t.get('echecs') else ''))
+              if t.get('echecs'):
+                  PB.append('Cotes & Routes : rubriques en échec au testeur')
+          except Exception:
+              pass
+          try:
+              o = pathlib.Path('data/logs/opensky.txt').read_text(encoding='utf-8')
+              m = re.findall(r'ADSB\.lol (\S+) : (\d+) aéroports, (\d+) départs', o)
+              if m:
+                  L.append(f'- Vols par aéroport ({m[-1][0]}) : {m[-1][1]} aéroports, {n(int(m[-1][2]))} départs')
+          except Exception:
+              pass
+          try:
+              c = json.loads(pathlib.Path('data/logs/chasseur-erreurs.json').read_text(encoding='utf-8'))
+              ctl = c.get('controles'); ctl = sum(v for v in ctl.values() if isinstance(v, int)) if isinstance(ctl, dict) else ctl
+              L.append(f"- Chasseur d'erreurs automatique : {n(ctl)} éléments contrôlés, {c.get('erreurs')} erreurs, {len(c.get('alertes', [])) if isinstance(c.get('alertes'), list) else c.get('alertes')} alertes")
+          except Exception:
+              pass
+          taille = sum(f.stat().st_size for f in pathlib.Path('.').rglob('*') if f.is_file() and '.git' not in f.parts) / 1e6
+          L.append(f'- Taille du site : {taille:.0f} Mo')
+          if taille > 900:
+              PB.append(f'Cotes & Routes : {taille:.0f} Mo, proche de la limite de 1 Go')
+
+          # 4. Vols (archive ADSB.lol)
+          r = raw('cotes-et-routes-vols', 'rapport.json') or {}
+          if isinstance(r, dict) and r:
+              d = r.get('dernier') or r
+              L.append('\n## Archive des vols\n- ' + ', '.join(f'{k} {n(v)}' for k, v in list(d.items())[:8] if not isinstance(v, (dict, list))))
+
+          # 5. Actualité
+          L.append('\n## Actualité (cotes-et-routes-actualite)')
+          ix = raw('cotes-et-routes-actualite', 'data/news/index.json') or {}
+          if isinstance(ix, dict) and ix.get('months'):
+              ms = ix['months']
+              L.append(f"- {n(sum(ms.values()))} articles archivés, {len(ms)} mois couverts ({min(ms)} → {max(ms)})")
+          rt = raw('cotes-et-routes-actualite', 'data/logs/actualite-rattrapage.txt')
+          if isinstance(rt, str):
+              L.append('- Robot principal : ' + ' '.join(rt.split('\n')[:3])[:400])
+          fini = 0
+          for i in range(13):
+              s = raw('cotes-et-routes-actualite', f'data/logs/actualite-segment-{i}.txt')
+              if isinstance(s, str):
+                  lignes = s.split('\n')
+                  fini += 'terminée' in lignes[1]
+                  bloc = s.count('⏸️')
+                  L.append(f'- Tranche {i} : {lignes[1][:90]}' + (f' ({bloc} freinage(s) de Google)' if bloc else ''))
+          L.append(f'- Tranches terminées : {fini}/13')
+
+          titre = f"Rapport du matin (robot) {now:%d/%m/%Y}"
+          tete = ('**Tout fonctionne.**' if not PB else f'**{len(PB)} point(s) à traiter :**\n' + '\n'.join('- ' + p for p in PB))
+          texte = f'# {titre}\n\n{tete}\n\n' + '\n'.join(L) + '\n'
+          p = pathlib.Path(f'data/logs/bilans/robot-{now:%Y-%m-%d}.md')
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(texte, encoding='utf-8')
+          pathlib.Path('/tmp/titre.txt').write_text(titre, encoding='utf-8')
+          print(texte)
+          PYEOF
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/logs/bilans
+          git diff --cached --quiet || git commit -qm "Rapport du matin (robot)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep 10; done
+          f=$(ls -t data/logs/bilans/robot-*.md | head -1)
+          gh issue create --title "$(cat /tmp/titre.txt)" --body-file "$f" || true

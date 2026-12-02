@@ -1,0 +1,38 @@
+name: Actualité (copie de l'index et des journaux)
+
+# Depuis le 01/12/2026, l'archive de l'actualité vit dans le dépôt public pablopacaut17-sudo/cotes-et-routes-actualite
+# (robots actualite.yml et actualite-rattrapage.yml). Le site lit les mois là-bas (raw.githubusercontent.com) ;
+# ici on recopie seulement l'index (compteurs, liste des mois) et les journaux lus par les tâches du matin.
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: actualite-sync, cancel-in-progress: false }
+
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Copier index et journaux
+        run: |
+          B=https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main
+          mkdir -p data/news data/logs
+          ok=1
+          curl -fsSL "$B/data/news/index.json" -o /tmp/index.json && python3 -c "import json;json.load(open('/tmp/index.json'))" && cp /tmp/index.json data/news/index.json || ok=0
+          curl -fsSL "$B/data/logs/actualite.txt" -o data/logs/actualite.txt || true
+          curl -fsSL "$B/data/logs/actualite-rattrapage.txt" -o data/logs/actualite-rattrapage.txt || true
+          [ "$ok" = 1 ] || echo "⚠️ index indisponible, on garde l'ancien"
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news/index.json data/logs/actualite.txt data/logs/actualite-rattrapage.txt
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Actualité : index et journaux recopiés depuis cotes-et-routes-actualite"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
+          exit 1
