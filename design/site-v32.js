@@ -16,7 +16,7 @@
     if (!cache[u]) cache[u] = fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function (e) { delete cache[u]; throw e; });
     return cache[u];
   }
-  function index() { return idx || (idx = getJSON("data/news/index.json").catch(function () { idx = null; return { months: {} }; })); }
+  function index() { return idx || (idx = getJSON("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/index.json?t=" + Math.floor(Date.now() / 3e5)).catch(function () { idx = null; return { months: {} }; })); }
   function analyse(q) {
     var phr = [], inc = [], exc = [];
     q = q.replace(/"([^"]+)"/g, function (_, p) { var n = norm(p); if (n) phr.push(" " + n + " "); return " "; });
