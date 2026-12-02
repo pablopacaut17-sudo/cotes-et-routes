@@ -1,48 +1,43 @@
 name: Questions-réponses (clé API)
-# Chaque nuit, rédige de nouvelles questions-réponses à partir d'articles de Wikipédia en français, avec la source.
-# Clé API de Pablo, accord écrit du 02/12/2026 : au plus 0,20 $ par nuit et 6 $ au total, arrêt le 11/01/2027.
+# Les réponses sont rédigées chaque nuit par le robot « questions-cr.yml » du dépôt dix-mille-escales (c'est là que la clé API
+# de Pablo fonctionne), à partir d'articles de Wikipédia en français. Ici, on les récupère et on les ajoute à la banque data/faq/.
+# Accord écrit de Pablo du 02/12/2026 : au plus 0,20 $ par nuit et 6 $ au total, arrêt le 11/01/2027.
 on:
   schedule:
-    - cron: "40 1 * * *"
+    - cron: "20 3 * * *"
+    - cron: "20 6 * * *"
   workflow_dispatch:
 permissions:
   contents: write
 concurrency: { group: questions-ia, cancel-in-progress: false }
 jobs:
-  rediger:
+  recuperer:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - name: Une seule fois par nuit
-        id: garde
+      - name: Récupérer et ajouter
         run: |
-          if [ -f data/logs/questions-ia.json ] && grep -q "\"maj\": \"$(date -u +%F)\"" data/logs/questions-ia.json; then echo "Déjà fait cette nuit"; echo "ok=0" >> $GITHUB_OUTPUT; else echo "ok=1" >> $GITHUB_OUTPUT; fi
-      - name: Rédiger
-        if: steps.garde.outputs.ok == '1'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          MAX_QR: ${{ vars.MAX_QR }}
-          QR_NUIT: ${{ vars.QR_NUIT }}
-          QR_PLAFOND: ${{ vars.QR_PLAFOND }}
-        run: python3 .github/questions_ia.py
-      - name: Enregistrer
-        if: steps.garde.outputs.ok == '1'
-        run: |
+          B=https://raw.githubusercontent.com/pablopacaut17-sudo/dix-mille-escales/main/data/cotes-et-routes
+          curl -fsSL "$B/questions-ia.json" -o /tmp/qr-journal.json || { echo "Pas encore de journal"; exit 0; }
+          J=$(python3 -c "import json;print(json.load(open('/tmp/qr-journal.json')).get('dernier_fichier',''))")
+          [ -n "$J" ] && curl -fsSL "$B/$J" -o /tmp/qr-nouvelles.json || { echo "Pas de nouvelles réponses"; exit 0; }
+          apply() {
+            python3 .github/questions_ia.py --appliquer /tmp/qr-nouvelles.json
+            cp /tmp/qr-journal.json data/logs/questions-ia.json
+            [ -f .github/garde.py ] && python3 .github/garde.py || true
+            git add -A data/faq data/logs/questions-ia.json data/logs/ia-a-verifier.json
+          }
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -f .github/garde.py ] && python3 .github/garde.py || true
-          cp data/logs/questions-ia.json /tmp/qr-journal.json 2>/dev/null || true
-          git add -A data/faq data/logs/questions-ia.json data/logs/ia-a-verifier.json
-          git diff --cached --quiet && exit 0
+          apply
+          git diff --cached --quiet && { echo "Déjà ajoutées"; exit 0; }
           git commit -qm "Questions-réponses : nouvelles réponses rédigées à partir de Wikipédia"
           for essai in 1 2 3 4 5 6; do
             git push && exit 0
             sleep 20
             git fetch -q origin main && git reset -q --hard origin/main
-            [ -f /tmp/qr-nouvelles.json ] && python3 .github/questions_ia.py --appliquer /tmp/qr-nouvelles.json
-            cp /tmp/qr-journal.json data/logs/questions-ia.json 2>/dev/null || true
-            git add -A data/faq data/logs/questions-ia.json data/logs/ia-a-verifier.json
+            apply
             git diff --cached --quiet || git commit -qm "Questions-réponses : nouvelles réponses rédigées à partir de Wikipédia"
           done
           exit 1

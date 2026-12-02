@@ -21,7 +21,7 @@ PAR_NUIT = float(os.environ.get("QR_NUIT") or 0.20)    # dépense maximale par n
 FIN = os.environ.get("QR_FIN") or "2027-01-11"
 PRIX_IN, PRIX_OUT = 1.0, 5.0                            # $ par million de jetons (estimation prudente Haiku)
 D = "data/faq"
-JOURNAL = "data/logs/questions-ia.json"
+JOURNAL = os.environ.get("QR_JOURNAL") or "data/logs/questions-ia.json"
 UA = {"User-Agent": "robot-cotes-et-routes (https://pablopacaut17-sudo.github.io/cotes-et-routes/)"}
 INTERDIT = re.compile(r"militaire|drone|missile|avion de chasse|avions de chasse|avion de combat|avions de combat|"
                       r"bombardement|armée de l.air|air force|guerre|frappe aérienne|chasseur-bombardier", re.I)
@@ -158,9 +158,16 @@ def appliquer(fichier):
     N = lire(fichier, {})
     nouvelles, aujourd = N.get("nouvelles", []), N.get("date")
     E = lire("data/logs/ia-a-verifier.json", {})
-    if E:
-        E["sans_reponse"] = N.get("sans_reponse", E.get("sans_reponse", []))
-        E["sans_reponse_traites"] = N.get("traites", E.get("sans_reponse_traites", []))
+    if E:  # fusion : on retire les questions de visiteurs traitées, on garde celles arrivées depuis
+        cle = lambda x: (x.get("slug", ""), x.get("q"), x.get("d"))
+        traites = E.setdefault("sans_reponse_traites", [])
+        deja = {tuple(t) for t in traites}
+        for t in N.get("traites", []):
+            if tuple(t) not in deja:
+                traites.append(t); deja.add(tuple(t))
+        essais = {cle(x): x.get("essais_robot", 0) for x in N.get("sans_reponse", [])}
+        E["sans_reponse"] = [dict(x, essais_robot=max(x.get("essais_robot", 0), essais.get(cle(x), 0))) if essais.get(cle(x)) else x
+                             for x in E.get("sans_reponse", []) if cle(x) not in deja]
         ecrire("data/logs/ia-a-verifier.json", E, compact=False)
     if not nouvelles:
         return
