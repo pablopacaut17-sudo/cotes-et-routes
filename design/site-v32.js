@@ -84,7 +84,7 @@
       function lot() {
         if (n !== jeton) return;
         var part = mois.slice(k, k + 3);
-        return Promise.all(part.map(function (m) { return getJSON("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/" + m + ".json").then(function (d) { return d.items || []; }).catch(function () { return []; }); }))
+        return Promise.all(part.map(function (m) { return getJSON("data/news/" + m + ".json").then(function (d) { return d.items || []; }).catch(function () { return []; }); }))
           .then(function (lots) {
             if (n !== jeton) return;
             lots.forEach(function (l) { l.forEach(function (x) { if (!vus[x.u] && (!src || x.s === src) && correspond(a, x)) { vus[x.u] = 1; res.push(x); } }); });

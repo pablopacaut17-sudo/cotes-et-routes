@@ -4612,7 +4612,7 @@ const dFR=d=>new Date(d.slice(0,10)+"T12:00Z").toLocaleDateString("fr-FR",{weekd
 $("nwSeed").innerHTML=NEWS_SEED.map(n=>`<div class="pair"><b>${dFR(n[0])}</b><span class="cty">${n[2]}</span><p>${n[1]} <a href="${n[3]}" target="_blank" rel="noopener">Lire la source</a></p></div>`).join("");
 let NEWS=null,NIDX=null;const NM={};
 const monthFR=m=>new Date(m+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-function nwLoad(m){return NM[m]?Promise.resolve(NM[m]):fetch(`https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/${m}.json`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NM[m]=d.items;return d.items;});}
+function nwLoad(m){return NM[m]?Promise.resolve(NM[m]):fetch(`data/news/${m}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NM[m]=d.items;return d.items;});}
 async function renderNews(){if(!NIDX)return;const all=$("nwAll").checked,months=Object.keys(NIDX.months).sort().reverse();
   const want=all?months:[$("nwMonth").value];$("nwList").innerHTML="<p class='note'>Chargement…</p>";
   let items=[];for(const m of want){try{items=items.concat(await nwLoad(m));}catch(e){}}
