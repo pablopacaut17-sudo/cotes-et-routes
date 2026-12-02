@@ -162,6 +162,10 @@ class Claude:
                     try:
                         return json.loads(m.group(1)) if m else None
                     except ValueError:
+                        # liste coupée en cours de route : on garde les questions complètes
+                        bouts = re.findall(r'\{\s*"q"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"article"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}', t)
+                        if bouts:
+                            return [{"q": json.loads('"' + a + '"'), "article": json.loads('"' + b + '"')} for a, b in bouts]
                         self.echecs += 1
                         print("Réponse illisible (", rep.get("stop_reason"), ") :", t[:300].replace("\n", " "), "…", t[-150:].replace("\n", " "))
                         return None
@@ -284,8 +288,8 @@ def main():
     while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles) and ia.echecs < 3:
         rub = cles[i]; i = (i + 1) % len(cles); tours += 1
         proches = [q for _, q in I["questions"] if mots(q) & mots(RUBRIQUES[rub])][:60]
-        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 20 questions NOUVELLES, différentes de celles-ci :\n- " +
-                "\n- ".join(proches or ["(aucune)"]), 2500) or []
+        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 12 questions NOUVELLES (exactement 12, pas plus), différentes de celles-ci :\n- " +
+                "\n- ".join(proches or ["(aucune)"]), 4000) or []
         for x in qs if isinstance(qs, list) else []:
             if len(nouvelles) >= MAX_REP or ia.cout() >= min(reste, PAR_NUIT):
                 break
