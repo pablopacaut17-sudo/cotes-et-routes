@@ -56,6 +56,15 @@ CONSIGNE_Q = ("Tu prépares la rubrique questions-réponses d'un site grand publ
               "auxquelles un article de Wikipédia en français peut répondre. Pour chacune, donne le titre exact de l'article de Wikipédia en français "
               "le plus utile. Réponds UNIQUEMENT avec un tableau JSON, sans texte autour : "
               '[{"q": "question ?", "article": "Titre exact"}, …]')
+CONSIGNE_T = ("Tu prépares la rubrique questions-réponses d'un site grand public sur l'aviation CIVILE (jamais militaire, jamais de drones). "
+              "Propose des titres EXACTS d'articles de Wikipédia en français, riches et intéressants pour des passionnés ou des passagers. "
+              "Réponds UNIQUEMENT avec un tableau JSON de chaînes (les titres), sans texte autour.")
+CONSIGNE_A = ("Tu rédiges des questions-réponses pour un site francophone grand public sur l'aviation civile. Règle absolue : tu utilises "
+              "UNIQUEMENT le texte de Wikipédia fourni ; aucun chiffre, date, nom ou fait qui n'y figure pas. Écris 3 questions que se "
+              "poseraient vraiment des passionnés ou des passagers, précises et variées, dont la réponse se trouve dans le texte. "
+              "Chaque réponse : claire, accessible, 60 à 160 mots, phrases complètes, listes « - » permises, gras **…** pour 1 ou 2 notions clés, "
+              "sans « Selon Wikipédia ». Rien de militaire ni sur les drones. Si le texte ne s'y prête pas, renvoie []. "
+              'Réponds UNIQUEMENT avec un tableau JSON : [{"q": "question ?", "reponse": "…"}, …]')
 CONSIGNE_R = ("Tu rédiges une réponse pour un site francophone sur l'aviation civile. Règle absolue : tu utilises UNIQUEMENT les textes "
               "de Wikipédia fournis ; tu n'ajoutes aucun chiffre, date, nom ou fait qui n'y figure pas. Si ces textes ne permettent pas "
               "de répondre correctement à la question, tu le dis ; s'ils permettent d'y répondre en grande partie, tu réponds avec ce qu'ils disent. Style : clair, précis, accessible, 60 à 180 mots, phrases complètes, "
@@ -105,12 +114,12 @@ def get_json(url, timeout=30):
         return json.load(r)
 
 
-def wikipedia(q, article=None):
+def wikipedia(q, article=None, un=False):
     """Jusqu'à 3 articles de Wikipédia en français : l'article proposé, puis une recherche par mots-clés."""
     base = "https://fr.wikipedia.org/w/api.php?format=json&action=query"
     titres = [article] if article else []
     try:
-        for cherche in (" ".join(sorted(mots(q), key=len, reverse=True)[:4]), " ".join(sorted(mots(q), key=len, reverse=True)[:2])):
+        for cherche in () if un else (" ".join(sorted(mots(q), key=len, reverse=True)[:4]), " ".join(sorted(mots(q), key=len, reverse=True)[:2])):
             if len(titres) >= 3 or not cherche:
                 break
             s = get_json(base + "&list=search&srlimit=3&srsearch=" + urllib.parse.quote(cherche))
@@ -120,11 +129,11 @@ def wikipedia(q, article=None):
             return []
         arts = []
         for t in titres:  # un article à la fois : Wikipédia ne renvoie le texte complet que d'une page par demande
-            e = get_json(base + "&prop=extracts&explaintext=1&exchars=5000&redirects=1&titles=" + urllib.parse.quote(t))
+            e = get_json(base + "&prop=extracts&explaintext=1&exchars=9000&redirects=1&titles=" + urllib.parse.quote(t))
             for p in e.get("query", {}).get("pages", {}).values():
                 if p.get("extract") and p["title"] not in [a["titre"] for a in arts]:
                     arts.append({"titre": p["title"], "url": "https://fr.wikipedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_")),
-                                 "texte": p["extract"][:5000]})
+                                 "texte": p["extract"][:(9000 if article and p["title"] == article else 5000)]})
         return arts
     except Exception as ex:
         print("Wikipédia :", ex)
@@ -288,22 +297,44 @@ def main():
             x["essais_robot"] = x.get("essais_robot", 0) + 1
     nb_visiteurs = len(nouvelles)
 
-    # 2. Nouvelles questions, rubrique par rubrique (rotation d'une nuit sur l'autre)
+    # 2. Nouvelles questions-réponses tirées d'articles de Wikipédia, rubrique par rubrique (rotation d'une nuit sur l'autre)
     cles = list(RUBRIQUES)
     i = J.get("rubrique_suivante", 0) % len(cles)
+    faits = set(J.get("articles_faits", []))
     tours = 0
-    while len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and tours < len(cles) and ia.echecs < 3:
+
+    def budget_ok():
+        return len(nouvelles) < MAX_REP and ia.cout() < min(reste, PAR_NUIT) and ia.echecs < 3
+
+    while budget_ok() and tours < len(cles):
         rub = cles[i]; i = (i + 1) % len(cles); tours += 1
-        proches = [q for _, q in I["questions"] if mots(q) & mots(RUBRIQUES[rub])][:60]
-        qs = ia(CONSIGNE_Q, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 12 questions NOUVELLES (exactement 12, pas plus), différentes de celles-ci :\n- " +
-                "\n- ".join(proches or ["(aucune)"]), 4000) or []
-        for x in qs if isinstance(qs, list) else []:
-            if len(nouvelles) >= MAX_REP or ia.cout() >= min(reste, PAR_NUIT):
+        deja = [t for t in J.get("articles_faits", []) if t][-80:]
+        titres = ia(CONSIGNE_T, f"Rubrique : {RUBRIQUES[rub]}.\nPropose 10 titres d'articles, autres que : " + (" ; ".join(deja) or "(aucun)"), 1500) or []
+        for t in titres if isinstance(titres, list) else []:
+            if not budget_ok():
                 break
-            q, art = (x.get("q", ""), x.get("article")) if isinstance(x, dict) else (x, None)
-            STATS["questions_proposees"] += 1
-            if isinstance(q, str) and 12 < len(q) < 200:
-                repondre(q, rub, art if isinstance(art, str) and 1 < len(art) < 150 else None)
+            if not isinstance(t, str) or t in faits or INTERDIT.search(t):
+                continue
+            arts = wikipedia(t, t, un=True) or wikipedia(t)[:1]
+            faits.add(t)
+            if not arts or arts[0]["titre"] in faits - {t}:
+                STATS["sans_article"] += 1
+                continue
+            a = arts[0]; faits.add(a["titre"])
+            J.setdefault("articles_faits", []).append(a["titre"])
+            lot = ia(CONSIGNE_A, f"Article « {a['titre']} » :\n{a['texte']}", 3000) or []
+            for x in lot if isinstance(lot, list) else []:
+                q, rep = (x.get("q", ""), x.get("reponse", "")) if isinstance(x, dict) else ("", "")
+                STATS["questions_proposees"] += 1
+                if not (12 < len(q) < 200) or INTERDIT.search(q) or doublon(q, connus):
+                    STATS["doublons"] += 1; continue
+                if len(rep) < 120:
+                    STATS["trop_courtes"] += 1; continue
+                if INTERDIT_REP.search(rep):
+                    STATS["militaire"] += 1; continue
+                nouvelles.append([q.strip(), rep.strip() + f"\n\nSource : Wikipédia, « {a['titre']} » ({a['url']}) — réponse rédigée par IA à partir de cet article.", rub])
+                connus.append(mots(q))
+    J["articles_faits"] = J.get("articles_faits", [])[-3000:]
     J["rubrique_suivante"] = i
 
     # 3. Enregistrement dans la banque (aussi gardé à part pour le réappliquer si l'envoi entre en conflit)
