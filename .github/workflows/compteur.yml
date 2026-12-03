@@ -2,7 +2,7 @@ name: Compteur de données
 
 on:
   schedule:
-    - cron: "45 */6 * * *"
+    - cron: "45 * * * *"
   push:
     paths:
       - ".github/workflows/compteur.yml"
