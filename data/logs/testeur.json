@@ -1,5 +1,5 @@
 {
- "date": "2026-12-02 04:48",
+ "date": "2026-12-03 18:30",
  "testees": 114,
  "ok": [
   "accueil",
@@ -118,18 +118,8 @@
   "horaires"
  ],
  "echecs": {},
- "retour_automatique": {
-  "vers": "7177a79",
-  "commits_annules": [
-   "5616054"
-  ],
-  "pages_reparees": [
-   "actu"
-  ]
- },
+ "retour_automatique": null,
  "journal": [
-  "114 rubriques testées, 1 en échec",
-  "  ✘ actu : chargement qui ne finit pas",
-  "🩹 Retour automatique à la version du site d’avant 1 modification(s) récente(s) : actu remarche(nt)"
+  "114 rubriques testées, 0 en échec"
  ]
 }
