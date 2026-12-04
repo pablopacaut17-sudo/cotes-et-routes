@@ -75,3 +75,12 @@
 - Chantier : « Questions sans réponse » vide aujourd’hui. Idée ajoutée au « Regard du passionné » : carte des liaisons européennes 2019 → aujourd’hui.
 - Reste : Banque mondiale ne publie plus les arrivées de touristes après 2020 (ST.INT.ARVL) : ne pas s’en servir pour « tourisme ».
 
+
+## 4 décembre 2026 (tâche « Amélioration », automatique)
+- Urgences : aucune. Rapport du 03/12 et bilan du 04/12 : tous les robots en bonne santé, testeur 114/114, chasseur 0 erreur ; aucun signalement, aucune issue « Question », aucune réponse de l’IA à vérifier.
+- Robot réparé : wikidata.yml – la requête des types d’avions dépassait le délai (504) chaque jour, d’où « types » vide ; service d’étiquettes retiré de cette requête.
+- Robot créé : histoire-wikidata.yml (chaque lundi, Wikidata CC0) → data/calendrier-histoire.json : 1 064 dates au jour près (304 premiers vols d’avions de ligne, 300 créations de compagnies, 460 ouvertures d’aéroports) et 285 modèles avec leur nombre d’exemplaires construits ; militaire écarté (classe avion militaire, bases aériennes, mots-clés, fiches-exclues.json) ; garde l’ancien fichier si Wikidata répond mal. Testé sur GitHub.
+- Enrichissement (design/site-v44.js, installé par installer-spotting.yml, robot 52) : « moteurs » (les 518 turboréacteurs certifiés de la base OACI des émissions, du plus puissant au plus petit : poussée, dilution, compression, carburant, NOx) ; « calendrier » (éphéméride « Ce jour-là dans l’aviation civile », à partir d’aujourd’hui, recherche par nom, année ou mois) ; « constructeurs » (exemplaires construits, modèle par modèle). Testé à 390 px et 1 280 px. 38 rubriques sur 114 enrichies.
+- Questions-réponses : 10 nouvelles (faq-verifiees.yml), dont 3 grands accidents (LaMia 2933/Chapecoense, Air Moorea 1121, PSA 182) ; moteur le plus puissant, taux de compression, cycle LTO, base OACI des émissions, A320 devant le 737, premier vol du 737, unité de poussée.
+- Chantier : « Questions sans réponse » vide ; « Grandes fiches » : 65 fiches militaires repérées par leur titre ajoutées à data/fiches-exclues.json. Idée ajoutée au « Regard du passionné » : encadré « Ce jour-là » sur l’accueil.
+- Reste : fiches-wikipedia.yml fait 20,6 Ko (> 19 Ko) ; l’alléger puis y ajouter un filtre sur les titres (Mirage, F-16, KC-, « de l’armée de l’air »…) pour que ce tri se fasse tout seul. Dans data/calendrier-histoire.json, quelques constructeurs viennent mal de Wikidata (L-410 « Iekaterinbourg ») et le Beechcraft 18 compte ses versions militaires.
