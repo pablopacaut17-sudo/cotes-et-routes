@@ -65,6 +65,10 @@ jobs:
               n = v(b, f) or v(b, e) or ''
               return '' if re.fullmatch(r'Q\d+', n) else n
 
+          def date(s):
+              m = re.match(r'\+?(\d{4})-(\d\d)-(\d\d)', s or '')
+              return (m.group(1), m.group(2) + '-' + m.group(3)) if m else ('', '')
+
           def bon(n):
               return n and not MIL.search(n) and ('"' + n.lower() + '"') not in EXCL
 
@@ -75,7 +79,7 @@ jobs:
                   if not bon(n):
                       continue
                   ff, p = v(b, 'ff') or '', int(v(b, 'p') or 0)
-                  y = ff[:5].lstrip('+')
+                  y, md = date(ff)
                   if not re.fullmatch(r'\d{4}', y) or not ('1900' <= y <= '2100'):
                       continue
                   mf = nom(b, 'mf', 'me')
@@ -88,18 +92,18 @@ jobs:
                       pass
                   k = ('av', v(b, 'x'))
                   if p >= 11 and k not in vus:
-                      vus.add(k); ev.append([ff[6:11], int(y), 'vol', n, mf])
+                      vus.add(k); ev.append([md, int(y), 'vol', n, mf])
               for q, t, code in ((Q_CIE, 'cie', 'icao'), (Q_AP, 'ap', 'iata')):
                   for b in sparql(q, 'compagnies' if t == 'cie' else 'aeroports'):
-                      n = nom(b); dt = v(b, 'd') or ''; y = dt[:5].lstrip('+')
+                      n = nom(b); y, md = date(v(b, 'd'))
                       k = (t, v(b, 'x'))
                       if not bon(n) or k in vus or not re.fullmatch(r'\d{4}', y) or not ('1900' <= y <= '2100'):
                           continue
                       vus.add(k)
                       x = v(b, code)
                       if t == 'cie' and v(b, 'fin'):
-                          x += ' · disparue en ' + v(b, 'fin')[:4].lstrip('+')
-                      ev.append([dt[6:11], int(y), t, n, x])
+                          x += ' · disparue en ' + date(v(b, 'fin'))[0]
+                      ev.append([md, int(y), t, n, x])
               ev = [e for e in ev if re.fullmatch(r'\d\d-\d\d', e[0])]
               ev.sort(key=lambda e: (e[0], e[1]))
               pr = sorted(([d['n'], d['c'], d['ff'], d['nb']] for d in prod.values() if d['nb'] > 0), key=lambda r: -r[3])
