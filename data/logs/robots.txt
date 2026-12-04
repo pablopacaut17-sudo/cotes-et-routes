@@ -1,126 +1,85 @@
-Contrôle qualité du 2026-12-02T15:13Z
+Contrôle qualité du 2026-12-04T02:53Z
 
-⚠️ Le robot « Rattrapage de l’actualité (125 mois) » a échoué le 2026-12-01 18:45 UTC.
+✅ Aucun problème
 
-── Actualité : success (2026-12-01T18:08)
+── Actualité (copie de l'index et des journaux) : success (2026-12-04T01:34)
 
-── Actualité (copie de l'index et des journaux) : success (2026-12-01T21:37)
+── Archivage permanent (Hugging Face) : success (2026-12-03T23:47)
 
-── Annuaire complet (pistes et altitude de tous les aéroports) : success (2026-12-01T09:11)
+── Archive du trafic mondial (heure par heure) : success (2026-12-04T02:40)
 
-── Archivage permanent (Hugging Face) : success (2026-12-02T11:42)
+── Avions du monde en direct : success (2026-12-04T00:43)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-02T13:35)
+── Base mondiale des accidents et incidents : success (2026-12-03T18:17)
 
-── Avions du monde en direct : success (2026-12-02T13:35)
+── Battement de cœur (relance des robots oubliés) : success (2026-12-04T01:46)
 
-── Base mondiale des accidents et incidents : success (2026-12-02T03:55)
+── Bilan du jour : success (2026-12-03T08:23)
 
-── Battement de cœur (relance des robots oubliés) : success (2026-12-02T13:35)
+── Bourse (sociétés européennes et asiatiques) : success (2026-12-03T22:20)
 
-── Bilan du jour : success (2026-12-02T08:39)
+── Chasseur d'erreurs (contrôle automatique) : success (2026-12-03T16:53)
 
-── Bourse (sociétés européennes et asiatiques) : success (2026-12-02T07:50)
+── Chasseur de liens cassés (répare tout seul) : success (2026-12-04T00:00)
 
-── Certification CO2 des avions (EASA) : success (2026-12-01T08:16)
+── Chiffres annuels (recherche automatique) : success (2026-12-03T09:27)
 
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-02T04:46)
+── Compteur de données : success (2026-12-04T02:19)
 
-── Chasseur de liens cassés (répare tout seul) : success (2026-12-02T11:52)
+── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-03T18:19)
 
-── Compteur de données : success (2026-12-02T03:03)
+── Flottes avion par avion et registres étrangers : success (2026-12-03T09:27)
 
-── Contrôle qualité et alerte des robots : success (2026-12-01T14:38)
+── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-04T00:59)
 
-── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-02T04:47)
+── Index des accidents pour la recherche : success (2026-12-03T18:40)
 
-── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-01T22:46)
+── Informations Wikidata : success (2026-12-03T18:19)
 
-── Horaires des vols de tous les aéroports : success (2026-12-01T15:32)
+── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-03T21:28)
 
-── Index des accidents pour la recherche : success (2026-12-02T06:32)
+── Miroir de secours (Hugging Face) : success (2026-12-03T19:46)
 
-── Informations Wikidata : success (2026-12-02T05:59)
+── Météo des aéroports : success (2026-12-03T23:37)
 
-── Installation Spotting : success (2026-12-02T07:01)
+── Prévisions météo des aéroports (TAF) : success (2026-12-03T23:26)
 
-── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-01T23:46)
+── Questions-réponses (clé API) : success (2026-12-03T18:18)
 
-── Miroir de secours (Hugging Face) : success (2026-12-02T07:38)
+── Rapport du matin (robot, les deux sites) : success (2026-12-03T08:25)
 
-── Ménage de l’historique : success (2026-12-02T04:48)
+── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-03T22:10)
 
-── Météo des aéroports : success (2026-12-02T13:35)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-03T08:46)
 
-── Ponctualité aux États-Unis (BTS) : success (2026-12-02T13:35)
+── Registre des avions et résumé de la semaine : success (2026-12-03T22:10)
 
-── Prévisions météo des aéroports (TAF) : success (2026-12-02T13:36)
+── Relance automatique des robots en échec : success (2026-12-03T19:41)
 
-── Questions-réponses vérifiées : success (2026-12-02T07:01)
+── Robot mécanicien (entretien des robots) : success (2026-12-03T19:46)
 
-── Rapport du matin (robot, les deux sites) : success (2026-12-02T10:14)
+── Robot médecin (relances et réparations automatiques) : success (2026-12-04T02:40)
 
-── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-02T10:10)
+── Robot testeur (questions au site en ligne) : success (2026-12-03T22:32)
 
-── Rattrapage de l’actualité (125 mois) : failure (2026-12-01T18:45)
-UNKNOWN STEP	2026-12-01T19:05:01.0630174Z     with self.open(mode='r', encoding=encoding, errors=errors) as f:
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0631770Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0633979Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1013, in open
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0635963Z     return io.open(self, mode, buffering, encoding, errors, newline)
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0637557Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0639467Z FileNotFoundError: [Errno 2] No such file or directory: '.github/workflows/actualite.yml'
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0703589Z ##[error]Process completed with exit code 1.
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.0858553Z Post job cleanup.
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1806416Z [command]/usr/bin/git version
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1855163Z git version 2.56.1
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1900187Z Temporarily overriding HOME='/home/runner/work/_temp/04515a26-eb64-49c1-b69f-9983d33e2f93' before making global git config changes
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1902179Z Adding repository directory to the temporary git global config as a safe directory
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1906956Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cotes-et-routes/cotes-et-routes
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1951883Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.1998377Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2333091Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2380975Z http.https://github.com/.extraheader
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2405621Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2433944Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2787225Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.2873546Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-rattrapage	UNKNOWN STEP	2026-12-01T19:05:01.3380966Z Cleaning up orphan processes
+── Réponses de l'IA à vérifier : success (2026-12-03T20:20)
 
+── SIGMET, PIREP et météo spatiale : success (2026-12-04T02:40)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-02T13:35)
+── Testeur du site (chaque nuit) : success (2026-12-03T18:19)
 
-── Registre des avions et résumé de la semaine : success (2026-12-02T10:07)
+── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-03T17:23)
 
-── Relance automatique des robots en échec : success (2026-12-01T22:10)
+── Urgences, gros porteurs en vol et statut FAA : success (2026-12-04T02:40)
 
-── Retards, roulage, trafic et CO2 en Europe (Eurocontrol) : success (2026-12-01T07:46)
+── Veille des pannes graves (les deux sites) : success (2026-12-04T01:35)
 
-── Robot mécanicien (entretien des robots) : success (2026-12-02T07:38)
+── Vols du monde entier : totaux par ligne : success (2026-12-03T22:10)
 
-── Robot médecin (relances et réparations automatiques) : success (2026-12-02T13:35)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-04T01:02)
 
-── Robot testeur (questions au site en ligne) : success (2026-12-02T10:26)
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-04T01:06)
 
-── Réponses de l'IA à vérifier : success (2026-12-02T08:18)
+── Âge des flottes (FAA) : success (2026-12-03T07:44)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-02T13:35)
-
-── Statistiques européennes (Eurostat) : success (2026-12-01T06:45)
-
-── Testeur du site (chaque nuit) : success (2026-12-02T04:34)
-
-── Trafic officiel des aéroports (France, Royaume-Uni, États-Unis, Canada, Australie, Brésil) : success (2026-12-02T13:36)
-
-── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-02T05:33)
-
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-02T13:35)
-
-── Veille des pannes graves (les deux sites) : success (2026-12-02T13:39)
-
-── Vols du monde entier : totaux par ligne : success (2026-12-02T10:07)
-
-── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-02T12:45)
-
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-01T22:05)
-
-── Équipements des aéroports (OpenStreetMap) : success (2026-12-02T05:37)
+── Équipements des aéroports (OpenStreetMap) : success (2026-12-03T18:18)
