@@ -1,0 +1,86 @@
+name: Immatriculations récentes (avions vus en vol)
+# 04/12/2026 : l'annuaire des immatriculations (base OpenSky, figée à août 2025) ne connaît pas les avions livrés depuis
+# (ex. F-HTYT, A350 d'Air France). Chaque jour, on ajoute les avions de ligne réellement vus en vol ces 7 derniers jours
+# dans l'archive ADSB.lol (ODbL, dépôt cotes-et-routes-vols) : immatriculation, code ICAO, type, exploitant (indicatif).
+# Seulement des exploitants civils déjà connus du site (data/fleet.json) ; on n'écrase jamais une fiche existante.
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: immat-vus, cancel-in-progress: false }
+jobs:
+  completer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { repository: pablopacaut17-sudo/cotes-et-routes-vols, path: vols, sparse-checkout: jours, sparse-checkout-cone-mode: true }
+      - name: Compléter l'annuaire
+        run: |
+          python3 - <<'PYEOF'
+          import json, gzip, glob, os, re, collections
+          D = 'data/immat'
+          I = json.load(open(f'{D}/index.json'))
+          fleet = json.load(open('data/fleet.json'))
+          civils = set(fleet.get('operators', {}))
+          MIL = re.compile(r'air force|navy|army|military|armée|luftwaffe|coast guard|marine', re.I)
+          # nom du modèle le plus courant pour chaque code de type, d'après l'annuaire existant
+          modeles = collections.defaultdict(collections.Counter)
+          parts = {}
+          for f in I['fichiers']:
+              parts[f] = json.load(open(f'{D}/{f}.json'))
+              for reg, v in parts[f].items():
+                  if v[1] and v[3]:
+                      modeles[v[1]][v[3]] += 1
+          connus = {reg for p in parts.values() for reg in p}
+          connus_hex = {v[0] for p in parts.values() for v in p.values()}
+          vus = {}
+          for f in sorted(glob.glob('vols/jours/*.json.gz'))[-7:]:
+              try:
+                  d = json.load(gzip.open(f))
+              except Exception as e:
+                  print('illisible', f, e); continue
+              for v in d.get('vols', []):
+                  hexa, reg, typ, ind = (v + [''] * 4)[:4]
+                  reg = (reg or '').strip().upper(); typ = (typ or '').strip().upper(); ind = (ind or '').strip().upper()
+                  m = re.match(r'^([A-Z]{3})\d', ind)
+                  if not reg or not typ or not m or reg in connus or hexa in connus_hex:
+                      continue
+                  op = m.group(1)
+                  if op not in civils:
+                      continue
+                  vus.setdefault(reg, collections.Counter())[(hexa, typ, op)] += 1
+          ajouts = 0
+          for reg, c in vus.items():
+              (hexa, typ, op), n = c.most_common(1)[0]
+              if n < 2 and len(c) > 1:
+                  continue  # avion vu une seule fois avec des informations contradictoires : on s'abstient
+              nom = modeles[typ].most_common(1)[0][0] if modeles.get(typ) else ''
+              cle = (reg + '__')[:2].replace('-', '_')
+              cle = re.sub(r'[^A-Z0-9]', '_', cle)
+              if cle not in parts:
+                  parts[cle] = {}; I['fichiers'].append(cle)
+              parts[cle][reg] = [hexa, typ, op, nom, '']
+              ajouts += 1
+          if ajouts:
+              for f, p in parts.items():
+                  json.dump(p, open(f'{D}/{f}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+              I['fichiers'] = sorted(set(I['fichiers']))
+              I['total'] = sum(len(p) for p in parts.values())
+              I['complement_adsb'] = {'maj': __import__('datetime').date.today().isoformat(),
+                                      'source': 'avions vus en vol, archive ADSB.lol (ODbL)'}
+              json.dump(I, open(f'{D}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          print(f'{ajouts} immatriculations ajoutées (avions de ligne vus en vol, absents de la base OpenSky) ; total {I["total"]}')
+          PYEOF
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/immat
+          git diff --cached --quiet && exit 0
+          git commit -qm "Immatriculations récentes : avions de ligne vus en vol ajoutés à l'annuaire"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep 15; git pull -q --rebase -X theirs origin main; done
+          exit 1
