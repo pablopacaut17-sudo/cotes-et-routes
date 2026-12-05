@@ -1,7 +1,9 @@
-Dernier passage : 2026-12-05 17:28 UTC
-  isigmet : 131 messages
-  airsigmet : 4 messages
+Dernier passage : 2026-12-05 19:01 UTC
+  isigmet : 143 messages
+  airsigmet : 8 messages
 ✔ SIGMET (0 s)
-PIREP : 400 messages
-✔ PIREP (3 s)
+  PIREP bbox=-90,-180,90,180 indisponible https://aviationweather.gov/api/data/
+  PIREP id=KDEN&distance=3000 indisponible https://aviationweather.gov/api/data/
+  PIREP level=0 HTTP Error 400: Bad Request
+✘ PIREP : RuntimeError PIREP indisponible
 ✔ Météo spatiale (0 s)
