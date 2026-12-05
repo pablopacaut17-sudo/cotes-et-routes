@@ -42,7 +42,7 @@ jobs:
                   return None
 
           depuis = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io']:
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025')):
               d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&created=%3E{depuis}', api=True) or {}
               # robots arrêtés : aucun passage depuis plus de 4 h (GitHub a déjà cessé les passages programmés une nuit)
               tous = d.get('workflow_runs', [])
@@ -66,6 +66,18 @@ jobs:
                            ('Archive de l’actualité (Cotes & Routes)', f'https://raw.githubusercontent.com/{U}/cotes-et-routes-actualite/main/data/news/index.json')]:
               if not get(url):
                   G.append({'depot': '', 'robot': nom, 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': url})
+          # Archive des vols depuis 2023 (un dépôt par année, kit outils/kit-vols-annee) : place dépassée ou rattrapage arrêté
+          for depot in ('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025'):
+              try:
+                  a = json.loads(get(f'https://raw.githubusercontent.com/{U}/{depot}/main/avancement.json') or b'null')
+              except Exception:
+                  a = None
+              if not isinstance(a, dict):
+                  continue  # pas encore installé : signalé par le rapport du matin
+              if a.get('alerte'):
+                  G.append({'depot': depot, 'robot': 'Rattrapage des vols : ' + a['alerte'], 'depuis': a.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/{depot}/actions'})
+              elif a.get('jours_a_faire', 0) > 0 and a.get('maj', '9') < (now - datetime.timedelta(hours=6)).strftime('%Y-%m-%d %H:%M'):
+                  G.append({'depot': depot, 'robot': f"Rattrapage des vols arrêté ({a.get('jours_faits')} jours faits, {a.get('jours_a_faire')} à faire)", 'depuis': a.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/{depot}/actions'})
           # Fiche d'une petite ville : sur le site principal ou dans le deuxième espace (après déplacement automatique)
           if not any(get(u) for u in [f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz',
                                       f'https://{U}.github.io/dme-donnees/villes/chalon-sur-saone-fr/donnees.json.gz']):

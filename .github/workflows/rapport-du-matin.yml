@@ -58,7 +58,7 @@ jobs:
 
           # 1. Exécutions des robots sur 24 h, dépôt par dépôt
           L.append('## Robots (dernières 24 h)')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io']:
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025')):
               runs, page = [], 1
               while page <= 5:
                   d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&page={page}&created=%3E{hier}', api=True) or {}
@@ -156,6 +156,16 @@ jobs:
               d = r.get('dernier') or r
               L.append('\n## Archive des vols\n- ' + ', '.join(f'{k} {n(v)}' for k, v in list(d.items())[:8] if not isinstance(v, (dict, list))))
 
+          # 4 bis. Archive des vols depuis 2023 (un dépôt par année)
+          L.append('\n## Archive des vols depuis 2023 (un dépôt par année)')
+          for depot in ('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025'):
+              a = raw(depot, 'avancement.json')
+              if not isinstance(a, dict):
+                  L.append(f'- {depot[-4:]} : pas encore installé (kit outils/kit-vols-annee à copier dans {depot})')
+                  continue
+              L.append(f"- {a.get('annee')} : {n(a.get('jours_faits'))} jours faits, {n(a.get('jours_a_faire'))} à faire, {len(a.get('jours_abandonnes') or [])} abandonnés, {a.get('taille_mo')} Mo (dernier jour : {a.get('dernier')}, mis à jour {a.get('maj')})")
+              if a.get('alerte'):
+                  PB.append(f"Archive des vols {a.get('annee')} : {a['alerte']}")
           # 5. Actualité
           L.append('\n## Actualité (cotes-et-routes-actualite)')
           ix = raw('cotes-et-routes-actualite', 'data/news/index.json') or {}

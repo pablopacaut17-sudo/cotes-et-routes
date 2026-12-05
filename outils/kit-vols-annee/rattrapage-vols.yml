@@ -1,0 +1,237 @@
+name: "Rattrapage des vols de l'année (ADSB.lol)"
+# Kit Cotes & Routes (05/12/2026), à copier tel quel dans .github/workflows/ de chaque dépôt cotes-et-routes-vols-AAAA.
+# L'année est lue dans le nom du dépôt. Chaque passage traite plusieurs journées en parallèle (historiques quotidiens
+# publiés par ADSB.lol, dépôts publics adsblol/globe_history_AAAA, licence ODbL 1.0), puis enregistre en une fois et
+# relance aussitôt le passage suivant (sans attendre l'horloge de GitHub ; horaire de secours toutes les heures).
+# Même format que cotes-et-routes-vols/jours/AAAA-MM-JJ.json.gz, vols de compagnies seulement (indicatif « ABC123 »),
+# aviation militaire écartée. Jamais deux fois la même journée (un seul passage à la fois, journées déjà faites sautées).
+# Contrôle avant d'enregistrer : une journée avec moins de 30 % des vols habituels est mise de côté et réessayée plus
+# tard (3 essais au plus). Contrôle de place : arrêt et alerte au-delà de 900 Mo. Avancement : avancement.json
+# (lu par veille.yml et rapport-du-matin.yml de cotes-et-routes).
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: { group: rattrapage-vols, cancel-in-progress: false }
+
+env:
+  PAR_PASSAGE: "4"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      jours: ${{ steps.p.outputs.jours }}
+      sans: ${{ steps.p.outputs.sans }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, subprocess, datetime, pathlib
+          AN = int(re.search(r'(\d{4})$', os.environ['REPO']).group(1))
+          fait = set(json.loads(pathlib.Path('index.json').read_text())['jours']) if pathlib.Path('index.json').exists() else set()
+          ab = json.loads(pathlib.Path('absents.json').read_text()) if pathlib.Path('absents.json').exists() else {}
+          fin = min(datetime.date(AN, 12, 31), datetime.date.today() - datetime.timedelta(days=2))
+          tous, d = [], datetime.date(AN, 1, 1)
+          while d <= fin:
+              tous.append(d.isoformat()); d += datetime.timedelta(days=1)
+          reste = [j for j in tous if j not in fait and ab.get(j, {}).get('essais', 0) < 3]
+          if pathlib.Path('alerte.txt').exists():
+              print('Alerte en cours (place) : aucun nouveau passage'); reste = []
+          # étiquettes des publications ADSB.lol (une journée peut être rangée dans le dépôt de l'année suivante)
+          RANG = ['prod-0', 'prod-1', 'staging-0', 'test-0', 'test-1']
+          tags = {}
+          for depot in (f'adsblol/globe_history_{AN}', f'adsblol/globe_history_{AN + 1}'):
+              for page in range(1, 15):
+                  r = subprocess.run(['gh', 'api', f'repos/{depot}/releases?per_page=100&page={page}', '--jq', '.[].tag_name'], capture_output=True, text=True)
+                  L = r.stdout.split() if r.returncode == 0 else []
+                  for t in L:
+                      m = re.match(r'v(\d{4})\.(\d\d)\.(\d\d)-planes-readsb-(.+)$', t)
+                      if not m or m.group(4) not in RANG: continue
+                      j = f'{m.group(1)}-{m.group(2)}-{m.group(3)}'
+                      if j not in tags or RANG.index(m.group(4)) < RANG.index(tags[j][1].split('readsb-')[1]):
+                          tags[j] = (depot, t)
+                  if len(L) < 100: break
+          choix = [{'jour': j, 'depot': tags[j][0], 'tag': tags[j][1]} for j in reste if j in tags][:int(os.environ['PAR_PASSAGE'])]
+          sans = [j for j in reste if j not in tags]
+          print(len(tous), 'jours dans l’année,', len(fait), 'faits,', len(reste), 'à faire,', len(sans), 'sans publication ADSB.lol')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('jours=' + json.dumps(choix) + '\n')
+              f.write('sans=' + json.dumps(sans) + '\n')
+          PYEOF
+
+  jour:
+    needs: plan
+    if: needs.plan.outputs.jours != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        j: ${{ fromJSON(needs.plan.outputs.jours) }}
+    steps:
+      - name: Télécharger la journée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/adsb/x /tmp/res && cd /tmp/adsb
+          if gh release download "${{ matrix.j.tag }}" -R "${{ matrix.j.depot }}" -p "*.tar*" -D . 2>/tmp/err.txt; then
+            cat $(ls *.tar* | sort) | tar -xf - -C x 2>/dev/null || true; rm -f *.tar*
+          else
+            echo "{\"jour\":\"${{ matrix.j.jour }}\",\"erreur\":\"téléchargement impossible\"}" > /tmp/res/${{ matrix.j.jour }}.erreur.json
+          fi
+          df -h / | tail -1
+      - name: Résumer les vols
+        run: |
+          cat > /tmp/vols.py <<'PYEOF'
+          import json, gzip, sys, math, glob, pathlib, datetime, re, urllib.request
+          JOUR = sys.argv[1]; R = pathlib.Path('/tmp/res')
+          if (R / f'{JOUR}.erreur.json').exists(): sys.exit(0)
+          with urllib.request.urlopen('https://pablopacaut17-sudo.github.io/cotes-et-routes/data/airports.json', timeout=120) as r:
+              A = json.loads(r.read())['airports']
+          G = {}
+          for a in A:
+              if a[7] is None or a[8] is None: continue
+              G.setdefault((int(a[7] * 4), int(a[8] * 4)), []).append(a)
+          def aeroport(lat, lon, km=12):
+              best, dmin = None, km
+              for i in (-1, 0, 1):
+                  for j in (-1, 0, 1):
+                      for a in G.get((int(lat * 4) + i, int(lon * 4) + j), []):
+                          d = math.hypot((a[7] - lat) * 110.6, (a[8] - lon) * 111.3 * math.cos(math.radians(lat)))
+                          if d < dmin: best, dmin = a, d
+              return (best[0] or best[1]) if best else ''
+          def lire(p):
+              b = open(p, 'rb').read()
+              try: b = gzip.decompress(b)
+              except OSError: pass
+              return json.loads(b)
+          def alt(p): return 0 if p[3] == 'ground' else (p[3] if isinstance(p[3], (int, float)) else None)
+          CIE = re.compile(r'^[A-Z]{3}[0-9]')
+          vols, lignes, militaires, fichiers = [], {}, 0, 0
+          for p in glob.iglob('/tmp/adsb/x/**/trace_full_*.json', recursive=True):
+              fichiers += 1
+              try: d = lire(p)
+              except Exception: continue
+              if (d.get('dbFlags') or 0) & 1: militaires += 1; continue
+              t0, tr = d.get('timestamp', 0), d.get('trace') or []
+              if len(tr) < 5: continue
+              legs, cur = [], []
+              for pt in tr:
+                  if cur and len(pt) > 6 and isinstance(pt[6], int) and pt[6] & 2: legs.append(cur); cur = []
+                  cur.append(pt)
+              if cur: legs.append(cur)
+              for leg in legs:
+                  if len(leg) < 5: continue
+                  alts = [x for x in (alt(q) for q in leg) if x is not None]
+                  if not alts or max(alts) < 3000: continue
+                  cs = ''
+                  for q in leg:
+                      if len(q) > 8 and isinstance(q[8], dict) and q[8].get('flight'): cs = q[8]['flight'].strip(); break
+                  if not CIE.match(cs): continue  # vols de compagnies seulement
+                  dist = 0.0
+                  for a_, b_ in zip(leg, leg[1:]):
+                      dist += math.hypot((b_[1] - a_[1]) * 110.6, (b_[2] - a_[2]) * 111.3 * math.cos(math.radians(a_[1])))
+                  dep = aeroport(leg[0][1], leg[0][2]) if (alt(leg[0]) or 0) < 4000 else ''
+                  arr = aeroport(leg[-1][1], leg[-1][2]) if (alt(leg[-1]) or 0) < 4000 else ''
+                  h0 = datetime.datetime.fromtimestamp(t0 + leg[0][0], datetime.timezone.utc).strftime('%H:%M')
+                  h1 = datetime.datetime.fromtimestamp(t0 + leg[-1][0], datetime.timezone.utc).strftime('%H:%M')
+                  vols.append([d.get('icao', '').lower(), d.get('r') or '', d.get('t') or '', cs, h0, h1, dep, arr, int(max(alts)), int(dist)])
+                  if dep and arr and dep != arr:
+                      x = lignes.setdefault(dep + '-' + arr, {'n': 0, 'types': {}}); x['n'] += 1
+                      if d.get('t'): x['types'][d['t']] = x['types'].get(d['t'], 0) + 1
+          vols.sort(key=lambda v: (v[4], v[0]))
+          out = {'jour': JOUR, 'source': 'ADSB.lol (ODbL 1.0)', 'champs': ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee', 'altitude_max_ft', 'distance_km'], 'vols': vols}
+          (R / f'{JOUR}.json.gz').write_bytes(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode(), 9))
+          (R / f'{JOUR}.lignes.json').write_text(json.dumps(lignes, separators=(',', ':')))
+          (R / f'{JOUR}.rapport.json').write_text(json.dumps({'jour': JOUR, 'fichiers_avions': fichiers, 'vols': len(vols), 'lignes': len(lignes), 'avions_militaires_ecartes': militaires}))
+          print(JOUR, fichiers, 'avions,', len(vols), 'vols de compagnies')
+          PYEOF
+          python3 /tmp/vols.py "${{ matrix.j.jour }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.j.jour }}
+          path: /tmp/res/
+          retention-days: 2
+
+  enregistrer:
+    needs: [plan, jour]
+    if: always() && needs.plan.outputs.jours != '[]' && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/res, pattern: "r-*", merge-multiple: true }
+        continue-on-error: true
+      - name: Contrôler et enregistrer
+        env:
+          PLAN: ${{ needs.plan.outputs.jours }}
+          SANS: ${{ needs.plan.outputs.sans }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, pathlib, statistics, datetime, shutil
+          R = pathlib.Path('/tmp/res'); D = pathlib.Path('jours'); D.mkdir(exist_ok=True); LG = pathlib.Path('lignes'); LG.mkdir(exist_ok=True)
+          AN = int(re.search(r'(\d{4})$', os.environ['REPO']).group(1))
+          def lj(p, v): return json.loads(pathlib.Path(p).read_text()) if pathlib.Path(p).exists() else v
+          stats = lj('stats.json', {'par_jour': {}}); ab = lj('absents.json', {})
+          med = statistics.median(stats['par_jour'].values()) / 10 if len(stats['par_jour']) >= 5 else 0
+          for x in json.loads(os.environ['PLAN']):
+              j = x['jour']; rp = R / f'{j}.rapport.json'
+              if not rp.exists():
+                  e = ab.setdefault(j, {'essais': 0}); e['essais'] += 1; e['raison'] = 'téléchargement ou calcul en échec'; continue
+              n = json.loads(rp.read_text())['vols']
+              if n < 100 or (med and n < 0.3 * med):
+                  e = ab.setdefault(j, {'essais': 0}); e['essais'] += 1; e['raison'] = f'trop peu de vols ({n}, habituel {int(med)})'; continue
+              shutil.copy(R / f'{j}.json.gz', D / f'{j}.json.gz')
+              fm = LG / (j[:7] + '.json'); m = lj(fm, {'mois': j[:7], 'jours': [], 'lignes': {}})
+              if j not in m['jours']:
+                  m['jours'].append(j); m['jours'].sort()
+                  for k, v in json.loads((R / f'{j}.lignes.json').read_text()).items():
+                      y = m['lignes'].setdefault(k, {'n': 0, 'types': {}}); y['n'] += v['n']
+                      for t, c in v['types'].items(): y['types'][t] = y['types'].get(t, 0) + c
+              fm.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')))
+              stats['par_jour'][j] = n * 10; ab.pop(j, None)
+              pathlib.Path('rapport.json').write_text(rp.read_text())
+          jours = sorted(f.name[:10] for f in D.glob('????-??-??.json.gz'))
+          pathlib.Path('index.json').write_text(json.dumps({'jours': jours, 'source': 'ADSB.lol (ODbL 1.0)'}, separators=(',', ':')))
+          mo = round(sum(f.stat().st_size for f in pathlib.Path('.').rglob('*') if f.is_file() and '.git' not in f.parts) / 1048576, 1)
+          stats.update({'jours': len(jours), 'donnees': sum(stats['par_jour'].values()), 'taille_mo': mo, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')})
+          pathlib.Path('stats.json').write_text(json.dumps(stats, separators=(',', ':')))
+          pathlib.Path('absents.json').write_text(json.dumps(ab, ensure_ascii=False, indent=1))
+          fin = min(datetime.date(AN, 12, 31), datetime.date.today() - datetime.timedelta(days=2))
+          total = (fin - datetime.date(AN, 1, 1)).days + 1 if fin.year == AN else 0
+          abandon = sorted(j for j, e in ab.items() if e['essais'] >= 3)
+          sans = json.loads(os.environ.get('SANS') or '[]')
+          av = {'annee': AN, 'jours_faits': len(jours), 'jours_a_faire': max(0, total - len(jours) - len(abandon) - len(sans)), 'jours_abandonnes': abandon, 'jours_sans_publication': len(sans),
+                'taille_mo': mo, 'dernier': jours[-1] if jours else '', 'maj': stats['maj']}
+          if mo > 900:
+              av['alerte'] = f'{mo} Mo : limite de 900 Mo dépassée, rattrapage arrêté'
+              pathlib.Path('alerte.txt').write_text(av['alerte'])
+          pathlib.Path('avancement.json').write_text(json.dumps(av, ensure_ascii=False, indent=1))
+          print(json.dumps(av, ensure_ascii=False))
+          PYEOF
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A jours lignes index.json stats.json absents.json avancement.json rapport.json alerte.txt 2>/dev/null || git add -A .
+          git commit -q -m "Rattrapage des vols : $(python3 -c "import json;a=json.load(open('avancement.json'));print(a['jours_faits'],'jours faits,',a['jours_a_faire'],'à faire')")" || exit 0
+          for i in 1 2 3 4 5; do git push && break; git pull --rebase -X theirs || true; sleep 10; done
+      - name: Enchaîner le passage suivant
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f alerte.txt ] && { echo "Alerte : pas de relance"; exit 0; }
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/rattrapage-vols.yml/dispatches" -f ref=main || true
