@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "20 3 * * *"
     - cron: "20 6 * * *"
+    - cron: "50 13 * * *"
+    - cron: "50 19 * * *"
   workflow_dispatch:
 permissions:
   contents: write
