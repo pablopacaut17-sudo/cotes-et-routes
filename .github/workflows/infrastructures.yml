@@ -132,6 +132,14 @@ jobs:
                   lg = num(r['length_ft']) or 0
                   if lg < 20000 and round(lg * .3048) > p['lp']: p['lp'] = round(lg * .3048); p['lpn'] = a['name']
 
+          # par continent
+          cont = {}
+          for k, a in civil.items():
+              c = cont.setdefault(a['continent'] or '?', {'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'pi': 0})
+              c[TY.get(a['type'], 'p')] += 1
+              if a['scheduled_service'] == 'yes': c['r'] += 1
+              c['pi'] += len(pistes.get(k, []))
+
           # France par région
           regions = {g['code']: g['name'] for g in G}
           fr = {}
@@ -168,7 +176,7 @@ jobs:
 
           o = {'maj': datetime.date.today().isoformat(), 'source': 'OurAirports (données du domaine public)', 'url': 'https://ourairports.com/data/',
                'totaux': {'lieux': len(civil), 'reguliers': len(regu), 'pistes': sum(len(v) for v in pistes.values()), 'balises': sum(bal.values()), 'frequences': sum(fq.values())},
-               'records': rec, 'longues': longues, 'revetements': rev, 'hauts': hauts, 'bas': bas, 'pays': pays, 'france': fr, 'france_hauts': frh,
+               'records': rec, 'longues': longues, 'revetements': rev, 'hauts': hauts, 'bas': bas, 'pays': pays, 'continents': cont, 'france': fr, 'france_hauts': frh,
                'balises': dict(sorted(bal.items(), key=lambda x: -x[1])), 'balises_pays': balp, 'frequences': fq}
           OUT.parent.mkdir(parents=True, exist_ok=True)
           OUT.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
