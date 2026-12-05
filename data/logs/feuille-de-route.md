@@ -73,3 +73,6 @@ Chaque matin, la tâche Amélioration se met à la place d'un passionné d'aviat
   4. actualité 2000-2008 : autre source que Google Actualités (Google n'a presque rien archivé).
   Chaque source : licence vérifiée, crédit affiché, contrôle avant enregistrement.
 - [x] **Compteur (05/12/2026, fait le jour même, compteur.yml)** : le compteur du site doit compter aussi les vols archivés dans cotes-et-routes-vols-2023…2030 (lecture de leurs index par l'API ou raw), sinon Pablo ne voit pas l'archive grandir.
+
+- [x] **Archive des vols (05/12/2026, conversation avec Pablo)** : kit installé et lancé dans cotes-et-routes-vols-2023, -2024, -2025 (rattrapage en cours, ≈ 4 journées toutes les quelques minutes) et préinstallé dans -2027 à -2030 (ils démarrent seuls quand l'année sera publiée). Une tâche planifiée ne peut pas ouvrir ces dépôts : la surveillance passe par les lectures publiques (veille.yml, rapport-du-matin.yml, compteur.yml).
+- [ ] **Urgent : année 2026 (janvier → novembre)** : il manque le dépôt `cotes-et-routes-vols-2026` (Pablo a créé 2023-2025 et 2027-2030). Dès qu'il existe : y copier outils/kit-vols-annee/ (même installation), depuis la conversation avec Pablo.
