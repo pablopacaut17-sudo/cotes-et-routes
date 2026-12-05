@@ -1,0 +1,133 @@
+name: Ephemeride et production (Wikidata)
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"  # chaque lundi
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: histoire-wikidata
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Collecter les dates et la production
+        run: |
+          cat > /tmp/robot.py <<'PYEOF'
+          """Cotes & Routes : ephemeride de l'aviation civile et production des avions de ligne, depuis Wikidata (CC0).
+          - premiers vols des avions de ligne (date au jour pres), avec constructeur et nombre d'exemplaires construits ;
+          - creation des compagnies aeriennes (code OACI) et ouverture des aeroports (code IATA), date au jour pres.
+          Aviation militaire ecartee (classe avion militaire, base aerienne, mots-cles, data/fiches-exclues.json).
+          Ecrit data/calendrier-histoire.json ; garde l'ancien fichier si Wikidata ne repond pas."""
+          import json, time, pathlib, datetime, urllib.request, urllib.parse, re
+          EP = 'https://query.wikidata.org/sparql'
+          UA = 'CotesEtRoutes/1.0 (https://github.com/pablopacaut17-sudo/cotes-et-routes; encyclopedie aviation)'
+          LOG = {}
+
+          def sparql(q, name):
+              for attempt in range(3):
+                  try:
+                      req = urllib.request.Request(EP, data=urllib.parse.urlencode({'query': q, 'format': 'json'}).encode(), headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+                      with urllib.request.urlopen(req, timeout=120) as r:
+                          rows = json.loads(r.read())['results']['bindings']
+                      LOG[name] = len(rows)
+                      return rows
+                  except Exception as e:
+                      LOG[name] = f'erreur : {e}'
+                      time.sleep(15 * (attempt + 1))
+              return []
+          v = lambda b, k: b[k]['value'] if k in b else None
+          LAB = 'OPTIONAL { ?x rdfs:label ?lf FILTER(lang(?lf)="fr") } OPTIONAL { ?x rdfs:label ?le FILTER(lang(?le)="en") }'
+          Q_AV = ('SELECT DISTINCT ?x ?ff ?p ?built ?lf ?le ?mf ?me WHERE { ?x wdt:P279+ wd:Q210932 .'
+                  ' ?x p:P606/psv:P606 [ wikibase:timeValue ?ff ; wikibase:timePrecision ?p ] .'
+                  ' FILTER NOT EXISTS { ?x wdt:P279+ wd:Q216916 } FILTER NOT EXISTS { ?x wdt:P31/wdt:P279* wd:Q216916 }'
+                  ' OPTIONAL { ?x wdt:P1092 ?built } OPTIONAL { ?x wdt:P176 ?m . OPTIONAL { ?m rdfs:label ?mf FILTER(lang(?mf)="fr") } OPTIONAL { ?m rdfs:label ?me FILTER(lang(?me)="en") } } ' + LAB + ' }')
+          Q_CIE = ('SELECT DISTINCT ?x ?icao ?d ?p ?fin ?lf ?le WHERE { ?x wdt:P230 ?icao .'
+                   ' ?x p:P571/psv:P571 [ wikibase:timeValue ?d ; wikibase:timePrecision ?p ] . FILTER(?p >= 11)'
+                   ' OPTIONAL { ?x wdt:P576 ?fin } ' + LAB + ' }')
+          Q_AP = ('SELECT DISTINCT ?x ?iata ?d ?p ?lf ?le WHERE { ?x wdt:P238 ?iata .'
+                  ' ?x p:P1619/psv:P1619 [ wikibase:timeValue ?d ; wikibase:timePrecision ?p ] . FILTER(?p >= 11)'
+                  ' FILTER NOT EXISTS { ?x wdt:P31 wd:Q695850 } ' + LAB + ' }')
+          MIL = re.compile(r'milit|air force|armee de l|navy|tanker|ravitaill|awacs|bombard|chasse|fighter|patrol|patrouille|maritime surveillance|\bkc-|\bc-135|\be-[0-9]|\bp-8|\bvc-|\bc-40|\bc-32|\bc-9\b|airlifter', re.I)
+          try:
+              EXCL = json.dumps(json.load(open('data/fiches-exclues.json', encoding='utf-8')), ensure_ascii=False).lower()
+          except Exception:
+              EXCL = ''
+
+          def nom(b, f='lf', e='le'):
+              n = v(b, f) or v(b, e) or ''
+              return '' if re.fullmatch(r'Q\d+', n) else n
+
+          def date(s):
+              m = re.match(r'\+?(\d{4})-(\d\d)-(\d\d)', s or '')
+              return (m.group(1), m.group(2) + '-' + m.group(3)) if m else ('', '')
+
+          def bon(n):
+              return n and not MIL.search(n) and ('"' + n.lower() + '"') not in EXCL
+
+          def main():
+              ev, prod, vus = [], {}, set()
+              for b in sparql(Q_AV, 'avions'):
+                  n = nom(b)
+                  if not bon(n):
+                      continue
+                  ff, p = v(b, 'ff') or '', int(v(b, 'p') or 0)
+                  y, md = date(ff)
+                  if not re.fullmatch(r'\d{4}', y) or not ('1900' <= y <= '2100'):
+                      continue
+                  mf = nom(b, 'mf', 'me')
+                  d = prod.setdefault(v(b, 'x'), {'n': n, 'c': mf, 'ff': y, 'nb': 0})
+                  if mf and not d['c']:
+                      d['c'] = mf
+                  try:
+                      d['nb'] = max(d['nb'], int(float(v(b, 'built') or 0)))
+                  except ValueError:
+                      pass
+                  k = ('av', v(b, 'x'))
+                  if p >= 11 and k not in vus:
+                      vus.add(k); ev.append([md, int(y), 'vol', n, mf])
+              for q, t, code in ((Q_CIE, 'cie', 'icao'), (Q_AP, 'ap', 'iata')):
+                  for b in sparql(q, 'compagnies' if t == 'cie' else 'aeroports'):
+                      n = nom(b); y, md = date(v(b, 'd'))
+                      k = (t, v(b, 'x'))
+                      if not bon(n) or k in vus or not re.fullmatch(r'\d{4}', y) or not ('1900' <= y <= '2100'):
+                          continue
+                      vus.add(k)
+                      x = v(b, code)
+                      if t == 'cie' and v(b, 'fin'):
+                          x += ' · disparue en ' + date(v(b, 'fin'))[0]
+                      ev.append([md, int(y), t, n, x])
+              ev = [e for e in ev if re.fullmatch(r'\d\d-\d\d', e[0])]
+              ev.sort(key=lambda e: (e[0], e[1]))
+              pr = sorted(([d['n'], d['c'], d['ff'], d['nb']] for d in prod.values() if d['nb'] > 0), key=lambda r: -r[3])
+              print(LOG, len(ev), len(pr))
+              pathlib.Path('data/logs').mkdir(parents=True, exist_ok=True)
+              pathlib.Path('data/logs/histoire-wikidata.json').write_text(json.dumps({'date': datetime.datetime.utcnow().isoformat(), 'requetes': LOG, 'evenements': len(ev), 'modeles': len(pr)}, ensure_ascii=False), encoding='utf-8')
+              if len(ev) < 300 or len(pr) < 40:
+                  print('Trop peu de resultats : ancien fichier garde')
+                  return
+              out = {'maj': datetime.date.today().isoformat(), 'source': 'Wikidata (CC0)', 'evenements': ev, 'production': pr}
+              pathlib.Path('data/calendrier-histoire.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+          main()
+          PYEOF
+          python3 /tmp/robot.py
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3 4 5; do
+            git add data/calendrier-histoire.json data/logs/histoire-wikidata.json 2>/dev/null || true
+            if git diff --cached --quiet; then echo "Rien de neuf"; exit 0; fi
+            git commit -m "Éphéméride et production des avions de ligne (Wikidata)"
+            if git push; then exit 0; fi
+            git reset --soft HEAD~1; git stash; git pull --rebase origin main; git stash pop || true
+            sleep 10
+          done
+          exit 1

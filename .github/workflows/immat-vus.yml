@@ -79,6 +79,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/immat
           git diff --cached --quiet && exit 0
           git commit -qm "Immatriculations récentes : avions de ligne vus en vol ajoutés à l'annuaire"
