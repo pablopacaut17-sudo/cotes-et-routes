@@ -1,0 +1,133 @@
+name: Index de l'archive des vols (2023 et suivantes)
+# 05/12/2026 (urgent n°1, Pablo : « ces données, je les lis où ? »). Les dépôts cotes-et-routes-vols-AAAA (ADSB.lol, ODbL)
+# sont publics mais ce dépôt ne peut pas y écrire : ce robot les LIT (raw.githubusercontent.com) et range dans la branche
+# « index-vols » de cotes-et-routes (jamais publiée par Pages, une seule version gardée : force-push, pas d'historique) :
+#   AAAA/a/<3 premiers caractères, « - » → « _ », ou h_<2 premiers chiffres hexa>>.json  {immatriculation ou #icao24: jours de vol en carte de bits base64 (bit n = jour n de l'année)}
+#   AAAA/resume.json       vols par jour, 100 lignes et 100 avions les plus actifs, types les plus vus
+#   index.json             années indexées, nombre d'avions, jours, dépôt de chaque journée
+# Le site (design/site-v46.js) lit ces fichiers : « La vie d'un avion », « Recherche par immatriculation », « Vols ».
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: index-vols-annees, cancel-in-progress: false }
+jobs:
+  indexer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Récupérer l'index existant
+        run: |
+          mkdir -p /tmp/iv
+          git fetch -q --depth 1 origin index-vols && git --work-tree=/tmp/iv checkout FETCH_HEAD -- . && git reset -q || echo "Première construction"
+          ls /tmp/iv || true
+      - name: Indexer les journées nouvelles
+        run: |
+          python3 - <<'PYEOF'
+          import json, gzip, base64, pathlib, re, datetime, time, urllib.request, concurrent.futures as cf
+          U = 'https://raw.githubusercontent.com/pablopacaut17-sudo/'
+          SOURCES = [(a, f'cotes-et-routes-vols-{a}') for a in range(2023, datetime.date.today().year + 1)] + [(None, 'cotes-et-routes-vols')]
+          B = pathlib.Path('/tmp/iv'); T0 = time.time(); BUDGET = 50 * 60
+          def get(u, essais=3):
+              for i in range(essais):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'cotes-et-routes'}), timeout=120) as r: return r.read()
+                  except Exception as e:
+                      if '404' in str(e): return None
+                      time.sleep(5 * (i + 1))
+              return None
+          def pref(k):
+              if k.startswith('#'): return 'h_' + k[1:3].ljust(2, '0')
+              return re.sub(r'[^A-Z0-9]', '_', k[:3]).ljust(3, '_')
+          def lj(p, d):
+              try: return json.loads(p.read_text())
+              except Exception: return d
+          IDX = lj(B / 'index.json', {'annees': {}})
+          a_faire = {}
+          for an, depot in SOURCES:
+              ix = get(U + depot + '/main/index.json')
+              if not ix: continue
+              try: jours = json.loads(ix).get('jours') or []
+              except Exception: continue
+              for j in jours:
+                  if not re.match(r'^\d{4}-\d\d-\d\d$', j) or (an and int(j[:4]) != an): continue
+                  a_faire.setdefault(j[:4], {}).setdefault(j, depot)
+          def lire_jour(j, depot):
+              b = get(f'{U}{depot}/main/jours/{j}.json.gz')
+              if not b: return j, None
+              try: d = json.loads(gzip.decompress(b))
+              except Exception: return j, None
+              c = d.get('champs'); N = ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee']
+              if isinstance(c, list):
+                  ix = [c.index(n) if n in c else None for n in N]
+                  vols = [[(v[i] if i is not None and i < len(v) else '') for i in ix] for v in d.get('vols', [])]
+              else: vols = [v[:8] for v in d.get('vols', [])]
+              return j, vols
+          total = 0
+          for an in sorted(a_faire, reverse=True):
+              Y = B / an; A = Y / 'a'; A.mkdir(parents=True, exist_ok=True)
+              E = lj(Y / '_etat.json', {'faits': {}, 'avions': {}, 'lignes': {}, 'types': {}})
+              nouveaux = sorted(j for j in a_faire[an] if j not in E['faits'])
+              if not nouveaux: continue
+              cartes = {}
+              for f in A.glob('*.json'):
+                  for k, v in lj(f, {}).items(): cartes[k] = bytearray(base64.b64decode(v))
+              faits = 0
+              with cf.ThreadPoolExecutor(6) as ex:
+                  for i in range(0, len(nouveaux), 12):
+                      if time.time() - T0 > BUDGET: break
+                      for j, vols in ex.map(lambda j: lire_jour(j, a_faire[an][j]), nouveaux[i:i + 12]):
+                          if vols is None or len(vols) < 1000: continue
+                          n = datetime.date.fromisoformat(j).timetuple().tm_yday - 1
+                          for v in vols:
+                              im = str(v[1] or '').strip().upper(); k = im or ('#' + str(v[0] or '').lower())
+                              if k == '#' or not re.match(r'^(#[0-9a-f]{6}|[A-Z0-9][A-Z0-9-]{1,9})$', k): continue
+                              c = cartes.setdefault(k, bytearray(46)); c[n // 8] |= 1 << (n % 8)
+                              x = E['avions'].setdefault(k, [str(v[2] or ''), 0]); x[1] += 1
+                              if v[2]: x[0] = str(v[2]); E['types'][str(v[2])] = E['types'].get(str(v[2]), 0) + 1
+                              if v[6] and v[7] and v[6] != v[7]:
+                                  lk = v[6] + '-' + v[7]; E['lignes'][lk] = E['lignes'].get(lk, 0) + 1
+                          E['faits'][j] = [len(vols), a_faire[an][j]]; faits += 1
+              if not faits: continue
+              total += faits
+              parts = {}
+              for k, c in cartes.items(): parts.setdefault(pref(k), {})[k] = base64.b64encode(bytes(c).rstrip(b'\0')).decode()
+              for f in A.glob('*.json'): f.unlink()
+              for p_, m in parts.items(): (A / f'{p_}.json').write_text(json.dumps(m, separators=(',', ':')))
+              E['lignes'] = dict(sorted(E['lignes'].items(), key=lambda x: -x[1])[:20000])
+              (Y / '_etat.json').write_text(json.dumps(E, separators=(',', ':')))
+              av = sorted(((k, t, n) for k, (t, n) in E['avions'].items() if not k.startswith('#')), key=lambda x: -x[2])[:100]
+              R = {'annee': int(an), 'source': 'ADSB.lol (ODbL 1.0), dépôts cotes-et-routes-vols-AAAA',
+                   'vols_par_jour': {j: v[0] for j, v in sorted(E['faits'].items())},
+                   'lignes': [k.split('-') + [n] for k, n in list(E['lignes'].items())[:100]],
+                   'avions': [list(x) for x in av], 'types': sorted(E['types'].items(), key=lambda x: -x[1])[:60],
+                   'nb_avions': len(E['avions']), 'nb_vols': sum(v[0] for v in E['faits'].values()),
+                   'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')}
+              (Y / 'resume.json').write_text(json.dumps(R, separators=(',', ':'), ensure_ascii=False))
+              IDX['annees'][an] = {'jours': len(E['faits']), 'avions': len(E['avions']), 'vols': R['nb_vols'],
+                                   'premier': min(E['faits']), 'dernier': max(E['faits']),
+                                   'depots': sorted(set(v[1] for v in E['faits'].values()))}
+              print(an, ':', faits, 'journées ajoutées,', len(E['faits']), 'au total,', len(E['avions']), 'avions')
+          IDX['maj'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
+          IDX['a_faire'] = sum(len([j for j in a_faire[a] if j not in lj(B / a / '_etat.json', {'faits': {}})['faits']]) for a in a_faire)
+          (B / 'index.json').write_text(json.dumps(IDX, separators=(',', ':')))
+          pathlib.Path('/tmp/iv-total').write_text(str(total))
+          print('Total :', total, 'journées ; reste', IDX['a_faire'])
+          PYEOF
+      - name: Enregistrer (branche index-vols, une seule version)
+        run: |
+          [ "$(cat /tmp/iv-total 2>/dev/null || echo 0)" = "0" ] && { echo "Rien de nouveau"; exit 0; }
+          cd /tmp/iv && git init -q -b index-vols && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Index de l'archive des vols"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" index-vols
+      - name: Relancer s'il reste des journées
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R=$(python3 -c "import json;print(json.load(open('/tmp/iv/index.json')).get('a_faire',0))" 2>/dev/null || echo 0)
+          [ "$(cat /tmp/iv-total 2>/dev/null || echo 0)" != "0" ] && [ "$R" -gt 0 ] && gh workflow run index-vols-annees.yml -R ${{ github.repository }} || true
