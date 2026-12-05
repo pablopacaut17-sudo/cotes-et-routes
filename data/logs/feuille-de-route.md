@@ -70,3 +70,4 @@ Chaque matin, la tâche Amélioration se met à la place d'un passionné d'aviat
   3. immatriculations : annuaire complété chaque jour par les avions vus en vol (fait le 04/12, immat-vus.yml) + chercher une base d'appareils ouverte plus récente qu'OpenSky août 2025 ;
   4. actualité 2000-2008 : autre source que Google Actualités (Google n'a presque rien archivé).
   Chaque source : licence vérifiée, crédit affiché, contrôle avant enregistrement.
+- [ ] **Compteur (05/12/2026)** : le compteur du site doit compter aussi les vols archivés dans cotes-et-routes-vols-2023…2030 (lecture de leurs index par l'API ou raw), sinon Pablo ne voit pas l'archive grandir.
