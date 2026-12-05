@@ -1,4 +1,4 @@
-/* Cotes & Routes : sept rubriques enrichies (v47, 05/12/2026, séance du soir).
+/* Cotes & Routes : neuf rubriques enrichies (v47, 05/12/2026, séance du soir).
    Données : data/infrastructures.json (robot infrastructures.yml, OurAirports, domaine public, deux fois par semaine).
    - Pistes : les plus longues pistes des aéroports à vols réguliers, revêtements des pistes du monde.
    - Aéroports du monde : les plus hauts et les plus bas.
@@ -7,6 +7,7 @@
    - Aérodromes de France : la France région par région, les plus hauts terrains.
    - Comment vole un avion : balises de radionavigation et fréquences radio des aérodromes.
    - Convertisseur : table de l'atmosphère type OACI (calculée).
+   - Fiche pays : infrastructures du pays choisi ; Le trafic dans le monde : les aéroports continent par continent.
    Aviation militaire écartée par le robot (bases aériennes, TACAN). */
 (function () {
   "use strict";
@@ -204,7 +205,58 @@
     q.oninput = function () { var v = parseFloat(q.value); if (isNaN(v) || v < -2000 || v > 60000) { out.textContent = ""; return; } var l = ligne(v); out.textContent = l[1] + " : " + l[2] + ", " + l[3] + ", densité " + l[4] + ", vitesse du son " + l[5] + "."; };
   }
 
-  var F = { pistes: pistes, aeroports: aeroports, classements: classements, pays: lpays, aerodromes: aerodromes, comprendre: comprendre, convertisseur: convertisseur };
+  /* 8. Fiche pays : infrastructures du pays choisi */
+  function codePays(nom) {
+    var n = norm(nom); if (!n) return null;
+    if (/^[a-z]{2}$/.test(n)) return n.toUpperCase();
+    var best = null;
+    return charger(INFRA).then(function (o) {
+      Object.keys(o.pays).forEach(function (c) { var x = norm(pays(c)); if (x === n || (!best && x.indexOf(n) === 0)) best = c; });
+      return best;
+    });
+  }
+  function fichepays() {
+    var d = cadre("fichepays", "v47-fp", "🛬 Les infrastructures aéroportuaires du pays", "");
+    if (!d) return;
+    d.insertAdjacentHTML("beforeend", '<div class="v47fp"><p class="note">Choisissez un pays ci-dessus pour voir ses aéroports, hélistations, hydrobases, pistes et balises.</p></div>');
+    var inp = document.getElementById("fpA"), go = document.getElementById("fpGo"), out = d.querySelector(".v47fp");
+    function maj() {
+      var v = inp ? inp.value : "";
+      Promise.resolve(codePays(v)).then(function (c) {
+        if (!c) return;
+        return charger(INFRA).then(function (o) {
+          var p = o.pays[c]; if (!p) { out.innerHTML = '<p class="note">Aucun aérodrome civil recensé pour ce pays.</p>'; return; }
+          var b = o.balises_pays[c] || {}, nbal = 0; for (var k in b) nbal += b[k];
+          var cases = [["Aéroports à vols réguliers", p.r], ["Grands et moyens aéroports", p.g + p.m], ["Petits aérodromes", p.p], ["Hélistations", p.h], ["Hydrobases", p.y], ["Pistes en service", p.pi], ["dont revêtues", p.pr], ["Balises de radionavigation", nbal]];
+          out.innerHTML = '<h3 style="margin:8px 0">' + esc(pays(c)) + '</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">' + cases.map(function (x) {
+            return '<div style="border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px"><div style="font-size:1.3em;font-weight:700">' + nb(x[1]) + '</div><div class="note" style="margin:0">' + esc(x[0]) + '</div></div>';
+          }).join("") + '</div>' + (p.lp ? '<p>Plus longue piste : <b>' + nb(p.lp) + ' m</b> (' + esc(p.lpn) + ').</p>' : "") + '<p class="note">' + esc(SRC) + '</p>';
+        });
+      }).catch(function () { });
+    }
+    if (go) go.addEventListener("click", function () { setTimeout(maj, 50); });
+    if (inp) { inp.addEventListener("change", maj); inp.addEventListener("keydown", function (e) { if (e.key === "Enter") setTimeout(maj, 50); }); }
+    maj();
+  }
+
+  /* 9. Le trafic dans le monde : continents */
+  var CONT = { EU: "Europe", NA: "Amérique du Nord", SA: "Amérique du Sud", AS: "Asie", AF: "Afrique", OC: "Océanie", AN: "Antarctique" };
+  function mondial() {
+    var d = bloc("mondial", "v47-cont", "🗺️ Les aéroports du monde, continent par continent",
+      "Combien d’aéroports desservis par des vols réguliers, de grands et moyens aéroports, de petits aérodromes, d’hélistations et d’hydrobases sur chaque continent. L’Amérique du Nord concentre à elle seule plus de la moitié des terrains d’aviation civils recensés.",
+      ["Continent", "Lieux recensés", "Vols réguliers", "Grands et moyens", "Petits aérodromes", "Hélistations", "Hydrobases", "Pistes et aires"]);
+    if (d) charger(INFRA).then(function (o) {
+      var L = Object.keys(o.continents || {}).map(function (k) {
+        var c = o.continents[k], t = c.g + c.m + c.p + c.h + c.y + c.b;
+        return [CONT[k] || k, nb(t), nb(c.r), nb(c.g + c.m), nb(c.p), nb(c.h), nb(c.y), nb(c.pi), t];
+      }).sort(function (a, b) { return b[8] - a[8]; });
+      L.forEach(function (r) { r.pop(); });
+      if (!L.length) throw new Error("vide");
+      remplir(d, L, 10);
+    }).catch(function () { echec(d); });
+  }
+
+  var F = { fichepays: fichepays, mondial: mondial, pistes: pistes, aeroports: aeroports, classements: classements, pays: lpays, aerodromes: aerodromes, comprendre: comprendre, convertisseur: convertisseur };
   function vue() {
     var v = (location.hash || "").replace("#", "").split(/[/?&=]/)[0];
     if (!F[v]) return;
