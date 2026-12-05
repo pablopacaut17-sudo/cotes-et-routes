@@ -5,7 +5,7 @@
 
 | Fichier | Rôle |
 |---|---|
-| `rattrapage-vols.yml` | 4 journées en parallèle par passage (ADSB.lol, `adsblol/globe_history_AAAA`, ODbL), vols de compagnies seulement, militaires écartés ; contrôle du nombre de vols avant d'enregistrer (3 essais) ; arrêt à 900 Mo ; enchaîne le passage suivant tout seul, horaire de secours toutes les heures. Écrit `jours/`, `lignes/`, `index.json`, `stats.json`, `absents.json`, `avancement.json`. |
+| `rattrapage-vols.yml` | 4 journées en parallèle par passage (ADSB.lol, `adsblol/globe_history_AAAA`, ODbL), tous les vols (compagnies, affaires, loisir), militaires écartés ; contrôle du nombre de vols avant d'enregistrer (3 essais) ; arrêt à 1 800 Mo ; enchaîne le passage suivant tout seul, horaire de secours toutes les heures. Écrit `jours/`, `lignes/`, `index.json`, `stats.json`, `absents.json`, `avancement.json`. |
 | `battement.yml` | Copie exacte de celui de `cotes-et-routes-vols` : relance un robot programmé oublié par GitHub. |
 | `relance-auto.yml` | Copie exacte : relance une fois les passages en échec. |
 

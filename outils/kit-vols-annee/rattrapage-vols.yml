@@ -3,10 +3,10 @@ name: "Rattrapage des vols de l'année (ADSB.lol)"
 # L'année est lue dans le nom du dépôt. Chaque passage traite plusieurs journées en parallèle (historiques quotidiens
 # publiés par ADSB.lol, dépôts publics adsblol/globe_history_AAAA, licence ODbL 1.0), puis enregistre en une fois et
 # relance aussitôt le passage suivant (sans attendre l'horloge de GitHub ; horaire de secours toutes les heures).
-# Même format que cotes-et-routes-vols/jours/AAAA-MM-JJ.json.gz, vols de compagnies seulement (indicatif « ABC123 »),
+# Même format que cotes-et-routes-vols/jours/AAAA-MM-JJ.json.gz, TOUS les vols (demande de Pablo du 05/12/2026 : compagnies, affaires, loisir…),
 # aviation militaire écartée. Jamais deux fois la même journée (un seul passage à la fois, journées déjà faites sautées).
 # Contrôle avant d'enregistrer : une journée avec moins de 30 % des vols habituels est mise de côté et réessayée plus
-# tard (3 essais au plus). Contrôle de place : arrêt et alerte au-delà de 900 Mo. Avancement : avancement.json
+# tard (3 essais au plus). Contrôle de place : arrêt et alerte au-delà de 1 800 Mo (GitHub accepte les dépôts jusqu'à 5 Go). Avancement : avancement.json
 # (lu par veille.yml et rapport-du-matin.yml de cotes-et-routes).
 
 on:
@@ -135,11 +135,10 @@ jobs:
               for leg in legs:
                   if len(leg) < 5: continue
                   alts = [x for x in (alt(q) for q in leg) if x is not None]
-                  if not alts or max(alts) < 3000: continue
+                  if not alts or max(alts) < 1000: continue
                   cs = ''
                   for q in leg:
                       if len(q) > 8 and isinstance(q[8], dict) and q[8].get('flight'): cs = q[8]['flight'].strip(); break
-                  if not CIE.match(cs): continue  # vols de compagnies seulement
                   dist = 0.0
                   for a_, b_ in zip(leg, leg[1:]):
                       dist += math.hypot((b_[1] - a_[1]) * 110.6, (b_[2] - a_[2]) * 111.3 * math.cos(math.radians(a_[1])))
@@ -156,7 +155,7 @@ jobs:
           (R / f'{JOUR}.json.gz').write_bytes(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode(), 9))
           (R / f'{JOUR}.lignes.json').write_text(json.dumps(lignes, separators=(',', ':')))
           (R / f'{JOUR}.rapport.json').write_text(json.dumps({'jour': JOUR, 'fichiers_avions': fichiers, 'vols': len(vols), 'lignes': len(lignes), 'avions_militaires_ecartes': militaires}))
-          print(JOUR, fichiers, 'avions,', len(vols), 'vols de compagnies')
+          print(JOUR, fichiers, 'avions,', len(vols), 'vols')
           PYEOF
           python3 /tmp/vols.py "${{ matrix.j.jour }}"
       - uses: actions/upload-artifact@v4
@@ -217,8 +216,8 @@ jobs:
           sans = json.loads(os.environ.get('SANS') or '[]')
           av = {'annee': AN, 'jours_faits': len(jours), 'jours_a_faire': max(0, total - len(jours) - len(abandon) - len(sans)), 'jours_abandonnes': abandon, 'jours_sans_publication': len(sans),
                 'taille_mo': mo, 'dernier': jours[-1] if jours else '', 'maj': stats['maj']}
-          if mo > 900:
-              av['alerte'] = f'{mo} Mo : limite de 900 Mo dépassée, rattrapage arrêté'
+          if mo > 1800:
+              av['alerte'] = f'{mo} Mo : limite de 1 800 Mo dépassée, rattrapage arrêté'
               pathlib.Path('alerte.txt').write_text(av['alerte'])
           pathlib.Path('avancement.json').write_text(json.dumps(av, ensure_ascii=False, indent=1))
           print(json.dumps(av, ensure_ascii=False))
