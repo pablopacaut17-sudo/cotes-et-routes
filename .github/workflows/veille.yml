@@ -42,7 +42,7 @@ jobs:
                   return None
 
           depuis = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025')):
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')):
               d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&created=%3E{depuis}', api=True) or {}
               # robots arrêtés : aucun passage depuis plus de 4 h (GitHub a déjà cessé les passages programmés une nuit)
               tous = d.get('workflow_runs', [])
@@ -67,7 +67,7 @@ jobs:
               if not get(url):
                   G.append({'depot': '', 'robot': nom, 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': url})
           # Archive des vols depuis 2023 (un dépôt par année, kit outils/kit-vols-annee) : place dépassée ou rattrapage arrêté
-          for depot in ('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025'):
+          for depot in ('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026'):
               try:
                   a = json.loads(get(f'https://raw.githubusercontent.com/{U}/{depot}/main/avancement.json') or b'null')
               except Exception:
