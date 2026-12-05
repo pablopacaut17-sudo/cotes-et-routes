@@ -4,7 +4,8 @@
    - « La vie d'un avion » et « Recherche par immatriculation » : tous les jours de vol d'un avion depuis 2023, mois par mois,
      et ses vols du jour choisi (lecture de la journée archivée) ;
    - la recherche (« F-HTYT », « historique de F-HTYT ») : même bloc sous la carte de l'avion ;
-   - « Vols du jour par aéroport » : l'archive année par année (vols par jour, lignes, avions et types les plus vus). */
+   - rubrique « Archives des vols » (#archives) : vols par jour depuis 2023, année par année (lignes, avions, types),
+     et les vols d'un jour pour un aéroport ; même chose dans la recherche (« vols du 14 juillet 2024 au départ de CDG »). */
 (function () {
   "use strict";
   var U = "https://raw.githubusercontent.com/pablopacaut17-sudo/";
@@ -79,14 +80,14 @@
         .sort(function (x, y) { return String(x.de).localeCompare(String(y.de)); });
     });
   }
-  function rendreHist(box, q) {
+  function rendreHist(box, q, seule) {
     box.innerHTML = '<p class="note">Recherche dans l’archive des vols depuis 2023…</p>';
     historique(q).then(function (h) {
       if (!h) { box.innerHTML = ""; return; }
-      var ans = Object.keys(h.annees).sort().reverse(), tot = ans.reduce(function (s, a) { return s + h.annees[a].length; }, 0);
+      var ans = Object.keys(h.annees).sort().reverse().filter(function (a) { return !seule || a === seule || !h.annees[seule]; }), tot = ans.reduce(function (s, a) { return s + h.annees[a].length; }, 0);
       var couv = Object.keys(h.ix.annees || {}).sort().map(function (a) { var y = h.ix.annees[a]; return a + " (" + nb(y.jours) + " jours)"; }).join(", ");
       if (!tot) { box.innerHTML = '<div class="v46-h"><h3>Depuis 2023</h3><p>Aucun vol de <b>' + esc(String(q).toUpperCase()) + '</b> dans l’archive indexée (' + esc(couv) + ').</p><p class="note">L’archive est encore en cours d’indexation : les journées s’ajoutent toutes les trois heures.</p></div>'; return; }
-      var html = '<div class="v46-h"><h3>' + esc(h.cle.replace(/^#/, "code ")) + ' depuis 2023 : ' + nb(tot) + ' jours de vol</h3>'
+      var html = '<div class="v46-h"><h3>' + esc(h.cle.replace(/^#/, "code ")) + (seule && h.annees[seule] ? ' en ' + seule : ' depuis 2023') + ' : ' + nb(tot) + ' jours de vol</h3>'
         + '<p class="note">Archive couverte : ' + esc(couv) + '. Touchez un mois, puis un jour, pour voir les vols de ce jour.</p>';
       ans.forEach(function (an) {
         var J = h.annees[an], par = {};
@@ -124,29 +125,148 @@
     b.addEventListener("click", go);
     i.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
   }
-  /* Recherche : bloc ajouté sous la carte « Vols observés » d'une immatriculation */
+  /* Recherche : bloc ajouté sous la carte « Vols observés » d'une immatriculation (« historique de F-HTYT », « vols de F-HTYT en 2024 ») ;
+     immatriculation tapée sans tiret (« FHTYT ») ou code hexadécimal seul : carte « depuis 2023 » directement ;
+     « vols du 14 juillet 2024 au départ de CDG » : vols de la journée archivée pour cet aéroport. */
+  function questionRecherche() {
+    var q = ""; ["gq", "gq2", "gq3"].forEach(function (id) { var x = document.getElementById(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); });
+    return q;
+  }
+  function anneeDe(q) { var m = String(q).match(/\b(20[2-3]\d)\b/); return m ? m[1] : ""; }
+  var derniereQ46 = "";
   function surveillerRecherche() {
+    var t = null;
     new MutationObserver(function () {
       document.querySelectorAll(".rp-immat").forEach(function (c) {
         if (c.querySelector(".v46-box")) return;
         var p = c.querySelector(".rp-photo-im"), im = p && p.getAttribute("data-im"); if (!im) return;
-        var box = document.createElement("div"); box.className = "v46-box"; (c.firstElementChild || c).appendChild(box); rendreHist(box, im);
+        var box = document.createElement("div"); box.className = "v46-box"; (c.firstElementChild || c).appendChild(box); rendreHist(box, im, anneeDe(questionRecherche()));
       });
+      clearTimeout(t); t = setTimeout(verifierRecherche, 400);
     }).observe(document.body, { childList: true, subtree: true });
   }
-  /* « Vols du jour par aéroport » : l'archive année par année */
+  function verifierRecherche() {
+    var ans = document.getElementById("gAns"), q = questionRecherche();
+    if (!ans || !q || q === derniereQ46) return;
+    derniereQ46 = q;
+    var d = dateDe(q);
+    if (d) {
+      aeroportsCites(q.replace(d.texte, " ")).then(function (A) {
+        if (!A.length || q !== derniereQ46 || ans.querySelector(".v46-date")) return;
+        var c = document.createElement("div"); c.className = "sheet v46-date"; c.style.cssText = "grid-template-columns:minmax(0,1fr);margin-top:10px";
+        c.innerHTML = '<div><p class="note">Archive des vols · ADSB.lol</p><div class="v46-dres"></div></div>'; ans.insertAdjacentElement("afterbegin", c);
+        volsAeroport(c.querySelector(".v46-dres"), d.jour, A, sensDe(q));
+      });
+      return;
+    }
+    var mots = q.trim().split(/\s+/), im = (String(q).match(/\b([A-Z]{1,2}-[A-Z0-9]{2,5}|N[1-9][0-9]{0,4}[A-Z]{0,2})\b/) || [])[1] || "";
+    if (!im && mots.length === 1 && /^([A-Z0-9]{4,7}|[0-9a-f]{6})$/i.test(q) && !/^\d+$/.test(q)) im = q;
+    if (im) {
+      setTimeout(function () {
+        if (q !== derniereQ46 || ans.querySelector(".rp-immat, .v46-solo")) return;
+        historique(im).then(function (h) {
+          if (!h || !h.cle || q !== derniereQ46 || ans.querySelector(".rp-immat, .v46-solo")) return;
+          var c = document.createElement("div"); c.className = "sheet v46-solo"; c.style.cssText = "grid-template-columns:minmax(0,1fr);margin-top:10px";
+          c.innerHTML = '<div><p class="note">Archive des vols · ADSB.lol</p><div class="v46-box"></div></div>'; ans.insertAdjacentElement("afterbegin", c);
+          rendreHist(c.querySelector(".v46-box"), h.cle.charAt(0) === "#" ? h.cle.slice(1) : h.cle, anneeDe(q));
+        }).catch(function () {});
+      }, 1500);
+    }
+  }
+  function sansAccent(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  var MOIS_N = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+  function dateDe(q) {
+    var m = String(q).match(/\b(\d{4})-(\d{2})-(\d{2})\b/), j;
+    if (m) j = [m[1], m[2], m[3]];
+    if (!j && (m = String(q).match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](20\d\d)\b/))) j = [m[3], ("0" + m[2]).slice(-2), ("0" + m[1]).slice(-2)];
+    if (!j) {
+      var n = " " + sansAccent(q) + " ", r = n.match(/ (1er|\d{1,2}) (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre) (20\d\d) /);
+      if (r) { j = [r[3], ("0" + (MOIS_N.indexOf(r[2]) + 1)).slice(-2), ("0" + (r[1] === "1er" ? 1 : +r[1])).slice(-2)]; m = [String(q).match(new RegExp("(1er|\\d{1,2})\\s+\\S+\\s+" + r[3]))[0]]; }
+    }
+    if (!j) return null;
+    var s = j.join("-"); if (isNaN(Date.parse(s)) || s < "2023-01-01") return null;
+    return { jour: s, texte: m[0] };
+  }
+  function sensDe(q) { var n = " " + sansAccent(q) + " "; if (/ (arrivee|arrivees|arrive|arrivant|a destination|atterri)/.test(n)) return "arr"; if (/ (depart|departs|partant|decoll|au depart)/.test(n)) return "dep"; return ""; }
+  var SURN = { "roissy": "CDG", "charles de gaulle": "CDG", "orly": "ORY", "heathrow": "LHR", "gatwick": "LGW", "schiphol": "AMS", "barajas": "MAD", "fiumicino": "FCO", "kennedy": "JFK", "jfk": "JFK", "beauvais": "BVA", "blagnac": "TLS", "marignane": "MRS", "merignac": "BOD", "saint exupery": "LYS", "narita": "NRT", "haneda": "HND", "changi": "SIN" };
+  var aptsL = null;
+  function listeApts() { if (!aptsL) aptsL = fetch("data/airports.json").then(function (r) { return r.json(); }).then(function (d) { return d.airports || []; }).catch(function () { return []; }); return aptsL; }
+  function aeroportsCites(q) {
+    return listeApts().then(function (L) {
+      var codes = [], n = " " + sansAccent(q) + " ";
+      (String(q).match(/\b[A-Z]{3,4}\b/g) || []).forEach(function (c) { if (L.some(function (a) { return a[0] === c || a[1] === c; })) codes.push(c); });
+      Object.keys(SURN).forEach(function (k) { if (n.indexOf(" " + k + " ") >= 0) codes.push(SURN[k]); });
+      if (!codes.length) L.forEach(function (a) { var v = sansAccent(String(a[3]).split(/[(,\/]/)[0]); if (a[0] && a[10] >= 2 && v.length > 2 && n.indexOf(" " + v + " ") >= 0) codes.push(a[0]); });
+      var tout = [];
+      codes.forEach(function (c) { var a = L.filter(function (x) { return x[0] === c || x[1] === c; })[0]; if (a) { if (a[0]) tout.push(a[0]); if (a[1]) tout.push(a[1]); } });
+      return tout.filter(function (c, i) { return tout.indexOf(c) === i; }).slice(0, 12);
+    });
+  }
+  function lireJour(j) {
+    var an = j.slice(0, 4), depots = ["cotes-et-routes-vols-" + an, "cotes-et-routes-vols"];
+    function essai(i) { if (i >= depots.length) return Promise.reject(new Error("absent")); return gz(U + depots[i] + "/main/jours/" + j + ".json.gz").catch(function () { return essai(i + 1); }); }
+    return essai(0);
+  }
+  function volsAeroport(out, j, A, sens) {
+    out.innerHTML = '<p class="note">Lecture de la journée du ' + dfr(j) + ' (environ 2 à 3 Mo)…</p>';
+    Promise.all([lireJour(j), noms()]).then(function (x) {
+      var d = x[0], m = x[1], c = Array.isArray(d.champs) ? d.champs : ["icao24", "immatriculation", "type", "indicatif", "debut_utc", "fin_utc", "depart", "arrivee", "altitude_max", "distance_km"];
+      var g = function (v, k) { var i = c.indexOf(k); return i < 0 ? "" : v[i]; };
+      var V = d.vols.filter(function (v) { var dp = A.indexOf(g(v, "depart")) >= 0, ar = A.indexOf(g(v, "arrivee")) >= 0; return sens === "dep" ? dp : sens === "arr" ? ar : dp || ar; })
+        .sort(function (a, b) { return String(g(a, sens === "arr" ? "fin_utc" : "debut_utc")).localeCompare(String(g(b, sens === "arr" ? "fin_utc" : "debut_utc"))); });
+      var nomA = m[A[0]] || A[0], titre = (sens === "dep" ? "Départs de " : sens === "arr" ? "Arrivées à " : "Vols de et vers ") + esc(nomA) + " (" + esc(A.filter(function (z) { return z.length === 3; }).join(", ") || A[0]) + ") le " + dfr(j);
+      var lim = 150;
+      function liste(n) {
+        return '<ul class="v46-liste">' + V.slice(0, n).map(function (v) {
+          return '<li><b>' + esc(g(v, "debut_utc")) + '–' + esc(g(v, "fin_utc")) + '</b> ' + (g(v, "indicatif") ? esc(g(v, "indicatif")) + " · " : "") + lieu(m, g(v, "depart")) + ' → ' + lieu(m, g(v, "arrivee"))
+            + ' · ' + esc(g(v, "type") || "?") + (g(v, "immatriculation") ? " " + esc(g(v, "immatriculation")) : "") + '</li>';
+        }).join("") + '</ul>' + (V.length > n ? '<button type="button" class="v46-plus">Afficher les ' + nb(V.length - n) + ' autres</button>' : "");
+      }
+      out.innerHTML = '<h3 style="font-size:1.15rem">' + titre + ' : ' + nb(V.length) + ' vol' + (V.length > 1 ? "s" : "") + '</h3>' + (V.length ? liste(lim) : '<p>Aucun vol capté ce jour-là pour cet aéroport.</p>')
+        + '<p class="note">Heures UTC (décollage–atterrissage captés). Données ADSB.lol (ODbL 1.0), antennes bénévoles : un vol hors de leur portée n’apparaît pas, ou avec un « lieu inconnu ».</p>';
+      var b = out.querySelector(".v46-plus"); if (b) b.addEventListener("click", function () { out.querySelector(".v46-liste").outerHTML = liste(V.length).replace(/<button[^>]*>.*<\/button>/, ""); b.remove(); });
+    }).catch(function () { out.innerHTML = '<p>La journée du ' + dfr(j) + ' n’est pas dans l’archive (elle commence le 16/02/2023 ; quelques jours manquent).</p>'; });
+  }
+  /* Rubrique « Archives des vols » : toutes les années, puis année par année, et recherche par date et aéroport */
   function archive() {
-    var sec = document.querySelector('section[data-view="vols"]'); if (!sec || document.getElementById("v46-archive")) return;
-    var d = document.createElement("div"); d.id = "v46-archive"; d.className = "group";
-    d.innerHTML = '<h2>L’archive des vols depuis 2023</h2><p class="note">Tous les vols captés chaque jour par le réseau ADSB.lol (compagnies, affaires, loisir ; avions militaires écartés), année par année.</p>'
-      + '<div class="eco-bar"><select id="v46-an" aria-label="Année"></select></div><div id="v46-ar"><p class="note">Chargement…</p></div>';
+    var sec = document.querySelector('section[data-view="archives"]') || document.querySelector('section[data-view="vols"]');
+    if (!sec || document.getElementById("v46-archive")) return;
+    var d = document.createElement("div"); d.id = "v46-archive";
+    d.innerHTML = '<div class="group" style="margin-top:20px"><h2>Les vols d’un jour, aéroport par aéroport</h2><div class="eco-bar v46-form"><input type="date" id="v46-dj" aria-label="Date" min="2023-02-16"><input id="v46-da" placeholder="CDG, Nice, Heathrow…" aria-label="Aéroport"><select id="v46-ds" aria-label="Sens"><option value="dep">Départs</option><option value="arr">Arrivées</option><option value="">Les deux</option></select><button class="cr-btn j" id="v46-dg" type="button">Afficher</button></div><div id="v46-dr"></div></div>'
+      + '<div class="group" style="margin-top:28px"><h2>Vols par jour depuis 2023</h2><div id="v46-tout"><p class="note">Chargement…</p></div></div>'
+      + '<div class="group" style="margin-top:28px"><h2>Année par année</h2><div class="eco-bar"><select id="v46-an" aria-label="Année"></select></div><div id="v46-ar"><p class="note">Chargement…</p></div></div>';
+    if (sec.getAttribute("data-view") === "vols") d.className = "group";
     sec.appendChild(d);
+    var go = function () {
+      var j = document.getElementById("v46-dj").value, a = document.getElementById("v46-da").value, out = document.getElementById("v46-dr");
+      if (!j || !a.trim()) { out.innerHTML = '<p class="note">Choisissez une date et un aéroport.</p>'; return; }
+      aeroportsCites(/^[a-z]{3,4}$/i.test(a.trim()) ? a.trim().toUpperCase() : a).then(function (A) { if (!A.length) { out.innerHTML = '<p>Aéroport non reconnu : essayez son code (CDG, NCE…).</p>'; return; } volsAeroport(out, j, A, document.getElementById("v46-ds").value); });
+    };
+    document.getElementById("v46-dg").addEventListener("click", go);
+    document.getElementById("v46-da").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
     json(IX + "index.json").then(function (ix) {
       var ans = Object.keys(ix.annees || {}).sort().reverse(), s = document.getElementById("v46-an");
       if (!ans.length) throw new Error("vide");
+      var der = ans.map(function (a) { return ix.annees[a].dernier; }).sort().pop(), dj = document.getElementById("v46-dj"); dj.max = der; dj.value = "2024-07-14" <= der ? "2024-07-14" : der;
+      document.getElementById("v46-da").value = "CDG";
       s.innerHTML = ans.map(function (a) { return '<option value="' + a + '">' + a + ' (' + nb(ix.annees[a].jours) + ' jours)</option>'; }).join("");
       s.addEventListener("change", function () { annee(s.value, ix); }); annee(ans[0], ix);
-    }).catch(function () { document.getElementById("v46-ar").innerHTML = '<p class="note">L’archive est en cours d’indexation par le robot ; revenez dans quelques heures.</p>'; });
+      toutes(ans.slice().reverse(), ix);
+    }).catch(function () { ["v46-ar", "v46-tout"].forEach(function (i) { document.getElementById(i).innerHTML = '<p class="note">L’archive est en cours d’indexation par le robot ; revenez dans quelques heures.</p>'; }); });
+  }
+  function toutes(ans, ix) {
+    Promise.all(ans.map(function (a) { return json(IX + a + "/resume.json").catch(function () { return null; }); })).then(function (R) {
+      var M = {}, tot = 0, jours = 0;
+      R.forEach(function (r) { if (!r) return; Object.keys(r.vols_par_jour || {}).forEach(function (j) { var k = j.slice(0, 7), x = M[k] = M[k] || [0, 0]; x[0] += r.vols_par_jour[j]; x[1]++; tot += r.vols_par_jour[j]; jours++; }); });
+      var K = Object.keys(M).sort(); if (!K.length) throw new Error("vide");
+      var moy = K.map(function (k) { return M[k][0] / M[k][1]; }), max = Math.max.apply(null, moy), W = 720, H = 180, bw = W / K.length;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 34) + '" style="width:100%;height:auto;display:block" role="img" aria-label="Vols par jour, moyenne de chaque mois depuis 2023">'
+        + K.map(function (k, i) { var h = moy[i] / max * (H - 10); return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="var(--accent,#2a6fdb)"><title>' + MOIS[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + ' : ' + nb(Math.round(moy[i])) + ' vols par jour (' + M[k][1] + ' jours archivés)</title></rect>'; }).join("")
+        + '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="currentColor" stroke-opacity=".3"/>'
+        + K.map(function (k, i) { return k.slice(5) === "01" || i === 0 ? '<text x="' + (i * bw + 2).toFixed(0) + '" y="' + (H + 28) + '" font-size="22" fill="currentColor" opacity=".7">' + k.slice(0, 4) + '</text>' : ""; }).join("") + '</svg>';
+      document.getElementById("v46-tout").innerHTML = '<p><b>' + nb(tot) + '</b> vols captés sur ' + nb(jours) + ' jours archivés (moyenne par jour, mois par mois ; touchez une barre pour le détail).</p>' + svg
+        + '<p class="note">Source : ADSB.lol (licence ODbL 1.0), un dépôt public par année (cotes-et-routes-vols-2023 à -' + ans[ans.length - 1] + '). Un mois incomplet ou un creux peut venir de journées pas encore rattrapées.</p>';
+    }).catch(function () { document.getElementById("v46-tout").innerHTML = '<p class="note">Graphique bientôt disponible.</p>'; });
   }
   function annee(an, ix) {
     var out = document.getElementById("v46-ar"); out.innerHTML = '<p class="note">Chargement…</p>';
@@ -167,7 +287,7 @@
     }).catch(function () { out.innerHTML = '<p class="note">Résumé de ' + an + ' pas encore disponible.</p>'; });
   }
   var st = document.createElement("style");
-  st.textContent = ".v46-box{margin-top:14px}.v46-mois{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:520px}.v46-m,.v46-j{font:inherit;font-size:.8em;padding:4px 2px;border:1px solid rgba(127,127,127,.4);border-radius:6px;background:transparent;color:inherit;cursor:pointer}.v46-m:disabled{opacity:.35;cursor:default}.v46-m.on,.v46-j.on{background:var(--accent,#2a6fdb);color:#fff}.v46-jours{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.v46-j{min-width:2.4em}";
+  st.textContent = ".v46-box{margin-top:14px}.v46-mois{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:520px}.v46-m,.v46-j{font:inherit;font-size:.8em;padding:4px 2px;border:1px solid rgba(127,127,127,.4);border-radius:6px;background:transparent;color:inherit;cursor:pointer}.v46-m:disabled{opacity:.35;cursor:default}.v46-m.on,.v46-j.on{background:var(--accent,#2a6fdb);color:#fff}.v46-jours{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.v46-j{min-width:2.4em}.v46-form input,.v46-form select{min-width:0}.v46-liste{padding-left:1.1em}.v46-liste li{margin:3px 0}.v46-plus{font:inherit;margin-top:6px}";
   document.head.appendChild(st);
   function init() { brancher("vieavion", "viQ", "viGo", "viRes"); brancher("immat", "imQ", "imGo", "imRes"); archive(); surveillerRecherche(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

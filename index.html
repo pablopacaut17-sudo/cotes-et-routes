@@ -280,6 +280,7 @@ main{padding-top:52px}
       <a href="#fichepays">🌍 Fiche pays</a>
       <a href="#vieavion">🗺️ Vie d’un avion</a>
       <a href="#lignesobs">🔥 Lignes fréquentées</a>
+      <a href="#archives">🗄️ Archives des vols</a>
       <a href="#tendances">📈 Tendances</a>
       <a href="#anim">🎬 Journée en accéléré</a>
       <a href="#partir">🗺️ Où partir</a>
@@ -501,6 +502,7 @@ main{padding-top:52px}
     <a href="#fichepays"><strong>Fiche pays</strong><span>Un pays en une page : aéroports, lignes intérieures et internationales, compagnies, trafic, météo et accidents.</span></a>
     <a href="#vieavion"><strong>La vie d’un avion</strong><span>Tous les vols archivés d’un avion sur une carte : son trajet jour par jour et ses aéroports les plus visités.</span></a>
     <a href="#lignesobs"><strong>Les lignes réellement les plus fréquentées</strong><span>Le classement des liaisons les plus volées d’après les vols observés, avec la carte des flux.</span></a>
+    <a href="#archives"><strong>Archives des vols depuis 2023</strong><span>Plus d’un milliard de données : les vols de chaque jour depuis février 2023, aéroport par aéroport, et l’histoire de chaque avion.</span></a>
     <a href="#tendances"><strong>Tendances des vols</strong><span>Les aéroports et compagnies qui gagnent ou perdent du trafic, d’après les vols réellement observés.</span></a>
     <a href="#anim"><strong>La journée en accéléré</strong><span>Tous les vols archivés d’une journée qui décollent et atterrissent sur une carte du monde : 24 heures en une minute.</span></a>
     <a href="#vols"><strong>Vols du jour par aéroport</strong><span>Nombre de vols par jour et tous les départs et arrivées avec leurs horaires réels.</span></a>
@@ -1832,6 +1834,12 @@ main{padding-top:52px}
   <div class="eco-bar"><input id="voA" list="voDl" placeholder="CDG, Francfort, Atlanta…" aria-label="Aéroport"><datalist id="voDl"></datalist><select id="voJ" aria-label="Jour"></select><button class="cr-btn j" id="voGo" type="button">Afficher</button></div>
   <input type="search" id="voQ" class="cr-mq" placeholder="Filtrer : compagnie, vol, destination, avion…" aria-label="Filtrer les vols">
   <div id="voRes"></div><div id="voTop"></div>
+</section>
+
+<section data-view="archives">
+  <h2>Archives des vols depuis 2023</h2>
+  <p class="lead">Tous les vols captés chaque jour dans le monde par le réseau d’antennes bénévoles ADSB.lol depuis le 16 février 2023 : les départs et arrivées de n’importe quel aéroport à une date choisie, le nombre de vols par jour, les lignes, les types d’avions et les avions les plus actifs de chaque année. Pour l’histoire d’un avion précis, tapez son immatriculation dans <a href="#vieavion">La vie d’un avion</a>.</p>
+  <p class="note">Source : ADSB.lol, licence ODbL 1.0 (avions militaires écartés). Un dépôt public par année, index tenu à jour par un robot toutes les trois heures.</p>
 </section>
 
 <section data-view="anim">
