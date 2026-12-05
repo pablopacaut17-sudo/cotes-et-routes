@@ -1,0 +1,269 @@
+name: "Synthèses des données ouvertes (Bourse, retards, trafic, France)"
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  push:
+    paths:
+      - ".github/workflows/syntheses.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: syntheses
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Calculer
+        run: |
+          mkdir -p /tmp/robot
+          cat > /tmp/robot/robot.py <<'PYEOF'
+          """Cotes & Routes : synthèses des données ouvertes déjà collectées (rubriques Bourse, Retards,
+          Ponctualité, Tendances, Semaine, Palmarès, France, Compagnies, Économie, Chiffres annuels, Trafic).
+          Lit les fichiers tenus à jour par les autres robots (Eurocontrol, DGAC, TSA, EIA, Nasdaq/Euronext,
+          DOT, Commission européenne) et écrit data/syntheses.json, léger, pour l'affichage.
+          Aviation militaire écartée (Dassault Aviation retiré de la Bourse, cause « militaire » rangée en « autres »)."""
+          import json, sys, pathlib, datetime, statistics, re
+          D = pathlib.Path('data')
+          OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'data/syntheses.json')
+          S = {'maj': datetime.date.today().isoformat()}
+
+
+          def lire(p):
+              try:
+                  return json.loads((D / p).read_text(encoding='utf-8'))
+              except Exception as e:
+                  print('illisible', p, e)
+                  return None
+
+
+          def part(nom, f):
+              try:
+                  r = f()
+                  if r:
+                      S[nom] = r
+                      print(nom, 'ok')
+              except Exception as e:
+                  print(nom, 'erreur', e)
+
+
+          def bourse():
+              b = lire('officiel/bourse.json') or {}
+              soc = dict(b.get('societes', {}))
+              for k, v in (lire('officiel/bourse-complement.json') or {}).items():
+                  soc.setdefault(k, v)
+              L = []
+              for k, v in soc.items():
+                  if k == 'AM.PA':
+                      continue
+                  s = sorted((d, x) for d, x in v.get('semaines', {}).items() if x)
+                  if len(s) < 20:
+                      continue
+                  der_d, der = s[-1]
+                  an = [x for d, x in s if d >= (datetime.date.fromisoformat(der_d) - datetime.timedelta(days=365)).isoformat()]
+                  t3 = [x for d, x in s if d <= (datetime.date.fromisoformat(der_d) - datetime.timedelta(days=91)).isoformat()]
+                  dj = [x for d, x in s if d < der_d[:4] + '-01-01']
+                  L.append({'n': v.get('nom', k), 'c': k, 'dev': v.get('devise', ''), 'd': der_d, 'v': der, 'hi': max(an), 'lo': min(an),
+                            'm3': round((der / t3[-1] - 1) * 100, 1) if t3 else None,
+                            'ytd': round((der / dj[-1] - 1) * 100, 1) if dj else None})
+              return {'societes': sorted(L, key=lambda x: -(x['ytd'] or -999)), 'src': b.get('source', '')}
+
+
+          def kerosene():
+              k = lire('officiel/carburant.json') or {}
+              A = {}
+              for cle, nom in (('kerosene_usd_gallon', 'k'), ('brent_usd_baril', 'b')):
+                  for d, x in k.get(cle, {}).items():
+                      if x:
+                          A.setdefault(d[:4], {}).setdefault(nom, []).append(x)
+              L = []
+              for an in sorted(A):
+                  r = {'a': an}
+                  for nom, xs in A[an].items():
+                      r[nom] = [round(statistics.mean(xs), 2), round(min(xs), 2), round(max(xs), 2)]
+                  L.append(r)
+              return L
+
+
+          def retards():
+              r = lire('officiel/retards-europe.json') or {}
+              M, C = {}, {}
+              for a in r.get('aeroports', {}).values():
+                  for m, v in a.get('mois', {}).items():
+                      t = M.setdefault(m, [0, 0, 0, 0])
+                      for i in range(4):
+                          t[i] += v[i] or 0
+                  for c, x in a.get('causes', {}).items():
+                      c = c if c != 'M' else 'autres'
+                      C[c] = C.get(c, 0) + (x or 0)
+              noms = dict(r.get('causes', {}))
+              noms['autres'] = 'autres causes'
+              tot = sum(C.values()) or 1
+              causes = sorted(([noms.get(c, c), x, round(x * 100 / tot, 1)] for c, x in C.items() if x), key=lambda z: -z[1])
+              mois = [[m] + v for m, v in sorted(M.items())]
+              return {'mois': mois, 'causes': causes}
+
+
+          def tsa():
+              t = (lire('officiel/tsa.json') or {}).get('jours', {})
+              M = {}
+              for d, x in t.items():
+                  M.setdefault(d[:7], [0, 0])
+                  M[d[:7]][0] += x
+                  M[d[:7]][1] += 1
+              L = []
+              for m in sorted(M):
+                  p = '%d%s' % (int(m[:4]) - 1, m[4:])
+                  L.append([m, M[m][0], M[m][1], round((M[m][0] / M[m][1]) / (M[p][0] / M[p][1]) * 100 - 100, 1) if p in M else None])
+              rec = sorted(t.items(), key=lambda z: -z[1])[:10]
+              return {'mois': L, 'records': rec}
+
+
+          def europe():
+              t = lire('officiel/trafic-pays-europe.json') or {}
+              P = t.get('pays', {})
+              if not P:
+                  return None
+              der = max(max(v) for v in P.values() if v)
+              dd = datetime.date.fromisoformat(der)
+
+              def somme(v, debut, fin):
+                  return sum(x for d, x in v.items() if debut <= d <= fin and x)
+
+              def j(n):
+                  return (dd - datetime.timedelta(days=n)).isoformat()
+
+              def an_moins(s, n):
+                  return '%d%s' % (int(s[:4]) - n, s[4:])
+              sem, ten, rec, ans = [], [], [], {}
+              for p, v in P.items():
+                  a, b = somme(v, j(6), der), somme(v, j(13), j(7))
+                  k19 = int(der[:4]) - 2019
+                  c19 = somme(v, an_moins(j(6), k19), an_moins(der, k19))
+                  sem.append([p, a, round((a / b - 1) * 100, 1) if b else None, round((a / c19 - 1) * 100, 1) if c19 else None])
+                  x, y = somme(v, j(29), der), somme(v, an_moins(j(29), 1), an_moins(der, 1))
+                  if y > 2000:
+                      ten.append([p, x, y, round((x / y - 1) * 100, 1)])
+                  if v:
+                      dm, xm = max(v.items(), key=lambda z: z[1])
+                      rec.append([p, dm, xm, max(xx for d, xx in v.items() if d[:4] == der[:4]) if any(d[:4] == der[:4] for d in v) else None])
+                  for d, x in v.items():
+                      if x:
+                          ans.setdefault(d[:4], {})[d] = ans.setdefault(d[:4], {}).get(d, 0) + x
+              sem.sort(key=lambda z: -z[1])
+              ten.sort(key=lambda z: -z[3])
+              rec.sort(key=lambda z: -z[2])
+              annees = [[a, sum(v.values()), len(v), max(v.items(), key=lambda z: z[1])] for a, v in sorted(ans.items())]
+              return {'der': der, 'semaine': sem, 'tendance': ten, 'records': rec, 'annees': annees}
+
+
+          def france():
+              f = lire('officiel/aeroports-fr.json') or {}
+              A = f.get('aeroports', {})
+              der = max(max(v['serie']) for v in A.values() if v.get('serie'))
+              an = der[:4]
+              if der[5:] != '12':
+                  an = str(int(an) - 1)
+              L, T = [], {}
+              for k, v in A.items():
+                  s = v.get('serie', {})
+                  for m, x in s.items():
+                      t = T.setdefault(m[:4], [0, 0, 0])
+                      for i in range(3):
+                          t[i] += x[i] or 0
+                  tot = lambda a, i: sum((x[i] or 0) for m, x in s.items() if m[:4] == a)
+                  p = tot(an, 0)
+                  if p < 1000:
+                      continue
+                  p1, p19 = tot(str(int(an) - 1), 0), tot('2019', 0)
+                  L.append([k, v.get('nom', k).title(), p, round((p / p1 - 1) * 100, 1) if p1 else None, round((p / p19 - 1) * 100, 1) if p19 else None, tot(an, 1), tot(an, 2)])
+              L.sort(key=lambda z: -z[2])
+              return {'annee': an, 'aeroports': L, 'annees': [[a] + v for a, v in sorted(T.items()) if a >= '2000']}
+
+
+          PAYS_NOIRE = [('Russia', 'Russie'), ('Sudan', 'Soudan'), ('Libya', 'Libye'), ('Armenia', 'Arménie'), ('Tanzania', 'Tanzanie'),
+                        ('Nepal', 'Népal'), ('Brazzaville', 'Congo'), ('Democratic', 'République démocratique du Congo'), ('Suriname', 'Suriname'),
+                        ('Angola', 'Angola'), ('Afghanistan', 'Afghanistan'), ('Eritrea', 'Érythrée'), ('Iraq', 'Irak'), ('Djibouti', 'Djibouti'),
+                        ('Iran', 'Iran'), ('Tom', 'Sao Tomé-et-Principe'), ('Venezuela', 'Venezuela'), ('Zimbabwe', 'Zimbabwe'), ('Kyrgyz', 'Kirghizistan'),
+                        ('Sierra Leone', 'Sierra Leone'), ('Liberia', 'Liberia'), ('Equatorial Guinea', 'Guinée équatoriale'), ('Gabon', 'Gabon'),
+                        ('Kazakhstan', 'Kazakhstan'), ('Mozambique', 'Mozambique'), ('Belarus', 'Biélorussie'), ('Philippines', 'Philippines'),
+                        ('Indonesia', 'Indonésie'), ('Benin', 'Bénin'), ('Pakistan', 'Pakistan'), ('Syria', 'Syrie'), ('Ukraine', 'Ukraine')]
+
+
+          def compagnies():
+              c = lire('officiel/compagnies-fr.json') or {}
+              C = c.get('compagnies', {})
+              an = max(max(v['serie']) for v in C.values() if v.get('serie'))[:4]
+              if max(max(v['serie']) for v in C.values() if v.get('serie'))[5:] != '12':
+                  an = str(int(an) - 1)
+              L = []
+              for k, v in C.items():
+                  s = v.get('serie', {})
+                  p = sum((x[0] or 0) for m, x in s.items() if m[:4] == an)
+                  p1 = sum((x[0] or 0) for m, x in s.items() if m[:4] == str(int(an) - 1))
+                  if p >= 10000 and not k.startswith('ZZ') and 'AUTRES' not in v.get('nom', '').upper():
+                      L.append([k, v.get('nom', k).title(), p, round((p / p1 - 1) * 100, 1) if p1 else None])
+              L.sort(key=lambda z: -z[2])
+              n = lire('officiel/liste-noire-ue.json') or {}
+              P = {}
+              for k, v in n.get('compagnies', {}).items():
+                  pays = next((fr for en, fr in PAYS_NOIRE if en in v), 'autre pays')
+                  P[pays] = P.get(pays, 0) + 1
+              return {'annee': an, 'compagnies': L, 'noire': sorted(([p, x] for p, x in P.items()), key=lambda z: (-z[1], z[0])), 'noire_maj': n.get('maj')}
+
+
+          def billets():
+              u = lire('officiel/billets-us.json') or {}
+              L = [[k, v[0], v[1]] for k, v in u.get('lignes', {}).items() if v and v[0] and v[1]]
+              gros = sorted(L, key=lambda z: -z[2])[:25]
+              fort = [z for z in L if z[2] >= 500]
+              return {'annee': u.get('annee'), 'gros': gros, 'chers': sorted(fort, key=lambda z: -z[1])[:15], 'bon': sorted(fort, key=lambda z: z[1])[:15], 'n': len(L)}
+
+
+          def co2():
+              c = lire('officiel/co2-europe.json') or {}
+              P = c.get('pays', {})
+              an = max(max(v) for v in P.values() if v)
+              an = str(int(an) - 1)
+              L = []
+              for p, v in P.items():
+                  x, y = v.get(an), v.get('2019')
+                  if x and x[1]:
+                      L.append([p, x[0], x[1], round(x[0] / x[1], 1), round((x[1] / y[1] - 1) * 100, 1) if y and y[1] else None])
+              L.sort(key=lambda z: -z[1])
+              return {'annee': an, 'pays': L}
+
+
+          for nom, f in (('bourse', bourse), ('kerosene', kerosene), ('retards', retards), ('tsa', tsa), ('europe', europe),
+                         ('france', france), ('compagnies', compagnies), ('billets', billets), ('co2', co2)):
+              part(nom, f)
+          if len(S) < 5:
+              print('Trop peu de synthèses : ancien fichier gardé')
+              sys.exit(0)
+          OUT.write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+          print('écrit', OUT, OUT.stat().st_size, 'octets')
+          PYEOF
+          python3 /tmp/robot/robot.py data/syntheses.json
+
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add data/syntheses.json
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Synthèses des données ouvertes"
+          for essai in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 15
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
