@@ -1,7 +1,7 @@
 {
- "date": "2026-12-05 11:11 UTC",
+ "date": "2026-12-05 22:00 UTC",
  "controles": {
-  "json": 3149,
+  "json": 3157,
   "avions": 240,
   "aeroports": 4008,
   "oaci_local": 38,
@@ -9,31 +9,13 @@
   "accidents": 162273,
   "acc_doublons": 0,
   "fiches_wp": 8166,
-  "fiches_wp_pleines": 5412,
+  "fiches_wp_pleines": 5409,
   "fiches_courtes": 36,
   "fiches": 12,
-  "faq": 571,
-  "liens": 25
+  "faq": 581,
+  "liens": 26
  },
- "resume": {
-  "erreur:fiches": 3
- },
- "erreurs": 3,
- "alertes": [
-  {
-   "niveau": "erreur",
-   "rubrique": "fiches",
-   "message": "fiche militaire encore publiée : Accident d'un Boeing B-52C au-dessus du Lac Michigan (Q20312617)"
-  },
-  {
-   "niveau": "erreur",
-   "rubrique": "fiches",
-   "message": "fiche militaire encore publiée : Nieuport (entreprise) (Q1231877)"
-  },
-  {
-   "niveau": "erreur",
-   "rubrique": "fiches",
-   "message": "fiche militaire encore publiée : Cavalier Mustang (Q5054772)"
-  }
- ]
+ "resume": {},
+ "erreurs": 0,
+ "alertes": []
 }
