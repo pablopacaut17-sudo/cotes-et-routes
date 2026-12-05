@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Robot 56 - Neuf rubriques enrichies (v47 : + fiche pays et continents ; OurAirports)
+      - name: Robot 56 - Neuf rubriques enrichies (v47, fiche pays et continents en plus ; OurAirports)
         run: |
           cat > /tmp/paquet.b64 <<'B64EOF'
           /Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4GMTHZJdAD2IiMI3KEMs00+C9VxMLplvE3aCeEr5u53unj6L67H+NuGCvswGLxItmG18
