@@ -33,7 +33,7 @@ jobs:
           BASE = 'https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/'
           LOCAL = os.environ.get('OA_LOCAL')
           OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'data/infrastructures.json')
-          MIL = re.compile(r'air ?base|\bafb\b|air force|military|militar|\barmy\b|naval|\bnas\b|\braf\b|base a[ée]r|air station|\bang\b|marine corps|\bjoint base|\bbase\b|airbase|luftwaffe|fliegerhorst|\bcamp\b|\bfort\b|garrison|\bmilitary\b|\bmil\b', re.I)
+          MIL = re.compile('air ?base|\\bafb\\b|air force|military|militar|\\barmy\\b|naval|\\bnas\\b|\\braf\\b|base a[ée]r|air station|\\bang\\b|marine corps|\\bjoint base|\\bbase\\b|airbase|luftwaffe|fliegerhorst|\\bcamp\\b|\\bfort\\b|garrison|\\bmilitary\\b|\\bmil\\b', re.I)
 
           def lire(nom):
               if LOCAL:
@@ -42,146 +42,186 @@ jobs:
                   for essai in range(4):
                       try:
                           with urllib.request.urlopen(urllib.request.Request(BASE + nom, headers={'User-Agent': 'cotes-et-routes'}), timeout=180) as r:
-                              txt = r.read().decode('utf-8'); break
+                              txt = r.read().decode('utf-8')
+                              break
                       except Exception as e:
-                          print('essai', essai, nom, e); time.sleep(20)
+                          print('essai', essai, nom, e)
+                          time.sleep(20)
                   else:
                       raise SystemExit('téléchargement impossible : ' + nom)
               return list(csv.DictReader(io.StringIO(txt)))
 
           def num(x):
-              try: return float(x)
-              except Exception: return None
+              try:
+                  return float(x)
+              except Exception:
+                  return None
 
           def surf(s):
               s = (s or '').upper()
-              if re.search(r'ASP|CON|PEM|BIT|TAR|PAV|MAC|ASF|ASPH|CONC', s): return 'revêtue'
-              if re.search(r'GRS|GRASS|TURF|GRE|GRAV|DIRT|SOIL|SAN|CLA|LAT|COR|GRV|EARTH|GND|GRAVEL|DRT|SAND|MUD|SNOW|ICE|WATER|ROCK|SHALE', s): return 'non revêtue'
+              if re.search('ASP|CON|PEM|BIT|TAR|PAV|MAC|ASF|ASPH|CONC', s):
+                  return 'revêtue'
+              if re.search('GRS|GRASS|TURF|GRE|GRAV|DIRT|SOIL|SAN|CLA|LAT|COR|GRV|EARTH|GND|GRAVEL|DRT|SAND|MUD|SNOW|ICE|WATER|ROCK|SHALE', s):
+                  return 'non revêtue'
               return 'inconnue'
-
-          A = lire('airports.csv'); R = lire('runways.csv'); N = lire('navaids.csv'); G = lire('regions.csv'); F = lire('airport-frequencies.csv')
-          if len(A) < 50000 or len(R) < 30000: raise SystemExit('fichiers OurAirports incomplets')
-          civil = {a['id']: a for a in A if a['type'] != 'closed' and not MIL.search(a['name'] or '')}
+          A = lire('airports.csv')
+          R = lire('runways.csv')
+          N = lire('navaids.csv')
+          G = lire('regions.csv')
+          F = lire('airport-frequencies.csv')
+          if len(A) < 50000 or len(R) < 30000:
+              raise SystemExit('fichiers OurAirports incomplets')
+          civil = {a['id']: a for a in A if a['type'] != 'closed' and (not MIL.search(a['name'] or ''))}
           regu = {k: a for k, a in civil.items() if a['scheduled_service'] == 'yes' and a['type'] in ('large_airport', 'medium_airport', 'small_airport')}
           pistes = {}
           for r in R:
-              if r['closed'] == '1' or r['airport_ref'] not in civil: continue
-              pistes.setdefault(r['airport_ref'], []).append(r)
+              try:
+                  if r['closed'] == '1' or r['airport_ref'] not in civil:
+                      continue
+                  pistes.setdefault(r['airport_ref'], []).append(r)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
 
           def fiche(a, extra=None):
-              d = {'n': a['name'], 'v': a['municipality'], 'p': a['iso_country'], 'i': a['iata_code'], 'o': a['icao_code'] or a['gps_code'] or a['ident'],
-                   'alt': int(num(a['elevation_ft'])) if num(a['elevation_ft']) is not None else None,
-                   'lat': round(num(a['latitude_deg']), 3), 'lon': round(num(a['longitude_deg']), 3)}
-              if extra: d.update(extra)
+              d = {'n': a['name'], 'v': a['municipality'], 'p': a['iso_country'], 'i': a['iata_code'], 'o': a['icao_code'] or a['gps_code'] or a['ident'], 'alt': int(num(a['elevation_ft'])) if num(a['elevation_ft']) is not None else None, 'lat': round(num(a['latitude_deg']), 3), 'lon': round(num(a['longitude_deg']), 3)}
+              if extra:
+                  d.update(extra)
               return d
 
           def plus_longue(k):
               L = [(num(r['length_ft']) or 0, r) for r in pistes.get(k, []) if not (r['le_ident'] or '').upper().startswith('H')]
               return max(L, key=lambda x: x[0]) if L else (0, None)
-
-          # plus longues pistes (aéroports à vols réguliers)
           lp = []
           for k, a in regu.items():
-              if a['type'] not in ('large_airport', 'medium_airport'): continue
-              for r in pistes.get(k, []):
-                  lg = num(r['length_ft'])
-                  if lg and 4000 < lg < 18500:
-                      lp.append(fiche(a, {'m': round(lg * .3048), 'l': round((num(r['width_ft']) or 0) * .3048), 'q': (r['le_ident'] + '/' + r['he_ident']).strip('/'), 's': surf(r['surface'])}))
+              try:
+                  if a['type'] not in ('large_airport', 'medium_airport'):
+                      continue
+                  for r in pistes.get(k, []):
+                      lg = num(r['length_ft'])
+                      if lg and 4000 < lg < 18500:
+                          lp.append(fiche(a, {'m': round(lg * 0.3048), 'l': round((num(r['width_ft']) or 0) * 0.3048), 'q': (r['le_ident'] + '/' + r['he_ident']).strip('/'), 's': surf(r['surface'])}))
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           lp.sort(key=lambda x: -x['m'])
-          vus, longues = set(), []
+          vus, longues = (set(), [])
           for x in lp:
-              if x['o'] in vus: continue
-              vus.add(x['o']); longues.append(x)
-              if len(longues) >= 60: break
-
-          # revêtements de toutes les pistes civiles en service
+              try:
+                  if x['o'] in vus:
+                      continue
+                  vus.add(x['o'])
+                  longues.append(x)
+                  if len(longues) >= 60:
+                      break
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           rev = {}
           for k, L in pistes.items():
-              for r in L:
-                  s = surf(r['surface']); rev[s] = rev.get(s, 0) + 1
-
-          # altitudes (vols réguliers)
+              try:
+                  for r in L:
+                      s = surf(r['surface'])
+                      rev[s] = rev.get(s, 0) + 1
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           alts = [fiche(a) for a in regu.values() if num(a['elevation_ft']) is not None]
           hauts = sorted(alts, key=lambda x: -x['alt'])[:50]
           bas = sorted(alts, key=lambda x: x['alt'])[:15]
-
-          # records
           rec = []
+
           def ajout(t, a, val):
               rec.append(dict(fiche(a), t=t, val=val))
           la = sorted(regu.values(), key=lambda a: num(a['latitude_deg']))
           ajout('Le plus au nord', la[-1], f"{num(la[-1]['latitude_deg']):.2f}° N".replace('.', ','))
           ajout('Le plus au sud', la[0], f"{-num(la[0]['latitude_deg']):.2f}° S".replace('.', ','))
-          h = max(regu.values(), key=lambda a: num(a['elevation_ft']) or -1e9); ajout('Le plus haut', h, f"{round(num(h['elevation_ft']) * .3048):,} m".replace(',', ' '))
-          b = min(regu.values(), key=lambda a: num(a['elevation_ft']) if num(a['elevation_ft']) is not None else 1e9); ajout('Le plus bas', b, f"{round(num(b['elevation_ft']) * .3048)} m")
+          h = max(regu.values(), key=lambda a: num(a['elevation_ft']) or -1000000000.0)
+          ajout('Le plus haut', h, f"{round(num(h['elevation_ft']) * 0.3048):,} m".replace(',', ' '))
+          b = min(regu.values(), key=lambda a: num(a['elevation_ft']) if num(a['elevation_ft']) is not None else 1000000000.0)
+          ajout('Le plus bas', b, f"{round(num(b['elevation_ft']) * 0.3048)} m")
           ajout('La plus longue piste', regu[[k for k, a in regu.items() if (a['icao_code'] or a['gps_code'] or a['ident']) == longues[0]['o']][0]], f"{longues[0]['m']:,} m".replace(',', ' '))
           nbp = max(regu, key=lambda k: len([r for r in pistes.get(k, []) if not (r['le_ident'] or '').upper().startswith('H')]))
           ajout('Le plus de pistes', regu[nbp], str(len([r for r in pistes.get(nbp, []) if not (r['le_ident'] or '').upper().startswith('H')])) + ' pistes')
-
-          # par pays
           TY = {'large_airport': 'g', 'medium_airport': 'm', 'small_airport': 'p', 'heliport': 'h', 'seaplane_base': 'y', 'balloonport': 'b'}
           pays = {}
           for k, a in civil.items():
-              p = pays.setdefault(a['iso_country'], {'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'pi': 0, 'pr': 0, 'lp': 0, 'lpn': ''})
-              p[TY.get(a['type'], 'p')] += 1
-              if a['scheduled_service'] == 'yes': p['r'] += 1
-              for r in pistes.get(k, []):
-                  if (r['le_ident'] or '').upper().startswith('H'): continue
-                  p['pi'] += 1
-                  if surf(r['surface']) == 'revêtue': p['pr'] += 1
-                  lg = num(r['length_ft']) or 0
-                  if lg < 20000 and round(lg * .3048) > p['lp']: p['lp'] = round(lg * .3048); p['lpn'] = a['name']
-
-          # par continent
+              try:
+                  p = pays.setdefault(a['iso_country'], {'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'pi': 0, 'pr': 0, 'lp': 0, 'lpn': ''})
+                  p[TY.get(a['type'], 'p')] += 1
+                  if a['scheduled_service'] == 'yes':
+                      p['r'] += 1
+                  for r in pistes.get(k, []):
+                      if (r['le_ident'] or '').upper().startswith('H'):
+                          continue
+                      p['pi'] += 1
+                      if surf(r['surface']) == 'revêtue':
+                          p['pr'] += 1
+                      lg = num(r['length_ft']) or 0
+                      if lg < 20000 and round(lg * 0.3048) > p['lp']:
+                          p['lp'] = round(lg * 0.3048)
+                          p['lpn'] = a['name']
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           cont = {}
           for k, a in civil.items():
-              c = cont.setdefault(a['continent'] or '?', {'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'pi': 0})
-              c[TY.get(a['type'], 'p')] += 1
-              if a['scheduled_service'] == 'yes': c['r'] += 1
-              c['pi'] += len(pistes.get(k, []))
-
-          # France par région
+              try:
+                  c = cont.setdefault(a['continent'] or '?', {'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'pi': 0})
+                  c[TY.get(a['type'], 'p')] += 1
+                  if a['scheduled_service'] == 'yes':
+                      c['r'] += 1
+                  c['pi'] += len(pistes.get(k, []))
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           regions = {g['code']: g['name'] for g in G}
           fr = {}
           for k, a in civil.items():
-              if a['iso_country'] != 'FR': continue
-              g = fr.setdefault(a['iso_region'], {'nom': regions.get(a['iso_region'], a['iso_region']), 'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'haut': None, 'hauta': -1e9, 'lp': 0, 'lpn': ''})
-              g[TY.get(a['type'], 'p')] += 1
-              if a['scheduled_service'] == 'yes': g['r'] += 1
-              e = num(a['elevation_ft'])
-              if e is not None and a['type'] != 'heliport' and e > g['hauta']: g['hauta'] = e; g['haut'] = a['name']
-              lg, r = plus_longue(k)
-              if r and lg < 20000 and round(lg * .3048) > g['lp']: g['lp'] = round(lg * .3048); g['lpn'] = a['name']
+              try:
+                  if a['iso_country'] != 'FR':
+                      continue
+                  g = fr.setdefault(a['iso_region'], {'nom': regions.get(a['iso_region'], a['iso_region']), 'g': 0, 'm': 0, 'p': 0, 'h': 0, 'y': 0, 'b': 0, 'r': 0, 'haut': None, 'hauta': -1000000000.0, 'lp': 0, 'lpn': ''})
+                  g[TY.get(a['type'], 'p')] += 1
+                  if a['scheduled_service'] == 'yes':
+                      g['r'] += 1
+                  e = num(a['elevation_ft'])
+                  if e is not None and a['type'] != 'heliport' and (e > g['hauta']):
+                      g['hauta'] = e
+                      g['haut'] = a['name']
+                  lg, r = plus_longue(k)
+                  if r and lg < 20000 and (round(lg * 0.3048) > g['lp']):
+                      g['lp'] = round(lg * 0.3048)
+                      g['lpn'] = a['name']
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           for g in fr.values():
-              g['hauta'] = round(g['hauta'] * .3048) if g['hauta'] > -1e9 else None
-          frh = sorted([fiche(a) for a in civil.values() if a['iso_country'] == 'FR' and a['type'] in ('small_airport', 'medium_airport', 'large_airport') and num(a['elevation_ft']) is not None and (num(a['elevation_ft']) < 6000 or re.search(r'alti|glacier', a['name'], re.I))], key=lambda x: -x['alt'])[:25]
-
-          # balises civiles (TACAN militaires écartées)
-          bal, balp = {}, {}
+              try:
+                  g['hauta'] = round(g['hauta'] * 0.3048) if g['hauta'] > -1000000000.0 else None
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          frh = sorted([fiche(a) for a in civil.values() if a['iso_country'] == 'FR' and a['type'] in ('small_airport', 'medium_airport', 'large_airport') and (num(a['elevation_ft']) is not None) and (num(a['elevation_ft']) < 6000 or re.search('alti|glacier', a['name'], re.I))], key=lambda x: -x['alt'])[:25]
+          bal, balp = ({}, {})
           for n in N:
-              t = n['type']
-              if t == 'TACAN' or not t: continue
-              bal[t] = bal.get(t, 0) + 1
-              q = balp.setdefault(n['iso_country'], {})
-              q[t] = q.get(t, 0) + 1
-
-          # fréquences radio
+              try:
+                  t = n['type']
+                  if t == 'TACAN' or not t:
+                      continue
+                  bal[t] = bal.get(t, 0) + 1
+                  q = balp.setdefault(n['iso_country'], {})
+                  q[t] = q.get(t, 0) + 1
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           fq = {}
           for f in F:
-              if f['airport_ref'] not in civil: continue
-              t = (f['type'] or '').upper().strip()
-              if not t: continue
-              fq[t] = fq.get(t, 0) + 1
+              try:
+                  if f['airport_ref'] not in civil:
+                      continue
+                  t = (f['type'] or '').upper().strip()
+                  if not t:
+                      continue
+                  fq[t] = fq.get(t, 0) + 1
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           fq = dict(sorted(fq.items(), key=lambda x: -x[1])[:25])
-
-          o = {'maj': datetime.date.today().isoformat(), 'source': 'OurAirports (données du domaine public)', 'url': 'https://ourairports.com/data/',
-               'totaux': {'lieux': len(civil), 'reguliers': len(regu), 'pistes': sum(len(v) for v in pistes.values()), 'balises': sum(bal.values()), 'frequences': sum(fq.values())},
-               'records': rec, 'longues': longues, 'revetements': rev, 'hauts': hauts, 'bas': bas, 'pays': pays, 'continents': cont, 'france': fr, 'france_hauts': frh,
-               'balises': dict(sorted(bal.items(), key=lambda x: -x[1])), 'balises_pays': balp, 'frequences': fq}
+          o = {'maj': datetime.date.today().isoformat(), 'source': 'OurAirports (données du domaine public)', 'url': 'https://ourairports.com/data/', 'totaux': {'lieux': len(civil), 'reguliers': len(regu), 'pistes': sum((len(v) for v in pistes.values())), 'balises': sum(bal.values()), 'frequences': sum(fq.values())}, 'records': rec, 'longues': longues, 'revetements': rev, 'hauts': hauts, 'bas': bas, 'pays': pays, 'continents': cont, 'france': fr, 'france_hauts': frh, 'balises': dict(sorted(bal.items(), key=lambda x: -x[1])), 'balises_pays': balp, 'frequences': fq}
           OUT.parent.mkdir(parents=True, exist_ok=True)
           OUT.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
           print('OK', OUT, OUT.stat().st_size, o['totaux'])
-
           PYEOF
           python3 /tmp/robot/robot.py data/infrastructures.json
 
