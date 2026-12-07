@@ -76,7 +76,7 @@ jobs:
               if not nouveaux: continue
               cartes = {}
               for f in A.glob('*.json'):
-                  for k, v in lj(f, {}).items(): cartes[k] = bytearray(base64.b64decode(v))
+                  for k, v in lj(f, {}).items(): cartes[k] = bytearray(base64.b64decode(v).ljust(46, b'\0'))
               faits = 0
               with cf.ThreadPoolExecutor(6) as ex:
                   for i in range(0, len(nouveaux), 12):
