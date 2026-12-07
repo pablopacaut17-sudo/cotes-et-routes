@@ -21,6 +21,7 @@ MAX_MOIS = 6              # mois au plus par passage
 LIMITE = 1450 * 1024 ** 2  # 1,5 Go par dépôt, avec une marge
 MIN_VOLS = 150_000        # un mois complet compte de 300 000 (avril 2020) à 650 000 vols
 URL = "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{a}_{m}.zip"
+URL2 = "https://transtats.bts.gov/PREZIP/On_Time_On_Time_Performance_{a}_{m}.zip"  # ancienne table (même source)
 REPART = {"1": (1987, 1995), "2": (1996, 2003), "3": (2004, 2011), "4": (2012, 2018), "5": (2019, 2030)}
 COLS = ["cie", "vol", "immat", "dep", "arr", "dep_prevu", "dep_reel", "arr_prevue", "arr_reelle",
         "retard_arr_min", "annule", "deroute"]
@@ -61,8 +62,18 @@ def taille_depot():
 
 
 def telecharger(a, m, dest):
-    """Télécharge le ZIP du mois. Renvoie 'ok', 'absent' (pas encore publié) ou un message d'erreur."""
-    url = URL.format(a=a, m=m)
+    """Essaie la table actuelle puis l'ancienne table « On_Time_On_Time_Performance » (certains mois n'existent que là)."""
+    r = telecharger_url(URL.format(a=a, m=m), dest)
+    if r == "absent":
+        r2 = telecharger_url(URL2.format(a=a, m=m), dest)
+        if r2 == "ok":
+            print(f"{a}-{m:02d} : lu dans l'ancienne table du BTS")
+        return r2
+    return r
+
+
+def telecharger_url(url, dest):
+    """Télécharge un ZIP. Renvoie 'ok', 'absent' (pas encore publié) ou un message d'erreur."""
     err = ""
     for essai in range(3):
         try:
@@ -124,7 +135,7 @@ def traiter(zip_chemin, a, m):
                         continue
                 if d[:7] != f"{a:04d}-{m:02d}":
                     continue
-                immat = (r.get("Tail_Number") or "").strip().upper()
+                immat = (r.get("Tail_Number") or r.get("TailNum") or "").strip().upper()
                 if immat in ("", "NAN", "UNKNOW", "UNKNOWN", "000000", "0", "-", "N/A"):
                     immat = ""
                 elif not immat.startswith("N") and re.match(r"^\d{1,5}[A-Z]{0,2}$", immat):
@@ -134,8 +145,8 @@ def traiter(zip_chemin, a, m):
                     annule = (r.get("CancellationCode") or "").strip() or "1"
                 deroute = 1 if (r.get("Diverted") or "0").strip() not in ("0", "0.00", "") else 0
                 vol = [
-                    (r.get("Reporting_Airline") or r.get("IATA_CODE_Reporting_Airline") or "").strip(),
-                    (r.get("Flight_Number_Reporting_Airline") or "").strip(),
+                    (r.get("Reporting_Airline") or r.get("IATA_CODE_Reporting_Airline") or r.get("UniqueCarrier") or r.get("Carrier") or "").strip(),
+                    (r.get("Flight_Number_Reporting_Airline") or r.get("FlightNum") or "").strip(),
                     immat,
                     (r.get("Origin") or "").strip(),
                     (r.get("Dest") or "").strip(),
