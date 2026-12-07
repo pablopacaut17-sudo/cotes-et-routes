@@ -61,14 +61,39 @@ def taille_depot():
     return t
 
 
+LISTE = None
+
+
+def liste_prezip():
+    """Noms des fichiers du dossier PREZIP du BTS (lu une fois) : sert à trouver les mois publiés sous un autre nom."""
+    global LISTE
+    if LISTE is None:
+        LISTE = []
+        try:
+            req = urllib.request.Request("https://transtats.bts.gov/PREZIP/", headers={"User-Agent": "cotes-et-routes (archive publique)"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                LISTE = sorted(set(re.findall(r'([A-Za-z0-9_]*On_Time[A-Za-z0-9_]*\.zip)', r.read().decode("utf-8", "replace"))))
+            print(f"Dossier PREZIP : {len(LISTE)} fichiers « On_Time » (ex. {LISTE[:3]})")
+        except Exception as e:
+            print("Dossier PREZIP illisible :", str(e)[:150])
+    return LISTE
+
+
 def telecharger(a, m, dest):
-    """Essaie la table actuelle puis l'ancienne table « On_Time_On_Time_Performance » (certains mois n'existent que là)."""
+    """Essaie la table actuelle, l'ancienne table « On_Time_On_Time_Performance », puis tout fichier du dossier PREZIP
+    dont le nom finit par _<année>_<mois>.zip (certains mois anciens sont publiés sous un autre nom)."""
     r = telecharger_url(URL.format(a=a, m=m), dest)
     if r == "absent":
-        r2 = telecharger_url(URL2.format(a=a, m=m), dest)
-        if r2 == "ok":
+        r = telecharger_url(URL2.format(a=a, m=m), dest)
+        if r == "ok":
             print(f"{a}-{m:02d} : lu dans l'ancienne table du BTS")
-        return r2
+    if r == "absent":
+        for nom in liste_prezip():
+            if nom.endswith(f"_{a}_{m}.zip") and nom not in (URL.format(a=a, m=m).rsplit("/", 1)[1], URL2.format(a=a, m=m).rsplit("/", 1)[1]):
+                r = telecharger_url("https://transtats.bts.gov/PREZIP/" + nom, dest)
+                print(f"{a}-{m:02d} : essai de {nom} → {r}")
+                if r == "ok":
+                    break
     return r
 
 
