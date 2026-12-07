@@ -4,3 +4,10 @@ Lu par l'amorce de cotes-et-routes-trajectoires à -4. À écrire : `robot.py` (
 - Source : historiques quotidiens ADSB.lol (même téléchargement que outils/kit-vols-annee/rattrapage-vols.yml).
 - Répartition : 30 jours par dépôt (trajectoires = jours les plus récents, -2, -3, -4 = plus anciens), roulement : effacer les jours de plus de 120 jours ; créer /tmp/orphelin une fois par semaine pour que l'historique git ne grossisse pas.
 - Sortie : jours/AAAA-MM-JJ/<préfixe immat>.json.gz ({immatriculation: [[heure, lat, lon, alt, vitesse], …] par vol}), avancement.json.
+
+## robot.py écrit le 07/12/2026 (marathon) – répartition modifiée
+- Chaque jour va toujours dans le même dépôt : (jours écoulés depuis le 01/01/1970) modulo 4 → 0 = trajectoires, 1 = -2, 2 = -3, 3 = -4 (rien ne déménage ; 30 jours par dépôt sur 120).
+- `jours/AAAA-MM-JJ/<2 premiers car. de l'adresse OACI 24 bits>.json.gz` : {icao24: {r: immatriculation, t: type, v: [[indicatif, [[minute UTC depuis minuit du jour, lat, lon, altitude ft, vitesse kt], …]], …]}} ; un point toutes les 10 minutes, premier et dernier point de chaque vol gardés ; militaires écartés (drapeau ADSB.lol) ; vols de moins de 1 000 ft écartés.
+- Du jour le plus récent au plus ancien ; journée de moins de 20 000 vols mise de côté ; jours de plus de 120 jours effacés ; /tmp/orphelin une fois par semaine.
+- Les amorces des 4 dépôts passent GH_TOKEN au programme (lecture de la liste des publications ADSB.lol par l'API GitHub).
+- Essai local : `python3 robot.py essai/cotes-et-routes-trajectoires --dossier <trace_full_*.json> --jour AAAA-MM-JJ`.
