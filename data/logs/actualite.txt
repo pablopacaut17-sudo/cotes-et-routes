@@ -1,45 +1,45 @@
-Dernier passage : 2026-12-06 22:03 UTC
-3 nouveaux articles ; 1179852 archivés sur 297 mois ; 23168 journaux différents
+Dernier passage : 2026-12-06 23:32 UTC
+42 nouveaux articles ; 1180011 archivés sur 297 mois ; 23172 journaux différents
 ✓ Air Journal : 100 titres
 ✓ Aerobuzz : 30 titres
 ✓ Journal de l’Aviation : 20 titres
 ✓ AeroWeb-fr : 28 titres (adresse ou accès de secours)
-✘ Air & Cosmos : HTTPError HTTP Error 522: <none> ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
+✓ Air & Cosmos : 0 titres (flux en panne : HTTPError HTTP Error 522: <none> ; articles retrouvés par Google Actualités)
 ✓ TourMaG : 99 titres
 ✓ DéplacementsPros : 20 titres
 ✓ L’Écho touristique : 20 titres
 ✓ Aerovfr : 20 titres
-✘ Aérocontact : HTTPError HTTP Error 403: Forbidden ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
+✓ Aérocontact : 188 titres (flux en panne : HTTPError HTTP Error 403: Forbidden ; articles retrouvés par Google Actualités)
 ✓ Simple Flying : 10 titres
 ✓ AeroTime : 80 titres
 ✓ Aviation Week : 8 titres
-✘ AIN : HTTPError HTTP Error 404: Not Found ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
-✘ Airways Magazine : HTTPError HTTP Error 404: Not Found ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
+✓ AIN : 49 titres (flux en panne : HTTPError HTTP Error 404: Not Found ; articles retrouvés par Google Actualités)
+✓ Airways Magazine : 19 titres (flux en panne : HTTPError HTTP Error 404: Not Found ; articles retrouvés par Google Actualités)
 ✓ AirlineGeeks : 10 titres
 ✓ One Mile at a Time : 25 titres
 ✓ Leeham News : 10 titres
-✘ Runway Girl : HTTPError HTTP Error 403: Forbidden ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
+✓ Runway Girl : 38 titres (flux en panne : HTTPError HTTP Error 403: Forbidden ; articles retrouvés par Google Actualités)
 ✓ Flying Magazine : 10 titres
 ✓ AVweb : 10 titres
 ✓ Flightradar24 : 10 titres
-✘ Aviation Safety Network : HTTPError HTTP Error 403: Forbidden ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
-✘ The Aviation Herald : ValueError flux illisible ; Google Actualités : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « aéroport » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "compagnie aérienne" » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "ligne aérienne" OR "nouvelle ligne" avion OR vols » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "transport aérien" » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « Airbus -défense » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « Boeing » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "Air France" OR Transavia OR KLM » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « easyJet OR Ryanair OR Volotea OR Vueling OR Corsair » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "aviation civile" OR DGAC OR EASA OR AESA » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « "trafic aérien" OR "contrôle aérien" OR "contrôleurs aériens" » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « aéronautique -militaire » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « aérodrome OR aéroclub OR ULM OR planeur OR montgolfière » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « hélicoptère -militaire -armée » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « accident avion » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « atterrissage urgence avion » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « pilote de ligne OR hôtesse OR steward OR "personnel navigant" » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « avion passagers » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « Safran OR Dassault Aviation OR ATR OR Embraer » : HTTPError HTTP Error 503: Service Unavailable
-✘ Google Actualités « kérosène OR "carburant durable" avion » : HTTPError HTTP Error 503: Service Unavailable
+✘ Aviation Safety Network : HTTPError HTTP Error 403: Forbidden ; Google Actualités : HTTPError HTTP Error 429: Too Many Requests
+✓ The Aviation Herald : 21 titres (flux en panne : ValueError flux illisible ; articles retrouvés par Google Actualités)
+✓ Google Actualités « aéroport » : 93 titres
+✓ Google Actualités « "compagnie aérienne" » : 80 titres
+✓ Google Actualités « "ligne aérienne" OR "nouvelle ligne" avion OR vols » : 8 titres
+✓ Google Actualités « "transport aérien" » : 45 titres
+✓ Google Actualités « Airbus -défense » : 68 titres
+✓ Google Actualités « Boeing » : 57 titres
+✓ Google Actualités « "Air France" OR Transavia OR KLM » : 100 titres
+✓ Google Actualités « easyJet OR Ryanair OR Volotea OR Vueling OR Corsair » : 98 titres
+✓ Google Actualités « "aviation civile" OR DGAC OR EASA OR AESA » : 38 titres
+✓ Google Actualités « "trafic aérien" OR "contrôle aérien" OR "contrôleurs aériens" » : 49 titres
+✓ Google Actualités « aéronautique -militaire » : 54 titres
+✓ Google Actualités « aérodrome OR aéroclub OR ULM OR planeur OR montgolfière » : 45 titres
+✓ Google Actualités « hélicoptère -militaire -armée » : 44 titres
+✓ Google Actualités « accident avion » : 35 titres
+✓ Google Actualités « atterrissage urgence avion » : 10 titres
+✓ Google Actualités « pilote de ligne OR hôtesse OR steward OR "personnel navigant" » : 45 titres
+✓ Google Actualités « avion passagers » : 56 titres
+✓ Google Actualités « Safran OR Dassault Aviation OR ATR OR Embraer » : 25 titres
+✓ Google Actualités « kérosène OR "carburant durable" avion » : 21 titres
