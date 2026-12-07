@@ -1,0 +1,47 @@
+name: Amorce (robot lu dans cotes-et-routes)
+# 07/12/2026 : ce dépôt ne contient que des données. Toutes les heures (et à la suite tant qu'il reste du travail),
+# l'amorce télécharge son programme dans le dépôt principal pablopacaut17-sudo/cotes-et-routes
+# (outils/kit-<KIT>/robot.py), l'exécute ici, puis enregistre les données produites. Les séances d'amélioration n'ont
+# donc qu'à écrire ce programme dans cotes-et-routes : rien à installer ici. Sans programme, l'amorce s'arrête proprement.
+# Contrat du programme : python3 robot.py <dépôt> ; écrit ses fichiers dans le dossier courant (jamais dans .github) ;
+# crée /tmp/encore pour demander un passage de plus tout de suite ; crée /tmp/orphelin pour repartir d'un historique vide
+# (les fichiers actuels sont gardés) quand le dépôt grossit trop.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: amorce, cancel-in-progress: false }
+env:
+  KIT: KIT_A_REMPLACER
+jobs:
+  travail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - name: Programme
+        run: |
+          U="https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/main/outils/kit-$KIT/robot.py"
+          if ! curl -fsSL "$U" -o /tmp/robot.py; then echo "Pas encore de programme ($U) : rien à faire"; exit 0; fi
+          python3 /tmp/robot.py "${{ github.repository }}"
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A . && git reset -q -- .github
+          if [ -f /tmp/orphelin ]; then
+            git checkout -q --orphan neuf && git add -A . && git commit -qm "Données (historique remis à zéro pour garder de la place)" && git push -f origin neuf:main && exit 0
+          fi
+          git diff --cached --quiet && exit 0
+          git commit -qm "Données : $(date -u +'%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep 15; git pull -q --rebase -X theirs origin main; done
+          exit 1
+      - name: Passage suivant
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -f /tmp/encore ] && gh api -X POST "repos/${{ github.repository }}/actions/workflows/amorce.yml/dispatches" -f ref=main && echo "Passage suivant lancé" || true
