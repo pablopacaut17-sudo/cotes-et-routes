@@ -1748,8 +1748,8 @@ main{padding-top:52px}
 
 <section data-view="direct">
   <h2>Carte du trafic en direct</h2>
-  <p class="lead">Les avions en vol en ce moment, partout dans le monde : autour de vous, ou tous les avions d’un même type (A380, 747, Beluga…) sur la planète, et les appareils militaires.</p>
-  <div class="dt-bar"><button class="cr-btn" id="dtZone" type="button">🗺️ Autour du centre</button><button class="cr-btn" id="dtMoi" type="button">📍 Autour de moi</button><button class="cr-btn" id="dtType" type="button">✈️ Par type</button><select id="dtTypes" aria-label="Type d’avion"></select><button class="cr-btn" id="dtMil" type="button">🎖️ Militaires</button></div>
+  <p class="lead">Les avions en vol en ce moment, partout dans le monde : autour de vous, ou tous les avions d’un même type (A380, 747, Beluga…) sur la planète (aviation militaire écartée). Touchez un avion pour ouvrir sa fiche et son historique.</p>
+  <div class="dt-bar"><button class="cr-btn" id="dtZone" type="button">🗺️ Autour du centre</button><button class="cr-btn" id="dtMoi" type="button">📍 Autour de moi</button><button class="cr-btn" id="dtType" type="button">✈️ Par type</button><select id="dtTypes" aria-label="Type d’avion"></select></div>
   <div id="dtCarte"></div><p id="dtEtat"></p>
   <div class="dt-leg"><span><i style="background:#8C9AA8"></i>au sol</span><span><i style="background:#2E9D62"></i>&lt; 900 m</span><span><i style="background:#22A7B5"></i>&lt; 3 000 m</span><span><i style="background:#1B6FD1"></i>&lt; 7 600 m</span><span><i style="background:#7A5AE0"></i>&lt; 10 700 m</span><span><i style="background:#C2187A"></i>au-delà</span></div>
   <div class="cr-mgrid"><div class="cr-mini"><h4>Types visibles</h4><small>Sur la carte</small><div class="cr-mcv"><canvas id="dtC1"></canvas></div></div><div class="cr-mini"><h4>Compagnies visibles</h4><small>D’après l’indicatif</small><div class="cr-mcv"><canvas id="dtC2"></canvas></div></div><div class="cr-mini"><h4>Altitudes</h4><small>Nombre d’avions</small><div class="cr-mcv"><canvas id="dtC3"></canvas></div></div></div>
@@ -5006,7 +5006,7 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v6.js?v=3" defer></script>
 <script src="design/site-v7.js" defer></script>
 <script src="design/site-v8.js" defer></script>
-<script src="design/site-v9.js?v=2" defer></script>
+<script src="design/site-v9.js?v=3" defer></script>
 <script src="design/site-v10.js" defer></script>
 <script src="design/site-v11.js" defer></script>
 <script src="design/site-v12.js" defer></script>
