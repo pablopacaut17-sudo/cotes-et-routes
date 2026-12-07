@@ -58,7 +58,7 @@ jobs:
 
           # 1. Exécutions des robots sur 24 h, dépôt par dépôt
           L.append('## Robots (dernières 24 h)')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')):
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)]:
               runs, page = [], 1
               while page <= 5:
                   d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&page={page}&created=%3E{hier}', api=True) or {}
@@ -166,6 +166,20 @@ jobs:
               L.append(f"- {a.get('annee')} : {n(a.get('jours_faits'))} jours faits, {n(a.get('jours_a_faire'))} à faire, {len(a.get('jours_abandonnes') or [])} abandonnés, {a.get('taille_mo')} Mo (dernier jour : {a.get('dernier')}, mis à jour {a.get('maj')})")
               if a.get('alerte'):
                   PB.append(f"Archive des vols {a.get('annee')} : {a['alerte']}")
+          # 4 ter. États-Unis depuis 1987 et trajectoires des 120 derniers jours (amorces, programmes outils/kit-usa et outils/kit-trajectoires)
+          L.append('\n## États-Unis depuis 1987 (BTS) et trajectoires (120 jours)')
+          for depot in ['cotes-et-routes-usa-%d' % i for i in range(1, 6)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)]:
+              a = raw(depot, 'avancement.json')
+              if not isinstance(a, dict):
+                  L.append(f'- {depot} : pas encore de données'); continue
+              if 'usa' in depot:
+                  L.append(f"- {depot} : {a.get('etat')}, {n(a.get('vols_total'))} vols, {a.get('mois_restants')} mois restants, {a.get('taille_mo')} Mo (maj {a.get('maj')})")
+              else:
+                  L.append(f"- {depot} : {len(a.get('jours') or {})} jours faits, {a.get('restants')} à faire, {a.get('taille_mo')} Mo (maj {a.get('maj')})")
+              if str(a.get('etat', '')).startswith('PLEIN'):
+                  PB.append(f"{depot} : {a['etat']}")
+              if a.get('erreurs'):
+                  L.append(f"  dernière erreur : {a['erreurs'][-1]}")
           # 5. Actualité
           L.append('\n## Actualité (cotes-et-routes-actualite)')
           ix = raw('cotes-et-routes-actualite', 'data/news/index.json') or {}

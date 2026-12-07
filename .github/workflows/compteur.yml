@@ -29,7 +29,7 @@ jobs:
           Écrit data/counter.json."""
           import json, gzip, pathlib, datetime
           D = pathlib.Path("data")
-          LABELS = {"world": "Base mondiale (aérodromes, pistes, fréquences)", "history": "Archive mensuelle (copies)", "flights": "Archive des vols observés (OpenSky)",
+          LABELS = {"usa": "Vols des États-Unis depuis 1987 (BTS)", "trajectoires": "Trajectoires des 120 derniers jours (ADSB.lol)", "world": "Base mondiale (aérodromes, pistes, fréquences)", "history": "Archive mensuelle (copies)", "flights": "Archive des vols observés (OpenSky)",
                     "airports": "Aéroports à vols réguliers", "navaids": "Balises de navigation", "ntsb": "Accidents (NTSB)", "wikidata": "Wikidata",
                     "routes": "Réseau des lignes", "eurostat": "Statistiques Eurostat", "fleet": "Flottes", "types-all": "Catalogue OACI des types",
                     "icao24": "Registre des appareils", "eurocontrol": "Trafic Eurocontrol", "engine-emissions": "Émissions des moteurs", "noise": "Bruit des avions",
@@ -79,6 +79,18 @@ jobs:
                       import urllib.request
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-vols-{an}/main/stats.json", timeout=30) as r:
                           by["vols"] = by.get("vols", 0) + int(json.loads(r.read()).get("donnees", 0))
+                  except Exception: pass
+              for i in range(1, 7):  # vols des États-Unis depuis 1987 (kit outils/kit-usa) : 12 données par vol
+                  try:
+                      import urllib.request
+                      with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-usa-{i}/main/avancement.json", timeout=30) as r:
+                          by["usa"] = by.get("usa", 0) + 12 * int(json.loads(r.read()).get("vols_total", 0) or 0)
+                  except Exception: pass
+              for s in ("", "-2", "-3", "-4"):  # trajectoires des 120 derniers jours (kit outils/kit-trajectoires) : 5 données par point
+                  try:
+                      import urllib.request
+                      with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{s}/main/avancement.json", timeout=30) as r:
+                          by["trajectoires"] = by.get("trajectoires", 0) + 5 * sum(int(j.get("points", 0)) for j in (json.loads(r.read()).get("jours") or {}).values())
                   except Exception: pass
               total = sum(by.values())
               cp = D / "counter.json"
