@@ -62,6 +62,7 @@ def taille_depot():
 
 
 LISTE = None
+PREZIP_RESUME = {}  # préfixe de fichier → années présentes (diagnostic, recopié dans avancement.json)
 
 
 def liste_prezip():
@@ -74,6 +75,14 @@ def liste_prezip():
             with urllib.request.urlopen(req, timeout=120) as r:
                 LISTE = sorted(set(re.findall(r'([A-Za-z0-9_]*On_Time[A-Za-z0-9_]*\.zip)', r.read().decode("utf-8", "replace"))))
             print(f"Dossier PREZIP : {len(LISTE)} fichiers « On_Time » (ex. {LISTE[:3]})")
+            resume = {}
+            for nom in LISTE:
+                mm = re.match(r"(.*?)_(\d{4})_(\d{1,2})\.zip$", nom)
+                if mm:
+                    resume.setdefault(mm.group(1), set()).add(int(mm.group(2)))
+            for pre, ans in resume.items():
+                print(f"  {pre} : {len(ans)} années, {min(ans)}-{max(ans)}, manquantes : {sorted(set(range(min(ans), max(ans) + 1)) - ans)}")
+            PREZIP_RESUME.update({pre: sorted(ans) for pre, ans in resume.items()})
         except Exception as e:
             print("Dossier PREZIP illisible :", str(e)[:150])
     return LISTE
@@ -325,6 +334,9 @@ def main():
     av["maj"] = f"{maintenant():%Y-%m-%d %H:%M} UTC"
     restants = [k for k in a_faire if f"{k[0]:04d}-{k[1]:02d}" not in av["mois"]]
     av["mois_restants"] = len(restants)
+    if PREZIP_RESUME:
+        av["prezip_bts"] = {pre: (f"{min(x)}-{max(x)}, manquantes : {sorted(set(range(min(x), max(x) + 1)) - set(x))}")
+                            for pre, x in PREZIP_RESUME.items()}
     av.setdefault("etat", "")
     if not av["etat"].startswith("PLEIN"):
         av["etat"] = "complet" if not restants else f"rattrapage en cours ({len(av['mois'])} mois faits)"
