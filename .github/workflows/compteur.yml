@@ -37,7 +37,7 @@ jobs:
                     "fuel": "Prix du kérosène", "fx": "Taux de change", "co2cert": "Certification CO₂", "news": "Actualité", "osm-airports": "Équipements des aéroports",
                     "opensky": "Vols observés : résumés quotidiens", "annual": "Chiffres annuels",
                     "immat": "Immatriculations des avions", "registre": "Registre : nouveaux avions et compagnies", "semaine": "La semaine de l’aviation",
-                    "airports-plus": "Aéroports complémentaires (pistes, altitude)", "fleetage-world": "Âge des avions dans le monde", "world-index": "Base mondiale (aérodromes, pistes, fréquences)", "trafic": "Trafic mondial heure par heure (archive)", "fiches": "Grandes fiches encyclopédiques", "vols": "Vols du monde entier (ADSB.lol)", "registres": "Registres officiels d’immatriculation", "accidents": "Base des accidents", "flottes": "Flottes des compagnies"}
+                    "airports-plus": "Aéroports complémentaires (pistes, altitude)", "fleetage-world": "Âge des avions dans le monde", "world-index": "Base mondiale (aérodromes, pistes, fréquences)", "trafic": "Trafic mondial heure par heure (archive)", "fiches": "Grandes fiches encyclopédiques", "vols": "Vols du monde entier (ADSB.lol)", "registres": "Registres officiels d’immatriculation", "accidents": "Base des accidents", "flottes": "Flottes des compagnies", "indicatifs": "Horaires habituels des vols (ADSB.lol)", "configurations": "Configurations des sièges (Wikipédia)", "meteo-spatiale": "Météo spatiale"}
           def leaves(x):
               if isinstance(x, dict): return sum(leaves(v) for v in x.values())
               if isinstance(x, list): return sum(leaves(v) for v in x)
@@ -92,6 +92,13 @@ jobs:
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{s}/main/avancement.json", timeout=30) as r:
                           by["trajectoires"] = by.get("trajectoires", 0) + 5 * sum(int(j.get("points", 0)) for j in (json.loads(r.read()).get("jours") or {}).values())
                   except Exception: pass
+              try:  # horaires habituels des vols : branche « indicatifs » de ce dépôt (robot horaires-vols.yml)
+                  import subprocess, tempfile
+                  t = tempfile.mkdtemp()
+                  subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", "indicatifs", "https://github.com/pablopacaut17-sudo/cotes-et-routes.git", t], check=True, timeout=300)
+                  for f in pathlib.Path(t).glob("*.json"):
+                      by["indicatifs"] = by.get("indicatifs", 0) + leaves(json.loads(f.read_text(encoding="utf-8")))
+              except Exception: pass
               total = sum(by.values())
               cp = D / "counter.json"
               old = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else {}
