@@ -6,6 +6,7 @@
    3. Popularité depuis 2015 (pages vues Wikipédia, CC0), robot popularite-historique.yml → data/officiel/popularite-historique.json
    4. Ponctualité des vols réguliers au Brésil (ANAC VRA), robot ponctualite-bresil.yml → data/officiel/ponctualite-bresil.json
    6. Collisions avec la faune (FAA Wildlife Strike Database), robot faune-faa.yml → data/officiel/collisions-faune.json
+   7. Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, OGL v3), robot trafic-gb-annuel.yml → data/officiel/aeroports-gb-annuel.json
    5. Mouvements d'avions au Canada (StatCan 23-10-0296), robot trafic-mouvements.yml → data/officiel/mouvements-ca.json
       (le même robot écrit data/officiel/aeroports-au.json, affiché par site-v21.js)
    Affichage : fiche complète d'un avion (#avSheet), rubrique « Sécurité », rubrique « Popularité », fiche aéroport (#apRes)
@@ -181,9 +182,16 @@
     var r = document.getElementById('apRes'), i = document.getElementById('apA'); if (!r || !i || !r.querySelector('h3')) return;
     var s = String(i.value || '').trim().toUpperCase(); if (!s) return;
     if (dernierAp === s && r.querySelector('#sl-ap')) return; dernierAp = s;
-    Promise.all([lire('data/airports.json'), lire(MC), lire(PB)]).then(function (d) {
+    Promise.all([lire('data/airports.json'), lire(MC), lire(PB), lire('data/officiel/aeroports-gb-annuel.json')]).then(function (d) {
       var a = ((d[0] || {}).airports || []).filter(function (x) { return x[0] === s || x[1] === s; })[0]; if (!a) return;
       var html = '';
+      var gb = d[3] && d[3].aeroports && (d[3].aeroports[a[0]] || d[3].aeroports[a[1]]);
+      if (gb && Object.keys(gb.serie).length > 2) {
+        var ks = Object.keys(gb.serie).sort();
+        html += '<div class="sl-bloc"><h4 style="margin:.2em 0">Passagers par année depuis ' + ks[0] + '</h4>' + barres(gb.serie, 'var(--accent,#2563eb)') +
+          '<p class="note" style="margin:.3em 0">' + ks.slice(-4).map(function (k) { return k + ' : ' + nb(gb.serie[k]); }).join(' · ') + '</p>' +
+          '<p class="note" style="font-size:.8rem">Passagers terminaux et en transit. Source : <a href="https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/" target="_blank" rel="noopener">UK Civil Aviation Authority</a>, Open Government Licence v3.0, mise à jour du ' + dt(d[3].maj) + '.</p></div>';
+      }
       var mc = d[1] && d[1].aeroports && (d[1].aeroports[a[0]] || d[1].aeroports[a[1]]);
       if (mc) html += blocMvtCA(mc, d[1].maj);
       var pb = d[2] && d[2].aeroports && d[2].aeroports[a[1]];

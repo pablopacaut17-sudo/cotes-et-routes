@@ -1,0 +1,144 @@
+name: "Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, Open Government Licence)"
+
+on:
+  schedule:
+    - cron: "11 6 20 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trafic-gb-annuel
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Collecter
+        run: |
+          pip install -q openpyxl xlrd
+          mkdir -p /tmp/robot
+          cat > /tmp/robot/gb.py <<'PYEOF'
+          # UK Civil Aviation Authority, « UK airport data » : tableaux annuels (passagers terminaux et en transit, mouvements)
+          # de chaque aéroport britannique, publiés sous Open Government Licence v3. Le robot parcourt les pages annuelles
+          # (uk-airport-data-AAAA/annual-AAAA ou équivalent) et garde l'historique déjà lu.
+          import csv, io, json, re, time, datetime, pathlib, urllib.request, urllib.parse
+          D = pathlib.Path('data'); OUT = D / 'officiel' / 'aeroports-gb-annuel.json'; LOG = D / 'logs' / 'trafic-gb-annuel.txt'
+          NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en-GB,en;q=0.9'}
+          BASE = 'https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/'
+          J = []
+          def log(*a):
+              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+          def get(u, t=120):
+              for i in range(2):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r: return r.read()
+                  except Exception as e:
+                      if i: log('  ', u.replace(BASE, '…/')[:90], type(e).__name__, str(e)[:60])
+                      time.sleep(3)
+              return None
+          def liens(u):
+              h = get(u)
+              if not h: return []
+              h = h.decode('utf-8', 'ignore')
+              return [(urllib.parse.urljoin(u, a.replace('&amp;', '&')), re.sub(r'<[^>]+>|\s+', ' ', t).strip()) for a, t in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', h, re.S | re.I)]
+          def nombre(x):
+              try: return float(str(x).replace(',', '').strip())
+              except Exception: return None
+          def norm(s): return re.sub('[^a-z0-9]+', ' ', str(s or '').lower()).strip()
+          A = [a for a in json.load(open(D / 'airports.json')).get('airports', []) if len(a) > 4 and a[4] in ('GB', 'IM', 'JE', 'GG')]
+          def trouver(nom):
+              n = norm(nom); mots = [w for w in n.split() if len(w) > 2 and w not in ('airport', 'international', 'city')]
+              best, sc = None, 0
+              for a in A:
+                  c = norm(str(a[2]) + ' ' + str(a[3])).split(); s = sum(1 for w in mots if w in c)
+                  if s > sc: best, sc = a, s
+              return best if mots and sc >= max(1, len(mots) / 2) else None
+          anc = {}
+          try: anc = json.loads(OUT.read_text())
+          except Exception: pass
+          res = {k: v for k, v in (anc.get('aeroports') or {}).items()}
+          lus = set(anc.get('annees_lues', []))
+          an = datetime.date.today().year
+          pages_annees = {}
+          for u, t in liens(BASE):
+              m = re.search(r'uk-airport-data-((?:19|20)\d\d)/?$', u.rstrip('/') + '/') or re.search(r'uk-airport-data-((?:19|20)\d\d)', u)
+              if m: pages_annees.setdefault(int(m.group(1)), u)
+          for y in range(1990, an):
+              pages_annees.setdefault(y, f'{BASE}uk-airport-data-{y}/')
+          log('Pages par année :', len(pages_annees))
+          for y in sorted(pages_annees):
+              if str(y) in lus and y < an - 2: continue
+              L = liens(pages_annees[y])
+              ann = [u for u, t in L if re.search(r'annual', u + ' ' + t, re.I) and str(y) in u]
+              cand = L + sum((liens(u) for u in ann[:2]), [])
+              fic = [(u, t) for u, t in cand if re.search(r'\.(csv|xlsx?)(\?|$)', u, re.I) or re.search(r'download', u, re.I)]
+              tab = [(u, t) for u, t in fic if re.search(r'terminal.{0,5}(and|&).{0,5}transit|table.?0?9\b', u + ' ' + t, re.I)] or \
+                    [(u, t) for u, t in fic if re.search(r'size of reporting|table.?0?1\b', u + ' ' + t, re.I)]
+              if not tab:
+                  log(y, ': aucun tableau annuel trouvé (', len(L), 'liens,', len(ann), 'pages annuelles)'); continue
+              u = tab[0][0]; b = get(u, 180)
+              if not b: continue
+              rows = []
+              try:
+                  if b[:2] == b'PK':
+                      import openpyxl
+                      ws = openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets[0]
+                      rows = [['' if x is None else str(x) for x in r] for r in ws.iter_rows(values_only=True)]
+                  elif b[:4] == b'\xd0\xcf\x11\xe0':
+                      import xlrd
+                      sh = xlrd.open_workbook(file_contents=b).sheet_by_index(0)
+                      rows = [[str(c) for c in sh.row_values(i)] for i in range(sh.nrows)]
+                  else:
+                      rows = list(csv.reader(io.StringIO(b.decode('utf-8-sig', 'ignore'))))
+              except Exception as e:
+                  log(y, ': lecture impossible', type(e).__name__, str(e)[:80]); continue
+              tete = next((i for i, r in enumerate(rows[:20]) if any(re.search(r'airport', x, re.I) for x in r)), None)
+              if tete is None: log(y, ': en-tête introuvable', rows[:3]); continue
+              h = rows[tete]
+              ia = next((i for i, x in enumerate(h) if re.search(r'airport', x, re.I) and not re.search(r'group', x, re.I)), 0)
+              iv = next((i for i, x in enumerate(h) if re.search(r'total.?pax|total.?passeng|^total|terminal', x, re.I) and i != ia), None)
+              if iv is None: iv = next((i for i in range(ia + 1, len(h)) if any(nombre(r[i]) for r in rows[tete + 1:tete + 5] if len(r) > i)), None)
+              n = 0
+              for r in rows[tete + 1:]:
+                  if len(r) <= max(ia, iv or 0): continue
+                  nm = r[ia].strip(); v = nombre(r[iv]) if iv is not None else None
+                  if not nm or not v or re.search(r'total|^all ', nm, re.I): continue
+                  a = trouver(nm)
+                  if not a: continue
+                  code = a[0] or a[1]
+                  e = res.setdefault(code, {'nom': a[2], 'serie': {}})
+                  if v > 0 and v < 2e8: e['serie'][str(y)] = round(v); n += 1
+              if n: lus.add(str(y))
+              log(y, ':', n, 'aéroports lus (', u.rsplit('/', 1)[-1][:60], ', colonne', h[iv] if iv is not None else '?', ')')
+          if not lus: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
+          for e in res.values(): e['serie'] = dict(sorted(e['serie'].items()))
+          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'pays': 'GB',
+              'source': 'UK Civil Aviation Authority, UK airport data (tableaux annuels, passagers terminaux et en transit)',
+              'url': BASE, 'licence': 'Open Government Licence v3.0', 'unite': 'annuel', 'annees_lues': sorted(lus), 'aeroports': res},
+              ensure_ascii=False, separators=(',', ':')))
+          log('Écrit :', len(res), 'aéroports,', len(lus), 'années')
+          LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')
+          PYEOF
+          python3 /tmp/robot/gb.py
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/officiel/aeroports-gb-annuel.json data/logs/trafic-gb-annuel.txt 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Trafic annuel des aéroports britanniques (CAA)"
+          for i in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            sleep $((i*7))
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
