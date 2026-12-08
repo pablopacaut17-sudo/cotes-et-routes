@@ -666,7 +666,7 @@
         var idc = 'cpm' + Math.random().toString(36).slice(2, 8);
         CP_CARTES[idc] = { routes: d.routes.slice(0, 1500), nom: d.nom || d.code, jours: d.jours || 1, filtre: codes };
         var auto = / (carte|cartes|plan|map) /.test(qn);
-        return '<div class="sheet rp-cp" style="grid-template-columns:minmax(0,1fr);margin-top:10px"><div><p class="note">Vols constatés · ADSB.lol</p>'
+        return '<div class="sheet rp-cp" data-code="' + E(d.code || best) + '" style="grid-template-columns:minmax(0,1fr);margin-top:10px"><div><p class="note">Vols constatés · ADSB.lol</p>'
           + '<h3 style="font-size:1.2rem">' + E(d.nom || d.code) + (d.iata ? ' (' + E(d.iata) + ')' : '') + ' : ' + (codes.length ? 'lignes au départ de ' + E(L[0].nom) : 'ses lignes') + '</h3>'
           + (d.membres ? '<p class="note">Regroupe : ' + d.membres.map(function (m) { return E(m[1]) + ' (' + E(m[0]) + ')'; }).join(', ') + '. Chaque compagnie a aussi sa propre fiche (tapez son nom).</p>' : '')
           + (R.length ? '<button type="button" class="rp-cpcarte" data-c="' + idc + '"' + (auto ? ' data-auto="1"' : '') + ' style="margin:4px 0 8px">Voir la carte des destinations</button><div id="' + idc + '" style="height:340px;border-radius:12px;margin-bottom:10px" hidden></div>' : '')

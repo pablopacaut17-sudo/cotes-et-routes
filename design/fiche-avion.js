@@ -152,7 +152,7 @@
       if (!L.length) return pasConnu();
       var NOMS = { F: 'première', J: 'affaires', W: 'premium', 'Y+': 'éco +', Y: 'économique' };
       var txt = L.slice(0, 4).map(function (x) {
-        var s = x[2], cl = Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · ');
+        var s = x[2], cl = Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · '); if (Object.keys(s).length === 2 && s.Y === s.total) cl = '';
         return (cl ? cl + ' = ' : '') + '<b>' + s.total + ' sièges</b>' + (cl ? '' : ' (classes non détaillées)');
       }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       z.innerHTML = '<p style="margin:8px 0 0"><b>Configuration habituelle</b> de cette compagnie pour ce type' + (L[0][1] ? ' (' + L[0][1] + ' en service)' : '') + ' :<br>' + txt.join('<br>') + '</p>'
@@ -184,7 +184,24 @@
       setTimeout(function () { if (!el.querySelector('img')) photoType(el, nom, im); }, 3500);
     });
   }
-  function scan() { document.querySelectorAll('.rp-photo-im[data-im]').forEach(fiche); }
+  // Carte d'une compagnie (« lignes d'Air France ») : sa flotte et ses configurations (tableau de flotte Wikipédia).
+  function flotte(c) {
+    if (c.dataset.flotte) return; c.dataset.flotte = 1;
+    lire('data/configurations.json').then(function (d) {
+      var f = d && d.compagnies && d.compagnies[c.getAttribute('data-code')]; if (!f || !f.types.length) return;
+      var NOMS = { F: 'Première', J: 'Affaires', W: 'Premium', 'Y+': 'Éco +', Y: 'Éco' }, vu = {};
+      var rows = f.types.map(function (x) {
+        var s = x[2], cl = Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · '); if (Object.keys(s).length === 2 && s.Y === s.total) cl = '';
+        var cle = x[0] + '|' + s.total + '|' + cl; if (vu[cle]) return ''; vu[cle] = 1;
+        return '<tr style="border-top:1px solid rgba(127,140,160,.25)"><td style="white-space:normal">' + E(x[0]) + '</td><td style="text-align:center">' + (x[1] == null ? '—' : x[1]) + '</td><td style="white-space:normal">' + (cl || '—') + '</td><td style="text-align:center"><b>' + s.total + '</b></td></tr>';
+      }).join('');
+      var z = document.createElement('div'); z.className = 'fa-flotte';
+      z.innerHTML = '<h4 style="margin:12px 0 4px">Flotte et configurations des sièges</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem;min-width:420px"><thead><tr><th style="text-align:left">Appareil</th><th>En service</th><th style="text-align:left">Sièges par classe</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        + '<p class="note">D’après le tableau de flotte de <a href="' + E(f.article) + '" target="_blank" rel="noopener">l’article Wikipédia</a> (CC BY-SA 4.0, ' + E(d.maj) + ') ; avions cargo non comptés. Un même type peut avoir plusieurs configurations.</p>';
+      (c.firstElementChild || c).appendChild(z);
+    });
+  }
+  function scan() { document.querySelectorAll('.rp-photo-im[data-im]').forEach(fiche); document.querySelectorAll('.rp-cp[data-code]').forEach(flotte); }
   new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true });
   scan();
   window.CRFicheAvion = { infos: infos, types: T };
