@@ -92,12 +92,15 @@ jobs:
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-meteo{s}/main/avancement.json", timeout=30) as r:
                           by["metar"] = by.get("metar", 0) + 8 * int(json.loads(r.read()).get("bulletins", 0) or 0)
                   except Exception: pass
-              for s in ("", "-2", "-3", "-4"):  # trajectoires des 120 derniers jours (kit outils/kit-trajectoires) : 5 données par point
+              vus = {}  # trajectoires (kit outils/kit-trajectoires) : 5 données par point ; un jour compté une seule fois (120 derniers jours + archives par trimestre depuis 2023)
+              for s in ["cotes-et-routes-trajectoires" + x for x in ("", "-2", "-3", "-4")] + ["cotes-et-routes-traj-%d-%d" % (a, t) for a in range(2023, 2027) for t in range(1, 5)]:
                   try:
                       import urllib.request
-                      with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{s}/main/avancement.json", timeout=30) as r:
-                          by["trajectoires"] = by.get("trajectoires", 0) + 5 * sum(int(j.get("points", 0)) for j in (json.loads(r.read()).get("jours") or {}).values())
+                      with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/{s}/main/avancement.json", timeout=30) as r:
+                          for jj, j in (json.loads(r.read()).get("jours") or {}).items():
+                              vus[jj] = max(vus.get(jj, 0), int(j.get("points", 0) or 0))
                   except Exception: pass
+              if vus: by["trajectoires"] = 5 * sum(vus.values())
               try:  # horaires habituels des vols : branche « indicatifs » de ce dépôt (robot horaires-vols.yml)
                   import subprocess, tempfile
                   t = tempfile.mkdtemp()

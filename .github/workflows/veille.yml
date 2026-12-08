@@ -42,7 +42,7 @@ jobs:
                   return None
 
           depuis = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]):
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)]:
               d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&created=%3E{depuis}', api=True) or {}
               # robots arrêtés : aucun passage depuis plus de 4 h (GitHub a déjà cessé les passages programmés une nuit)
               tous = d.get('workflow_runs', [])
@@ -79,7 +79,7 @@ jobs:
               elif a.get('jours_a_faire', 0) > 0 and a.get('maj', '9') < (now - datetime.timedelta(hours=6)).strftime('%Y-%m-%d %H:%M'):
                   G.append({'depot': depot, 'robot': f"Rattrapage des vols arrêté ({a.get('jours_faits')} jours faits, {a.get('jours_a_faire')} à faire)", 'depuis': a.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/{depot}/actions'})
           # États-Unis depuis 1987 (kit-usa) et trajectoires 120 jours (kit-trajectoires) : dépôt plein ou rattrapage arrêté
-          for depot in ['cotes-et-routes-usa-%d' % i for i in range(1, 6)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]):
+          for depot in ['cotes-et-routes-usa-%d' % i for i in range(1, 6)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)]:
               try:
                   a = json.loads(get(f'https://raw.githubusercontent.com/{U}/{depot}/main/avancement.json') or b'null')
               except Exception:
