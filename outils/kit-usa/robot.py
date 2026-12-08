@@ -103,7 +103,88 @@ def telecharger(a, m, dest):
                 print(f"{a}-{m:02d} : essai de {nom} → {r}")
                 if r == "ok":
                     break
+    if r == "absent" and 1987 <= a <= 2008:
+        r = depuis_data_expo(a, m, dest)
     return r
+
+
+# Années absentes du dossier PREZIP du BTS (1990-1999) : copie intégrale de la même table BTS publiée pour le
+# « Data Expo 2009 » de l'American Statistical Association (1987-2008, un fichier par année), conservée sur
+# Harvard Dataverse (doi:10.7910/DVN/HG7NV7, CC0). Même source, mêmes colonnes (Year, Month, DayofMonth, UniqueCarrier…).
+DATAVERSE = "https://dataverse.harvard.edu"
+DOI_EXPO = "doi:10.7910/DVN/HG7NV7"
+EXPO = {}
+
+
+def depuis_data_expo(a, m, dest):
+    """Fabrique dans dest un ZIP du mois a-m (CSV) à partir du fichier annuel du Data Expo 2009. Renvoie 'ok' ou 'absent'."""
+    mois_zip = f"/tmp/expo_{a}_{m}.zip"
+    if a not in EXPO:
+        EXPO[a] = False
+        try:
+            u = f"{DATAVERSE}/api/datasets/:persistentId/versions/:latest/files?persistentId={DOI_EXPO}"
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "cotes-et-routes"}), timeout=120) as r:
+                fichiers = json.load(r).get("data", [])
+            ids = {f["dataFile"]["filename"]: f["dataFile"]["id"] for f in fichiers if f.get("dataFile")}
+            nom = next((n for n in ids if re.match(rf"^{a}\.csv(\.bz2)?$", n)), None)
+            if not nom:
+                print(f"Data Expo : pas de fichier pour {a} ({sorted(ids)[:30]})")
+                return "absent"
+            brut = f"/tmp/expo_{a}" + (".csv.bz2" if nom.endswith(".bz2") else ".csv")
+            r = telecharger_brut(f"{DATAVERSE}/api/access/datafile/{ids[nom]}", brut)
+            if r != "ok":
+                print(f"Data Expo {a} : {r}")
+                return "absent"
+            decouper_annee(brut, a)
+            EXPO[a] = True
+            os.remove(brut)
+        except Exception as e:
+            print(f"Data Expo {a} illisible : {str(e)[:200]}")
+            return "absent"
+    if EXPO.get(a) and os.path.exists(mois_zip):
+        shutil.move(mois_zip, dest)
+        print(f"{a}-{m:02d} : lu dans la copie « Data Expo 2009 » de la table BTS (Harvard Dataverse)")
+        return "ok"
+    return "absent"
+
+
+def telecharger_brut(url, dest):
+    for essai in range(3):
+        try:
+            p = subprocess.run(["curl", "-fsSL", "--retry", "2", "-m", "1500", "-A", "cotes-et-routes", "-o", dest, url],
+                               capture_output=True, text=True, timeout=1600)
+            if p.returncode == 0 and os.path.getsize(dest) > 1_000_000:
+                return "ok"
+            err = f"curl {p.returncode} {p.stderr.strip()[:150]}"
+        except Exception as e:
+            err = str(e)[:200]
+        time.sleep(20 * (essai + 1))
+    return err
+
+
+def decouper_annee(chemin, a):
+    """Range les lignes du fichier annuel en 12 ZIP mensuels /tmp/expo_<a>_<m>.zip (en-tête répété)."""
+    import bz2
+    ouvrir = bz2.open if chemin.endswith(".bz2") else open
+    sorties, entete = {}, None
+    with ouvrir(chemin, "rt", encoding="latin-1", newline="") as f:
+        entete = f.readline()
+        iM = entete.strip().split(",").index("Month")
+        for ligne in f:
+            try:
+                m = int(ligne.split(",", iM + 1)[iM])
+            except Exception:
+                continue
+            if m not in sorties:
+                sorties[m] = open(f"/tmp/expo_{a}_{m}.csv", "w", encoding="latin-1", newline="")
+                sorties[m].write(entete)
+            sorties[m].write(ligne)
+    for m, f in sorties.items():
+        f.close()
+        with zipfile.ZipFile(f"/tmp/expo_{a}_{m}.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+            z.write(f"/tmp/expo_{a}_{m}.csv", f"{a}_{m}.csv")
+        os.remove(f"/tmp/expo_{a}_{m}.csv")
+    print(f"Data Expo {a} : {len(sorties)} mois découpés")
 
 
 def telecharger_url(url, dest):
@@ -140,7 +221,7 @@ def telecharger_url(url, dest):
 
 def heure(v):
     v = (v or "").strip().split(".")[0]
-    if not v:
+    if not v or not v.isdigit():
         return ""
     v = v.zfill(4)
     return v[:2] + ":" + v[2:] if v != "2400" else "24:00"
@@ -148,7 +229,8 @@ def heure(v):
 
 def entier(v):
     try:
-        return int(float(v))
+        x = float(v)
+        return int(x) if x == x else None
     except Exception:
         return None
 
@@ -170,13 +252,13 @@ def traiter(zip_chemin, a, m):
                 if d[:7] != f"{a:04d}-{m:02d}":
                     continue
                 immat = (r.get("Tail_Number") or r.get("TailNum") or "").strip().upper()
-                if immat in ("", "NAN", "UNKNOW", "UNKNOWN", "000000", "0", "-", "N/A"):
+                if immat in ("", "NA", "NAN", "UNKNOW", "UNKNOWN", "000000", "0", "-", "N/A"):
                     immat = ""
                 elif not immat.startswith("N") and re.match(r"^\d{1,5}[A-Z]{0,2}$", immat):
                     immat = "N" + immat  # années 1990 : « 123AA » sans le N
                 annule = ""
                 if (r.get("Cancelled") or "0").strip() not in ("0", "0.00", ""):
-                    annule = (r.get("CancellationCode") or "").strip() or "1"
+                    annule = (r.get("CancellationCode") or "").strip().replace("NA", "") or "1"
                 deroute = 1 if (r.get("Diverted") or "0").strip() not in ("0", "0.00", "") else 0
                 vol = [
                     (r.get("Reporting_Airline") or r.get("IATA_CODE_Reporting_Airline") or r.get("UniqueCarrier") or r.get("Carrier") or "").strip(),
@@ -334,6 +416,9 @@ def main():
     av["maj"] = f"{maintenant():%Y-%m-%d %H:%M} UTC"
     restants = [k for k in a_faire if f"{k[0]:04d}-{k[1]:02d}" not in av["mois"]]
     av["mois_restants"] = len(restants)
+    if any(EXPO.values()) or av.get("source_complement"):
+        av["source_complement"] = ("Années 1990-1999 absentes du dossier PREZIP du BTS : même table BTS lue dans sa copie "
+                                   "« Data Expo 2009 » (American Statistical Association), Harvard Dataverse, doi:10.7910/DVN/HG7NV7, CC0")
     if PREZIP_RESUME:
         av["prezip_bts"] = {pre: (f"{min(x)}-{max(x)}, manquantes : {sorted(set(range(min(x), max(x) + 1)) - set(x))}")
                             for pre, x in PREZIP_RESUME.items()}
