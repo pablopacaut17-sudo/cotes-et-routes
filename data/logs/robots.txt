@@ -1,115 +1,79 @@
-Contrôle qualité du 2026-12-06T20:48Z
+Contrôle qualité du 2026-12-08T02:27Z
 
-⚠️ Le robot « Index de l'archive des vols (2023 et suivantes) » a échoué le 2026-12-06 19:54 UTC.
+✅ Aucun problème
 
-── Actualité (copie de l'index et des journaux) : success (2026-12-06T19:42)
+── Actualité (copie de l'index et des journaux) : success (2026-12-08T02:20)
 
-── Archivage permanent (Hugging Face) : success (2026-12-06T18:03)
+── Archivage permanent (Hugging Face) : success (2026-12-07T23:07)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-06T19:43)
+── Archive du trafic mondial (heure par heure) : success (2026-12-08T02:20)
 
-── Avions du monde en direct : success (2026-12-06T19:43)
+── Avions du monde en direct : success (2026-12-08T00:25)
 
-── Base des accidents (NTSB) : success (2026-12-06T05:49)
+── Battement de cœur (relance des robots oubliés) : success (2026-12-08T00:46)
 
-── Base mondiale des accidents et incidents : success (2026-12-06T09:26)
+── Bourse (sociétés européennes et asiatiques) : success (2026-12-07T17:33)
 
-── Battement de cœur (relance des robots oubliés) : success (2026-12-06T19:08)
+── Chasseur de liens cassés (répare tout seul) : success (2026-12-07T23:14)
 
-── Bilan du jour : success (2026-12-06T15:39)
+── Compteur de données : success (2026-12-08T02:21)
 
-── Bourse (sociétés européennes et asiatiques) : success (2026-12-06T14:41)
+── Configurations des sièges par compagnie (Wikipédia) : success (2026-12-08T02:19)
 
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-06T10:53)
+── Ephemeride et production (Wikidata) : success (2026-12-07T17:00)
 
-── Chasseur de liens cassés (répare tout seul) : success (2026-12-06T18:12)
+── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-07T22:46)
 
-── Compteur de données : success (2026-12-06T19:53)
+── Horaires habituels de chaque vol (par indicatif) : success (2026-12-08T02:12)
 
-── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-06T10:54)
+── Immatriculations récentes (avions vus en vol) : success (2026-12-07T21:57)
 
-── Gardien de la taille du site (1 Go) : success (2026-12-06T06:15)
+── Index de l'archive des vols (2023 et suivantes) : success (2026-12-08T00:14)
 
-── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-06T17:49)
+── Index des accidents pour la recherche : success (2026-12-07T15:51)
 
-── Immatriculations récentes (avions vus en vol) : success (2026-12-06T17:14)
+── Informations Wikidata : success (2026-12-07T14:40)
 
-── Index de l'archive des vols (2023 et suivantes) : failure (2026-12-06T19:54)
-22851Z ^[[36;1m         'lignes': [k.split('-') + [n] for k, n in list(E['lignes'].items())[:100]],^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9223633Z ^[[36;1m         'avions': [list(x) for x in av], 'types': sorted(E['types'].items(), key=lambda x: -x[1])[:60],^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9224402Z ^[[36;1m         'nb_avions': len(E['avions']), 'nb_vols': sum(v[0] for v in E['faits'].values()),^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9225142Z ^[[36;1m         'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')}^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9225920Z ^[[36;1m    (Y / 'resume.json').write_text(json.dumps(R, separators=(',', ':'), ensure_ascii=False))^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9226864Z ^[[36;1m    IDX['annees'][an] = {'jours': len(E['faits']), 'avions': len(E['avions']), 'vols': R['nb_vols'],^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9227538Z ^[[36;1m                         'premier': min(E['faits']), 'dernier': max(E['faits']),^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9228270Z ^[[36;1m                         'depots': sorted(set(v[1] for v in E['faits'].values()))}^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9229017Z ^[[36;1m    print(an, ':', faits, 'journées ajoutées,', len(E['faits']), 'au total,', len(E['avions']), 'avions')^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9230084Z ^[[36;1mIDX['maj'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9230987Z ^[[36;1mIDX['a_faire'] = sum(len([j for j in a_faire[a] if j not in lj(B / a / '_etat.json', {'faits': {}})['faits']]) for a in a_faire)^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9231794Z ^[[36;1m(B / 'index.json').write_text(json.dumps(IDX, separators=(',', ':')))^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9232373Z ^[[36;1mpathlib.Path('/tmp/iv-total').write_text(str(total))^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9232938Z ^[[36;1mprint('Total :', total, 'journées ; reste', IDX['a_faire'])^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9233384Z ^[[36;1mPYEOF^[[0m
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9270607Z shell: /usr/bin/bash -e {0}
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:31.9270963Z ##[endgroup]
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:35.7084511Z Traceback (most recent call last):
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:35.7085612Z   File "<stdin>", line 59, in <module>
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:35.7168267Z IndexError: bytearray index out of range
-indexer	Indexer les journées nouvelles	2026-12-06T19:54:35.8859238Z ##[error]Process completed with exit code 1.
+── Installation Spotting : success (2026-12-08T02:12)
 
+── Miroir de secours (Hugging Face) : success (2026-12-07T17:15)
 
-── Index des accidents pour la recherche : success (2026-12-06T13:46)
+── Météo des aéroports : success (2026-12-07T22:50)
 
-── Informations Wikidata : success (2026-12-06T12:53)
+── Prévisions météo des aéroports (TAF) : success (2026-12-07T22:47)
 
-── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-06T03:10)
+── Questions-réponses (clé API) : success (2026-12-07T19:55)
 
-── Miroir de secours (Hugging Face) : success (2026-12-06T14:31)
+── Rapport du matin (robot, les deux sites) : success (2026-12-07T21:03)
 
-── Météo des aéroports : success (2026-12-06T17:50)
+── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-07T21:01)
 
-── Ponctualité, fret, liaisons, billets US, TSA, Inde : success (2026-12-06T05:21)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-07T22:52)
 
-── Prévisions météo des aéroports (TAF) : success (2026-12-06T17:49)
+── Registre des avions et résumé de la semaine : success (2026-12-07T21:00)
 
-── Questions-réponses (clé API) : success (2026-12-06T15:48)
+── Relance automatique des robots en échec : success (2026-12-07T23:02)
 
-── Rapport du matin (robot, les deux sites) : success (2026-12-06T16:37)
+── Robot mécanicien (entretien des robots) : success (2026-12-07T17:15)
 
-── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-06T16:36)
+── Robot médecin (relances et réparations automatiques) : success (2026-12-08T01:01)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-06T09:38)
+── Robot testeur (questions au site en ligne) : success (2026-12-07T21:30)
 
-── Registre des avions et résumé de la semaine : success (2026-12-06T16:36)
+── Réponses de l'IA à vérifier : success (2026-12-07T18:55)
 
-── Relance automatique des robots en échec : success (2026-12-06T17:59)
+── SIGMET, PIREP et météo spatiale : success (2026-12-08T02:21)
 
-── Robot mécanicien (entretien des robots) : success (2026-12-06T14:31)
+── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-07T20:53)
 
-── Robot médecin (relances et réparations automatiques) : success (2026-12-06T19:53)
+── Testeur du site (chaque nuit) : success (2026-12-07T20:17)
 
-── Robot testeur (questions au site en ligne) : success (2026-12-06T16:52)
+── Urgences, gros porteurs en vol et statut FAA : success (2026-12-08T01:34)
 
-── Réponses de l'IA à vérifier : success (2026-12-06T15:27)
+── Veille des pannes graves (les deux sites) : success (2026-12-08T02:00)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-06T19:43)
+── Vols du monde entier : totaux par ligne : success (2026-12-07T20:59)
 
-── Sauvegarde complète (Hugging Face) : success (2026-12-06T04:25)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-08T00:01)
 
-── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-06T16:28)
-
-── Testeur du site (chaque nuit) : success (2026-12-06T10:30)
-
-── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-06T12:15)
-
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-06T20:18)
-
-── Veille des pannes graves (les deux sites) : success (2026-12-06T19:22)
-
-── Vols du monde entier : totaux par ligne : success (2026-12-06T16:35)
-
-── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-06T18:51)
-
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-06T19:32)
-
-── Équipements des aéroports (OpenStreetMap) : success (2026-12-06T12:21)
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-07T21:54)
