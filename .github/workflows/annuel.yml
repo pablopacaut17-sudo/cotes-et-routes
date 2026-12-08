@@ -70,6 +70,9 @@ jobs:
               if not os.environ.get('ANTHROPIC_API_KEY'):
                   print('Secret ANTHROPIC_API_KEY absent : étape ignorée.')
                   return
+              if datetime.date.today() > datetime.date(2027, 1, 11):  # 08/12/2026 : Pablo ne veut plus de dépense API après le 11/01/2027
+                  print('Après le 11/01/2027 : plus de crédits API, étape ignorée (sans erreur).')
+                  return
               today = datetime.date.today()
               years = [today.year - 1] + ([today.year - 2] if today.month <= 3 else [])
               OUT.mkdir(parents=True, exist_ok=True)
