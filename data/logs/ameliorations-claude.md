@@ -162,7 +162,7 @@
 - Reste à faire : GitHub ne lance toujours AUCUN passage programmé dans les dépôts usa-1…6 et trajectoires 1…4 (runs?event=schedule = 0) ; tant que c'est le cas, les trajectoires n'avancent que si une séance relance leurs amorces.
 
 ## 08/12/2026 (conversation avec Pablo, après le marathon) : METAR archivés
-- outils/kit-meteo/ (robot.py, aeroports.json, LISEZMOI.md) : METAR de l'Iowa Environmental Mesonet rangés par aéroport et par année depuis 2000 dans cotes-et-routes-meteo (110 aéroports les plus fréquentés) et -meteo-2 (110 suivants) ; année en cours remise à jour chaque jour ; amorce, battement de cœur et relance installés dans les deux dépôts.
+- outils/kit-meteo/ (robot.py, aeroports.json, LISEZMOI.md) : METAR de l'Iowa Environmental Mesonet rangés par aéroport et par année depuis 2000 dans cotes-et-routes-meteo (110 aéroports les plus fréquentés) et -meteo-2 (110 suivants) ; étendu à 11h le même jour : 700 aéroports, plafond 1,8 Go par dépôt, meteo-3 prévu pour la suite ; année en cours remise à jour chaque jour ; amorce, battement de cœur et relance installés dans les deux dépôts.
 - Affichage : sous « Quel temps faisait-il à l'aéroport ce jour-là ? » (Archives des vols) et dans la recherche (« metar de CDG le 14 juillet 2024 ») : les vrais bulletins de la journée, heure UTC, source citée.
 - Veille, rapport du matin et compteur suivent les deux dépôts. Plus rien en attente de ce qui était prévu pour la semaine.
 

@@ -12,10 +12,11 @@ Crée /tmp/encore s'il reste du travail (l'amorce relance alors un passage tout 
 import gzip, io, json, os, sys, time, urllib.request, urllib.parse, datetime
 
 DEPOT = sys.argv[1] if len(sys.argv) > 1 else "cotes-et-routes-meteo"
-TRANCHE = {"cotes-et-routes-meteo": (0, 110), "cotes-et-routes-meteo-2": (110, 220)}
+TRANCHE = {"cotes-et-routes-meteo": [(0, 110), (220, 460)], "cotes-et-routes-meteo-2": [(110, 220), (460, 700)],
+           "cotes-et-routes-meteo-3": [(700, 1100)], "cotes-et-routes-meteo-4": [(1100, 1600)]}
 DEBUT_ANNEE = 2000
-LIMITE_MO = 900          # au-delà, plus de nouvel aéroport (on garde la mise à jour de l'année en cours)
-PAR_PASSAGE_MO = 250     # nouvelles données par passage (pour des poussées git raisonnables)
+LIMITE_MO = 1800         # au-delà, plus de nouvel aéroport (on garde la mise à jour de l'année en cours)
+PAR_PASSAGE_MO = 400     # nouvelles données par passage (pour des poussées git raisonnables)
 DUREE_MAX = 300 * 60     # secondes
 LISTE = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/main/outils/kit-meteo/aeroports.json"
 IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?"
@@ -75,8 +76,9 @@ def main():
     os.makedirs("metar", exist_ok=True)
     with urllib.request.urlopen(LISTE, timeout=60) as r:
         tous = json.loads(r.read())["aeroports"]
-    a, b = TRANCHE.get(DEPOT.split("/")[-1], (0, 110))
-    mes = tous[a:b]
+    mes = []
+    for a, b in TRANCHE.get(DEPOT.split("/")[-1], [(0, 110)]):
+        mes += tous[a:b]
     try:
         av = json.load(open("avancement.json"))
     except Exception:
