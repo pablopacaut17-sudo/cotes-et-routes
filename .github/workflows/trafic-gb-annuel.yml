@@ -73,7 +73,7 @@ jobs:
               if m: pages_annees.setdefault(int(m.group(1)), u)
           for y in range(1990, an):
               pages_annees.setdefault(y, f'{BASE}uk-airport-data-{y}/')
-          log('Pages par année :', len(pages_annees))
+          log('Pages par année :', len(pages_annees), '| liens « uk-airport-data » de la page :', sorted({u for u, t in liens(BASE) if 'uk-airport-data' in u})[:12])
           for y in sorted(pages_annees):
               if str(y) in lus and y < an - 2: continue
               L = liens(pages_annees[y])
@@ -100,10 +100,12 @@ jobs:
                       rows = list(csv.reader(io.StringIO(b.decode('utf-8-sig', 'ignore'))))
               except Exception as e:
                   log(y, ': lecture impossible', type(e).__name__, str(e)[:80]); continue
-              tete = next((i for i, r in enumerate(rows[:20]) if any(re.search(r'airport', x, re.I) for x in r)), None)
+              tete = next((i for i, r in enumerate(rows[:20]) if any(re.search(r'airport|apt_name', x, re.I) for x in r)), None)
               if tete is None: log(y, ': en-tête introuvable', rows[:3]); continue
               h = rows[tete]
-              ia = next((i for i, x in enumerate(h) if re.search(r'airport', x, re.I) and not re.search(r'group', x, re.I)), 0)
+              ia = next((i for i, x in enumerate(h) if re.search(r'apt_name|airport_name|^\s*airport\s*$|reporting airport', x, re.I) and not re.search(r'grp|group', x, re.I)), None)
+              if ia is None: ia = next((i for i, x in enumerate(h) if re.search(r'airport|apt', x, re.I) and not re.search(r'grp|group|_cd$|code', x, re.I)), 0)
+              if y == min(int(k) for k in pages_annees if int(k) >= 2015) or not lus: log('  en-tête', y, ':', h[:12], '| exemple :', rows[tete + 1][:6] if len(rows) > tete + 1 else '')
               iv = next((i for i, x in enumerate(h) if re.search(r'total.?pax|total.?passeng|^total|terminal', x, re.I) and i != ia), None)
               if iv is None: iv = next((i for i in range(ia + 1, len(h)) if any(nombre(r[i]) for r in rows[tete + 1:tete + 5] if len(r) > i)), None)
               n = 0
