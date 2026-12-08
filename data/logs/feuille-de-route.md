@@ -1,5 +1,17 @@
 # Feuille de route de Cotes & Routes
 
+
+## [ ] **NOUVELLES SOURCES GRATUITES (demande de Pablo du 08/12/2026 au soir : « trouve toutes les sources et inclus-les »)**
+Pour chacune : robot (schedule + workflow_dispatch, battement), historique gardé, affichage lisible sur le site, crédit et licence affichés. Vérifier la licence avant d'intégrer ; si une source n'est pas libre ou exige une clé/inscription, la noter « écartée » avec la raison.
+- [ ] Consignes de navigabilité de la FAA (Airworthiness Directives) par type d'avion, via l'API du Federal Register (domaine public US) — sur la fiche de chaque type.
+- [ ] Collisions avec la faune (FAA Wildlife Strike Database, domaine public) — par aéroport et par type d'avion.
+- [ ] Rapports de difficultés en service (FAA SDR, domaine public) — par type d'avion.
+- [ ] Trafic des aéroports britanniques depuis les années 1990 (UK CAA, Open Government Licence v3).
+- [ ] Trafic des aéroports australiens (BITRE, CC BY 4.0).
+- [ ] Brésil : statistiques du transport aérien et vols réguliers/retards (ANAC dados abertos, licence ouverte).
+- [ ] Canada : mouvements d'aéronefs par aéroport (Statistique Canada, licence du gouvernement ouvert).
+- [ ] Popularité des avions, compagnies et aéroports (pages vues Wikipédia, Wikimedia, CC0), historique mensuel depuis 2015.
+
 Chantiers demandés par Pablo le 27 novembre 2026 (« fais tout »). La tâche « Amélioration » du matin en réalise **un par
 jour** (point 4, avant toute autre idée), le teste, puis le coche ici avec la date et une ligne de bilan. Ordre conseillé.
 
