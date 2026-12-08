@@ -293,8 +293,26 @@
       z.innerHTML = html; ans.insertBefore(z, ans.firstChild);
     });
   }
+  // 6. Rubrique « Sources » : liste des sources ajoutées, avec licence
+  var SRC = [
+    ['FAA, consignes de navigabilité (Federal Register)', 'https://www.federalregister.gov/', 'Domaine public (États-Unis)', 'fiche de chaque avion, Sécurité'],
+    ['FAA, rapports de difficultés en service (SDR)', 'https://www.faa.gov/av-info/download_SDR', 'Domaine public (États-Unis)', 'fiche de chaque avion, Sécurité'],
+    ['FAA, collisions avec la faune (Wildlife Strike Database)', 'https://wildlife.faa.gov/', 'Domaine public (États-Unis)', 'fiches avion et aéroport'],
+    ['Wikimedia, pages vues de Wikipédia depuis 2015', 'https://wikimedia.org/api/rest_v1/', 'CC0', 'Popularité'],
+    ['ANAC (Brésil), Voo Regular Ativo', 'https://sistemas.anac.gov.br/dadosabertos/', 'Données ouvertes (ANAC)', 'fiche aéroport, recherche'],
+    ['Statistique Canada, mouvements d’aéronefs (23-10-0296)', 'https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=2310029601', 'Licence du gouvernement ouvert – Canada', 'fiche aéroport'],
+    ['BITRE (Australie), Airport traffic data', 'https://data.gov.au/data/dataset/airport-traffic-data', 'CC BY 3.0 Australie', 'fiche aéroport'],
+    ['UK Civil Aviation Authority, données annuelles des aéroports', 'https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/', 'Open Government Licence v3.0', 'fiche aéroport']
+  ];
+  function sources() {
+    var sec = document.querySelector('section[data-view="sources"]'); if (!sec || sec.querySelector('#sl-sources')) return;
+    var g = document.createElement('div'); g.className = 'group sl-zone'; g.id = 'sl-sources';
+    g.innerHTML = '<h2>Sources ajoutées en décembre 2026 <small>libres et gratuites</small></h2><ul style="padding-left:1.1em">' + SRC.map(function (x) {
+      return '<li style="margin:.3em 0;overflow-wrap:anywhere"><a href="' + x[1] + '" target="_blank" rel="noopener">' + E(x[0]) + '</a> – ' + E(x[2]) + ' <span class="note">(' + E(x[3]) + ')</span></li>'; }).join('') + '</ul>';
+    sec.appendChild(g);
+  }
   var t = null;
-  function go() { clearTimeout(t); t = setTimeout(function () { fiche(); securite(); recherche(); aeroport(); popularite(); recherche2(); }, 250); }
+  function go() { clearTimeout(t); t = setTimeout(function () { fiche(); securite(); recherche(); aeroport(); popularite(); recherche2(); sources(); }, 250); }
   var lancer = function () { new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
   window.CRSourcesLibres = { famille: familleQ };
