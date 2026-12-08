@@ -86,7 +86,7 @@ jobs:
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-usa-{i}/main/avancement.json", timeout=30) as r:
                           by["usa"] = by.get("usa", 0) + 12 * int(json.loads(r.read()).get("vols_total", 0) or 0)
                   except Exception: pass
-              for s in ("", "-2", "-3"):  # METAR archivés des aéroports (kit outils/kit-meteo) : 8 données par bulletin
+              for s in ("", "-2", "-3", "-4", "-5", "-6", "-7", "-8"):  # METAR archivés des aéroports (kit outils/kit-meteo) : 8 données par bulletin
                   try:
                       import urllib.request
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-meteo{s}/main/avancement.json", timeout=30) as r:

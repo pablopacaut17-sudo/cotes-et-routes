@@ -54,7 +54,7 @@
       + '<p class="note">Réanalyse météo (modèle ERA5 recalé sur les observations, maille d’environ 10 à 25 km), pas le METAR de l’aéroport. Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), données Copernicus / ECMWF.</p>';
   }
   // METAR archivés (Iowa Environmental Mesonet), rangés par les robots des dépôts cotes-et-routes-meteo et -meteo-2 (outils/kit-meteo)
-  var DEP_METAR = ['cotes-et-routes-meteo', 'cotes-et-routes-meteo-2'], IDX = null;
+  var DEP_METAR = ['cotes-et-routes-meteo', 'cotes-et-routes-meteo-2', 'cotes-et-routes-meteo-3', 'cotes-et-routes-meteo-4', 'cotes-et-routes-meteo-5', 'cotes-et-routes-meteo-6', 'cotes-et-routes-meteo-7', 'cotes-et-routes-meteo-8'], IDX = null;
   function indexMetar() {
     return IDX = IDX || Promise.all(DEP_METAR.map(function (d) {
       return fetch('https://raw.githubusercontent.com/pablopacaut17-sudo/' + d + '/main/metar/index.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
