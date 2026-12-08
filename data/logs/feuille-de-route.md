@@ -5,15 +5,16 @@
 
 
 ## [ ] **NOUVELLES SOURCES GRATUITES (demande de Pablo du 08/12/2026 au soir : « trouve toutes les sources et inclus-les »)**
+**État au 08/12 à 22h** : les 8 robots et leur affichage sont écrits, testés sur copie locale (390 px et ordinateur, données simulées) et publiés ; leurs premiers passages sont en file d'attente (tous les runners du compte occupés par les dépôts météo et trajectoires). Séance suivante : vérifier chaque passage (gh run view --log-failed), corriger, puis cocher.
 Pour chacune : robot (schedule + workflow_dispatch, battement), historique gardé, affichage lisible sur le site, crédit et licence affichés. Vérifier la licence avant d'intégrer ; si une source n'est pas libre ou exige une clé/inscription, la noter « écartée » avec la raison.
-- [ ] Consignes de navigabilité de la FAA (Airworthiness Directives) par type d'avion, via l'API du Federal Register (domaine public US) — sur la fiche de chaque type.
-- [ ] Collisions avec la faune (FAA Wildlife Strike Database, domaine public) — par aéroport et par type d'avion.
-- [ ] Rapports de difficultés en service (FAA SDR, domaine public) — par type d'avion.
-- [ ] Trafic des aéroports britanniques depuis les années 1990 (UK CAA, Open Government Licence v3).
-- [ ] Trafic des aéroports australiens (BITRE, CC BY 4.0).
-- [ ] Brésil : statistiques du transport aérien et vols réguliers/retards (ANAC dados abertos, licence ouverte).
-- [ ] Canada : mouvements d'aéronefs par aéroport (Statistique Canada, licence du gouvernement ouvert).
-- [ ] Popularité des avions, compagnies et aéroports (pages vues Wikipédia, Wikimedia, CC0), historique mensuel depuis 2015.
+- [ ] Consignes de navigabilité de la FAA (Airworthiness Directives) par type d'avion, via l'API du Federal Register (domaine public US) — sur la fiche de chaque type. → 08/12 soir : EN PLACE, À VÉRIFIER (robot consignes-faa.yml, 32 familles d'avions de ligne depuis 1995 → data/officiel/consignes-faa*.json ; affichage design/sources-libres.js : fiche avion, rubrique Sécurité, recherche « consignes de navigabilité A320 ») ; premier passage resté en file d'attente (runners GitHub pris par les dépôts météo).
+- [ ] Collisions avec la faune (FAA Wildlife Strike Database, domaine public) — par aéroport et par type d'avion. → 08/12 soir : EN PLACE, À VÉRIFIER (robot faune-faa.yml : fichier complet wildlife.faa.gov/downloads/wildlife.zip, base Access lue par mdbtools → data/officiel/collisions-faune.json ; affichage fiche avion, fiche aéroport, recherche « collisions oiseaux JFK »). Si le zip n'existe plus : écarter (pas de téléchargement complet sans formulaire).
+- [ ] Rapports de difficultés en service (FAA SDR, domaine public) — par type d'avion. → 08/12 soir : EN PLACE, À VÉRIFIER (robot difficultes-faa.yml : CSV annuels external.apic4e.faa.gov/sdrs/retrieve/SDR-AAAA.csv depuis 1995 → data/officiel/difficultes-faa*.json ; affichage fiche avion, Sécurité, recherche « difficultés en service 787 »).
+- [ ] Trafic des aéroports britanniques depuis les années 1990 (UK CAA, Open Government Licence v3). → 08/12 soir : EN PLACE, À VÉRIFIER (robot trafic-gb-annuel.yml : pages annuelles CAA → data/officiel/aeroports-gb-annuel.json ; affichage fiche aéroport « Passagers par année depuis 1990 »). Les 36 derniers mois étaient déjà dans aeroports-gb.json (trafic-officiel.yml).
+- [ ] Trafic des aéroports australiens (BITRE, CC BY 4.0). → 08/12 soir : EN PLACE, À VÉRIFIER (licence réelle : CC BY 3.0 Australie ; trafic-officiel.yml échouait (page BITRE trop lente) ; nouveau robot trafic-mouvements.yml via l'API data.gov.au, passagers et mouvements mensuels depuis 1985 → data/officiel/aeroports-au.json, déjà affiché par la fiche aéroport (site-v21)).
+- [ ] Brésil : statistiques du transport aérien et vols réguliers/retards (ANAC dados abertos, licence ouverte). → statistiques déjà dans aeroports-br.json ; 08/12 soir : ponctualité EN PLACE, À VÉRIFIER (robot ponctualite-bresil.yml, VRA, 40 mois par passage en remontant → data/officiel/ponctualite-bresil.json ; affichage fiche aéroport et recherche « ponctualité Gol », « retards à GRU »).
+- [ ] Canada : mouvements d'aéronefs par aéroport (Statistique Canada, licence du gouvernement ouvert). → 08/12 soir : EN PLACE, À VÉRIFIER (tableau 23-10-0296, robot trafic-mouvements.yml → data/officiel/mouvements-ca.json ; affichage fiche aéroport).
+- [ ] Popularité des avions, compagnies et aéroports (pages vues Wikipédia, Wikimedia, CC0), historique mensuel depuis 2015. → 08/12 soir : EN PLACE, À VÉRIFIER (robot popularite-historique.yml → data/officiel/popularite-historique.json ; affichage rubrique Popularité (courbe, classements) et recherche « popularité Air France »).
 
 Chantiers demandés par Pablo le 27 novembre 2026 (« fais tout »). La tâche « Amélioration » du matin en réalise **un par
 jour** (point 4, avant toute autre idée), le teste, puis le coche ici avec la date et une ligne de bilan. Ordre conseillé.

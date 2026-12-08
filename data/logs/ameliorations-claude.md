@@ -179,3 +179,9 @@
 - Passages programmés des dépôts usa-1…6 et trajectoires 1…4 : GitHub ne les déclenche pas encore (seuls les lancements manuels tournent). Sans eux, les trajectoires ne gagnent une journée que lorsqu'une séance relance les amorces. Proposition : un robot de cotes-et-routes ne peut pas lancer ces dépôts (pas de jeton) ; à revoir avec Pablo (par exemple un passage manuel par jour depuis une tâche, ou attendre que GitHub active les programmations).
 - METAR archivés (IEM) non rangés : dépôts cotes-et-routes-meteo inaccessibles aux tâches ; remplacé par la météo Open-Meteo lue en direct.
 - Une séance (04h53) perdue sur la limite de l'abonnement.
+
+## 08/12/2026, séance « Nouvelles sources » (20h53, heure de Paris)
+- 8 robots écrits (YAML < 19 Ko, schedule + workflow_dispatch, plusieurs essais de push, historique gardé) : consignes-faa.yml (Federal Register, domaine public), difficultes-faa.yml (FAA SDR, domaine public), faune-faa.yml (FAA Wildlife Strike Database, domaine public), popularite-historique.yml (pages vues Wikipédia depuis 2015, CC0), trafic-mouvements.yml (BITRE via data.gov.au, CC BY 3.0 AU + StatCan 23-10-0296, OGL Canada), ponctualite-bresil.yml (ANAC VRA), trafic-gb-annuel.yml (UK CAA, OGL v3).
+- Affichage : design/sources-libres.js (chargé par index.html) : fiche complète d'un avion (consignes, difficultés, collisions faune), rubriques Sécurité, Popularité et Sources, fiche aéroport (mouvements Canada, ponctualité Brésil, collisions faune, passagers annuels Royaume-Uni), grande recherche. Crédit et licence sous chaque bloc. Testé sur copie locale avec données simulées (390 px et 1366 px, pas de débordement).
+- Compteur : 8 nouvelles sources (compteur.yml).
+- Pas vérifié : AUCUN premier passage n'a démarré en 70 min (file d'attente GitHub : runners du compte occupés par les amorces et battements des dépôts météo / trajectoires / dix-mille-escales). À la séance suivante : lire chaque passage, corriger, cocher.
