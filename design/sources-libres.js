@@ -8,6 +8,7 @@
    6. Collisions avec la faune (FAA Wildlife Strike Database), robot faune-faa.yml → data/officiel/collisions-faune.json
    7. Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, OGL v3), robot trafic-gb-annuel.yml → data/officiel/aeroports-gb-annuel.json
    8. Passagers embarqués et fret des aéroports américains depuis 2001 (FAA, domaine public), robot enplanements-faa.yml → data/officiel/enplanements-faa.json
+   9. Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public), robot caracteristiques-faa.yml → data/officiel/caracteristiques-faa.json
    5. Mouvements d'avions au Canada (StatCan 23-10-0296), robot trafic-mouvements.yml → data/officiel/mouvements-ca.json
       (le même robot écrit data/officiel/aeroports-au.json, affiché par site-v21.js)
    Affichage : fiche complète d'un avion (#avSheet), rubrique « Sécurité », rubrique « Popularité », fiche aéroport (#apRes)
@@ -103,17 +104,27 @@
     return null;
   }
   function famCode(code, I) { if (!code || !I) return null; for (var k in I.familles) if ((I.familles[k].codes || []).indexOf(code) >= 0) return k; return null; }
+  // Caractéristiques FAA du type (Aircraft Characteristics Database, robot caracteristiques-faa.yml)
+  function blocCarac(code, C) {
+    var L = code && C && C.types && C.types[code]; if (!L || !L.length) return '';
+    var m = function (x, u) { return x == null ? '–' : Number(x).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' ' + u; };
+    return '<div class="sl-bloc"><h4 style="margin:.2em 0">Caractéristiques du type ' + E(code) + ' (FAA)</h4><div style="overflow-x:auto"><table class="tbl" style="font-size:.85rem"><thead><tr><th>Version</th><th>Envergure</th><th>Longueur</th><th>Hauteur</th><th>Masse max. au décollage</th><th>Vitesse d’approche</th><th>Catégories</th></tr></thead><tbody>' +
+      L.map(function (e) { return '<tr><td>' + E((e.constr ? e.constr + ' ' : '') + (e.modele || '')) + '</td><td class="num">' + m(e.env, 'm') + (e.env_w && e.env_w !== e.env ? '<br><small>' + m(e.env_w, 'm') + ' avec winglets</small>' : '') + '</td><td class="num">' + m(e.long, 'm') + '</td><td class="num">' + m(e.haut, 'm') + '</td><td class="num">' + m(e.mtow, 'kg') + '</td><td class="num">' + m(e.vapp, 'nœuds') + '</td><td>' + E([e.aac ? 'approche ' + e.aac : '', e.adg ? 'conception ' + e.adg : '', e.sillage ? 'sillage ' + e.sillage : ''].filter(Boolean).join(', ')) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="note" style="font-size:.8rem">Valeurs de planification des aéroports, converties des pieds et des livres. Catégorie d’approche : A (lente) à E (rapide) ; catégorie de conception : I (petite envergure) à VI. Source : <a href="https://www.faa.gov/airports/engineering/aircraft_char_database/" target="_blank" rel="noopener">FAA, Aircraft Characteristics Database</a>, domaine public, mise à jour du ' + dt(C.maj) + '.</p></div>';
+  }
   var dernierSheet = '';
   function fiche() {
     var s = document.getElementById('avSheet'); if (!s || !s.firstChild) return;
     var id = (typeof avSel !== 'undefined' ? avSel : '') || ''; if (s.querySelector('#sl-fiche') && dernierSheet === id) return;
     dernierSheet = id;
     var h = s.querySelector('h3'), code = codeAvion();
-    lire(AD + '.json').then(function (I) {
-      var k = famCode(code, I) || familleQ(h ? h.textContent : '');
+    Promise.all([lire(AD + '.json'), lire('data/officiel/caracteristiques-faa.json')]).then(function (d0) {
+      var I = d0[0], k = famCode(code, I) || familleQ(h ? h.textContent : '');
       var old = s.querySelector('#sl-fiche'); if (old) old.remove();
-      if (!k) return;
-      return tout(k).then(function (html) {
+      var ca = blocCarac(code, d0[1]);
+      if (!k && !ca) return;
+      return (k ? tout(k) : Promise.resolve('')).then(function (html) {
+        html = ca + (html || '');
         if (!html || s.querySelector('#sl-fiche')) return;
         style(); var d = document.createElement('div'); d.id = 'sl-fiche'; d.className = 'sl-zone'; d.innerHTML = html; s.appendChild(d);
       });
@@ -312,7 +323,8 @@
     ['Statistique Canada, mouvements d’aéronefs (23-10-0296)', 'https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=2310029601', 'Licence du gouvernement ouvert – Canada', 'fiche aéroport'],
     ['BITRE (Australie), Airport traffic data', 'https://data.gov.au/data/dataset/airport-traffic-data', 'CC BY 3.0 Australie', 'fiche aéroport'],
     ['UK Civil Aviation Authority, données annuelles des aéroports', 'https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/', 'Open Government Licence v3.0', 'fiche aéroport'],
-    ['FAA, passagers embarqués et fret des aéroports américains (depuis 2001)', 'https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger', 'Domaine public (États-Unis)', 'fiche aéroport']
+    ['FAA, passagers embarqués et fret des aéroports américains (depuis 2001)', 'https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger', 'Domaine public (États-Unis)', 'fiche aéroport'],
+    ['FAA, caractéristiques des types d’avions (Aircraft Characteristics Database)', 'https://www.faa.gov/airports/engineering/aircraft_char_database/', 'Domaine public (États-Unis)', 'fiche de chaque avion']
   ];
   function sources() {
     var sec = document.querySelector('section[data-view="sources"]'); if (!sec || sec.querySelector('#sl-sources')) return;
