@@ -110,10 +110,10 @@ jobs:
               if not b: continue
               try: R = lignes(b)
               except Exception as e: log(cle, ': lecture impossible', type(e).__name__); continue
-              tete = next((i for i, r in enumerate(R[:15]) if any(re.fullmatch(r'loc_?\s?id|locid|loc', x, re.I) for x in r)), None)
+              tete = next((i for i, r in enumerate(R[:40]) if any(re.fullmatch(r'loc_?\s?id|locid|loc|loc\.? ?id', x, re.I) for x in r)), None)
               if tete is None: log(cle, ': en-tête introuvable'); continue
               h = R[tete]
-              il = next(i for i, x in enumerate(h) if re.fullmatch(r'loc_?\s?id|locid|loc', x, re.I))
+              il = next(i for i, x in enumerate(h) if re.fullmatch(r'loc_?\s?id|locid|loc|loc\.? ?id', x, re.I))
               inm = next((i for i, x in enumerate(h) if re.search(r'airport', x, re.I)), None)
               motif = r'landed|weight' if g == 'fret' else r'enplane|boarding'
               cols = [i for i, x in enumerate(h) if re.search(motif, x, re.I) and not re.search(r'change|%', x, re.I)]
