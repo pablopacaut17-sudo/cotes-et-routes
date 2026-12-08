@@ -2,7 +2,7 @@ name: "Testeur du site (chaque nuit)"
 
 on:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "17 */3 * * *" # 08/12/2026 : toutes les 3 h (contrôle en continu)
   push:
     paths:
       - ".github/workflows/testeur.yml"
