@@ -7,6 +7,7 @@
    4. Ponctualité des vols réguliers au Brésil (ANAC VRA), robot ponctualite-bresil.yml → data/officiel/ponctualite-bresil.json
    6. Collisions avec la faune (FAA Wildlife Strike Database), robot faune-faa.yml → data/officiel/collisions-faune.json
    7. Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, OGL v3), robot trafic-gb-annuel.yml → data/officiel/aeroports-gb-annuel.json
+   8. Passagers embarqués et fret des aéroports américains depuis 2001 (FAA, domaine public), robot enplanements-faa.yml → data/officiel/enplanements-faa.json
    5. Mouvements d'avions au Canada (StatCan 23-10-0296), robot trafic-mouvements.yml → data/officiel/mouvements-ca.json
       (le même robot écrit data/officiel/aeroports-au.json, affiché par site-v21.js)
    Affichage : fiche complète d'un avion (#avSheet), rubrique « Sécurité », rubrique « Popularité », fiche aéroport (#apRes)
@@ -182,7 +183,7 @@
     var r = document.getElementById('apRes'), i = document.getElementById('apA'); if (!r || !i || !r.querySelector('h3')) return;
     var s = String(i.value || '').trim().toUpperCase(); if (!s) return;
     if (dernierAp === s && r.querySelector('#sl-ap')) return; dernierAp = s;
-    Promise.all([lire('data/airports.json'), lire(MC), lire(PB), lire('data/officiel/aeroports-gb-annuel.json')]).then(function (d) {
+    Promise.all([lire('data/airports.json'), lire(MC), lire(PB), lire('data/officiel/aeroports-gb-annuel.json'), lire('data/officiel/enplanements-faa.json')]).then(function (d) {
       var a = ((d[0] || {}).airports || []).filter(function (x) { return x[0] === s || x[1] === s; })[0]; if (!a) return;
       var html = '';
       var gb = d[3] && d[3].aeroports && (d[3].aeroports[a[0]] || d[3].aeroports[a[1]]);
@@ -191,6 +192,14 @@
         html += '<div class="sl-bloc"><h4 style="margin:.2em 0">Passagers par année depuis ' + ks[0] + '</h4>' + barres(gb.serie, 'var(--accent,#2563eb)') +
           '<p class="note" style="margin:.3em 0">' + ks.slice(-4).map(function (k) { return k + ' : ' + nb(gb.serie[k]); }).join(' · ') + '</p>' +
           '<p class="note" style="font-size:.8rem">Passagers terminaux et en transit. Source : <a href="https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/" target="_blank" rel="noopener">UK Civil Aviation Authority</a>, Open Government Licence v3.0, mise à jour du ' + dt(d[3].maj) + '.</p></div>';
+      }
+      var us = d[4] && d[4].aeroports && (d[4].aeroports[a[0]] || d[4].aeroports[a[1]]);
+      if (us && us.pax && Object.keys(us.pax).length) {
+        var ku = Object.keys(us.pax).sort(), fr = us.fret || {}, kf = Object.keys(fr).sort();
+        html += '<div class="sl-bloc"><h4 style="margin:.2em 0">Passagers embarqués par année' + (ku.length > 1 ? ' depuis ' + ku[0] : '') + ' (FAA)</h4>' + (ku.length > 1 ? barres(us.pax, 'var(--accent,#2563eb)') : '') +
+          '<p class="note" style="margin:.3em 0">' + ku.slice(-4).map(function (k) { return k + ' : ' + nb(us.pax[k]); }).join(' · ') + '</p>' +
+          (kf.length ? '<p class="note" style="margin:.3em 0"><b>Fret (avions tout-cargo, masse à l’atterrissage) :</b> ' + kf.slice(-3).map(function (k) { return k + ' : ' + nb(Math.round(fr[k] * 0.45359 / 1000)) + ' t'; }).join(' · ') + '</p>' : '') +
+          '<p class="note" style="font-size:.8rem">Passagers montés à bord à cet aéroport (les arrivées ne sont pas comptées). Source : <a href="https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger" target="_blank" rel="noopener">FAA, Passenger Boarding and All-Cargo Data</a>, domaine public, mise à jour du ' + dt(d[4].maj) + '.</p></div>';
       }
       var mc = d[1] && d[1].aeroports && (d[1].aeroports[a[0]] || d[1].aeroports[a[1]]);
       if (mc) html += blocMvtCA(mc, d[1].maj);
@@ -302,7 +311,8 @@
     ['ANAC (Brésil), Voo Regular Ativo', 'https://sistemas.anac.gov.br/dadosabertos/', 'Données ouvertes (ANAC)', 'fiche aéroport, recherche'],
     ['Statistique Canada, mouvements d’aéronefs (23-10-0296)', 'https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=2310029601', 'Licence du gouvernement ouvert – Canada', 'fiche aéroport'],
     ['BITRE (Australie), Airport traffic data', 'https://data.gov.au/data/dataset/airport-traffic-data', 'CC BY 3.0 Australie', 'fiche aéroport'],
-    ['UK Civil Aviation Authority, données annuelles des aéroports', 'https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/', 'Open Government Licence v3.0', 'fiche aéroport']
+    ['UK Civil Aviation Authority, données annuelles des aéroports', 'https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/', 'Open Government Licence v3.0', 'fiche aéroport'],
+    ['FAA, passagers embarqués et fret des aéroports américains (depuis 2001)', 'https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger', 'Domaine public (États-Unis)', 'fiche aéroport']
   ];
   function sources() {
     var sec = document.querySelector('section[data-view="sources"]'); if (!sec || sec.querySelector('#sl-sources')) return;
