@@ -29,141 +29,177 @@ jobs:
           cat > /tmp/config.py <<'PYEOF'
           import html, json, re, sys, time, urllib.parse, urllib.request
           from html.parser import HTMLParser
-          CIES = {"AFR": "Air France", "KLM": "KLM", "DLH": "Lufthansa", "BAW": "British Airways", "EZY": "EasyJet", "RYR": "Ryanair",
-                  "IBE": "Iberia (airline)", "VLG": "Vueling", "TVF": "Transavia", "SWR": "Swiss International Air Lines", "AUA": "Austrian Airlines",
-                  "SAS": "Scandinavian Airlines", "TAP": "TAP Air Portugal", "ITY": "ITA Airways", "AEE": "Aegean Airlines", "THY": "Turkish Airlines",
-                  "UAE": "Emirates (airline)", "QTR": "Qatar Airways", "ETD": "Etihad Airways", "SIA": "Singapore Airlines", "CPA": "Cathay Pacific",
-                  "JAL": "Japan Airlines", "ANA": "All Nippon Airways", "KAL": "Korean Air", "QFA": "Qantas", "ACA": "Air Canada", "AAL": "American Airlines",
-                  "DAL": "Delta Air Lines", "UAL": "United Airlines", "SWA": "Southwest Airlines", "JBU": "JetBlue", "ASA": "Alaska Airlines",
-                  "WZZ": "Wizz Air", "NOZ": "Norwegian Air Shuttle", "EWG": "Eurowings", "CFG": "Condor (airline)", "BEL": "Brussels Airlines",
-                  "EIN": "Aer Lingus", "VIR": "Virgin Atlantic", "CRL": "Corsair International", "FBU": "French Bee", "REU": "Air Austral",
-                  "CCM": "Air Corsica", "TSC": "Air Transat", "ETH": "Ethiopian Airlines", "RAM": "Royal Air Maroc", "DAH": "Air Algérie",
-                  "TAR": "Tunisair", "SVA": "Saudia", "CCA": "Air China", "CES": "China Eastern Airlines", "CSN": "China Southern Airlines",
-                  "AIC": "Air India", "IGO": "IndiGo", "VOE": "Volotea", "ASL": "Air Serbia", "LOT": "LOT Polish Airlines", "FIN": "Finnair",
-                  "ICE": "Icelandair", "EVA": "EVA Air", "CAL": "China Airlines", "THA": "Thai Airways International", "MAS": "Malaysia Airlines",
-                  "GIA": "Garuda Indonesia", "HVN": "Vietnam Airlines", "AVA": "Avianca", "AMX": "Aeroméxico", "GLO": "Gol Linhas Aéreas Inteligentes",
-                  "AZU": "Azul Brazilian Airlines", "ANZ": "Air New Zealand", "SAA": "South African Airways", "KQA": "Kenya Airways", "MSR": "EgyptAir",
-                  "ELY": "El Al", "OMA": "Oman Air", "GFA": "Gulf Air", "FDB": "Flydubai", "LAN": "LATAM Chile", "TAM": "LATAM Brasil",
-                  "AFL": "Aeroflot", "PGT": "Pegasus Airlines", "SXS": "SunExpress", "EXS": "Jet2.com", "TOM": "TUI Airways", "EDW": "Edelweiss Air"}
-          API = "https://en.wikipedia.org/w/api.php?format=json&formatversion=2&"
+          CIES = {'AFR': 'Air France', 'KLM': 'KLM', 'DLH': 'Lufthansa', 'BAW': 'British Airways', 'EZY': 'EasyJet', 'RYR': 'Ryanair', 'IBE': 'Iberia (airline)', 'VLG': 'Vueling', 'TVF': 'Transavia', 'SWR': 'Swiss International Air Lines', 'AUA': 'Austrian Airlines', 'SAS': 'Scandinavian Airlines', 'TAP': 'TAP Air Portugal', 'ITY': 'ITA Airways', 'AEE': 'Aegean Airlines', 'THY': 'Turkish Airlines', 'UAE': 'Emirates (airline)', 'QTR': 'Qatar Airways', 'ETD': 'Etihad Airways', 'SIA': 'Singapore Airlines', 'CPA': 'Cathay Pacific', 'JAL': 'Japan Airlines', 'ANA': 'All Nippon Airways', 'KAL': 'Korean Air', 'QFA': 'Qantas', 'ACA': 'Air Canada', 'AAL': 'American Airlines', 'DAL': 'Delta Air Lines', 'UAL': 'United Airlines', 'SWA': 'Southwest Airlines', 'JBU': 'JetBlue', 'ASA': 'Alaska Airlines', 'WZZ': 'Wizz Air', 'NOZ': 'Norwegian Air Shuttle', 'EWG': 'Eurowings', 'CFG': 'Condor (airline)', 'BEL': 'Brussels Airlines', 'EIN': 'Aer Lingus', 'VIR': 'Virgin Atlantic', 'CRL': 'Corsair International', 'FBU': 'French Bee', 'REU': 'Air Austral', 'CCM': 'Air Corsica', 'TSC': 'Air Transat', 'ETH': 'Ethiopian Airlines', 'RAM': 'Royal Air Maroc', 'DAH': 'Air Algérie', 'TAR': 'Tunisair', 'SVA': 'Saudia', 'CCA': 'Air China', 'CES': 'China Eastern Airlines', 'CSN': 'China Southern Airlines', 'AIC': 'Air India', 'IGO': 'IndiGo', 'VOE': 'Volotea', 'ASL': 'Air Serbia', 'LOT': 'LOT Polish Airlines', 'FIN': 'Finnair', 'ICE': 'Icelandair', 'EVA': 'EVA Air', 'CAL': 'China Airlines', 'THA': 'Thai Airways International', 'MAS': 'Malaysia Airlines', 'GIA': 'Garuda Indonesia', 'HVN': 'Vietnam Airlines', 'AVA': 'Avianca', 'AMX': 'Aeroméxico', 'GLO': 'Gol Linhas Aéreas Inteligentes', 'AZU': 'Azul Brazilian Airlines', 'ANZ': 'Air New Zealand', 'SAA': 'South African Airways', 'KQA': 'Kenya Airways', 'MSR': 'EgyptAir', 'ELY': 'El Al', 'OMA': 'Oman Air', 'GFA': 'Gulf Air', 'FDB': 'Flydubai', 'LAN': 'LATAM Chile', 'TAM': 'LATAM Brasil', 'AFL': 'Aeroflot', 'PGT': 'Pegasus Airlines', 'SXS': 'SunExpress', 'EXS': 'Jet2.com', 'TOM': 'TUI Airways', 'EDW': 'Edelweiss Air'}
+          API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&'
+
           def get(q):
               for i in range(3):
                   try:
-                      req = urllib.request.Request(API + q, headers={"User-Agent": "cotes-et-routes/1.0 (https://pablopacaut17-sudo.github.io/cotes-et-routes/)"})
+                      req = urllib.request.Request(API + q, headers={'User-Agent': 'cotes-et-routes/1.0 (https://pablopacaut17-sudo.github.io/cotes-et-routes/)'})
                       return json.load(urllib.request.urlopen(req, timeout=60))
                   except Exception as e:
-                      err = e; time.sleep(3 * (i + 1))
+                      err = e
+                      time.sleep(3 * (i + 1))
               raise err
+
           class Tables(HTMLParser):
               """Tableaux « wikitable » : liste de lignes, chaque cellule = (texte, est_entête, rowspan, colspan)."""
+
               def __init__(s):
-                  super().__init__(); s.tables, s.pile, s.cell, s.skip = [], [], None, 0
+                  super().__init__()
+                  s.tables, s.pile, s.cell, s.skip = ([], [], None, 0)
+
               def handle_starttag(s, t, a):
                   a = dict(a)
-                  if t == "table":
-                      s.pile.append([] if "wikitable" in (a.get("class") or "") else None)
+                  if t == 'table':
+                      s.pile.append([] if 'wikitable' in (a.get('class') or '') else None)
                   elif s.pile and s.pile[-1] is not None:
-                      if t == "tr": s.pile[-1].append([])
-                      elif t in ("td", "th") and s.pile[-1]:
-                          n = lambda k: int(re.sub(r"\D", "", a.get(k) or "1") or 1)
-                          s.cell = [ "", t == "th", n("rowspan"), n("colspan")]
-                      elif t in ("sup", "style"): s.skip += 1
-                      elif t == "br" and s.cell: s.cell[0] += " "
+                      if t == 'tr':
+                          s.pile[-1].append([])
+                      elif t in ('td', 'th') and s.pile[-1]:
+                          n = lambda k: int(re.sub('\\D', '', a.get(k) or '1') or 1)
+                          s.cell = ['', t == 'th', n('rowspan'), n('colspan')]
+                      elif t in ('sup', 'style'):
+                          s.skip += 1
+                      elif t == 'br' and s.cell:
+                          s.cell[0] += ' '
+
               def handle_endtag(s, t):
-                  if t == "table" and s.pile:
+                  if t == 'table' and s.pile:
                       tb = s.pile.pop()
-                      if tb: s.tables.append(tb)
+                      if tb:
+                          s.tables.append(tb)
                   elif s.pile and s.pile[-1] is not None:
-                      if t in ("td", "th") and s.cell is not None and s.pile[-1]:
-                          s.pile[-1][-1].append((re.sub(r"\s+", " ", s.cell[0]).strip(), s.cell[1], s.cell[2], s.cell[3])); s.cell = None
-                      elif t in ("sup", "style") and s.skip: s.skip -= 1
+                      if t in ('td', 'th') and s.cell is not None and s.pile[-1]:
+                          s.pile[-1][-1].append((re.sub('\\s+', ' ', s.cell[0]).strip(), s.cell[1], s.cell[2], s.cell[3]))
+                          s.cell = None
+                      elif t in ('sup', 'style') and s.skip:
+                          s.skip -= 1
+
               def handle_data(s, d):
-                  if s.cell is not None and not s.skip: s.cell[0] += d
+                  if s.cell is not None and (not s.skip):
+                      s.cell[0] += d
+
           def grille(rows):
-              G, occ = [], {}
+              G, occ = ([], {})
               for i, r in enumerate(rows):
-                  ligne, j = [], 0
-                  for c in r:
-                      while (i, j) in occ: ligne.append(occ[(i, j)]); j += 1
-                      for dj in range(c[3]):
-                          for di in range(c[2]):
-                              if di: occ[(i + di, j + dj)] = c
-                          ligne.append(c)
-                      j += c[3]
-                  while (i, j) in occ: ligne.append(occ[(i, j)]); j += 1
-                  G.append(ligne)
+                  try:
+                      ligne, j = ([], 0)
+                      for c in r:
+                          while (i, j) in occ:
+                              ligne.append(occ[i, j])
+                              j += 1
+                          for dj in range(c[3]):
+                              for di in range(c[2]):
+                                  if di:
+                                      occ[i + di, j + dj] = c
+                              ligne.append(c)
+                          j += c[3]
+                      while (i, j) in occ:
+                          ligne.append(occ[i, j])
+                          j += 1
+                      G.append(ligne)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               return G
+
           def nombre(t):
-              m = re.match(r"^\s*(\d{1,3}(?:,\d{3})?)\b", t or "")
-              return int(m.group(1).replace(",", "")) if m else None
+              m = re.match('^\\s*(\\d{1,3}(?:,\\d{3})?)\\b', t or '')
+              return int(m.group(1).replace(',', '')) if m else None
+
           def lire_tableau(tb):
               G = grille(tb)
               nh = 0
-              while nh < len(G) and G[nh] and all(c[1] for c in G[nh]): nh += 1
-              if not nh or nh > 3: return None
-              larg = max(len(r) for r in G)
-              noms = [" / ".join(dict.fromkeys(G[h][j][0] for h in range(nh) if j < len(G[h]))).lower() for j in range(larg)]
-              col = lambda *mots: next((j for j, n in enumerate(noms) if any(m in n for m in mots)), None)
-              ja, js = col("aircraft", "type"), col("in service", "in fleet", "active", "fleet")
-              if ja is None or not any("passeng" in n or "seat" in n or "capacity" in n for n in noms): return None
+              while nh < len(G) and G[nh] and all((c[1] for c in G[nh])):
+                  nh += 1
+              if not nh or nh > 3:
+                  return None
+              larg = max((len(r) for r in G))
+              noms = [' / '.join(dict.fromkeys((G[h][j][0] for h in range(nh) if j < len(G[h])))).lower() for j in range(larg)]
+              col = lambda *mots: next((j for j, n in enumerate(noms) if any((m in n for m in mots))), None)
+              ja, js = (col('aircraft', 'type'), col('in service', 'in fleet', 'active', 'fleet'))
+              if ja is None or not any(('passeng' in n or 'seat' in n or 'capacity' in n for n in noms)):
+                  return None
               classes = {}
               for j, n in enumerate(noms):
-                  if not ("passeng" in n or "seat" in n or "capacity" in n): continue
-                  der = n.split(" / ")[-1].strip()
-                  k = {"f": "F", "p": "F", "first": "F", "j": "J", "c": "J", "business": "J", "w": "W", "pe": "W", "premium economy": "W", "y": "Y", "economy": "Y", "y+": "Y+", "total": "total"}.get(der)
-                  if k is None and der in ("passengers", "seats", "capacity", "passenger capacity"): k = "total"
-                  if k and k not in classes: classes[k] = j
-              lignes, cargo = [], False
+                  try:
+                      if not ('passeng' in n or 'seat' in n or 'capacity' in n):
+                          continue
+                      der = n.split(' / ')[-1].strip()
+                      k = {'f': 'F', 'p': 'F', 'first': 'F', 'j': 'J', 'c': 'J', 'business': 'J', 'w': 'W', 'pe': 'W', 'premium economy': 'W', 'y': 'Y', 'economy': 'Y', 'y+': 'Y+', 'total': 'total'}.get(der)
+                      if k is None and der in ('passengers', 'seats', 'capacity', 'passenger capacity'):
+                          k = 'total'
+                      if k and k not in classes:
+                          classes[k] = j
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              lignes, cargo = ([], False)
               for r in G[nh:]:
-                  if not r or ja >= len(r): continue
-                  if len(set(id(c) for c in r)) == 1:   # ligne titre (« Cargo fleet »)
-                      cargo = "cargo" in r[0][0].lower() or "freight" in r[0][0].lower(); continue
-                  nom = re.sub(r"\[.*?\]", "", r[ja][0]).strip()
-                  if not nom or cargo or re.search(r"total|cargo|freighter|\bF\b$|-F\b|\bBCF\b|\bSF\b|military|tanker", nom, re.I): continue
-                  sieges = {k: nombre(r[j][0]) for k, j in classes.items() if j < len(r)}
-                  sieges = {k: v for k, v in sieges.items() if v}
-                  if not sieges: continue
-                  if "total" not in sieges: sieges["total"] = sum(v for k, v in sieges.items() if k != "total")
-                  if not 4 <= sieges["total"] <= 900: continue
-                  lignes.append([nom, nombre(r[js][0]) if js is not None and js < len(r) else None, sieges])
+                  try:
+                      if not r or ja >= len(r):
+                          continue
+                      if len(set((id(c) for c in r))) == 1:
+                          cargo = 'cargo' in r[0][0].lower() or 'freight' in r[0][0].lower()
+                          continue
+                      nom = re.sub('\\[.*?\\]', '', r[ja][0]).strip()
+                      if not nom or cargo or re.search('total|cargo|freighter|\\bF\\b$|-F\\b|\\bBCF\\b|\\bSF\\b|military|tanker', nom, re.I):
+                          continue
+                      sieges = {k: nombre(r[j][0]) for k, j in classes.items() if j < len(r)}
+                      sieges = {k: v for k, v in sieges.items() if v}
+                      if not sieges:
+                          continue
+                      if 'total' not in sieges:
+                          sieges['total'] = sum((v for k, v in sieges.items() if k != 'total'))
+                      if not 4 <= sieges['total'] <= 900:
+                          continue
+                      lignes.append([nom, nombre(r[js][0]) if js is not None and js < len(r) else None, sieges])
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               return lignes or None
-          out, err = {}, []
+          out, err = ({}, [])
           for code, titre in CIES.items():
               try:
-                  sec = get("action=parse&prop=sections&redirects=1&page=" + urllib.parse.quote(titre))["parse"]["sections"]
-                  s = next((x for x in sec if re.match(r"^(current )?fleet$", re.sub(r"<.*?>", "", x["line"]).strip(), re.I)), None) \
-                      or next((x for x in sec if re.match(r"^(current )?fleet", re.sub(r"<.*?>", "", x["line"]).strip(), re.I)), None)
-                  L = None
-                  if s:
-                      h = get("action=parse&prop=text&redirects=1&section=%s&page=%s" % (s["index"], urllib.parse.quote(titre)))["parse"]["text"]
-                      p = Tables(); p.feed(h)
-                      L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
-                  if not L:   # grandes compagnies : flotte dans un article à part (« Air France fleet »)
-                      t2 = re.sub(r" \(.*\)$", "", titre) + " fleet"
-                      try:
-                          h = get("action=parse&prop=text&redirects=1&page=" + urllib.parse.quote(t2))["parse"]["text"]
-                          p = Tables(); p.feed(h)
+                  try:
+                      sec = get('action=parse&prop=sections&redirects=1&page=' + urllib.parse.quote(titre))['parse']['sections']
+                      s = next((x for x in sec if re.match('^(current )?fleet$', re.sub('<.*?>', '', x['line']).strip(), re.I)), None) or next((x for x in sec if re.match('^(current )?fleet', re.sub('<.*?>', '', x['line']).strip(), re.I)), None)
+                      L = None
+                      if s:
+                          h = get('action=parse&prop=text&redirects=1&section=%s&page=%s' % (s['index'], urllib.parse.quote(titre)))['parse']['text']
+                          p = Tables()
+                          p.feed(h)
                           L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
-                          if L: titre = t2
-                      except Exception:
-                          pass
-                  if not L: err.append(code + " : tableau illisible"); continue
-                  out[code] = {"article": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(titre.replace(" ", "_")), "types": L}
-                  print(code, len(L), L[:2])
-              except Exception as e:
-                  err.append(f"{code} : {str(e)[:80]}")
-              time.sleep(0.5)
-          print(len(out), "compagnies lues ;", err)
-          if len(out) < 30: sys.exit("Trop peu de compagnies lues : ancien fichier gardé")
-          json.dump({"maj": time.strftime("%Y-%m-%d"), "source": "Wikipédia en anglais, tableaux de flotte (CC BY-SA 4.0)",
-                     "champs_type": ["appareil", "en_service", "sieges_par_classe"], "classes": {"F": "première", "J": "affaires", "W": "premium", "Y": "économique"},
-                     "erreurs": err, "compagnies": out}, open("data/configurations.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+                      if not L:
+                          t2 = re.sub(' \\(.*\\)$', '', titre) + ' fleet'
+                          try:
+                              h = get('action=parse&prop=text&redirects=1&page=' + urllib.parse.quote(t2))['parse']['text']
+                              p = Tables()
+                              p.feed(h)
+                              L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
+                              if L:
+                                  titre = t2
+                          except Exception:
+                              pass
+                      if not L:
+                          err.append(code + ' : tableau illisible')
+                          continue
+                      out[code] = {'article': 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(titre.replace(' ', '_')), 'types': L}
+                      print(code, len(L), L[:2])
+                  except Exception as e:
+                      err.append(f'{code} : {str(e)[:80]}')
+                  time.sleep(0.5)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          print(len(out), 'compagnies lues ;', err)
+          if len(out) < 30:
+              sys.exit('Trop peu de compagnies lues : ancien fichier gardé')
+          json.dump({'maj': time.strftime('%Y-%m-%d'), 'source': 'Wikipédia en anglais, tableaux de flotte (CC BY-SA 4.0)', 'champs_type': ['appareil', 'en_service', 'sieges_par_classe'], 'classes': {'F': 'première', 'J': 'affaires', 'W': 'premium', 'Y': 'économique'}, 'erreurs': err, 'compagnies': out}, open('data/configurations.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
           PYEOF
           python3 /tmp/config.py
       - name: Enregistrer
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/configurations.json
           git diff --cached --quiet && { echo "Rien de neuf"; exit 0; }
           git commit -qm "Configurations des sièges par compagnie (Wikipédia)"
