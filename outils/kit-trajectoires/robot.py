@@ -163,9 +163,18 @@ def main():
     depot = args[0] if args else os.environ.get("GITHUB_REPOSITORY", "")
     m = re.search(r"trajectoires(?:-(\d))?$", depot)
     k = SUFFIXE.get((m.group(1) or "") if m else "x")
+    # Archive permanente par trimestre (demande de Pablo du 08/12 : trajectoires depuis 2023) : cotes-et-routes-traj-AAAA-T
+    mt = re.search(r"traj-(\d{4})-([1-4])$", depot)
+    archive = None
+    if mt:
+        an, t = int(mt.group(1)), int(mt.group(2))
+        d0 = dt.date(an, 3 * t - 2, 1)
+        d1 = dt.date(an + (t == 4), (3 * t) % 12 + 1, 1)
+        archive = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days)]
+        k = "archive"
     av = lire_json("avancement.json", {})
     av.update({"depot": depot, "source": SOURCE, "licence": "ODbL 1.0 – © contributeurs ADSB.lol",
-               "regle": "jour rangé ici si (jours depuis le 01/01/1970) modulo 4 = " + str(k),
+               "regle": ("archive permanente du trimestre (rien n'est effacé)" if archive else "jour rangé ici si (jours depuis le 01/01/1970) modulo 4 = " + str(k)),
                "format": "jours/AAAA-MM-JJ/<2 car. icao24>.json.gz : {icao24: {r, t, v: [[indicatif, [[minute UTC, lat, lon, alt ft, vitesse kt]]]]}}"})
     av.setdefault("jours", {})
     av.setdefault("erreurs", [])
@@ -173,7 +182,10 @@ def main():
         av["etat"] = "dépôt inconnu : rien à faire"; ecrire_json("avancement.json", av); print(av["etat"]); return
     auj = dt.date.today()
     fenetre = [auj - dt.timedelta(days=i) for i in range(1, GARDE + 1)]
-    miens = [d.isoformat() for d in fenetre if (d - dt.date(1970, 1, 1)).days % 4 == k]
+    if archive:
+        miens = sorted((d.isoformat() for d in archive if d < auj), reverse=True)
+    else:
+        miens = [d.isoformat() for d in fenetre if (d - dt.date(1970, 1, 1)).days % 4 == k]
     # Ménage : jours sortis de la fenêtre des 120 jours
     for dossier in sorted(glob.glob("jours/????-??-??")):
         j = os.path.basename(dossier)
@@ -222,7 +234,7 @@ def main():
     av["restants"] = len([j for j in miens if j not in av["jours"]])
     av["maj"] = f"{maintenant():%Y-%m-%d %H:%M} UTC"
     dern = av.get("historique_remis_a_zero", "2000-01-01")
-    if faits and (auj - dt.date.fromisoformat(dern[:10])).days >= 7:
+    if faits and not archive and (auj - dt.date.fromisoformat(dern[:10])).days >= 7:
         av["historique_remis_a_zero"] = auj.isoformat()
         open("/tmp/orphelin", "w").close()
         print("Historique git remis à zéro cette fois-ci (une fois par semaine)")

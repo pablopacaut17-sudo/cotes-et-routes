@@ -11,3 +11,7 @@ Lu par l'amorce de cotes-et-routes-trajectoires à -4. À écrire : `robot.py` (
 - Du jour le plus récent au plus ancien ; journée de moins de 20 000 vols mise de côté ; jours de plus de 120 jours effacés ; /tmp/orphelin une fois par semaine.
 - Les amorces des 4 dépôts passent GH_TOKEN au programme (lecture de la liste des publications ADSB.lol par l'API GitHub).
 - Essai local : `python3 robot.py essai/cotes-et-routes-trajectoires --dossier <trace_full_*.json> --jour AAAA-MM-JJ`.
+
+## Archive permanente depuis 2023 (08/12/2026, demande de Pablo : le plus d'informations possible)
+- Dépôts cotes-et-routes-traj-AAAA-T (T = trimestre 1 à 4), de traj-2023-1 à traj-2026-4, puis un par trimestre : même robot, même format, tous les jours du trimestre, rien n'est effacé, pas de remise à zéro de l'historique git (≈ 17 Mo par jour, ≈ 1,6 Go par trimestre).
+- Rejeu (design/rejeu.js) : jours de moins de 118 jours → dépôts tournants ; plus anciens → archive du trimestre ; dates possibles depuis le 01/01/2023.

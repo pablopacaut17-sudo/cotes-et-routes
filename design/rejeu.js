@@ -8,12 +8,16 @@
 (function () {
   "use strict";
   var DEP = ["", "-2", "-3", "-4"], R = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires";
-  var SRC = "Source : ADSB.lol (licence ODbL 1.0), un point toutes les 10 minutes, 120 derniers jours ; aviation militaire écartée. Fond de carte © contributeurs OpenStreetMap.";
+  var SRC = "Source : ADSB.lol (licence ODbL 1.0), un point toutes les 10 minutes, depuis 2023 (archives par trimestre en cours de remplissage) ; aviation militaire écartée. Fond de carte © contributeurs OpenStreetMap.";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function nb(x) { return x == null ? "–" : Math.round(x).toLocaleString("fr-FR"); }
   function hm(min) { var m = ((min % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + " h " + String(m % 60).padStart(2, "0"); }
   function iso(d) { return d.toISOString().slice(0, 10); }
-  function depot(j) { return R + DEP[Math.floor(Date.parse(j + "T00:00:00Z") / 864e5) % 4] + "/main/"; }
+  function depot(j) {
+    var n = Math.floor(Date.parse(j + "T00:00:00Z") / 864e5);
+    if (Date.now() / 864e5 - n > 118) return "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-traj-" + j.slice(0, 4) + "-" + Math.ceil(+j.slice(5, 7) / 3) + "/main/"; // archive par trimestre depuis 2023
+    return R + DEP[n % 4] + "/main/";
+  }
   var C = {};
   function lire(u, gz) {
     if (!C[u]) C[u] = fetch(u).then(function (r) {
@@ -45,7 +49,7 @@
   }
   function construire(box, imInit) {
     if (box.querySelector(".rj-f")) return;
-    var hier = new Date(Date.now() - 864e5), min = new Date(Date.now() - 120 * 864e5);
+    var hier = new Date(Date.now() - 864e5), min = new Date("2023-01-01T00:00:00Z");
     box.innerHTML = '<div class="controls rj-f" style="display:flex;flex-wrap:wrap;gap:8px">' +
       '<input class="rj-im" placeholder="Immatriculation (ex. F-GKXA)" size="22" aria-label="Immatriculation ou adresse OACI">' +
       '<input class="rj-d" type="date" min="' + iso(min) + '" max="' + iso(hier) + '" value="' + iso(hier) + '" aria-label="Date">' +
@@ -117,7 +121,7 @@
     var d = document.getElementById("rejeu-vol");
     if (!d) {
       d = document.createElement("div"); d.id = "rejeu-vol"; d.className = "group"; d.style.marginTop = "24px";
-      d.innerHTML = "<h2>🎬 Rejouer un vol des 120 derniers jours</h2><p class=\"note\">Le trajet d’un avion jour par jour, sur une carte, avec son altitude et sa vitesse : choisissez l’avion et la date, puis rejouez le vol.</p><div class=\"rj-box\"></div>";
+      d.innerHTML = "<h2>🎬 Rejouer un vol (depuis 2023)</h2><p class=\"note\">Le trajet d’un avion jour par jour, sur une carte, avec son altitude et sa vitesse : choisissez l’avion et la date, puis rejouez le vol.</p><div class=\"rj-box\"></div>";
       var vue = sec.querySelector(".ey-vue"); if (vue && vue.parentNode === sec) vue.insertAdjacentElement("afterend", d); else sec.insertBefore(d, sec.children[2] || null);
       construire(d.querySelector(".rj-box"), demande);
     } else if (demande) { var i = d.querySelector(".rj-im"); i.value = demande; d.querySelector(".rj-ok").click(); }
@@ -129,7 +133,7 @@
     document.querySelectorAll(".rp-immat").forEach(function (c) {
       if (c.querySelector(".rj-go")) return;
       var p = c.querySelector(".rp-photo-im"), im = p && p.getAttribute("data-im"); if (!im) return;
-      var b = document.createElement("a"); b.href = "#archives"; b.className = "rj-go"; b.style.cssText = "display:inline-block;margin:8px 0"; b.textContent = "🎬 Rejouer ses vols des 120 derniers jours";
+      var b = document.createElement("a"); b.href = "#archives"; b.className = "rj-go"; b.style.cssText = "display:inline-block;margin:8px 0"; b.textContent = "🎬 Rejouer ses vols";
       b.onclick = function () { demande = im; setTimeout(rubrique, 400); };
       (c.firstElementChild || c).appendChild(b);
     });
