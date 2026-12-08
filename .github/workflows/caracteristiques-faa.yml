@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - name: Collecter
         run: |
-          pip install -q openpyxl xlrd
+          pip install -q openpyxl xlrd pandas lxml
           mkdir -p /tmp/robot
           cat > /tmp/robot/acd.py <<'PYEOF'
           # FAA, Aircraft Characteristics Database (bureau des aéroports) : envergure, longueur, hauteur, masse maximale au
@@ -52,7 +52,9 @@ jobs:
               return [urllib.parse.urljoin(u, a.replace('&amp;', '&')) for a in re.findall(r'href=["\']([^"\']+)["\']', h, re.I)]
           pages = [BASE, BASE + 'aircraft_data']
           L = []
-          for p in pages: L += liens(p)
+          for p in pages:
+              x = liens(p); L += x
+              log('Page', p.rsplit('/', 2)[-2:], ':', len(x), 'liens ; utiles :', [u for u in x if re.search(r'xls|zip|csv|download|media|files/', u, re.I)][:8])
           sous = [u for u in dict.fromkeys(L) if 'aircraft_char_database/' in u and u.rstrip('/') not in [x.rstrip('/') for x in pages] and not re.search(r'\.\w{2,4}$', u)]
           for u in sous[:6]: L += liens(u)
           fic = [u for u in dict.fromkeys(L) if re.search(r'\.(xlsx?|zip)(\?|$)', u, re.I)]
@@ -83,6 +85,20 @@ jobs:
               try: R = lignes(b)
               except Exception as e: log(u[-60:], 'lecture impossible', type(e).__name__); continue
               if len(R) > 50: src = u; break
+          if not R:
+              # Repli : le tableau est publié directement dans la page HTML « aircraft_data »
+              try:
+                  import pandas as pd
+                  for p in pages[::-1]:
+                      h0 = get(p)
+                      if not h0: continue
+                      T = pd.read_html(io.StringIO(h0.decode('utf-8', 'ignore')))
+                      log('Tableaux HTML dans', p.rsplit('/', 2)[-2:], ':', [t.shape for t in T][:5])
+                      T = [t for t in T if len(t) > 50]
+                      if T:
+                          t = max(T, key=len).fillna('')
+                          R = [[str(c) for c in t.columns]] + [[str(x) for x in r] for r in t.values.tolist()]; src = p; break
+              except Exception as e: log('Lecture HTML impossible', type(e).__name__, str(e)[:80])
           if not R: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit('Aucun tableau lisible')
           tete = next((i for i, r in enumerate(R[:15]) if any(re.search(r'icao', x, re.I) for x in r)), None)
           if tete is None: log('En-tête introuvable', R[:2]); LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
