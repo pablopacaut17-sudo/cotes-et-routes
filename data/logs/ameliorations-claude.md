@@ -154,3 +154,23 @@
 - Configurations des sièges : nouveau robot configurations.yml (mercredi 04:17 UTC + manuel) : tableaux de flotte de l'article Wikipédia en anglais (ou de l'article « <compagnie> fleet ») de 85 compagnies → data/configurations.json (84 lues, LATAM Chile illisible ; cargo écarté). Affiché dans la fiche de l'avion (« configuration habituelle de cette compagnie pour ce type », jamais comme celle de l'avion) et sous la carte d'une compagnie (« lignes d'Air France » : flotte et sièges par classe). recherche-plus.js : attribut data-code sur la carte compagnie.
 - Rejeu vérifié sur une vraie journée (F-HPNS, 05/12/2026 : 6 vols, tracé Leaflet) ; trajectoires-3 a écrit le 07/12 et retiré le 09/08 (ménage des 120 jours correct).
 - Prochaine étape : relancer à la main les amorces trajectoires 1-4 (une journée par jour) et usa-1/usa-2 si arrêtés, et vérifier que 1990-1999 sont complets ; regarder si GitHub lance enfin les passages programmés de ces dépôts (runs?event=schedule) ; LATAM Chile (tableau de flotte) ; audit « toute donnée lisible » (branche indicatifs absente du compteur).
+
+## 8 décembre 2026, marathon – séance 5 (06h46, heure de Paris) – dernière
+- La séance 4 (04h53) s'est arrêtée sans rien écrire (limite d'utilisation de l'abonnement atteinte).
+- Vérification : tous les objectifs de la semaine sont faits ; aucun robot de cotes-et-routes en échec depuis minuit. États-Unis : usa-1 (1987-10 → 1995-12, 99 mois) et usa-2 (1996 → 2003, 96 mois) complets, 1990-1999 compris (Data Expo 2009, CC0). Amorces des 4 dépôts trajectoires relancées à la main (06h50).
+- Aucun nouveau développement : plus rien d'utile dans la liste de la semaine (consigne : pas d'« amélioration pour rien »).
+- Reste à faire : GitHub ne lance toujours AUCUN passage programmé dans les dépôts usa-1…6 et trajectoires 1…4 (runs?event=schedule = 0) ; tant que c'est le cas, les trajectoires n'avancent que si une séance relance leurs amorces.
+
+## POINT POUR PABLO (08/12 8h) – Cotes & Routes
+**Fait (marathon du 07/12 au soir au 08/12 matin)** :
+- Archive des vols 2023-2026 lisible : rubrique « Archives des vols », historique d'un avion, recherche par date (« vols du 14 juillet 2024 au départ de CDG »).
+- 114 rubriques sur 114 enrichies (registre complet, 115 avec « Archives des vols »).
+- Carte en direct (ADSB.lol, Leaflet), aviation militaire écartée, lien vers la fiche de chaque avion.
+- Vols intérieurs des États-Unis depuis 1987 (BTS, domaine public ; 1990-1999 par Data Expo 2009, CC0) : « historique de N905AN », « vols ORD-LGA le 4 juillet 2001 ».
+- Trajectoires des 120 derniers jours (4 dépôts, ≈ 1,4 million de points par jour) et rejeu d'un vol sur une carte.
+- Fiche de l'avion : âge, moteurs, registre, photo libre (Wikimedia Commons, crédit), configuration habituelle des sièges de la compagnie ; horaires habituels d'un vol (« vol AF 1061 ») ; météo d'un aéroport n'importe quel jour depuis 1940 (Open-Meteo/ERA5).
+- Veille, rapport du matin et compteur suivent les dépôts usa et trajectoires ; audit « toute donnée lisible » : aucune source sans affichage.
+**Pas fait / pourquoi** :
+- Passages programmés des dépôts usa-1…6 et trajectoires 1…4 : GitHub ne les déclenche pas encore (seuls les lancements manuels tournent). Sans eux, les trajectoires ne gagnent une journée que lorsqu'une séance relance les amorces. Proposition : un robot de cotes-et-routes ne peut pas lancer ces dépôts (pas de jeton) ; à revoir avec Pablo (par exemple un passage manuel par jour depuis une tâche, ou attendre que GitHub active les programmations).
+- METAR archivés (IEM) non rangés : dépôts cotes-et-routes-meteo inaccessibles aux tâches ; remplacé par la météo Open-Meteo lue en direct.
+- Une séance (04h53) perdue sur la limite de l'abonnement.
