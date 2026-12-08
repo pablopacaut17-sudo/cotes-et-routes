@@ -376,7 +376,7 @@ def main():
     faits = 0
     absents = 0
     for a, m in a_faire:
-        if faits >= MAX_MOIS or time.time() - DEBUT > BUDGET:
+        if faits >= (12 if EXPO.get(a) else MAX_MOIS) or time.time() - DEBUT > BUDGET:  # année Data Expo déjà découpée : on la finit
             break
         if taille_depot() > LIMITE:
             av["etat"] = "PLEIN : plus de 1,45 Go, rattrapage arrêté (utiliser le dépôt de réserve usa-6)"
