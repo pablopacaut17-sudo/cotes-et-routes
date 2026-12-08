@@ -1,6 +1,9 @@
 # Feuille de route de Cotes & Routes
 
 
+> **RÈGLE PERMANENTE (Pablo, 08/12/2026) : toute donnée des sites doit être LISIBLE ET TROUVABLE** : affichée sur une page, et accessible par la recherche du site ou par un lien depuis une rubrique. Chaque séance vérifie que ce qu'elle ajoute se trouve en tapant son sujet dans la recherche (ex. « metar de CDG », « trajectoire de F-GKXA »), sinon elle branche la recherche.
+
+
 ## [ ] **NOUVELLES SOURCES GRATUITES (demande de Pablo du 08/12/2026 au soir : « trouve toutes les sources et inclus-les »)**
 Pour chacune : robot (schedule + workflow_dispatch, battement), historique gardé, affichage lisible sur le site, crédit et licence affichés. Vérifier la licence avant d'intégrer ; si une source n'est pas libre ou exige une clé/inscription, la noter « écartée » avec la raison.
 - [ ] Consignes de navigabilité de la FAA (Airworthiness Directives) par type d'avion, via l'API du Federal Register (domaine public US) — sur la fiche de chaque type.
