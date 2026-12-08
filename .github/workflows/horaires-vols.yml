@@ -1,0 +1,93 @@
+name: Horaires habituels de chaque vol (par indicatif)
+
+# 08/12/2026 (marathon, objectif « presque aussi complet que Flightradar24 », point 5 : horaires habituels) :
+# les horaires officiels des compagnies sont payants. Ce robot regroupe, vol par vol (indicatif radio, ex. AFR1234),
+# les horaires réellement observés que le dépôt public cotes-et-routes-vols calcule pour chaque aéroport
+# (aeroports/<CODE>.json : heure médiane locale, nombre de jours où le vol a été vu, type d'avion).
+# Résultat : branche « indicatifs » de ce dépôt (une seule version, force-push, pas d'historique, non publiée par Pages) :
+# <3 lettres de la compagnie>.json et iata.json (AF → AFR, fuseaux des aéroports), lus par raw.githubusercontent.com
+# lus par design/horaires-vol.js (« vol AF1234 », « horaires du vol U2 4812 » dans la recherche).
+# Source : ADSB.lol (ODbL 1.0), antennes bénévoles ; ce ne sont pas les horaires officiels.
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: horaires-vols, cancel-in-progress: false }
+
+jobs:
+  horaires:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Lire les aéroports de l'archive des vols
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/pablopacaut17-sudo/cotes-et-routes-vols /tmp/vols
+          cd /tmp/vols && git sparse-checkout set aeroports compagnies && ls aeroports | wc -l
+      - name: Regrouper par indicatif
+        run: |
+          cat > /tmp/horaires.py <<'PYEOF'
+          import glob, json, os, re, shutil
+          SORTIE = "/tmp/ind"
+          par, iata, noms, maj, fuseaux = {}, {}, {}, "", {}
+          for f in glob.glob("/tmp/vols/compagnies/*.json"):
+              try:
+                  c = json.load(open(f, encoding="utf-8"))
+              except Exception:
+                  continue
+              code = c.get("code") or os.path.basename(f)[:-5]
+              noms[code] = c.get("nom") or ""
+              if c.get("iata") and re.match(r"^[A-Z0-9]{2}$", c["iata"]):
+                  iata.setdefault(c["iata"], code)
+          nb_apt = 0
+          for f in glob.glob("/tmp/vols/aeroports/*.json"):
+              try:
+                  a = json.load(open(f, encoding="utf-8"))
+              except Exception:
+                  continue
+              nb_apt += 1
+              apt, tz = a.get("code") or os.path.basename(f)[:-5], a.get("tz") or "UTC"
+              maj = max(maj, a.get("maj") or "")
+              fuseaux[apt] = tz
+              for sens, cle in (("d", "departs"), ("a", "arrivees")):
+                  for v in a.get(cle) or []:
+                      if len(v) < 6:
+                          continue
+                      h, cs, autre, n, typ, der = v[:6]
+                      cs = str(cs or "").strip().upper()
+                      if not re.match(r"^[A-Z]{3}[0-9][0-9A-Z]{0,4}$", cs):
+                          continue   # seulement les indicatifs de compagnies (3 lettres + numéro)
+                      par.setdefault(cs[:3], {}).setdefault(cs, {"d": [], "a": []})[sens].append([apt, h, autre, n, typ, der])
+          if nb_apt < 50 or len(par) < 50:
+              raise SystemExit(f"Trop peu de données ({nb_apt} aéroports, {len(par)} compagnies) : fichiers gardés")
+          if os.path.isdir(SORTIE):
+              shutil.rmtree(SORTIE)
+          os.makedirs(SORTIE)
+          total = 0
+          for cie, vols in par.items():
+              for cs in vols:
+                  for s in ("d", "a"):
+                      vols[cs][s].sort(key=lambda x: -x[3])
+                  total += 1
+              json.dump({"compagnie": cie, "nom": noms.get(cie, ""), "maj": maj,
+                         "champs": ["aeroport", "heure_locale_mediane", "autre_aeroport", "jours_vus", "type", "dernier_jour"],
+                         "source": "ADSB.lol (ODbL 1.0), calcul Cotes & Routes : vols observés, pas les horaires officiels",
+                         "vols": vols}, open(f"{SORTIE}/{cie}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          json.dump({"maj": maj, "iata": iata, "noms": noms, "fuseaux": fuseaux, "compagnies": len(par), "vols": total, "aeroports": nb_apt},
+                    open(f"{SORTIE}/iata.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print(f"{total} vols, {len(par)} compagnies, {nb_apt} aéroports, maj {maj}")
+          PYEOF
+          python3 /tmp/horaires.py
+          du -sh /tmp/ind
+      - name: Enregistrer (branche indicatifs, une seule version)
+        run: |
+          cd /tmp/ind && git init -q -b indicatifs && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Horaires habituels de chaque vol (par indicatif)"
+          for i in 1 2 3 4 5; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" indicatifs && exit 0; sleep $((10*i)); done
+          exit 1

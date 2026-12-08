@@ -71,7 +71,7 @@
     b.querySelector('form').addEventListener('submit', function (ev) { ev.preventDefault(); var f = ev.target; if (f.d.value) chercher(f.a.value, f.d.value, b.querySelector('.mj-sortie')); });
   }
   // Grande recherche : « météo à CDG le 14 juillet 2024 »
-  function question(q) {
+  function question2(q) {
     var n = ' ' + N(q) + ' ';
     if (!/ (meteo|temps|temperature|pluie|vent) /.test(n)) return null;
     var d = dateDe(q); if (!d) return null;
@@ -81,21 +81,29 @@
     if (!lieu) { var c = String(q).match(/\b[A-Z]{3,4}\b/); lieu = c ? c[0] : ''; }
     return lieu ? { lieu: lieu, iso: iso } : null;
   }
+  function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = document.getElementById(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
+  function surveiller(agir) {
+    var derniere = '', t = null;
+    var go = function () {
+      var ans = document.getElementById('gAns'), q = question();
+      if (!ans || !q || q === derniere) return;
+      derniere = q; agir(q, ans);
+    };
+    var lancer = function () { new MutationObserver(function () { clearTimeout(t); t = setTimeout(go, 300); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
+  }
   function brancherRecherche() {
-    document.addEventListener('submit', function (ev) {
-      var f = ev.target; if (!f || f.classList.contains('mj-form')) return;
-      var inp = f.querySelector('input[type="search"],input[name="q"],input[type="text"]'); if (!inp) return;
-      var r = question(inp.value); if (!r) return;
-      setTimeout(function () {
-        var zone = document.getElementById('rp-meteo-jour');
-        if (!zone) { zone = document.createElement('div'); zone.id = 'rp-meteo-jour'; zone.className = 'card'; zone.style.cssText = 'margin:12px 0;padding:12px;min-width:0'; f.parentNode.insertBefore(zone, f.nextSibling); }
-        chercher(r.lieu, r.iso, zone);
-      }, 50);
-    }, true);
+    surveiller(function (q, ans) {
+      var old = document.getElementById('rp-meteo-jour'); if (old) old.remove();
+      var r = question2(q); if (!r) return;
+      var zone = document.createElement('div'); zone.id = 'rp-meteo-jour'; zone.className = 'card'; zone.style.cssText = 'margin:12px 0;padding:12px;min-width:0';
+      ans.insertBefore(zone, ans.firstChild);
+      chercher(r.lieu, r.iso, zone);
+    });
   }
   function go() { bloc(); }
   new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') go(); else document.addEventListener('DOMContentLoaded', go);
   brancherRecherche();
-  window.CRMeteoJour = { question: question, trouverApt: trouverApt };
+  window.CRMeteoJour = { question: question2, trouverApt: trouverApt };
 })();
