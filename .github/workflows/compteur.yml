@@ -29,7 +29,7 @@ jobs:
           Écrit data/counter.json."""
           import json, gzip, pathlib, datetime
           D = pathlib.Path("data")
-          LABELS = {"usa": "Vols des États-Unis depuis 1987 (BTS)", "trajectoires": "Trajectoires des 120 derniers jours (ADSB.lol)", "world": "Base mondiale (aérodromes, pistes, fréquences)", "history": "Archive mensuelle (copies)", "flights": "Archive des vols observés (OpenSky)",
+          LABELS = {"metar": "METAR archivés des aéroports (Iowa Environmental Mesonet)", "usa": "Vols des États-Unis depuis 1987 (BTS)", "trajectoires": "Trajectoires des 120 derniers jours (ADSB.lol)", "world": "Base mondiale (aérodromes, pistes, fréquences)", "history": "Archive mensuelle (copies)", "flights": "Archive des vols observés (OpenSky)",
                     "airports": "Aéroports à vols réguliers", "navaids": "Balises de navigation", "ntsb": "Accidents (NTSB)", "wikidata": "Wikidata",
                     "routes": "Réseau des lignes", "eurostat": "Statistiques Eurostat", "fleet": "Flottes", "types-all": "Catalogue OACI des types",
                     "icao24": "Registre des appareils", "eurocontrol": "Trafic Eurocontrol", "engine-emissions": "Émissions des moteurs", "noise": "Bruit des avions",
@@ -85,6 +85,12 @@ jobs:
                       import urllib.request
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-usa-{i}/main/avancement.json", timeout=30) as r:
                           by["usa"] = by.get("usa", 0) + 12 * int(json.loads(r.read()).get("vols_total", 0) or 0)
+                  except Exception: pass
+              for s in ("", "-2"):  # METAR archivés des aéroports (kit outils/kit-meteo) : 8 données par bulletin
+                  try:
+                      import urllib.request
+                      with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-meteo{s}/main/avancement.json", timeout=30) as r:
+                          by["metar"] = by.get("metar", 0) + 8 * int(json.loads(r.read()).get("bulletins", 0) or 0)
                   except Exception: pass
               for s in ("", "-2", "-3", "-4"):  # trajectoires des 120 derniers jours (kit outils/kit-trajectoires) : 5 données par point
                   try:

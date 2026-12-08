@@ -1,0 +1,8 @@
+# Kit « METAR archivés » (Iowa Environmental Mesonet, ASOS/METAR, accès libre)
+
+Lu toutes les heures par l'amorce de cotes-et-routes-meteo et cotes-et-routes-meteo-2 : `python3 robot.py <dépôt>`.
+- Liste des aéroports : `aeroports.json` (les plus fréquentés d'abord, puis France et outre-mer). meteo = rangs 0-109, meteo-2 = rangs 110-219, depuis l'an 2000.
+- Sortie : `metar/<OACI>/<AAAA>.txt.gz` (« AAAA-MM-JJ HH:MM;METAR brut », heure UTC), `metar/index.json`, `avancement.json`.
+- Année en cours de chaque aéroport rangé : remise à jour une fois par jour. Plus de nouvel aéroport au-delà de 900 Mo ; 250 Mo de nouvelles données au plus par passage.
+- Affichage : design/meteo-jour.js (rubrique « Archives des vols », bloc « Quel temps faisait-il à l'aéroport ce jour-là ? » et recherche « metar de CDG le 14 juillet 2024 »).
+- Surveillance : battement de cœur et relance automatique dans chaque dépôt ; veille.yml, rapport-du-matin.yml et compteur.yml lisent avancement.json.

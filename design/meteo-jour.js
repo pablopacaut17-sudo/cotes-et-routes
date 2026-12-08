@@ -53,18 +53,50 @@
       + '<div style="overflow-x:auto;max-width:100%"><table class="tbl" style="font-size:.9rem;min-width:520px"><thead><tr><th>Heure locale</th><th>Temp.</th><th>Vent</th><th>Rafales</th><th>Pluie</th><th>Nuages</th><th>Temps</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       + '<p class="note">Réanalyse météo (modèle ERA5 recalé sur les observations, maille d’environ 10 à 25 km), pas le METAR de l’aéroport. Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), données Copernicus / ECMWF.</p>';
   }
+  // METAR archivés (Iowa Environmental Mesonet), rangés par les robots des dépôts cotes-et-routes-meteo et -meteo-2 (outils/kit-meteo)
+  var DEP_METAR = ['cotes-et-routes-meteo', 'cotes-et-routes-meteo-2'], IDX = null;
+  function indexMetar() {
+    return IDX = IDX || Promise.all(DEP_METAR.map(function (d) {
+      return fetch('https://raw.githubusercontent.com/pablopacaut17-sudo/' + d + '/main/metar/index.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+        .then(function (j) { return [d, j]; });
+    }));
+  }
+  function gunzip(r) {
+    if (window.DecompressionStream) return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    return Promise.reject(new Error('navigateur trop ancien'));
+  }
+  function metars(a, iso, sortie) {
+    var o = a[1], an = +iso.slice(0, 4); if (!o) return;
+    var z = document.createElement('div'); z.className = 'mj-metar'; z.innerHTML = '<p class="note">Recherche des METAR…</p>'; sortie.appendChild(z);
+    return indexMetar().then(function (L) {
+      var dep = null; L.forEach(function (x) { if (!dep && x[1][o] && x[1][o].indexOf(an) >= 0) dep = x[0]; });
+      if (!dep) {
+        var ans = []; L.forEach(function (x) { if (x[1][o]) ans = ans.concat(x[1][o]); });
+        z.innerHTML = '<p class="note">METAR de ' + E(o) + ' : ' + (ans.length ? 'archivés de ' + Math.min.apply(null, ans) + ' à ' + Math.max.apply(null, ans) + ', pas pour ' + an + '.' : 'pas encore archivés (les robots rangent les aéroports les plus fréquentés en premier).') + '</p>';
+        return;
+      }
+      return fetch('https://raw.githubusercontent.com/pablopacaut17-sudo/' + dep + '/main/metar/' + o + '/' + an + '.txt.gz').then(function (r) { if (!r.ok) throw new Error(r.status); return gunzip(r); }).then(function (t) {
+        var l = t.split('\n').filter(function (x) { return x.slice(0, 10) === iso; });
+        if (!l.length) { z.innerHTML = '<p class="note">Aucun METAR archivé pour ' + E(o) + ' ce jour-là.</p>'; return; }
+        z.innerHTML = '<details open><summary><b>METAR de ' + E(o) + ' le ' + E(iso.split('-').reverse().join('/')) + '</b> (' + l.length + ' bulletins, heure UTC)</summary>'
+          + '<div style="overflow-x:auto;max-width:100%;max-height:420px;overflow-y:auto"><pre style="font-size:.8rem;white-space:pre;margin:6px 0">' + l.map(function (x) { var p = x.split(';'); return E(p[0].slice(11) + '  ' + p.slice(1).join(';')); }).join('\n') + '</pre></div>'
+          + '<p class="note">Bulletins d’observation réels de l’aéroport. Source : <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> (Iowa State University), archive ASOS/METAR, accès libre.</p></details>';
+      });
+    }).catch(function (e) { z.innerHTML = '<p class="note">METAR indisponibles (' + E(e.message || e) + ').</p>'; });
+  }
   function chercher(qa, iso, sortie) {
     sortie.innerHTML = '<p class="note">Recherche…</p>';
     return trouverApt(qa).then(function (a) {
       if (!a) { sortie.innerHTML = '<p class="note">Aéroport introuvable : essayez son code (CDG, LFPG) ou sa ville.</p>'; return; }
-      return meteo(a, iso).then(function (d) { sortie.innerHTML = rendu(a, iso, d); }).catch(function (e) { sortie.innerHTML = '<p class="note">Archive météo indisponible pour cette date (' + E(e.message || e) + '). Elle couvre de 1940 à il y a environ 5 jours.</p>'; });
+      return meteo(a, iso).then(function (d) { sortie.innerHTML = rendu(a, iso, d); }).catch(function (e) { sortie.innerHTML = '<p class="note">Archive météo indisponible pour cette date (' + E(e.message || e) + '). Elle couvre de 1940 à il y a environ 5 jours.</p>'; })
+        .then(function () { return metars(a, iso, sortie); });
     });
   }
   function bloc() {
     var s = document.querySelector('section[data-view="archives"]'); if (!s || s.querySelector('.mj-bloc')) return;
     var max = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
     var b = document.createElement('div'); b.className = 'card mj-bloc'; b.style.cssText = 'margin-top:16px;padding:12px;min-width:0';
-    b.innerHTML = '<h3 style="margin-top:0">Quel temps faisait-il à l’aéroport ce jour-là ?</h3><p class="note">Météo heure par heure de n’importe quel aéroport du monde, de 1940 à la semaine dernière.</p>'
+    b.innerHTML = '<h3 style="margin-top:0">Quel temps faisait-il à l’aéroport ce jour-là ?</h3><p class="note">Météo heure par heure de n’importe quel aéroport du monde, de 1940 à la semaine dernière, et les vrais METAR de l’aéroport quand ils sont archivés (depuis 2000 pour les plus fréquentés).</p>'
       + '<form class="mj-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="flex:1 1 140px">Aéroport<br><input name="a" value="CDG" style="width:100%;box-sizing:border-box" autocomplete="off"></label>'
       + '<label style="flex:1 1 140px">Date<br><input name="d" type="date" min="1940-01-01" max="' + max + '" value="2024-07-14" style="width:100%;box-sizing:border-box"></label><button type="submit">Voir la météo</button></form><div class="mj-sortie"></div>';
     s.appendChild(b);
@@ -73,7 +105,7 @@
   // Grande recherche : « météo à CDG le 14 juillet 2024 »
   function question2(q) {
     var n = ' ' + N(q) + ' ';
-    if (!/ (meteo|temps|temperature|pluie|vent) /.test(n)) return null;
+    if (!/ (meteo|metar|metars|temps|temperature|pluie|vent) /.test(n)) return null;
     var d = dateDe(q); if (!d) return null;
     var iso = d[0] + '-' + pad(d[1]) + '-' + pad(d[2]);
     if (iso > new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10)) return null; // les jours récents restent à la météo en direct
