@@ -5,6 +5,7 @@
       robot .github/workflows/difficultes-faa.yml → data/officiel/difficultes-faa.json et data/officiel/difficultes-faa/<famille>.json
    3. Popularité depuis 2015 (pages vues Wikipédia, CC0), robot popularite-historique.yml → data/officiel/popularite-historique.json
    4. Ponctualité des vols réguliers au Brésil (ANAC VRA), robot ponctualite-bresil.yml → data/officiel/ponctualite-bresil.json
+   6. Collisions avec la faune (FAA Wildlife Strike Database), robot faune-faa.yml → data/officiel/collisions-faune.json
    5. Mouvements d'avions au Canada (StatCan 23-10-0296), robot trafic-mouvements.yml → data/officiel/mouvements-ca.json
       (le même robot écrit data/officiel/aeroports-au.json, affiché par site-v21.js)
    Affichage : fiche complète d'un avion (#avSheet), rubrique « Sécurité », rubrique « Popularité », fiche aéroport (#apRes)
@@ -72,7 +73,25 @@
         '<p class="note" style="font-size:.8rem">Source : FAA, <a href="https://www.faa.gov/av-info/download_SDR" target="_blank" rel="noopener">Service Difficulty Reporting System</a> (domaine public), mise à jour du ' + dt(I.maj) + '. Textes des rapports en anglais.</p></div>';
     });
   }
-  function tout(k) { return Promise.all([blocAD(k), blocSDR(k)]).then(function (r) { return r.join(''); }); }
+  var FN = 'data/officiel/collisions-faune.json';
+  function blocFaune(titre, e, maj, extra) {
+    return '<div class="sl-bloc"><h4 style="margin:.2em 0">' + titre + '</h4><p class="note" style="margin:.2em 0">' + nb(e.total) + ' collisions déclarées depuis 1990, dont ' + nb(e.degats) + ' avec dégâts à l’avion.</p>' +
+      barres(e.annees, '#059669') + (extra || '') +
+      '<p class="note" style="font-size:.8rem">Source : FAA, <a href="https://wildlife.faa.gov/" target="_blank" rel="noopener">National Wildlife Strike Database</a> (domaine public), déclarations surtout aux États-Unis' + (maj ? ', mise à jour du ' + dt(maj) : '') + '.</p></div>';
+  }
+  function blocFauneFam(k) {
+    return lire(FN).then(function (F) {
+      var e = F && F.familles && F.familles[k]; if (!e || !e.total) return '';
+      return blocFaune('Collisions avec des oiseaux et la faune (FAA)', e, F.maj, e.phases && e.phases.length ? '<p style="margin:.4em 0"><b>Phases de vol :</b> ' + e.phases.map(function (p) { return E(p[0]) + ' (' + nb(p[1]) + ')'; }).join(', ') + '</p>' : '');
+    });
+  }
+  function blocFauneAp(icao) {
+    return lire(FN).then(function (F) {
+      var e = F && F.aeroports && F.aeroports[icao]; if (!e) return '';
+      return blocFaune('Collisions avec des oiseaux et la faune' + (e.nom ? ' – ' + E(e.nom) : ''), e, F.maj, e.especes && e.especes.length ? '<p style="margin:.4em 0"><b>Espèces les plus touchées (noms anglais) :</b> ' + e.especes.map(function (p) { return E(p[0]) + ' (' + nb(p[1]) + ')'; }).join(', ') + '</p>' : '');
+    });
+  }
+  function tout(k) { return Promise.all([blocAD(k), blocSDR(k), blocFauneFam(k)]).then(function (r) { return r.join(''); }); }
   var STYLE = '.sl-zone{min-width:0;max-width:100%}.sl-bloc{border-top:1px solid rgba(127,127,127,.25);padding-top:.6em;margin-top:.8em;min-width:0}';
   function style() { if (document.getElementById('sl-style')) return; var s = document.createElement('style'); s.id = 'sl-style'; s.textContent = STYLE; document.head.appendChild(s); }
 
@@ -169,9 +188,12 @@
       if (mc) html += blocMvtCA(mc, d[1].maj);
       var pb = d[2] && d[2].aeroports && d[2].aeroports[a[1]];
       if (pb) html += tableauBR(pb.serie, 'Ponctualité des vols réguliers au départ');
-      var old = r.querySelector('#sl-ap'); if (old) old.remove();
-      if (!html || String(i.value || '').trim().toUpperCase() !== s) return;
-      style(); var z = document.createElement('div'); z.id = 'sl-ap'; z.className = 'sl-zone'; z.innerHTML = html; r.appendChild(z);
+      return blocFauneAp(a[1]).then(function (fa) {
+        html += fa;
+        var old = r.querySelector('#sl-ap'); if (old) old.remove();
+        if (!html || String(i.value || '').trim().toUpperCase() !== s) return;
+        style(); var z = document.createElement('div'); z.id = 'sl-ap'; z.className = 'sl-zone'; z.innerHTML = html; r.appendChild(z);
+      });
     });
   }
   // 5. Popularité depuis 2015 (rubrique « Popularité » et recherche)
@@ -250,6 +272,11 @@
     var old = document.getElementById('rp-sources-libres2'); if (old) old.remove();
     var n = N(q), p = null;
     if (/popularite|populaire|pages? vues|consultations/.test(n)) p = popQ(q);
+    else if (/oiseau|faune|bird ?strike|peril aviaire|collision.*(animal|oiseau)/.test(n)) p = lire('data/airports.json').then(function (A) {
+      var mots = q.toUpperCase().match(/\b[A-Z]{3,4}\b/g) || [], k = familleQ(q);
+      for (var i = 0; i < mots.length; i++) { var a = ((A || {}).airports || []).filter(function (x) { return x[0] === mots[i] || x[1] === mots[i]; })[0]; if (a) return blocFauneAp(a[1]); }
+      return k ? blocFauneFam(k) : '';
+    });
     else if (/ponctualite|retard|annul/.test(n) && /bresil|sao paulo|rio|brasilia|gol\b|azul|latam|\bgru\b|\bgig\b|\bbsb\b|\bcgh\b|\bsb[a-z]{2}\b|\bglo\b|\bazu\b|\btam\b/.test(n)) p = ponctQ(q);
     if (!p) return;
     p.then(function (html) {
