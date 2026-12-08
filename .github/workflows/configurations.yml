@@ -133,10 +133,20 @@ jobs:
                   sec = get("action=parse&prop=sections&redirects=1&page=" + urllib.parse.quote(titre))["parse"]["sections"]
                   s = next((x for x in sec if re.match(r"^(current )?fleet$", re.sub(r"<.*?>", "", x["line"]).strip(), re.I)), None) \
                       or next((x for x in sec if re.match(r"^(current )?fleet", re.sub(r"<.*?>", "", x["line"]).strip(), re.I)), None)
-                  if not s: err.append(code + " : pas de section Fleet"); continue
-                  h = get("action=parse&prop=text&redirects=1&section=%s&page=%s" % (s["index"], urllib.parse.quote(titre)))["parse"]["text"]
-                  p = Tables(); p.feed(h)
-                  L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
+                  L = None
+                  if s:
+                      h = get("action=parse&prop=text&redirects=1&section=%s&page=%s" % (s["index"], urllib.parse.quote(titre)))["parse"]["text"]
+                      p = Tables(); p.feed(h)
+                      L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
+                  if not L:   # grandes compagnies : flotte dans un article à part (« Air France fleet »)
+                      t2 = re.sub(r" \(.*\)$", "", titre) + " fleet"
+                      try:
+                          h = get("action=parse&prop=text&redirects=1&page=" + urllib.parse.quote(t2))["parse"]["text"]
+                          p = Tables(); p.feed(h)
+                          L = next((x for x in (lire_tableau(t) for t in p.tables) if x), None)
+                          if L: titre = t2
+                      except Exception:
+                          pass
                   if not L: err.append(code + " : tableau illisible"); continue
                   out[code] = {"article": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(titre.replace(" ", "_")), "types": L}
                   print(code, len(L), L[:2])

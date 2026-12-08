@@ -139,6 +139,25 @@
         + (txt((m.LicenseShortName || {}).value) ? ' · ' + E(txt(m.LicenseShortName.value)) : '') + ' · <a href="' + E(i.descriptionurl) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>';
     }).catch(function () {});
   }
+  // Configuration habituelle de la compagnie pour ce type (data/configurations.json, tableaux de flotte Wikipédia, CC BY-SA).
+  function coeur(nom) { return String(nom || '').replace(/^(Airbus|Boeing|Embraer|Bombardier|ATR|De Havilland Canada|McDonnell Douglas|COMAC|Soukhoï|Fokker|Avro)\s+/i, '').toLowerCase(); }
+  function configuration(o, nom, z) {
+    if (!z) return;
+    var pasConnu = function () { z.innerHTML = '<p class="note" style="margin:6px 0 0">Configuration des sièges : propre à chaque compagnie, non publiée avion par avion dans les sources ouvertes.</p>'; };
+    if (!o.op) return pasConnu();
+    lire('data/configurations.json').then(function (d) {
+      var c = d && d.compagnies && d.compagnies[o.op]; if (!c) return pasConnu();
+      var k = coeur(nom).split(' /')[0], re = new RegExp('(^|[^a-z0-9])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9]|-\\d00\\b)', 'i');
+      var L = c.types.filter(function (x) { var n = coeur(x[0]); return re.test(n) && !(/neo$/.test(k) === false && /neo|max/i.test(n) && !/neo|max/.test(k)); });
+      if (!L.length) return pasConnu();
+      var NOMS = { F: 'première', J: 'affaires', W: 'premium', 'Y+': 'éco +', Y: 'économique' };
+      var txt = L.slice(0, 4).map(function (x) {
+        var s = x[2]; return Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · ') + ' = <b>' + s.total + ' sièges</b>';
+      }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      z.innerHTML = '<p style="margin:8px 0 0"><b>Configuration habituelle</b> de cette compagnie pour ce type' + (L[0][1] ? ' (' + L[0][1] + ' en service)' : '') + ' :<br>' + txt.join('<br>') + '</p>'
+        + '<p class="note" style="margin:4px 0 0">D’après le tableau de flotte de <a href="' + E(c.article) + '" target="_blank" rel="noopener">l’article Wikipédia de la compagnie</a> (CC BY-SA 4.0, ' + E(d.maj) + ') ; la configuration exacte de cet avion-ci peut différer.</p>';
+    });
+  }
   function ligne(t, v) { return v ? '<tr><th scope="row" style="text-align:left;font-weight:600;padding:4px 10px 4px 0;vertical-align:top;white-space:normal">' + t + '</th><td style="padding:4px 0;white-space:normal;overflow-wrap:anywhere">' + v + '</td></tr>' : ''; }
   function fiche(el) {
     if (!el || el.dataset.fiche) return; el.dataset.fiche = 1;
@@ -158,7 +177,8 @@
         + ligne('Moteurs', t ? E(t[1]) + ' <span class="note">(moteurs proposés pour ce type, d’après Wikipédia ; le modèle exact de cet avion n’est pas publié)</span>' : '');
       if (!o.type && !o.regModele) { bloc.innerHTML = '<p class="note">Fiche de l’avion : ' + E(im) + ' ne figure ni dans l’annuaire des avions vus en vol ni dans les registres ouverts (États-Unis, Canada, Brésil, Irlande).</p>'; return; }
       bloc.innerHTML = '<div style="margin:10px 0;padding:10px 12px;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line,#d6dbe3);border-radius:10px;overflow-x:auto"><h4 style="margin:0 0 6px;font-size:1rem">Fiche de l’avion ' + E(im) + '</h4><table style="border-collapse:collapse;font-size:.95rem;width:100%;table-layout:fixed;overflow-wrap:anywhere"><colgroup><col style="width:7.5em"><col></colgroup>' + rows + '</table>'
-        + (t ? '<p class="note" style="margin:6px 0 0">Configuration des sièges : propre à chaque compagnie, non publiée avion par avion dans les sources ouvertes.</p>' : '') + '</div>';
+        + (t ? '<div class="fa-config"></div>' : '') + '</div>';
+      if (t) configuration(o, t[0], bloc.querySelector('.fa-config'));
       // Photo du type si l'avion lui-même n'en a pas sur Commons (essai après la recherche par immatriculation).
       setTimeout(function () { if (!el.querySelector('img')) photoType(el, nom, im); }, 3500);
     });
