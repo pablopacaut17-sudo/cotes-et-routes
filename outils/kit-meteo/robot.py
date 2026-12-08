@@ -13,7 +13,9 @@ import gzip, io, json, os, sys, time, urllib.request, urllib.parse, datetime
 
 DEPOT = sys.argv[1] if len(sys.argv) > 1 else "cotes-et-routes-meteo"
 TRANCHE = {"cotes-et-routes-meteo": [(0, 110), (220, 460)], "cotes-et-routes-meteo-2": [(110, 220), (460, 700)],
-           "cotes-et-routes-meteo-3": [(700, 1100)], "cotes-et-routes-meteo-4": [(1100, 1600)]}
+           "cotes-et-routes-meteo-3": [(700, 1300)], "cotes-et-routes-meteo-4": [(1300, 1900)],
+           "cotes-et-routes-meteo-5": [(1900, 2500)], "cotes-et-routes-meteo-6": [(2500, 3100)],
+           "cotes-et-routes-meteo-7": [(3100, 3700)], "cotes-et-routes-meteo-8": [(3700, 4300)]}
 DEBUT_ANNEE = 2000
 LIMITE_MO = 1800         # au-delà, plus de nouvel aéroport (on garde la mise à jour de l'année en cours)
 PAR_PASSAGE_MO = 400     # nouvelles données par passage (pour des poussées git raisonnables)
