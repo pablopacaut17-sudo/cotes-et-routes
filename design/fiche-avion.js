@@ -152,7 +152,8 @@
       if (!L.length) return pasConnu();
       var NOMS = { F: 'première', J: 'affaires', W: 'premium', 'Y+': 'éco +', Y: 'économique' };
       var txt = L.slice(0, 4).map(function (x) {
-        var s = x[2]; return Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · ') + ' = <b>' + s.total + ' sièges</b>';
+        var s = x[2], cl = Object.keys(NOMS).filter(function (q) { return s[q]; }).map(function (q) { return NOMS[q] + ' ' + s[q]; }).join(' · ');
+        return (cl ? cl + ' = ' : '') + '<b>' + s.total + ' sièges</b>' + (cl ? '' : ' (classes non détaillées)');
       }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       z.innerHTML = '<p style="margin:8px 0 0"><b>Configuration habituelle</b> de cette compagnie pour ce type' + (L[0][1] ? ' (' + L[0][1] + ' en service)' : '') + ' :<br>' + txt.join('<br>') + '</p>'
         + '<p class="note" style="margin:4px 0 0">D’après le tableau de flotte de <a href="' + E(c.article) + '" target="_blank" rel="noopener">l’article Wikipédia de la compagnie</a> (CC BY-SA 4.0, ' + E(d.maj) + ') ; la configuration exacte de cet avion-ci peut différer.</p>';
