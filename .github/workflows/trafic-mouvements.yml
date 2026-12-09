@@ -25,131 +25,203 @@ jobs:
         run: |
           mkdir -p /tmp/robot
           cat > /tmp/robot/mvt.py <<'PYEOF'
-          # 1. Australie : BITRE, « Airport traffic data » (data.gov.au, Creative Commons Attribution 3.0 Australia),
-          #    passagers et mouvements d'avions par mois depuis 1985 pour les grands aéroports → data/officiel/aeroports-au.json
-          #    (même format que les autres pays, affiché par la fiche aéroport).
-          # 2. Canada : Statistique Canada, tableau 23-10-0296 (mouvements d'avions itinérants et locaux par aéroport et par mois,
-          #    Licence du gouvernement ouvert – Canada) → data/officiel/mouvements-ca.json.
-          # Historique gardé : les mois déjà écrits restent si la source ne les donne plus.
           import csv, io, json, re, time, zipfile, datetime, pathlib, urllib.request
-          D = pathlib.Path('data'); O = D / 'officiel'
+          D = pathlib.Path('data')
+          O = D / 'officiel'
           LOG = D / 'logs' / 'trafic-mouvements.txt'
           NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
           J = []
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u, t=300):
               for i in range(3):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r: return r.read()
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r:
+                          return r.read()
                   except Exception as e:
-                      log('  essai', i + 1, u[:90], type(e).__name__, str(e)[:100]); time.sleep(8 * (i + 1))
+                      log('  essai', i + 1, u[:90], type(e).__name__, str(e)[:100])
+                      time.sleep(8 * (i + 1))
               raise RuntimeError('injoignable : ' + u)
+
           def nombre(x):
-              try: return float(str(x).replace(',', '').replace(' ', '').strip())
-              except Exception: return None
-          def norm(s): return re.sub('[^a-z0-9]+', ' ', str(s or '').lower().encode('ascii', 'ignore').decode()).strip()
+              try:
+                  return float(str(x).replace(',', '').replace(' ', '').strip())
+              except Exception:
+                  return None
+
+          def norm(s):
+              return re.sub('[^a-z0-9]+', ' ', str(s or '').lower().encode('ascii', 'ignore').decode()).strip()
           A = json.load(open(D / 'airports.json')).get('airports', [])
-          try: A += json.load(open(D / 'airports-plus.json')).get('airports', [])
-          except Exception: pass
+          try:
+              A += json.load(open(D / 'airports-plus.json')).get('airports', [])
+          except Exception:
+              pass
+
           def trouver(nom, pays):
               n = norm(nom)
-              for k in ('international', 'airport', 'intl', 'regional', 'domestic'): n = n.replace(k, ' ')
+              for k in ('international', 'airport', 'intl', 'regional', 'domestic'):
+                  try:
+                      n = n.replace(k, ' ')
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               mots = [w for w in n.split() if len(w) > 2]
-              best, sc = None, 0
+              best, sc = (None, 0)
               for a in A:
-                  if len(a) < 5 or a[4] != pays: continue
-                  cible = norm(str(a[2]) + ' ' + str(a[3])).split()
-                  s = sum(1 for w in mots if w in cible)
-                  if s > sc: best, sc = a, s
-              return best if mots and sc >= 1 and sc >= len(mots) / 2 else None
+                  try:
+                      if len(a) < 5 or a[4] != pays:
+                          continue
+                      cible = norm(str(a[2]) + ' ' + str(a[3])).split()
+                      s = sum((1 for w in mots if w in cible))
+                      if s > sc:
+                          best, sc = (a, s)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              return best if mots and sc >= 1 and (sc >= len(mots) / 2) else None
+
           def lire(p, d):
-              try: return json.loads(p.read_text())
-              except Exception: return d
+              try:
+                  return json.loads(p.read_text())
+              except Exception:
+                  return d
+
           def australie():
               pk = json.loads(get('https://data.gov.au/data/api/3/action/package_show?id=airport-traffic-data', 120))['result']
               R = pk.get('resources', [])
               log('BITRE ressources :', [(r.get('name'), r.get('format')) for r in R])
               res = {}
               for cle, idx in (('passenger movements by month', 0), ('aircraft movements by month', 2)):
-                  r = next((r for r in R if cle in (r.get('name') or '').lower() and (r.get('format') or '').lower() == 'csv'), None)
-                  if not r: log('  pas de ressource', cle); continue
-                  rows = list(csv.reader(io.StringIO(get(r['url']).decode('utf-8-sig', 'ignore'))))
-                  h = [x.strip().lower() for x in rows[0]]
-                  log('  en-tête', cle, ':', h[:14])
-                  ia = next(i for i, x in enumerate(h) if 'airport' in x)
-                  iy = next((i for i, x in enumerate(h) if x in ('year', 'yyyy') or x.startswith('year')), None)
-                  im = next((i for i, x in enumerate(h) if x in ('month', 'mm', 'month_num') or x.startswith('month')), None)
-                  it = next((i for i, x in enumerate(h) if re.search(r'pax.?total|total.?pax|^total|acm.?total|total.?acm|movements total', x)), len(h) - 1)
-                  noms = {}
-                  for row in rows[1:]:
-                      if len(row) <= max(ia, it): continue
-                      try:
-                          if iy is not None and im is not None: per = f'{int(float(row[iy]))}-{int(float(row[im])):02d}'
-                          else:
-                              m = re.match(r'(\w{3})[- ](\d{2,4})', row[im if im is not None else 1]); per = None
-                              if m:
-                                  y = int(m.group(2)); y = y + (1900 if y > 50 else 2000) if y < 100 else y
-                                  per = f"{y}-{['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].index(m.group(1)[:3].lower()) + 1:02d}"
-                      except Exception: continue
-                      if not per: continue
-                      nm = row[ia].strip(); v = nombre(row[it])
-                      if not nm or not v or re.search('total|all airports', nm, re.I): continue
-                      if nm not in noms: noms[nm] = trouver(nm, 'AU')
-                      a = noms[nm]
-                      if not a: continue
-                      code = a[0] or a[1]
-                      e = res.setdefault(code, {'nom': a[2], 'serie': {}})
-                      s = e['serie'].setdefault(per, [0, 0, 0]); s[idx] = round(v)
-                  log('  ', cle, ':', len(noms), 'aéroports dans le fichier,', sum(1 for x in noms.values() if x), 'reconnus')
-              if not res: raise RuntimeError('aucune donnée BITRE')
+                  try:
+                      r = next((r for r in R if cle in (r.get('name') or '').lower() and (r.get('format') or '').lower() == 'csv'), None)
+                      if not r:
+                          log('  pas de ressource', cle)
+                          continue
+                      rows = list(csv.reader(io.StringIO(get(r['url']).decode('utf-8-sig', 'ignore'))))
+                      h = [x.strip().lower() for x in rows[0]]
+                      log('  en-tête', cle, ':', h[:14])
+                      ia = next((i for i, x in enumerate(h) if 'airport' in x))
+                      iy = next((i for i, x in enumerate(h) if x in ('year', 'yyyy') or x.startswith('year')), None)
+                      im = next((i for i, x in enumerate(h) if x in ('month', 'mm', 'month_num') or x.startswith('month')), None)
+                      it = next((i for i, x in enumerate(h) if re.search('pax.?total|total.?pax|^total|acm.?total|total.?acm|movements total', x)), len(h) - 1)
+                      noms = {}
+                      for row in rows[1:]:
+                          if len(row) <= max(ia, it):
+                              continue
+                          try:
+                              if iy is not None and im is not None:
+                                  per = f'{int(float(row[iy]))}-{int(float(row[im])):02d}'
+                              else:
+                                  m = re.match('(\\w{3})[- ](\\d{2,4})', row[im if im is not None else 1])
+                                  per = None
+                                  if m:
+                                      y = int(m.group(2))
+                                      y = y + (1900 if y > 50 else 2000) if y < 100 else y
+                                      per = f"{y}-{['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].index(m.group(1)[:3].lower()) + 1:02d}"
+                          except Exception:
+                              continue
+                          if not per:
+                              continue
+                          nm = row[ia].strip()
+                          v = nombre(row[it])
+                          if not nm or not v or re.search('total|all airports', nm, re.I):
+                              continue
+                          if nm not in noms:
+                              noms[nm] = trouver(nm, 'AU')
+                          a = noms[nm]
+                          if not a:
+                              continue
+                          code = a[0] or a[1]
+                          e = res.setdefault(code, {'nom': a[2], 'serie': {}})
+                          s = e['serie'].setdefault(per, [0, 0, 0])
+                          s[idx] = round(v)
+                      log('  ', cle, ':', len(noms), 'aéroports dans le fichier,', sum((1 for x in noms.values() if x)), 'reconnus')
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              if not res:
+                  raise RuntimeError('aucune donnée BITRE')
               anc = lire(O / 'aeroports-au.json', {}).get('aeroports', {})
               for c, e in anc.items():
-                  for p, v in e.get('serie', {}).items(): res.setdefault(c, {'nom': e.get('nom'), 'serie': {}})['serie'].setdefault(p, v)
-              for e in res.values(): e['serie'] = dict(sorted(e['serie'].items(), reverse=True))
-              (O / 'aeroports-au.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'pays': 'AU',
-                  'source': 'BITRE (Bureau of Infrastructure and Transport Research Economics), Airport traffic data',
-                  'url': 'https://data.gov.au/data/dataset/airport-traffic-data', 'licence': 'Creative Commons Attribution 3.0 Australia',
-                  'unite': 'mensuel', 'champs': ['passagers', 'fret_tonnes', 'mouvements'], 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
-              log('Australie :', len(res), 'aéroports, de', min(min(e['serie']) for e in res.values()), 'à', max(max(e['serie']) for e in res.values()))
+                  try:
+                      for p, v in e.get('serie', {}).items():
+                          res.setdefault(c, {'nom': e.get('nom'), 'serie': {}})['serie'].setdefault(p, v)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              for e in res.values():
+                  try:
+                      e['serie'] = dict(sorted(e['serie'].items(), reverse=True))
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              (O / 'aeroports-au.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'pays': 'AU', 'source': 'BITRE (Bureau of Infrastructure and Transport Research Economics), Airport traffic data', 'url': 'https://data.gov.au/data/dataset/airport-traffic-data', 'licence': 'Creative Commons Attribution 3.0 Australia', 'unite': 'mensuel', 'champs': ['passagers', 'fret_tonnes', 'mouvements'], 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
+              log('Australie :', len(res), 'aéroports, de', min((min(e['serie']) for e in res.values())), 'à', max((max(e['serie']) for e in res.values())))
+
           def canada():
               z = zipfile.ZipFile(io.BytesIO(get('https://www150.statcan.gc.ca/n1/tbl/csv/23100296-eng.zip', 600)))
-              n = next(x for x in z.namelist() if x.endswith('.csv') and 'MetaData' not in x)
+              n = next((x for x in z.namelist() if x.endswith('.csv') and 'MetaData' not in x))
               rd = csv.DictReader(io.StringIO(z.read(n).decode('utf-8-sig', 'ignore')))
-              cols = rd.fieldnames; log('StatCan 23-10-0296 colonnes :', cols)
+              cols = rd.fieldnames
+              log('StatCan 23-10-0296 colonnes :', cols)
               dims = [c for c in cols if c not in ('REF_DATE', 'GEO', 'DGUID', 'UOM', 'UOM_ID', 'SCALAR_FACTOR', 'SCALAR_ID', 'VECTOR', 'COORDINATE', 'VALUE', 'STATUS', 'SYMBOL', 'TERMINATED', 'DECIMALS')]
-              res, noms, vus = {}, {}, set()
+              res, noms, vus = ({}, {}, set())
               for l in rd:
-                  v = nombre(l.get('VALUE')); per = (l.get('REF_DATE') or '')[:7]; geo = l.get('GEO') or ''
-                  if v is None or not per or re.match(r'canada|total', geo, re.I): continue
-                  typ = ' '.join(l.get(c, '') for c in dims).lower(); vus.add(typ)
-                  i = 0 if 'itinerant' in typ else 1 if 'local' in typ else 2 if 'total' in typ else None
-                  if i is None: continue
-                  if geo not in noms: noms[geo] = trouver(re.split(r',\s*(?=[A-Z][a-z]+(?: [A-Z][a-z]+)*$)', geo)[0], 'CA')
-                  a = noms[geo]
-                  if not a: continue
-                  e = res.setdefault(a[0] or a[1], {'nom': a[2], 'source': geo, 'serie': {}})
-                  s = e['serie'].setdefault(per, [0, 0, 0]); s[i] = round(v)
+                  try:
+                      v = nombre(l.get('VALUE'))
+                      per = (l.get('REF_DATE') or '')[:7]
+                      geo = l.get('GEO') or ''
+                      if v is None or not per or re.match('canada|total', geo, re.I):
+                          continue
+                      typ = ' '.join((l.get(c, '') for c in dims)).lower()
+                      vus.add(typ)
+                      i = 0 if 'itinerant' in typ else 1 if 'local' in typ else 2 if 'total' in typ else None
+                      if i is None:
+                          continue
+                      if geo not in noms:
+                          noms[geo] = trouver(re.split(',\\s*(?=[A-Z][a-z]+(?: [A-Z][a-z]+)*$)', geo)[0], 'CA')
+                      a = noms[geo]
+                      if not a:
+                          continue
+                      e = res.setdefault(a[0] or a[1], {'nom': a[2], 'source': geo, 'serie': {}})
+                      s = e['serie'].setdefault(per, [0, 0, 0])
+                      s[i] = round(v)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               log('  types :', sorted(vus)[:8])
               for e in res.values():
-                  for s in e['serie'].values():
-                      if not s[2]: s[2] = s[0] + s[1]
-              if not res: raise RuntimeError('aucune ligne exploitable')
+                  try:
+                      for s in e['serie'].values():
+                          if not s[2]:
+                              s[2] = s[0] + s[1]
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              if not res:
+                  raise RuntimeError('aucune ligne exploitable')
               anc = lire(O / 'mouvements-ca.json', {}).get('aeroports', {})
               for c, e in anc.items():
-                  for p, v in e.get('serie', {}).items(): res.setdefault(c, {'nom': e.get('nom'), 'serie': {}})['serie'].setdefault(p, v)
-              for e in res.values(): e['serie'] = dict(sorted(e['serie'].items()))
-              (O / 'mouvements-ca.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(),
-                  'source': 'Statistique Canada, tableau 23-10-0296 (mouvements d’aéronefs itinérants et locaux par aéroport)',
-                  'url': 'https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=2310029601', 'licence': 'Licence du gouvernement ouvert – Canada',
-                  'champs': ['itinerants', 'locaux', 'total'], 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
+                  try:
+                      for p, v in e.get('serie', {}).items():
+                          res.setdefault(c, {'nom': e.get('nom'), 'serie': {}})['serie'].setdefault(p, v)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              for e in res.values():
+                  try:
+                      e['serie'] = dict(sorted(e['serie'].items()))
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              (O / 'mouvements-ca.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'source': 'Statistique Canada, tableau 23-10-0296 (mouvements d’aéronefs itinérants et locaux par aéroport)', 'url': 'https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=2310029601', 'licence': 'Licence du gouvernement ouvert – Canada', 'champs': ['itinerants', 'locaux', 'total'], 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
               log('Canada :', len(res), 'aéroports reconnus sur', len(noms))
           ok = 0
           for nom, f in (('Australie (BITRE)', australie), ('Canada (StatCan)', canada)):
-              try: f(); ok += 1; log('✔', nom)
-              except Exception as e: log('✘', nom, ':', type(e).__name__, str(e)[:300])
+              try:
+                  f()
+                  ok += 1
+                  log('✔', nom)
+              except Exception as e:
+                  log('✘', nom, ':', type(e).__name__, str(e)[:300])
           LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')
-          if not ok: raise SystemExit(1)
+          if not ok:
+              raise SystemExit(1)
           PYEOF
           python3 /tmp/robot/mvt.py
       - name: Enregistrer
@@ -157,6 +229,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/aeroports-au.json data/officiel/mouvements-ca.json data/logs/trafic-mouvements.txt 2>/dev/null || true
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Trafic historique : Australie (BITRE) et mouvements d'avions au Canada"

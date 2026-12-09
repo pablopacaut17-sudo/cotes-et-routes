@@ -1,0 +1,136 @@
+name: "Collisions avec la faune (FAA Wildlife Strike Database, domaine public)"
+
+on:
+  schedule:
+    - cron: "29 6 16 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: faune-faa
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Outils Access (mdbtools)
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y mdbtools >/dev/null
+      - name: Collecter les collisions
+        run: |
+          mkdir -p /tmp/robot /tmp/faune
+          cat > /tmp/robot/faune.py <<'PYEOF'
+          # Base nationale des collisions avec la faune de la FAA (wildlife.faa.gov), téléchargement complet sans inscription
+          # (fichier Access zippé). Données de l'administration américaine = domaine public.
+          # Comptage par aéroport (code OACI), par année, espèces les plus fréquentes, collisions avec dégâts ; par famille d'avions de ligne.
+          # Historique : la base FAA contient elle-même tout depuis 1990 ; le fichier précédent est gardé si le téléchargement échoue.
+          import csv, io, json, re, subprocess, sys, time, zipfile, datetime, pathlib, urllib.request, collections
+          csv.field_size_limit(10**8)
+          OUT = pathlib.Path('data/officiel/collisions-faune.json'); LOG = pathlib.Path('data/logs/collisions-faune.txt')
+          NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
+          J = []
+          def log(*a):
+              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+          def fin(code):
+              LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n'); raise SystemExit(code)
+          zf = pathlib.Path('/tmp/faune/wildlife.zip'); ok = False
+          for u in ('https://wildlife.faa.gov/downloads/wildlife.zip', 'http://wildlife.faa.gov/downloads/wildlife.zip'):
+              for i in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=600) as r: zf.write_bytes(r.read())
+                      if zipfile.is_zipfile(zf): ok = True; break
+                      log('  pas un zip :', zf.read_bytes()[:120])
+                  except Exception as e:
+                      log('  essai', i + 1, u, type(e).__name__, str(e)[:120]); time.sleep(10)
+              if ok: break
+          if not ok:
+              # 09/12/2026 : la base de la FAA est parfois hors service (page d'erreur au lieu du fichier) : on garde les
+              # données déjà publiées et on réessaie au passage suivant, sans déclarer le robot en panne.
+              log('Téléchargement impossible : base FAA hors service (page d’erreur au lieu du fichier) ; '
+                  + ('données précédentes gardées' if OUT.exists() else 'aucune donnée encore : nouvel essai au passage suivant'))
+              fin(0)
+          z = zipfile.ZipFile(zf); log('Contenu :', z.namelist())
+          db = next((n for n in z.namelist() if n.lower().endswith(('.accdb', '.mdb'))), None)
+          if not db: fin(1)
+          z.extract(db, '/tmp/faune'); dbp = '/tmp/faune/' + db
+          tables = subprocess.run(['mdb-tables', '-1', dbp], capture_output=True, text=True).stdout.split('\n')
+          tables = [t for t in tables if t.strip()]; log('Tables :', tables)
+          t = max(tables, key=lambda x: (('strike' in x.lower()) or ('wildlife' in x.lower()), len(x) > 0))
+          txt = subprocess.run(['mdb-export', dbp, t], capture_output=True, text=True, errors='replace').stdout
+          rd = csv.DictReader(io.StringIO(txt)); H = rd.fieldnames or []; log('Table', t, 'colonnes :', H[:40])
+          def c(*mots):
+              for h in H:
+                  if all(m in h.upper() for m in mots): return h
+          cA, cY, cD, cT, cS, cDm, cPh = c('AIRPORT_ID') or c('AIRPORT', 'ID'), c('INCIDENT_YEAR') or c('YEAR'), c('INCIDENT_DATE') or c('DATE'), c('ATYPE') or c('AIRCRAFT'), c('SPECIES') or c('SPECIES_NAME'), c('DAMAGE_LEVEL') or c('INDICATED_DAMAGE') or c('DAMAGE'), c('PHASE')
+          cAn = c('AIRPORT') if c('AIRPORT') != cA else None
+          for h in H:
+              if h.upper() == 'AIRPORT': cAn = h
+          log('Colonnes retenues :', cA, cAn, cY, cT, cS, cDm, cPh)
+          FAM = [('a220', r'A-?220|BD-?500'), ('a320neo', r'A-?3(19|20|21)N|A-?3(19|20|21)-?NEO'), ('a320', r'A-?3(18|19|20|21)'), ('a330neo', r'A-?330-?9|A-?339'),
+                 ('a330', r'A-?330'), ('a340', r'A-?340'), ('a350', r'A-?350'), ('a380', r'A-?380'), ('a300', r'A-?300'), ('a310', r'A-?310'),
+                 ('b737max', r'737.*MAX|737-?[789]$|B-?3[789]M'), ('b737c', r'737-?[1-5]\d\d'), ('b737ng', r'737'), ('b717', r'717'), ('b747', r'747'), ('b757', r'757'),
+                 ('b767', r'767'), ('b777', r'777'), ('b787', r'787'), ('md11', r'MD-?11'), ('dc10', r'DC-?10'), ('md80', r'MD-?8\d|MD-?90|DC-?9'),
+                 ('e2', r'E-?19[05]-?E2|ERJ-?190-?[34]'), ('e170', r'E(MB|RJ)?-?1[79][05]|ERJ-?1[79]0'), ('erj145', r'E(MB|RJ)?-?1(35|40|45)'), ('atr', r'ATR'),
+                 ('dash8', r'DHC-?8|DASH ?8|Q-?400'), ('crj', r'CRJ|CL-?600-?2[BCDE]'), ('f100', r'F(OKKER)?-?(70|100)\b'), ('bae146', r'146|AVRO|RJ-?(70|85|100)'), ('saab340', r'SAAB|SF-?340'), ('d328', r'328')]
+          FAMR = [(k, re.compile(p)) for k, p in FAM]
+          def famille(s):
+              s = (s or '').upper().strip()
+              for k, r in FAMR:
+                  if r.search(s): return k
+          AP = collections.defaultdict(lambda: {'n': 0, 'deg': 0, 'an': collections.Counter(), 'esp': collections.Counter(), 'nom': ''})
+          FA = collections.defaultdict(lambda: {'n': 0, 'deg': 0, 'an': collections.Counter(), 'phase': collections.Counter()})
+          AN = collections.Counter(); n = 0
+          for r in rd:
+              n += 1
+              y = (r.get(cY) or '')[:4] if cY else ''
+              if not re.match(r'(19|20)\d\d$', y):
+                  m = re.search(r'(19|20)\d\d', r.get(cD) or ''); y = m.group(0) if m else ''
+              if not y: continue
+              AN[y] += 1
+              dm = (r.get(cDm) or '').strip().upper()
+              deg = dm not in ('', 'N', 'NONE', '0', 'FALSE', 'NO')
+              a = (r.get(cA) or '').strip().upper()
+              if re.match(r'^[A-Z][A-Z0-9]{3}$', a) and a != 'ZZZZ':
+                  e = AP[a]; e['n'] += 1; e['deg'] += deg; e['an'][y] += 1
+                  sp = (r.get(cS) or '').strip()
+                  if sp and not re.search(r'unknown', sp, re.I): e['esp'][sp] += 1
+                  if cAn and not e['nom']: e['nom'] = (r.get(cAn) or '').strip().title()
+              f = famille(r.get(cT))
+              if f:
+                  g = FA[f]; g['n'] += 1; g['deg'] += deg; g['an'][y] += 1
+                  ph = (r.get(cPh) or '').strip().title()
+                  if ph: g['phase'][ph] += 1
+          log('Lignes lues :', n, '| années', min(AN) if AN else '-', '→', max(AN) if AN else '-', '| aéroports', len(AP), '| familles', len(FA))
+          if n < 10000: log('Trop peu de lignes'); fin(1)
+          out = {'maj': datetime.date.today().isoformat(), 'source': 'FAA, National Wildlife Strike Database (collisions d’aéronefs civils avec la faune aux États-Unis)',
+                 'url': 'https://wildlife.faa.gov/', 'licence': 'Domaine public (administration américaine)', 'total': n, 'annees': dict(sorted(AN.items())),
+                 'note': 'Déclarations volontaires, surtout aux États-Unis ; « avec dégâts » = dommage signalé à l’avion. Une hausse traduit aussi une meilleure déclaration.',
+                 'aeroports': {k: {'nom': v['nom'], 'total': v['n'], 'degats': v['deg'], 'annees': dict(sorted(v['an'].items())), 'especes': v['esp'].most_common(6)}
+                               for k, v in AP.items() if v['n'] >= 20},
+                 'familles': {k: {'total': v['n'], 'degats': v['deg'], 'annees': dict(sorted(v['an'].items())), 'phases': v['phase'].most_common(6)} for k, v in FA.items()}}
+          OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+          log('Écrit :', len(out['aeroports']), 'aéroports (≥ 20 collisions),', len(out['familles']), 'familles')
+          fin(0)
+          PYEOF
+          python3 /tmp/robot/faune.py
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/officiel/collisions-faune.json data/logs/collisions-faune.txt 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Collisions avec la faune (FAA)"
+          for i in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            sleep $((i*7))
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1

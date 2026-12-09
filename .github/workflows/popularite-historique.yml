@@ -25,85 +25,116 @@ jobs:
         run: |
           mkdir -p /tmp/robot
           cat > /tmp/robot/pop.py <<'PYEOF'
-          # Consultations mensuelles des articles de Wikipédia en français (API Wikimedia Pageviews, données CC0, sans clé)
-          # pour les types d'avions, les compagnies en activité et les aéroports, depuis juillet 2015 (début des statistiques).
-          # Historique gardé : les mois déjà lus restent, chaque passage ajoute les mois manquants.
           import json, re, time, datetime, pathlib, urllib.request, urllib.parse, concurrent.futures
           OUT = pathlib.Path('data/officiel/popularite-historique.json')
           LOG = pathlib.Path('data/logs/popularite-historique.txt')
           UA = {'User-Agent': 'Cotes-et-Routes/1.0 (site aviation ; github.com/pablopacaut17-sudo/cotes-et-routes)', 'Accept': 'application/json'}
           J = []
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u, t=60, essais=3):
               for i in range(essais):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r: return json.load(r)
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r:
+                          return json.load(r)
                   except urllib.error.HTTPError as e:
-                      if e.code == 404: return None
+                      if e.code == 404:
+                          return None
                       time.sleep(3 * (i + 1))
                   except Exception:
                       time.sleep(3 * (i + 1))
               return None
+
           def sparql(q):
               return (get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 180) or {}).get('results', {}).get('bindings', [])
-          MIL = re.compile(r'arm[ée]e|air force|militaire|for[cç]a a[ée]rea|fuerza a[ée]rea|luftwaffe|navy|marine|base a[ée]rienne|garde c[ôo]ti|aeronautica militare|corps|escadr', re.I)
+          MIL = re.compile('arm[ée]e|air force|militaire|for[cç]a a[ée]rea|fuerza a[ée]rea|luftwaffe|navy|marine|base a[ée]rienne|garde c[ôo]ti|aeronautica militare|corps|escadr', re.I)
           ancien = {}
           if OUT.exists():
-              try: ancien = json.loads(OUT.read_text())
-              except Exception: ancien = {}
-          # 1. Les articles à suivre
+              try:
+                  ancien = json.loads(OUT.read_text())
+              except Exception:
+                  ancien = {}
           cand = {'types': {}, 'compagnies': {}, 'aeroports': {}}
           try:
-              for c, v in json.load(open('data/officiel/popularite.json'))['types'].items(): cand['types'][c] = v['titre']
-          except Exception as e: log('types :', e)
+              for c, v in json.load(open('data/officiel/popularite.json'))['types'].items():
+                  cand['types'][c] = v['titre']
+          except Exception as e:
+              log('types :', e)
           wd = json.load(open('data/wikidata.json'))
           actives = {k for k, v in wd.get('airlines', {}).items() if not v.get('end')}
           avec_pax = {k for k, v in wd.get('airports', {}).items() if v.get('pax')}
           for b in sparql('SELECT ?c ?t WHERE { ?i wdt:P230 ?c . ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . FILTER NOT EXISTS { ?i wdt:P576 ?e } }'):
-              c, t = b['c']['value'], b['t']['value']
-              if c in actives and not MIL.search(t): cand['compagnies'].setdefault(c, t)
+              try:
+                  c, t = (b['c']['value'], b['t']['value'])
+                  if c in actives and (not MIL.search(t)):
+                      cand['compagnies'].setdefault(c, t)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           for b in sparql('SELECT ?c ?t WHERE { ?i wdt:P238 ?c . ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . }'):
-              c, t = b['c']['value'], b['t']['value']
-              if c in avec_pax and not MIL.search(t): cand['aeroports'].setdefault(c, t)
+              try:
+                  c, t = (b['c']['value'], b['t']['value'])
+                  if c in avec_pax and (not MIL.search(t)):
+                      cand['aeroports'].setdefault(c, t)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           for g in cand:
-              if not cand[g] and ancien.get(g):  # Wikidata injoignable : on garde la liste précédente
-                  cand[g] = {c: v['t'] for c, v in ancien[g].items()}
-              log(g, ':', len(cand[g]), 'articles candidats')
+              try:
+                  if not cand[g] and ancien.get(g):
+                      cand[g] = {c: v['t'] for c, v in ancien[g].items()}
+                  log(g, ':', len(cand[g]), 'articles candidats')
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           fin = datetime.date.today().replace(day=1) - datetime.timedelta(days=1)
           FIN = f'{fin:%Y%m}0100'
-          def mois_suiv(m): y, mm = int(m[:4]), int(m[5:7]); return f'{y + (mm == 12)}-{(mm % 12) + 1:02d}'
+
+          def mois_suiv(m):
+              y, mm = (int(m[:4]), int(m[5:7]))
+              return f'{y + (mm == 12)}-{mm % 12 + 1:02d}'
+
           def vues(t, deb):
-              u = ('https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/fr.wikipedia/all-access/user/'
-                   + urllib.parse.quote(t.replace(' ', '_'), safe='') + f'/monthly/{deb}/{FIN}')
+              u = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/fr.wikipedia/all-access/user/' + urllib.parse.quote(t.replace(' ', '_'), safe='') + f'/monthly/{deb}/{FIN}'
               d = get(u)
               return {i['timestamp'][:4] + '-' + i['timestamp'][4:6]: i['views'] for i in (d or {}).get('items', [])} if d else None
           res = {}
           for g, C in cand.items():
-              A = ancien.get(g, {}); R = {}
+              A = ancien.get(g, {})
+              R = {}
+
               def un(item):
                   c, t = item
                   old = A.get(c) if A.get(c, {}).get('t') == t else None
                   mois = dict(old['m']) if old else {}
-                  deb = (mois_suiv(max(mois)).replace('-', '') + '0100') if mois else '2015070100'
-                  if deb[:6] > FIN[:6]: return c, t, mois
+                  deb = mois_suiv(max(mois)).replace('-', '') + '0100' if mois else '2015070100'
+                  if deb[:6] > FIN[:6]:
+                      return (c, t, mois)
                   v = vues(t, deb)
-                  if v is None and not mois: return c, t, None
+                  if v is None and (not mois):
+                      return (c, t, None)
                   mois.update(v or {})
-                  return c, t, mois
+                  return (c, t, mois)
               with concurrent.futures.ThreadPoolExecutor(8) as ex:
                   for c, t, mois in ex.map(un, list(C.items())):
-                      if mois: R[c] = {'t': t, 'm': mois}
-              # On ne garde que les articles assez lus (moyenne des 12 derniers mois ≥ 300 vues) pour les compagnies et aéroports.
+                      try:
+                          if mois:
+                              R[c] = {'t': t, 'm': mois}
+                      except Exception as _e_:
+                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               if g != 'types':
-                  def moy(v): L = [v['m'][k] for k in sorted(v['m'])[-12:]]; return sum(L) / max(1, len(L))
+
+                  def moy(v):
+                      L = [v['m'][k] for k in sorted(v['m'])[-12:]]
+                      return sum(L) / max(1, len(L))
                   R = {c: v for c, v in R.items() if moy(v) >= 300}
               res[g] = R
               log(g, ':', len(R), 'articles gardés')
-          if sum(len(v) for v in res.values()) < 100:
-              log('Trop peu de résultats : fichier non modifié'); raise SystemExit(1)
-          out = {'maj': datetime.date.today().isoformat(), 'source': 'Wikimedia, consultations mensuelles des articles de Wikipédia en français (humains, toutes plateformes)',
-                 'url': 'https://wikimedia.org/api/rest_v1/', 'licence': 'CC0 (domaine public)', 'debut': '2015-07', 'fin': f'{fin:%Y-%m}'}
+          if sum((len(v) for v in res.values())) < 100:
+              log('Trop peu de résultats : fichier non modifié')
+              raise SystemExit(1)
+          out = {'maj': datetime.date.today().isoformat(), 'source': 'Wikimedia, consultations mensuelles des articles de Wikipédia en français (humains, toutes plateformes)', 'url': 'https://wikimedia.org/api/rest_v1/', 'licence': 'CC0 (domaine public)', 'debut': '2015-07', 'fin': f'{fin:%Y-%m}'}
           out.update(res)
           OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
           LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -114,6 +145,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/popularite-historique.json data/logs/popularite-historique.txt
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Popularité depuis 2015 (pages vues Wikipédia)"

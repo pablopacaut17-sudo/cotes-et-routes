@@ -26,41 +26,55 @@ jobs:
           pip install -q openpyxl xlrd
           mkdir -p /tmp/robot
           cat > /tmp/robot/faa.py <<'PYEOF'
-          # FAA, « Passenger Boarding (Enplanement) and All-Cargo Data for U.S. Airports » : tableaux annuels par aéroport
-          # (passagers embarqués ; poids à l'atterrissage des avions tout-cargo). Œuvre du gouvernement fédéral américain,
-          # domaine public (17 U.S.C. § 105). Le robot lit la page de l'année en cours et celle des années précédentes,
-          # télécharge chaque tableau Excel et garde l'historique déjà lu.
           import io, json, re, time, datetime, pathlib, urllib.request, urllib.parse
-          D = pathlib.Path('data'); OUT = D / 'officiel' / 'enplanements-faa.json'; LOG = D / 'logs' / 'enplanements-faa.txt'
+          D = pathlib.Path('data')
+          OUT = D / 'officiel' / 'enplanements-faa.json'
+          LOG = D / 'logs' / 'enplanements-faa.txt'
           NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'}
           BASE = 'https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger'
           J = []
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u, t=120):
               for i in range(3):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r: return r.read()
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r:
+                          return r.read()
                   except Exception as e:
-                      if i == 2: log('  ', u[-70:], type(e).__name__, str(e)[:60])
+                      if i == 2:
+                          log('  ', u[-70:], type(e).__name__, str(e)[:60])
                       time.sleep(4)
               return None
+
           def liens(u):
               h = get(u)
-              if not h: return []
+              if not h:
+                  return []
               h = h.decode('utf-8', 'ignore')
-              return [(urllib.parse.urljoin(u, a.replace('&amp;', '&')), re.sub(r'<[^>]+>|\s+', ' ', t).strip()) for a, t in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', h, re.S | re.I)]
+              return [(urllib.parse.urljoin(u, a.replace('&amp;', '&')), re.sub('<[^>]+>|\\s+', ' ', t).strip()) for a, t in re.findall('<a[^>]+href=["\\\']([^"\\\']+)["\\\'][^>]*>(.*?)</a>', h, re.S | re.I)]
+
           def annee(u):
               n = u.rsplit('/', 1)[-1].lower()
-              m = re.search(r'cy-?(20\d\d)', n) or re.search(r'cy-?_?(\d\d)(?!\d)', n)
-              if not m: return None
-              y = int(m.group(1)); return y if y > 1999 else 2000 + y
+              m = re.search('cy-?(20\\d\\d)', n) or re.search('cy-?_?(\\d\\d)(?!\\d)', n)
+              if not m:
+                  return None
+              y = int(m.group(1))
+              return y if y > 1999 else 2000 + y
+
           def genre(u):
               n = u.rsplit('/', 1)[-1].lower()
-              if 'cargo' in n: return 'fret'
-              if 'all' in n and 'enplan' in n.replace('_', ''): return 'pax'
-              if re.search(r'cy\d\d_all_primary|commercial_?state|cy01_state', n): return 'pax2'
+              if 'cargo' in n:
+                  return 'fret'
+              if 'all' in n and 'enplan' in n.replace('_', ''):
+                  return 'pax'
+              if re.search('cy\\d\\d_all_primary|commercial_?state|cy01_state', n):
+                  return 'pax2'
               return None
+
           def lignes(b):
               if b[:2] == b'PK':
                   import openpyxl
@@ -71,74 +85,111 @@ jobs:
                   sh = xlrd.open_workbook(file_contents=b).sheet_by_index(0)
                   return [[str(c).strip() for c in sh.row_values(i)] for i in range(sh.nrows)]
               return []
+
           def nombre(x):
-              try: return float(str(x).replace(',', '').strip())
-              except Exception: return None
+              try:
+                  return float(str(x).replace(',', '').strip())
+              except Exception:
+                  return None
           US = ('US', 'PR', 'VI', 'GU', 'AS', 'MP')
           A = [a for a in json.load(open(D / 'airports.json')).get('airports', []) if len(a) > 4 and a[4] in US]
-          PAR_IATA = {a[0]: a for a in A if a[0]}; PAR_OACI = {a[1]: a for a in A if a[1]}
+          PAR_IATA = {a[0]: a for a in A if a[0]}
+          PAR_OACI = {a[1]: a for a in A if a[1]}
+
           def trouver(loc):
               loc = loc.upper()
               return PAR_IATA.get(loc) or PAR_OACI.get('K' + loc) or PAR_OACI.get('P' + loc) or PAR_OACI.get(loc)
           anc = {}
-          try: anc = json.loads(OUT.read_text())
-          except Exception: pass
+          try:
+              anc = json.loads(OUT.read_text())
+          except Exception:
+              pass
           res = anc.get('aeroports') or {}
           lus = set(anc.get('lus', []))
           an = datetime.date.today().year
           L = liens(BASE) + liens(BASE + '/previous_years')
-          # Pages sans extension des années 2021-2024 (cy24_all_enplanements…) : on y cherche le fichier Excel
           fichiers = []
           for u, t in L:
-              if 'passenger' not in u: continue
-              if re.search(r'\.xlsx?(\?|$)', u, re.I): fichiers.append(u)
-              elif re.search(r'/cy\d\d_(all_enplanements|cargo_airports)$', u):
-                  sous = [x for x, _ in liens(u) if re.search(r'\.xlsx?(\?|$)', x, re.I)]
-                  fichiers += sous
-                  if not sous: log('Pas de fichier Excel dans', u.rsplit('/', 1)[-1])
+              try:
+                  if 'passenger' not in u:
+                      continue
+                  if re.search('\\.xlsx?(\\?|$)', u, re.I):
+                      fichiers.append(u)
+                  elif re.search('/cy\\d\\d_(all_enplanements|cargo_airports)$', u):
+                      sous = [x for x, _ in liens(u) if re.search('\\.xlsx?(\\?|$)', x, re.I)]
+                      fichiers += sous
+                      if not sous:
+                          log('Pas de fichier Excel dans', u.rsplit('/', 1)[-1])
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           fichiers = list(dict.fromkeys(fichiers))
           log('Fichiers Excel trouvés :', len(fichiers))
-          if not fichiers: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
+          if not fichiers:
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
           faits = 0
           for u in sorted(fichiers, key=lambda x: annee(x) or 0):
-              y, g = annee(u), genre(u)
-              if not y or not g or y < 2001 or y > an: continue
-              cle = u.rsplit('/', 1)[-1]
-              if cle in lus and y < an - 1: continue
-              if g == 'pax2' and any(str(y) in (e.get('pax') or {}) for e in list(res.values())[:400]): continue
-              b = get(u, 180)
-              if not b: continue
-              try: R = lignes(b)
-              except Exception as e: log(cle, ': lecture impossible', type(e).__name__); continue
-              tete = next((i for i, r in enumerate(R[:40]) if any(re.fullmatch(r'loc_?\s?id|locid|loc|loc\.? ?id', x, re.I) for x in r)), None)
-              if tete is None: log(cle, ': en-tête introuvable'); continue
-              h = R[tete]
-              il = next(i for i, x in enumerate(h) if re.fullmatch(r'loc_?\s?id|locid|loc|loc\.? ?id', x, re.I))
-              inm = next((i for i, x in enumerate(h) if re.search(r'airport', x, re.I)), None)
-              motif = r'landed|weight' if g == 'fret' else r'enplane|boarding'
-              cols = [i for i, x in enumerate(h) if re.search(motif, x, re.I) and not re.search(r'change|%', x, re.I)]
-              iv = next((i for i in cols if str(y) in h[i] or re.search(r'(?<!\d)%02d(?!\d)' % (y % 100), h[i])), cols[0] if cols else None)
-              if iv is None: log(cle, ': colonne introuvable', h[:12]); continue
-              n = 0; champ = 'fret' if g == 'fret' else 'pax'
-              for r in R[tete + 1:]:
-                  if len(r) <= max(il, iv): continue
-                  loc = r[il].strip(); v = nombre(r[iv])
-                  if not re.fullmatch(r'[A-Z0-9]{3,4}', loc or '') or not v or v <= 0: continue
-                  a = trouver(loc)
-                  code = (a[0] or a[1]) if a else loc
-                  e = res.setdefault(code, {'nom': a[2] if a else (r[inm] if inm is not None else loc), 'loc': loc})
-                  e.setdefault(champ, {})[str(y)] = round(v); n += 1
-              if n: lus.add(cle); faits += 1
-              log(y, champ, ':', n, 'aéroports (', cle, ', colonne', h[iv], ')')
-          if not res: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
+              try:
+                  y, g = (annee(u), genre(u))
+                  if not y or not g or y < 2001 or (y > an):
+                      continue
+                  cle = u.rsplit('/', 1)[-1]
+                  if cle in lus and y < an - 1:
+                      continue
+                  if g == 'pax2' and any((str(y) in (e.get('pax') or {}) for e in list(res.values())[:400])):
+                      continue
+                  b = get(u, 180)
+                  if not b:
+                      continue
+                  try:
+                      R = lignes(b)
+                  except Exception as e:
+                      log(cle, ': lecture impossible', type(e).__name__)
+                      continue
+                  tete = next((i for i, r in enumerate(R[:40]) if any((re.fullmatch('loc_?\\s?id|locid|loc|loc\\.? ?id', x, re.I) for x in r))), None)
+                  if tete is None:
+                      log(cle, ': en-tête introuvable')
+                      continue
+                  h = R[tete]
+                  il = next((i for i, x in enumerate(h) if re.fullmatch('loc_?\\s?id|locid|loc|loc\\.? ?id', x, re.I)))
+                  inm = next((i for i, x in enumerate(h) if re.search('airport', x, re.I)), None)
+                  motif = 'landed|weight' if g == 'fret' else 'enplane|boarding'
+                  cols = [i for i, x in enumerate(h) if re.search(motif, x, re.I) and (not re.search('change|%', x, re.I))]
+                  iv = next((i for i in cols if str(y) in h[i] or re.search('(?<!\\d)%02d(?!\\d)' % (y % 100), h[i])), cols[0] if cols else None)
+                  if iv is None:
+                      log(cle, ': colonne introuvable', h[:12])
+                      continue
+                  n = 0
+                  champ = 'fret' if g == 'fret' else 'pax'
+                  for r in R[tete + 1:]:
+                      if len(r) <= max(il, iv):
+                          continue
+                      loc = r[il].strip()
+                      v = nombre(r[iv])
+                      if not re.fullmatch('[A-Z0-9]{3,4}', loc or '') or not v or v <= 0:
+                          continue
+                      a = trouver(loc)
+                      code = a[0] or a[1] if a else loc
+                      e = res.setdefault(code, {'nom': a[2] if a else r[inm] if inm is not None else loc, 'loc': loc})
+                      e.setdefault(champ, {})[str(y)] = round(v)
+                      n += 1
+                  if n:
+                      lus.add(cle)
+                      faits += 1
+                  log(y, champ, ':', n, 'aéroports (', cle, ', colonne', h[iv], ')')
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          if not res:
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
           for e in res.values():
-              for c in ('pax', 'fret'):
-                  if c in e: e[c] = dict(sorted(e[c].items()))
-          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'pays': 'US',
-              'source': 'FAA, Passenger Boarding (Enplanement) and All-Cargo Data for U.S. Airports (CY 2001 →)',
-              'url': BASE, 'licence': 'Domaine public (œuvre du gouvernement fédéral américain)',
-              'champs': {'pax': 'passagers embarqués par année civile', 'fret': 'poids à l’atterrissage des avions tout-cargo (livres)'},
-              'lus': sorted(lus), 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
+              try:
+                  for c in ('pax', 'fret'):
+                      if c in e:
+                          e[c] = dict(sorted(e[c].items()))
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'pays': 'US', 'source': 'FAA, Passenger Boarding (Enplanement) and All-Cargo Data for U.S. Airports (CY 2001 →)', 'url': BASE, 'licence': 'Domaine public (œuvre du gouvernement fédéral américain)', 'champs': {'pax': 'passagers embarqués par année civile', 'fret': 'poids à l’atterrissage des avions tout-cargo (livres)'}, 'lus': sorted(lus), 'aeroports': res}, ensure_ascii=False, separators=(',', ':')))
           log('Écrit :', len(res), 'aéroports,', faits, 'nouveaux tableaux')
           LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')
           PYEOF
@@ -148,6 +199,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/enplanements-faa.json data/logs/enplanements-faa.txt 2>/dev/null || true
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Passagers embarqués et fret des aéroports américains (FAA)"

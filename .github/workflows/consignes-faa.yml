@@ -25,128 +25,117 @@ jobs:
         run: |
           mkdir -p /tmp/robot
           cat > /tmp/robot/ad.py <<'PYEOF'
-          # Consignes de navigabilité (Airworthiness Directives) publiées par la FAA au Federal Register.
-          # API publique sans clé (federalregister.gov/api/v1), textes de l'administration américaine = domaine public.
-          # Historique gardé : chaque passage relit les 2 dernières années et fusionne avec l'existant ;
-          # le premier passage remonte à 1995.
           import json, re, time, datetime, pathlib, urllib.request, urllib.parse
-          O = pathlib.Path('data/officiel/consignes-faa'); O.mkdir(parents=True, exist_ok=True)
+          O = pathlib.Path('data/officiel/consignes-faa')
+          O.mkdir(parents=True, exist_ok=True)
           IDX = pathlib.Path('data/officiel/consignes-faa.json')
           LOG = pathlib.Path('data/logs/consignes-faa.txt')
           UA = {'User-Agent': 'Cotes-et-Routes/1.0 (site aviation ; github.com/pablopacaut17-sudo/cotes-et-routes)'}
           J = []
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u):
               for i in range(4):
                   try:
                       with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
                           return json.load(r)
                   except Exception as e:
-                      log('  essai', i + 1, 'échoué :', type(e).__name__, str(e)[:120]); time.sleep(5 * (i + 1))
+                      log('  essai', i + 1, 'échoué :', type(e).__name__, str(e)[:120])
+                      time.sleep(5 * (i + 1))
               return None
-          # Familles d'avions de ligne : clé, nom, codes OACI, motif cherché dans le titre et le résumé.
-          F = [
-           ('a220', 'Airbus A220 (Bombardier CSeries)', ['BCS1', 'BCS3'], r'BD-500-1A1[01]|\bA220\b'),
-           ('a300', 'Airbus A300', ['A306', 'A30B', 'A3ST'], r'\bA300\b|A300[- ]?(?:B|F|C|600)|A300-6'),
-           ('a310', 'Airbus A310', ['A310'], r'\bA310\b|A310-'),
-           ('a320', 'Airbus A318, A319, A320, A321 (ceo)', ['A318', 'A319', 'A320', 'A321'], r'\bA3(?:18|19|20|21)-\d{3}(?![\dN])'),
-           ('a320neo', 'Airbus A319neo, A320neo, A321neo', ['A19N', 'A20N', 'A21N'], r'\bA3(?:19|20|21)-\d{3}N'),
-           ('a330', 'Airbus A330 (ceo)', ['A332', 'A333', 'A337'], r'\bA330-(?:2\d\d|3\d\d|743)'),
-           ('a330neo', 'Airbus A330neo', ['A338', 'A339'], r'\bA330-[89]41'),
-           ('a340', 'Airbus A340', ['A342', 'A343', 'A345', 'A346'], r'\bA340-'),
-           ('a350', 'Airbus A350', ['A359', 'A35K'], r'\bA350-'),
-           ('a380', 'Airbus A380', ['A388'], r'\bA380-'),
-           ('b717', 'Boeing 717', ['B712'], r'\b717-200'),
-           ('b737c', 'Boeing 737 Original et Classic (-100 à -500)', ['B731', 'B732', 'B733', 'B734', 'B735'], None),
-           ('b737ng', 'Boeing 737 NG (-600 à -900ER)', ['B736', 'B737', 'B738', 'B739'], None),
-           ('b737max', 'Boeing 737 MAX', ['B37M', 'B38M', 'B39M', 'B3XM'], None),
-           ('b747', 'Boeing 747', ['B741', 'B742', 'B743', 'B744', 'B748', 'B74S', 'B74R'], r'\b747-|\b747SP|\b747SR'),
-           ('b757', 'Boeing 757', ['B752', 'B753'], r'\b757-'),
-           ('b767', 'Boeing 767', ['B762', 'B763', 'B764'], r'\b767-'),
-           ('b777', 'Boeing 777', ['B772', 'B773', 'B77L', 'B77W', 'B778', 'B779'], r'\b777-'),
-           ('b787', 'Boeing 787', ['B788', 'B789', 'B78X'], r'\b787-'),
-           ('md11', 'McDonnell Douglas MD-11', ['MD11'], r'\bMD-11'),
-           ('dc10', 'McDonnell Douglas DC-10', ['DC10'], r'\bDC-10'),
-           ('md80', 'McDonnell Douglas DC-9, MD-80 et MD-90', ['DC91', 'DC93', 'DC94', 'DC95', 'MD81', 'MD82', 'MD83', 'MD87', 'MD88', 'MD90'], r'\bDC-9|\bMD-8[0-8]|\bMD-90'),
-           ('e170', 'Embraer 170, 175, 190, 195', ['E170', 'E75L', 'E75S', 'E190', 'E195'], r'ERJ 1[79]0-[12]\d\d|\bERJ 1[79]0\b(?!-[34])'),
-           ('e2', 'Embraer E190-E2, E195-E2', ['E290', 'E295'], r'ERJ 190-[34]00'),
-           ('erj145', 'Embraer ERJ 135, 140, 145', ['E135', 'E145'], r'EMB-1(?:35|45)|ERJ 1(?:35|40|45)'),
-           ('atr', 'ATR 42 et ATR 72', ['AT43', 'AT45', 'AT46', 'AT72', 'AT73', 'AT75', 'AT76'], r'\bATR\s?[47]2|ATR-GIE|Avions de Transport R'),
-           ('dash8', 'De Havilland Canada Dash 8 (Q400 compris)', ['DH8A', 'DH8B', 'DH8C', 'DH8D'], r'DHC-8-[1-4]\d\d|\bDHC-8\b'),
-           ('crj', 'Bombardier CRJ', ['CRJ1', 'CRJ2', 'CRJ7', 'CRJ9', 'CRJX'], r'CL-600-2(?:B19|C10|C11|D15|D24|E25)'),
-           ('f100', 'Fokker 70 et 100', ['F70', 'F100'], r'F28 Mark 0(?:070|100)'),
-           ('bae146', 'BAe 146 et Avro RJ', ['B461', 'B462', 'B463', 'RJ70', 'RJ85', 'RJ1H'], r'BAe 146|Avro 146'),
-           ('saab340', 'Saab 340 et 2000', ['SF34', 'SB20'], r'SAAB (?:SF)?340|SAAB 2000|Saab AB.*340'),
-           ('d328', 'Dornier 328', ['D328', 'J328'], r'\b328-[13]00'),
-          ]
+          F = [('a220', 'Airbus A220 (Bombardier CSeries)', ['BCS1', 'BCS3'], 'BD-500-1A1[01]|\\bA220\\b'), ('a300', 'Airbus A300', ['A306', 'A30B', 'A3ST'], '\\bA300\\b|A300[- ]?(?:B|F|C|600)|A300-6'), ('a310', 'Airbus A310', ['A310'], '\\bA310\\b|A310-'), ('a320', 'Airbus A318, A319, A320, A321 (ceo)', ['A318', 'A319', 'A320', 'A321'], '\\bA3(?:18|19|20|21)-\\d{3}(?![\\dN])'), ('a320neo', 'Airbus A319neo, A320neo, A321neo', ['A19N', 'A20N', 'A21N'], '\\bA3(?:19|20|21)-\\d{3}N'), ('a330', 'Airbus A330 (ceo)', ['A332', 'A333', 'A337'], '\\bA330-(?:2\\d\\d|3\\d\\d|743)'), ('a330neo', 'Airbus A330neo', ['A338', 'A339'], '\\bA330-[89]41'), ('a340', 'Airbus A340', ['A342', 'A343', 'A345', 'A346'], '\\bA340-'), ('a350', 'Airbus A350', ['A359', 'A35K'], '\\bA350-'), ('a380', 'Airbus A380', ['A388'], '\\bA380-'), ('b717', 'Boeing 717', ['B712'], '\\b717-200'), ('b737c', 'Boeing 737 Original et Classic (-100 à -500)', ['B731', 'B732', 'B733', 'B734', 'B735'], None), ('b737ng', 'Boeing 737 NG (-600 à -900ER)', ['B736', 'B737', 'B738', 'B739'], None), ('b737max', 'Boeing 737 MAX', ['B37M', 'B38M', 'B39M', 'B3XM'], None), ('b747', 'Boeing 747', ['B741', 'B742', 'B743', 'B744', 'B748', 'B74S', 'B74R'], '\\b747-|\\b747SP|\\b747SR'), ('b757', 'Boeing 757', ['B752', 'B753'], '\\b757-'), ('b767', 'Boeing 767', ['B762', 'B763', 'B764'], '\\b767-'), ('b777', 'Boeing 777', ['B772', 'B773', 'B77L', 'B77W', 'B778', 'B779'], '\\b777-'), ('b787', 'Boeing 787', ['B788', 'B789', 'B78X'], '\\b787-'), ('md11', 'McDonnell Douglas MD-11', ['MD11'], '\\bMD-11'), ('dc10', 'McDonnell Douglas DC-10', ['DC10'], '\\bDC-10'), ('md80', 'McDonnell Douglas DC-9, MD-80 et MD-90', ['DC91', 'DC93', 'DC94', 'DC95', 'MD81', 'MD82', 'MD83', 'MD87', 'MD88', 'MD90'], '\\bDC-9|\\bMD-8[0-8]|\\bMD-90'), ('e170', 'Embraer 170, 175, 190, 195', ['E170', 'E75L', 'E75S', 'E190', 'E195'], 'ERJ 1[79]0-[12]\\d\\d|\\bERJ 1[79]0\\b(?!-[34])'), ('e2', 'Embraer E190-E2, E195-E2', ['E290', 'E295'], 'ERJ 190-[34]00'), ('erj145', 'Embraer ERJ 135, 140, 145', ['E135', 'E145'], 'EMB-1(?:35|45)|ERJ 1(?:35|40|45)'), ('atr', 'ATR 42 et ATR 72', ['AT43', 'AT45', 'AT46', 'AT72', 'AT73', 'AT75', 'AT76'], '\\bATR\\s?[47]2|ATR-GIE|Avions de Transport R'), ('dash8', 'De Havilland Canada Dash 8 (Q400 compris)', ['DH8A', 'DH8B', 'DH8C', 'DH8D'], 'DHC-8-[1-4]\\d\\d|\\bDHC-8\\b'), ('crj', 'Bombardier CRJ', ['CRJ1', 'CRJ2', 'CRJ7', 'CRJ9', 'CRJX'], 'CL-600-2(?:B19|C10|C11|D15|D24|E25)'), ('f100', 'Fokker 70 et 100', ['F70', 'F100'], 'F28 Mark 0(?:070|100)'), ('bae146', 'BAe 146 et Avro RJ', ['B461', 'B462', 'B463', 'RJ70', 'RJ85', 'RJ1H'], 'BAe 146|Avro 146'), ('saab340', 'Saab 340 et 2000', ['SF34', 'SB20'], 'SAAB (?:SF)?340|SAAB 2000|Saab AB.*340'), ('d328', 'Dornier 328', ['D328', 'J328'], '\\b328-[13]00')]
           RX = {k: re.compile(m) for k, n, c, m in F if m}
+
           def classe737(t):
               res = set()
-              for m in re.finditer(r'\b737-(\w+)((?:,?\s*(?:and\s+|or\s+)?(?:737)?-\w+)*)', t):
-                  for s in [m.group(1)] + re.findall(r'-(\w+)', m.group(2) or ''):
-                      s = s.upper()
-                      if s in ('7', '8', '9', '10', '8200') or s.startswith('8200'): res.add('b737max')
-                      elif re.match(r'^[12]\d\d', s): res.add('b737c')
-                      elif re.match(r'^[345]\d\d', s): res.add('b737c')
-                      elif re.match(r'^[6789]\d\d|^BBJ', s): res.add('b737ng')
+              for m in re.finditer('\\b737-(\\w+)((?:,?\\s*(?:and\\s+|or\\s+)?(?:737)?-\\w+)*)', t):
+                  try:
+                      for s in [m.group(1)] + re.findall('-(\\w+)', m.group(2) or ''):
+                          s = s.upper()
+                          if s in ('7', '8', '9', '10', '8200') or s.startswith('8200'):
+                              res.add('b737max')
+                          elif re.match('^[12]\\d\\d', s):
+                              res.add('b737c')
+                          elif re.match('^[345]\\d\\d', s):
+                              res.add('b737c')
+                          elif re.match('^[6789]\\d\\d|^BBJ', s):
+                              res.add('b737ng')
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               return res
+
           def familles(t):
               r = {k for k, rx in RX.items() if rx.search(t)}
-              if '737' in t: r |= classe737(t)
+              if '737' in t:
+                  r |= classe737(t)
               return r
+
           def resume(a):
-              a = re.sub(r'\s+', ' ', a or '').strip()
-              m = re.search(r'(This AD was prompted by[^.]*(?:\.[0-9][^.]*)*\.)', a)
+              a = re.sub('\\s+', ' ', a or '').strip()
+              m = re.search('(This AD was prompted by[^.]*(?:\\.[0-9][^.]*)*\\.)', a)
               s = m.group(1) if m else a
               return s[:300] + ('…' if len(s) > 300 else '')
           tous = {}
           for f in O.glob('*.json'):
               try:
-                  for e in json.loads(f.read_text())['liste']: tous[e[1]] = e
-              except Exception: pass
+                  for e in json.loads(f.read_text())['liste']:
+                      tous[e[1]] = e
+              except Exception:
+                  pass
           an = datetime.date.today().year
           premiers = 1995 if len(tous) < 500 else an - 1
-          champs = '&'.join('fields[]=' + x for x in ('title', 'publication_date', 'document_number', 'abstract', 'action'))
+          champs = '&'.join(('fields[]=' + x for x in ('title', 'publication_date', 'document_number', 'abstract', 'action')))
           nv = 0
           for y in range(premiers, an + 1):
-              for sem in ((f'{y}-01-01', f'{y}-06-30'), (f'{y}-07-01', f'{y}-12-31')):
-                  page = 1
-                  while True:
-                      u = ('https://www.federalregister.gov/api/v1/documents.json?per_page=500&page=%d&order=oldest&%s'
-                           '&conditions[agencies][]=federal-aviation-administration&conditions[type][]=RULE'
-                           '&conditions[term]=%s&conditions[publication_date][gte]=%s&conditions[publication_date][lte]=%s'
-                           % (page, champs, urllib.parse.quote('"airworthiness directives"'), sem[0], sem[1]))
-                      d = get(u)
-                      if not d: break
-                      for r in d.get('results') or []:
-                          ti = r.get('title') or ''
-                          if not ti.lower().startswith('airworthiness directive'): continue
-                          ac = (r.get('action') or '').lower()
-                          if 'final rule' not in ac or 'correction' in ac or 'withdraw' in ac: continue
-                          t = ti + ' ' + (r.get('abstract') or '')
-                          fam = sorted(familles(t))
-                          if not fam: continue
-                          no = r['document_number']
-                          if no not in tous: nv += 1
-                          tous[no] = [r['publication_date'], no, fam, ti.split(';', 1)[-1].strip()[:90], resume(r.get('abstract'))]
-                      if not d.get('next_page_url') or page >= 4: break
-                      page += 1; time.sleep(0.5)
-                  time.sleep(0.5)
-              log(y, ':', sum(1 for e in tous.values() if e[0][:4] == str(y)), 'consignes d’avions de ligne')
+              try:
+                  for sem in ((f'{y}-01-01', f'{y}-06-30'), (f'{y}-07-01', f'{y}-12-31')):
+                      page = 1
+                      while True:
+                          u = 'https://www.federalregister.gov/api/v1/documents.json?per_page=500&page=%d&order=oldest&%s&conditions[agencies][]=federal-aviation-administration&conditions[type][]=RULE&conditions[term]=%s&conditions[publication_date][gte]=%s&conditions[publication_date][lte]=%s' % (page, champs, urllib.parse.quote('"airworthiness directives"'), sem[0], sem[1])
+                          d = get(u)
+                          if not d:
+                              break
+                          for r in d.get('results') or []:
+                              ti = r.get('title') or ''
+                              if not ti.lower().startswith('airworthiness directive'):
+                                  continue
+                              ac = (r.get('action') or '').lower()
+                              if 'final rule' not in ac or 'correction' in ac or 'withdraw' in ac:
+                                  continue
+                              t = ti + ' ' + (r.get('abstract') or '')
+                              fam = sorted(familles(t))
+                              if not fam:
+                                  continue
+                              no = r['document_number']
+                              if no not in tous:
+                                  nv += 1
+                              tous[no] = [r['publication_date'], no, fam, ti.split(';', 1)[-1].strip()[:90], resume(r.get('abstract'))]
+                          if not d.get('next_page_url') or page >= 4:
+                              break
+                          page += 1
+                          time.sleep(0.5)
+                      time.sleep(0.5)
+                  log(y, ':', sum((1 for e in tous.values() if e[0][:4] == str(y))), 'consignes d’avions de ligne')
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           if len(tous) < 100:
-              log('Trop peu de consignes trouvées : fichiers non modifiés'); raise SystemExit(1)
-          idx = {'maj': datetime.date.today().isoformat(),
-                 'source': 'FAA, consignes de navigabilité (Airworthiness Directives) publiées au Federal Register',
-                 'url': 'https://www.federalregister.gov/', 'licence': 'Domaine public (administration américaine)',
-                 'note': 'Consignes définitives (« final rule ») visant les cellules d’avions de ligne ; consignes moteurs et équipements non comptées. Textes officiels en anglais.',
-                 'total': len(tous), 'familles': {}}
+              log('Trop peu de consignes trouvées : fichiers non modifiés')
+              raise SystemExit(1)
+          idx = {'maj': datetime.date.today().isoformat(), 'source': 'FAA, consignes de navigabilité (Airworthiness Directives) publiées au Federal Register', 'url': 'https://www.federalregister.gov/', 'licence': 'Domaine public (administration américaine)', 'note': 'Consignes définitives (« final rule ») visant les cellules d’avions de ligne ; consignes moteurs et équipements non comptées. Textes officiels en anglais.', 'total': len(tous), 'familles': {}}
           for k, n, c, m in F:
-              L = sorted((e for e in tous.values() if k in e[2]), key=lambda e: e[0], reverse=True)
-              par = {}
-              for e in L: par[e[0][:4]] = par.get(e[0][:4], 0) + 1
-              idx['familles'][k] = {'nom': n, 'codes': c, 'total': len(L), 'annees': dict(sorted(par.items())), 'derniere': L[0][0] if L else None}
-              (O / f'{k}.json').write_text(json.dumps({'maj': idx['maj'], 'nom': n, 'codes': c, 'liste': L}, ensure_ascii=False, separators=(',', ':')))
+              try:
+                  L = sorted((e for e in tous.values() if k in e[2]), key=lambda e: e[0], reverse=True)
+                  par = {}
+                  for e in L:
+                      par[e[0][:4]] = par.get(e[0][:4], 0) + 1
+                  idx['familles'][k] = {'nom': n, 'codes': c, 'total': len(L), 'annees': dict(sorted(par.items())), 'derniere': L[0][0] if L else None}
+                  (O / f'{k}.json').write_text(json.dumps({'maj': idx['maj'], 'nom': n, 'codes': c, 'liste': L}, ensure_ascii=False, separators=(',', ':')))
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           IDX.write_text(json.dumps(idx, ensure_ascii=False, indent=1))
           log('Total :', len(tous), 'consignes ;', nv, 'nouvelles')
           LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -157,6 +146,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/consignes-faa data/officiel/consignes-faa.json data/logs/consignes-faa.txt
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Consignes de navigabilité FAA (Federal Register)"

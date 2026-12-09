@@ -26,45 +26,60 @@ jobs:
           pip install -q openpyxl xlrd pandas lxml html5lib beautifulsoup4
           mkdir -p /tmp/robot
           cat > /tmp/robot/acd.py <<'PYEOF'
-          # FAA, Aircraft Characteristics Database (bureau des aéroports) : envergure, longueur, hauteur, masse maximale au
-          # décollage, vitesse d'approche, catégories d'approche (AAC) et de conception (ADG) de chaque type d'avion, par
-          # indicatif OACI. Œuvre du gouvernement fédéral américain, domaine public (17 U.S.C. § 105).
-          # Drones et appareils militaires écartés (pas d'aviation militaire ni de drones sur le site).
           import io, json, re, time, zipfile, datetime, pathlib, urllib.request, urllib.parse
-          D = pathlib.Path('data'); OUT = D / 'officiel' / 'caracteristiques-faa.json'; LOG = D / 'logs' / 'caracteristiques-faa.txt'
+          D = pathlib.Path('data')
+          OUT = D / 'officiel' / 'caracteristiques-faa.json'
+          LOG = D / 'logs' / 'caracteristiques-faa.txt'
           NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'}
           BASE = 'https://www.faa.gov/airports/engineering/aircraft_char_database/'
           J = []
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u, t=120):
               for i in range(3):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r: return r.read()
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r:
+                          return r.read()
                   except Exception as e:
-                      if i == 2: log('  ', u[-80:], type(e).__name__, str(e)[:60])
+                      if i == 2:
+                          log('  ', u[-80:], type(e).__name__, str(e)[:60])
                       time.sleep(4)
               return None
+
           def liens(u):
               h = get(u)
-              if not h: return []
+              if not h:
+                  return []
               h = h.decode('utf-8', 'ignore')
-              return [urllib.parse.urljoin(u, a.replace('&amp;', '&')) for a in re.findall(r'href=["\']([^"\']+)["\']', h, re.I)]
+              return [urllib.parse.urljoin(u, a.replace('&amp;', '&')) for a in re.findall('href=["\\\']([^"\\\']+)["\\\']', h, re.I)]
           pages = [BASE, BASE + 'aircraft_data']
           L = []
           for p in pages:
-              x = liens(p); L += x
-              log('Page', p.rsplit('/', 2)[-2:], ':', len(x), 'liens ; utiles :', [u for u in x if re.search(r'xls|zip|csv|download|media|files/', u, re.I)][:8])
-          sous = [u for u in dict.fromkeys(L) if 'aircraft_char_database/' in u and u.rstrip('/') not in [x.rstrip('/') for x in pages] and not re.search(r'\.\w{2,4}$', u)]
-          for u in sous[:6]: L += liens(u)
-          fic = [u for u in dict.fromkeys(L) if re.search(r'\.(xlsx?|zip)(\?|$)', u, re.I)]
-          fic.sort(key=lambda u: (0 if re.search(r'acd|char|aircraft', u, re.I) else 1, 0 if 'xlsx' in u.lower() else 1))
+              try:
+                  x = liens(p)
+                  L += x
+                  log('Page', p.rsplit('/', 2)[-2:], ':', len(x), 'liens ; utiles :', [u for u in x if re.search('xls|zip|csv|download|media|files/', u, re.I)][:8])
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          sous = [u for u in dict.fromkeys(L) if 'aircraft_char_database/' in u and u.rstrip('/') not in [x.rstrip('/') for x in pages] and (not re.search('\\.\\w{2,4}$', u))]
+          for u in sous[:6]:
+              try:
+                  L += liens(u)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          fic = [u for u in dict.fromkeys(L) if re.search('\\.(xlsx?|zip)(\\?|$)', u, re.I)]
+          fic.sort(key=lambda u: (0 if re.search('acd|char|aircraft', u, re.I) else 1, 0 if 'xlsx' in u.lower() else 1))
           log('Fichiers trouvés :', fic[:6])
+
           def lignes(b):
               if b[:2] == b'PK':
                   z = zipfile.ZipFile(io.BytesIO(b))
                   if '[Content_Types].xml' not in z.namelist():
-                      n = next((x for x in z.namelist() if re.search(r'\.xlsx?$', x, re.I)), None)
+                      n = next((x for x in z.namelist() if re.search('\\.xlsx?$', x, re.I)), None)
                       return lignes(z.read(n)) if n else []
                   import openpyxl
                   wb = openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True)
@@ -75,75 +90,109 @@ jobs:
                   sh = max(xlrd.open_workbook(file_contents=b).sheets(), key=lambda s: s.nrows)
                   return [[str(c).strip() for c in sh.row_values(i)] for i in range(sh.nrows)]
               return []
+
           def nombre(x):
-              try: return float(str(x).replace(',', '').strip())
-              except Exception: return None
-          R, src = [], ''
+              try:
+                  return float(str(x).replace(',', '').strip())
+              except Exception:
+                  return None
+          R, src = ([], '')
           for u in fic:
-              b = get(u, 180)
-              if not b: continue
-              try: R = lignes(b)
-              except Exception as e: log(u[-60:], 'lecture impossible', type(e).__name__); continue
-              if len(R) > 50: src = u; break
+              try:
+                  b = get(u, 180)
+                  if not b:
+                      continue
+                  try:
+                      R = lignes(b)
+                  except Exception as e:
+                      log(u[-60:], 'lecture impossible', type(e).__name__)
+                      continue
+                  if len(R) > 50:
+                      src = u
+                      break
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           if not R:
-              # Repli : le tableau est publié directement dans la page HTML « aircraft_data »
               try:
                   import pandas as pd
                   for p in pages[::-1]:
                       h0 = get(p)
-                      if not h0: continue
+                      if not h0:
+                          continue
                       T = pd.read_html(io.StringIO(h0.decode('utf-8', 'ignore')))
                       log('Tableaux HTML dans', p.rsplit('/', 2)[-2:], ':', [t.shape for t in T][:5])
                       T = [t for t in T if len(t) > 50]
                       if T:
                           t = max(T, key=len).fillna('')
-                          R = [[str(c) for c in t.columns]] + [[str(x) for x in r] for r in t.values.tolist()]; src = p; break
-              except Exception as e: log('Lecture HTML impossible', type(e).__name__, str(e)[:80])
-          if not R: LOG.write_text('\n'.join(J + ['AVERTISSEMENT ' + datetime.datetime.utcnow().isoformat() + ' : fichier FAA introuvable ou illisible, données précédentes gardées (à vérifier par la séance hebdomadaire)']) + '\n'); print('Aucun tableau lisible : données précédentes gardées'); raise SystemExit(0)
-          tete = next((i for i, r in enumerate(R[:15]) if any(re.search(r'icao', x, re.I) for x in r)), None)
-          if tete is None: log('En-tête introuvable', R[:2]); LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
-          h = [re.sub(r'\s+', ' ', x) for x in R[tete]]
+                          R = [[str(c) for c in t.columns]] + [[str(x) for x in r] for r in t.values.tolist()]
+                          src = p
+                          break
+              except Exception as e:
+                  log('Lecture HTML impossible', type(e).__name__, str(e)[:80])
+          if not R:
+              LOG.write_text('\n'.join(J + ['AVERTISSEMENT ' + datetime.datetime.utcnow().isoformat() + ' : fichier FAA introuvable ou illisible, données précédentes gardées (à vérifier par la séance hebdomadaire)']) + '\n')
+              print('Aucun tableau lisible : données précédentes gardées')
+              raise SystemExit(0)
+          tete = next((i for i, r in enumerate(R[:15]) if any((re.search('icao', x, re.I) for x in r))), None)
+          if tete is None:
+              log('En-tête introuvable', R[:2])
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
+          h = [re.sub('\\s+', ' ', x) for x in R[tete]]
           log('Colonnes :', h)
+
           def col(*motifs, sauf=None):
               for m in motifs:
                   for i, x in enumerate(h):
-                      if re.search(m, x, re.I) and not (sauf and re.search(sauf, x, re.I)): return i
+                      if re.search(m, x, re.I) and (not (sauf and re.search(sauf, x, re.I))):
+                          return i
               return None
-          C = {'code': col(r'icao.?code', r'icao'), 'constr': col(r'manufacturer'), 'modele': col(r'model.?faa', r'model'),
-               'env': col(r'wingspan.*without', r'wingspan', sauf=r'with_?w|with w'), 'env_w': col(r'wingspan.*with_?winglet', r'wingspan.*with w'),
-               'long': col(r'^length', r'length'), 'haut': col(r'tail.?height'), 'mtow': col(r'mtow', r'max.*take'),
-               'vapp': col(r'approach.?speed', r'vref'), 'aac': col(r'^aac$', r'aac'), 'adg': col(r'^adg$', r'adg'),
-               'tdg': col(r'^tdg$', r'tdg'), 'sillage': col(r'wake|recat|faa.?weight'), 'moteurs': col(r'num.*engine', r'engines?$'),
-               'classe': col(r'physical.?class', r'engine.?type'), 'mil': col(r'military|civil')}
-          log('Correspondance :', {k: (h[v] if v is not None else None) for k, v in C.items()})
-          if C['code'] is None: raise SystemExit('Colonne OACI introuvable')
+          C = {'code': col('icao.?code', 'icao'), 'constr': col('manufacturer'), 'modele': col('model.?faa', 'model'), 'env': col('wingspan.*without', 'wingspan', sauf='with_?w|with w'), 'env_w': col('wingspan.*with_?winglet', 'wingspan.*with w'), 'long': col('^length', 'length'), 'haut': col('tail.?height'), 'mtow': col('mtow', 'max.*take'), 'vapp': col('approach.?speed', 'vref'), 'aac': col('^aac$', 'aac'), 'adg': col('^adg$', 'adg'), 'tdg': col('^tdg$', 'tdg'), 'sillage': col('wake|recat|faa.?weight'), 'moteurs': col('num.*engine', 'engines?$'), 'classe': col('physical.?class', 'engine.?type'), 'mil': col('military|civil')}
+          log('Correspondance :', {k: h[v] if v is not None else None for k, v in C.items()})
+          if C['code'] is None:
+              raise SystemExit('Colonne OACI introuvable')
+
           def v(r, k):
-              i = C[k]; return r[i] if i is not None and i < len(r) else ''
+              i = C[k]
+              return r[i] if i is not None and i < len(r) else ''
           res = {}
           for r in R[tete + 1:]:
-              code = v(r, 'code').upper()
-              if not re.fullmatch(r'[A-Z0-9]{2,4}', code): continue
-              texte = (v(r, 'constr') + ' ' + v(r, 'modele') + ' ' + v(r, 'mil')).lower()
-              if re.search(r'military|\bdrone|\buas\b|unmanned|\busaf|\bnavy\b|\barmy\b', texte): continue
-              e = {'constr': v(r, 'constr').title()[:40], 'modele': v(r, 'modele')[:60]}
-              for k, f in (('env', .3048), ('env_w', .3048), ('long', .3048), ('haut', .3048), ('mtow', .45359237)):
-                  x = nombre(v(r, k))
-                  if x and x > 0: e[k] = round(x * f, 1 if f < 1 else 0) if k != 'mtow' else round(x * f)
-              x = nombre(v(r, 'vapp'))
-              if x and 30 < x < 250: e['vapp'] = round(x)
-              for k in ('aac', 'adg', 'tdg', 'sillage', 'moteurs', 'classe'):
-                  s = v(r, k)
-                  if s and s.lower() not in ('none', 'tbd', 'n/a', '-'): e[k] = re.sub(r'\.0$', '', s)[:20]
-              if len(e) <= 3: continue
-              res.setdefault(code, []).append(e)
+              try:
+                  code = v(r, 'code').upper()
+                  if not re.fullmatch('[A-Z0-9]{2,4}', code):
+                      continue
+                  texte = (v(r, 'constr') + ' ' + v(r, 'modele') + ' ' + v(r, 'mil')).lower()
+                  if re.search('military|\\bdrone|\\buas\\b|unmanned|\\busaf|\\bnavy\\b|\\barmy\\b', texte):
+                      continue
+                  e = {'constr': v(r, 'constr').title()[:40], 'modele': v(r, 'modele')[:60]}
+                  for k, f in (('env', 0.3048), ('env_w', 0.3048), ('long', 0.3048), ('haut', 0.3048), ('mtow', 0.45359237)):
+                      x = nombre(v(r, k))
+                      if x and x > 0:
+                          e[k] = round(x * f, 1 if f < 1 else 0) if k != 'mtow' else round(x * f)
+                  x = nombre(v(r, 'vapp'))
+                  if x and 30 < x < 250:
+                      e['vapp'] = round(x)
+                  for k in ('aac', 'adg', 'tdg', 'sillage', 'moteurs', 'classe'):
+                      s = v(r, k)
+                      if s and s.lower() not in ('none', 'tbd', 'n/a', '-'):
+                          e[k] = re.sub('\\.0$', '', s)[:20]
+                  if len(e) <= 3:
+                      continue
+                  res.setdefault(code, []).append(e)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           for k in res:
-              res[k].sort(key=lambda e: -(e.get('mtow') or 0)); res[k] = res[k][:6]
-          if len(res) < 100: log('Trop peu de types :', len(res)); LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
-          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'source': 'FAA, Aircraft Characteristics Database',
-              'url': BASE, 'fichier': src, 'licence': 'Domaine public (œuvre du gouvernement fédéral américain)',
-              'unites': {'env': 'm (sans winglets)', 'env_w': 'm (avec winglets)', 'long': 'm', 'haut': 'm', 'mtow': 'kg', 'vapp': 'nœuds'},
-              'types': dict(sorted(res.items()))}, ensure_ascii=False, separators=(',', ':')))
-          log('Écrit :', len(res), 'indicatifs OACI,', sum(len(x) for x in res.values()), 'versions')
+              try:
+                  res[k].sort(key=lambda e: -(e.get('mtow') or 0))
+                  res[k] = res[k][:6]
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          if len(res) < 100:
+              log('Trop peu de types :', len(res))
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
+          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'source': 'FAA, Aircraft Characteristics Database', 'url': BASE, 'fichier': src, 'licence': 'Domaine public (œuvre du gouvernement fédéral américain)', 'unites': {'env': 'm (sans winglets)', 'env_w': 'm (avec winglets)', 'long': 'm', 'haut': 'm', 'mtow': 'kg', 'vapp': 'nœuds'}, 'types': dict(sorted(res.items()))}, ensure_ascii=False, separators=(',', ':')))
+          log('Écrit :', len(res), 'indicatifs OACI,', sum((len(x) for x in res.values())), 'versions')
           LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')
           PYEOF
           python3 /tmp/robot/acd.py
@@ -152,6 +201,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/caracteristiques-faa.json data/logs/caracteristiques-faa.txt 2>/dev/null || true
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Caractéristiques des types d'avions (FAA)"

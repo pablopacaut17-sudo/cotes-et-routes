@@ -25,119 +25,160 @@ jobs:
         run: |
           mkdir -p /tmp/robot
           cat > /tmp/robot/vra.py <<'PYEOF'
-          # ANAC (Brésil), données ouvertes « Voo Regular Ativo (VRA) » : chaque vol régulier prévu, avec heures prévues et réelles
-          # et situation (réalisé / annulé). On en tire, par mois, pour chaque aéroport de départ et chaque compagnie :
-          # vols prévus, réalisés, annulés, départs avec plus de 15 min de retard, retard moyen au départ.
-          # Historique gardé : chaque passage ajoute au plus 40 mois manquants (du plus récent au plus ancien) et relit les 2 derniers.
           import csv, io, json, re, time, zipfile, datetime, pathlib, urllib.request, urllib.parse, collections, statistics
           OUT = pathlib.Path('data/officiel/ponctualite-bresil.json')
           LOG = pathlib.Path('data/logs/ponctualite-bresil.txt')
           NAV = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
           BASE = 'https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/'
-          J = []; T0 = time.time()
+          J = []
+          T0 = time.time()
+
           def log(*a):
-              s = ' '.join(str(x) for x in a); print(s, flush=True); J.append(s)
+              s = ' '.join((str(x) for x in a))
+              print(s, flush=True)
+              J.append(s)
+
           def get(u, t=300):
               for i in range(3):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r: return r.read()
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=NAV), timeout=t) as r:
+                          return r.read()
                   except Exception as e:
-                      log('  essai', i + 1, urllib.parse.unquote(u)[-70:], type(e).__name__, str(e)[:80]); time.sleep(6 * (i + 1))
+                      log('  essai', i + 1, urllib.parse.unquote(u)[-70:], type(e).__name__, str(e)[:80])
+                      time.sleep(6 * (i + 1))
               return None
+
           def liens(u):
               h = get(u, 120)
-              if not h: return []
-              return [urllib.parse.urljoin(u, x) for x in re.findall(r'href=["\']([^"\'?#]+)["\']', h.decode('utf-8', 'ignore'))]
-          # 1. Inventaire des fichiers mensuels (dossiers par année)
+              if not h:
+                  return []
+              return [urllib.parse.urljoin(u, x) for x in re.findall('href=["\\\']([^"\\\'?#]+)["\\\']', h.decode('utf-8', 'ignore'))]
           fichiers = {}
-          a_voir, vus = [BASE], set()
+          a_voir, vus = ([BASE], set())
           while a_voir and len(vus) < 80:
               u = a_voir.pop(0)
-              if u in vus: continue
+              if u in vus:
+                  continue
               vus.add(u)
               for l in liens(u):
-                  if not l.startswith(BASE) or l == u: continue
-                  if l.endswith('/'):
-                      a_voir.append(l)
-                  elif re.search(r'\.(csv|zip|txt)$', l, re.I):
-                      nom = urllib.parse.unquote(l.rsplit('/', 1)[-1])
-                      m = re.search(r'(20\d\d|19\d\d)[-_ ]?(0[1-9]|1[0-2])(?!\d)', nom) or re.search(r'(0[1-9]|1[0-2])[-_ ]?(20\d\d)', nom)
-                      if m:
-                          y, mo = (m.group(1), m.group(2)) if len(m.group(1)) == 4 else (m.group(2), m.group(1))
-                          fichiers.setdefault(f'{y}-{mo}', l)
+                  try:
+                      if not l.startswith(BASE) or l == u:
+                          continue
+                      if l.endswith('/'):
+                          a_voir.append(l)
+                      elif re.search('\\.(csv|zip|txt)$', l, re.I):
+                          nom = urllib.parse.unquote(l.rsplit('/', 1)[-1])
+                          m = re.search('(20\\d\\d|19\\d\\d)[-_ ]?(0[1-9]|1[0-2])(?!\\d)', nom) or re.search('(0[1-9]|1[0-2])[-_ ]?(20\\d\\d)', nom)
+                          if m:
+                              y, mo = (m.group(1), m.group(2)) if len(m.group(1)) == 4 else (m.group(2), m.group(1))
+                              fichiers.setdefault(f'{y}-{mo}', l)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           log('Fichiers mensuels trouvés :', len(fichiers), (min(fichiers), max(fichiers)) if fichiers else '', '| dossiers lus :', len(vus))
           if not fichiers:
               log('Exemples de liens :', [urllib.parse.unquote(x)[-60:] for x in liens(BASE)][:15])
-              LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
           anc = {}
           if OUT.exists():
-              try: anc = json.loads(OUT.read_text())
-              except Exception: anc = {}
+              try:
+                  anc = json.loads(OUT.read_text())
+              except Exception:
+                  anc = {}
           faits = set(anc.get('mois_lus', []))
           recents = sorted(fichiers)[-2:]
           todo = [m for m in sorted(fichiers, reverse=True) if m not in faits or m in recents][:42]
           AP = {k: dict(v.get('serie', {})) for k, v in (anc.get('aeroports') or {}).items()}
           CO = {k: dict(v.get('serie', {})) for k, v in (anc.get('compagnies') or {}).items()}
+
           def heure(s):
               s = (s or '').strip()
               for f in ('%Y-%m-%d %H:%M:%S', '%d/%m/%Y %H:%M', '%Y-%m-%d %H:%M', '%d/%m/%Y %H:%M:%S', '%Y-%m-%dT%H:%M:%S'):
-                  try: return datetime.datetime.strptime(s[:19] if 'S' in f else s[:16], f)
-                  except Exception: pass
+                  try:
+                      return datetime.datetime.strptime(s[:19] if 'S' in f else s[:16], f)
+                  except Exception:
+                      pass
               return None
+
           def col(h, *mots):
               for i, c in enumerate(h):
-                  n = re.sub(r'[^a-z]', '', c.lower().encode('ascii', 'ignore').decode())
-                  if all(w in n for w in mots): return i
+                  n = re.sub('[^a-z]', '', c.lower().encode('ascii', 'ignore').decode())
+                  if all((w in n for w in mots)):
+                      return i
               return None
           lus = set(faits)
           for mois in todo:
-              if time.time() - T0 > 95 * 60: log('Temps écoulé : suite au prochain passage'); break
+              if time.time() - T0 > 95 * 60:
+                  log('Temps écoulé : suite au prochain passage')
+                  break
               b = get(fichiers[mois], 600)
-              if not b: continue
+              if not b:
+                  continue
               if fichiers[mois].lower().endswith('.zip'):
-                  z = zipfile.ZipFile(io.BytesIO(b)); b = z.read(next(n for n in z.namelist() if not n.endswith('/')))
+                  z = zipfile.ZipFile(io.BytesIO(b))
+                  b = z.read(next((n for n in z.namelist() if not n.endswith('/'))))
               txt = b.decode('utf-8-sig', 'ignore')
-              if txt.count('�') > 50 or 'Ã' in txt[:2000]: txt = b.decode('latin-1')
+              if txt.count('�') > 50 or 'Ã' in txt[:2000]:
+                  txt = b.decode('latin-1')
               sep = ';' if txt[:2000].count(';') > txt[:2000].count(',') else ','
               rows = csv.reader(io.StringIO(txt), delimiter=sep)
               h = next(rows, [])
-              while h and len(h) < 5: h = next(rows, [])
-              iC = col(h, 'empresa'); iO = col(h, 'origem'); iPP = col(h, 'partida', 'prevista'); iPR = col(h, 'partida', 'real')
+              while h and len(h) < 5:
+                  h = next(rows, [])
+              iC = col(h, 'empresa')
+              iO = col(h, 'origem')
+              iPP = col(h, 'partida', 'prevista')
+              iPR = col(h, 'partida', 'real')
               iS = col(h, 'situa')
               if None in (iC, iO, iPP, iS):
-                  log('  ', mois, ': colonnes non reconnues', h[:12]); continue
-              ap = collections.defaultdict(lambda: [0, 0, 0, 0, []]); co = collections.defaultdict(lambda: [0, 0, 0, 0, []])
+                  log('  ', mois, ': colonnes non reconnues', h[:12])
+                  continue
+              ap = collections.defaultdict(lambda: [0, 0, 0, 0, []])
+              co = collections.defaultdict(lambda: [0, 0, 0, 0, []])
               for r in rows:
-                  if len(r) <= max(iC, iO, iS): continue
-                  c, o, s = r[iC].strip().upper(), r[iO].strip().upper(), r[iS].strip().upper()
-                  if not c or not o: continue
-                  for t in (ap[o], co[c]):
-                      t[0] += 1
-                      if 'CANCEL' in s: t[2] += 1
-                      elif 'REALIZ' in s:
-                          t[1] += 1
-                          pp, pr = heure(r[iPP]), heure(r[iPR]) if iPR is not None else None
-                          if pp and pr:
-                              d = (pr - pp).total_seconds() / 60
-                              if -60 < d < 1440:
-                                  t[4].append(max(d, 0))
-                                  if d > 15: t[3] += 1
+                  try:
+                      if len(r) <= max(iC, iO, iS):
+                          continue
+                      c, o, s = (r[iC].strip().upper(), r[iO].strip().upper(), r[iS].strip().upper())
+                      if not c or not o:
+                          continue
+                      for t in (ap[o], co[c]):
+                          t[0] += 1
+                          if 'CANCEL' in s:
+                              t[2] += 1
+                          elif 'REALIZ' in s:
+                              t[1] += 1
+                              pp, pr = (heure(r[iPP]), heure(r[iPR]) if iPR is not None else None)
+                              if pp and pr:
+                                  d = (pr - pp).total_seconds() / 60
+                                  if -60 < d < 1440:
+                                      t[4].append(max(d, 0))
+                                      if d > 15:
+                                          t[3] += 1
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+
               def fin(t):
                   return [t[0], t[1], t[2], t[3], round(statistics.mean(t[4]), 1) if t[4] else None, len(t[4])]
               for k, t in ap.items():
-                  if t[0] >= 30: AP.setdefault(k, {})[mois] = fin(t)
+                  try:
+                      if t[0] >= 30:
+                          AP.setdefault(k, {})[mois] = fin(t)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               for k, t in co.items():
-                  if t[0] >= 30: CO.setdefault(k, {})[mois] = fin(t)
+                  try:
+                      if t[0] >= 30:
+                          CO.setdefault(k, {})[mois] = fin(t)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               lus.add(mois)
-              log(mois, ':', sum(t[0] for t in ap.values()), 'vols prévus,', len(ap), 'aéroports,', len(co), 'compagnies')
-          if not lus: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
+              log(mois, ':', sum((t[0] for t in ap.values())), 'vols prévus,', len(ap), 'aéroports,', len(co), 'compagnies')
+          if not lus:
+              LOG.write_text('\n'.join(J) + '\n')
+              raise SystemExit(1)
           srt = lambda D: {k: {'serie': dict(sorted(v.items()))} for k, v in D.items()}
-          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(),
-              'source': 'ANAC (Agência Nacional de Aviação Civil), Voo Regular Ativo (VRA)', 'url': BASE,
-              'licence': 'Données ouvertes du gouvernement brésilien (ANAC, plan de données ouvertes)',
-              'champs': ['prevus', 'realises', 'annules', 'retard_15', 'retard_moyen_min', 'avec_heures'],
-              'note': 'Départ en retard = décollage réel plus de 15 minutes après l’heure prévue ; aéroports de départ et compagnies (codes OACI) ayant au moins 30 vols prévus dans le mois.',
-              'mois_lus': sorted(lus), 'aeroports': srt(AP), 'compagnies': srt(CO)}, ensure_ascii=False, separators=(',', ':')))
+          OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'source': 'ANAC (Agência Nacional de Aviação Civil), Voo Regular Ativo (VRA)', 'url': BASE, 'licence': 'Données ouvertes du gouvernement brésilien (ANAC, plan de données ouvertes)', 'champs': ['prevus', 'realises', 'annules', 'retard_15', 'retard_moyen_min', 'avec_heures'], 'note': 'Départ en retard = décollage réel plus de 15 minutes après l’heure prévue ; aéroports de départ et compagnies (codes OACI) ayant au moins 30 vols prévus dans le mois.', 'mois_lus': sorted(lus), 'aeroports': srt(AP), 'compagnies': srt(CO)}, ensure_ascii=False, separators=(',', ':')))
           log('Écrit :', len(AP), 'aéroports,', len(CO), 'compagnies,', len(lus), 'mois')
           LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J[-120:]) + '\n')
           PYEOF
@@ -147,6 +188,7 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/officiel/ponctualite-bresil.json data/logs/ponctualite-bresil.txt 2>/dev/null || true
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -qm "Ponctualité des vols réguliers au Brésil (ANAC VRA)"
