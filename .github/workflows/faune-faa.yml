@@ -50,7 +50,12 @@ jobs:
                   except Exception as e:
                       log('  essai', i + 1, u, type(e).__name__, str(e)[:120]); time.sleep(10)
               if ok: break
-          if not ok: log('Téléchargement impossible'); fin(1)
+          if not ok:
+              # 09/12/2026 : la base de la FAA est parfois hors service (page d'erreur au lieu du fichier) : on garde les
+              # données déjà publiées et on réessaie au passage suivant, sans déclarer le robot en panne.
+              log('Téléchargement impossible : base FAA hors service (page d’erreur au lieu du fichier) ; '
+                  + ('données précédentes gardées' if OUT.exists() else 'aucune donnée encore : nouvel essai au passage suivant'))
+              fin(0)
           z = zipfile.ZipFile(zf); log('Contenu :', z.namelist())
           db = next((n for n in z.namelist() if n.lower().endswith(('.accdb', '.mdb'))), None)
           if not db: fin(1)

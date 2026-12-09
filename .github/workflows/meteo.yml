@@ -95,10 +95,10 @@ jobs:
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase || true
+          git pull --rebase --autostash || true
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/logs 2>/dev/null || true
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/weather.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Météo des aéroports"
-          git push || (git pull --rebase && git push)
+          ok=0; for i in $(seq 1 8); do git pull --rebase --autostash -q || true; if git push -q; then ok=1; break; fi; sleep $((5 + RANDOM % 20)); done; [ "$ok" = 1 ]  # 09/12/2026 : plusieurs robots écrivent en même temps
