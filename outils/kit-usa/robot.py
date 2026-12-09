@@ -375,6 +375,7 @@ def main():
     print(f"{depot} : {len(a_faire)} mois restants")
     faits = 0
     absents = 0
+    recents_absents = set()
     for a, m in a_faire:
         if faits >= (12 if EXPO.get(a) else MAX_MOIS) or time.time() - DEBUT > BUDGET:  # année Data Expo déjà découpée : on la finit
             break
@@ -389,6 +390,8 @@ def main():
             r = telecharger(a, m, tmp)
         if r == "absent":
             absents += 1
+            if (auj.year - a) * 12 + auj.month - m <= 4:
+                recents_absents.add(cle)  # 09/12/2026 : le BTS publie avec 2 à 3 mois de retard, ce n'est pas un blocage
             print(f"{cle} : pas (encore) publié par le BTS")
             if (auj.year - a) * 12 + auj.month - m > 8 and absents > 3:
                 av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {cle} introuvable"])[-20:]
@@ -424,7 +427,13 @@ def main():
                             for pre, x in PREZIP_RESUME.items()}
     av.setdefault("etat", "")
     if not av["etat"].startswith("PLEIN"):
-        av["etat"] = "complet" if not restants else f"rattrapage en cours ({len(av['mois'])} mois faits)"
+        en_attente = [k for k in restants if f"{k[0]:04d}-{k[1]:02d}" in recents_absents]
+        if not restants:
+            av["etat"] = "complet"
+        elif len(en_attente) == len(restants):
+            av["etat"] = f"à jour ({len(av['mois'])} mois faits ; {len(en_attente)} mois récents pas encore publiés par le BTS)"
+        else:
+            av["etat"] = f"rattrapage en cours ({len(av['mois'])} mois faits)"
     ecrire_json("avancement.json", av)
     if faits and restants and not fichier and not av["etat"].startswith("PLEIN"):
         open("/tmp/encore", "w").close()
