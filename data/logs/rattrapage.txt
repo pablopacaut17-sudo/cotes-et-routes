@@ -1,6 +1,6 @@
-Dernier passage du rattrapage : 2026-12-08 06:25 UTC (code 0)
+Dernier passage du rattrapage : 2026-12-09 05:27 UTC (code 0)
 /tmp/rattrapage.py:190: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   maint = datetime.datetime.utcnow()
-Journée à rattraper : 2026-11-10 (6066 départs, médiane 28282)
-Journée 2026-11-10 absente de l’archive ADSB.lol (HTTP Error 404: Not Found).
-Relève incomplète (0 aéroports, 0 départs) : journée conservée telle quelle, nouvel essai au prochain passage.
+Journée à rattraper : 2026-12-07 (0 départs, médiane 28282)
+ADSB.lol 2026-12-07 : 1043 aéroports, 76963 départs, 75447 arrivées
+2026-12-07 rattrapé : 0 → 76963 départs, 75447 arrivées ; statistiques recalculées sur 32 jours
