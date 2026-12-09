@@ -1,7 +1,17 @@
 {
- "relances": {},
+ "relances": {
+  "caracteristiques-faa.yml|48171185482": 1,
+  "faune-faa.yml|48152990782": 1,
+  "meteo.yml|48187439040": 1
+ },
  "restaurations": {},
  "journal": [
+  {
+   "date": "2026-12-09 06:23",
+   "actions": [
+    "🔁 Relance n° 1 du robot « Météo des aéroports » (échec du 2026-12-08 23:31 UTC)"
+   ]
+  },
   {
    "date": "2026-12-09 05:34",
    "actions": [
@@ -184,5 +194,5 @@
    ]
   }
  ],
- "dernier_passage": "2026-12-09 06:22"
+ "dernier_passage": "2026-12-09 06:23"
 }
