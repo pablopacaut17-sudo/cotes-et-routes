@@ -7,7 +7,8 @@ name: Veille des pannes graves (les deux sites)
 
 on:
   schedule:
-    - cron: "5 */2 * * *"
+    - cron: "47 */2 * * *"     # 09/12/2026 : GitHub sautait presque tous les passages de « 5 */2 » (heure de pointe) ; deux horaires décalés
+    - cron: "19 1-23/2 * * *"
   workflow_dispatch:
 
 permissions:
