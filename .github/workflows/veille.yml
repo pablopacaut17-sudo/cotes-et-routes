@@ -98,7 +98,10 @@ jobs:
           p = pathlib.Path('data/logs/veille.json')
           avant = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
           cle = lambda L: sorted((g['depot'], g['robot']) for g in L)
-          if cle(avant.get('graves', [])) != cle(G) or avant.get('date', '')[:10] != now.strftime('%Y-%m-%d'):
+          try: age = (now.replace(tzinfo=None) - datetime.datetime.strptime(avant.get('date', ''), '%Y-%m-%d %H:%M UTC')).total_seconds() / 3600
+          except Exception: age = 99
+          # 09/12/2026 : date rafraîchie au moins toutes les 3 h, sinon la tâche Veille (Claude) croit le robot en panne
+          if cle(avant.get('graves', [])) != cle(G) or age >= 3:
               p.write_text(json.dumps({'date': now.strftime('%Y-%m-%d %H:%M UTC'), 'graves': G}, ensure_ascii=False, indent=1), encoding='utf-8')
           print(len(G), 'panne(s) grave(s)'); [print('-', g) for g in G]
           PYEOF
