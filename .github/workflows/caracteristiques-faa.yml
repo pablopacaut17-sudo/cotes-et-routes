@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - name: Collecter
         run: |
-          pip install -q openpyxl xlrd pandas lxml
+          pip install -q openpyxl xlrd pandas lxml html5lib beautifulsoup4
           mkdir -p /tmp/robot
           cat > /tmp/robot/acd.py <<'PYEOF'
           # FAA, Aircraft Characteristics Database (bureau des aéroports) : envergure, longueur, hauteur, masse maximale au
@@ -99,7 +99,7 @@ jobs:
                           t = max(T, key=len).fillna('')
                           R = [[str(c) for c in t.columns]] + [[str(x) for x in r] for r in t.values.tolist()]; src = p; break
               except Exception as e: log('Lecture HTML impossible', type(e).__name__, str(e)[:80])
-          if not R: LOG.write_text('\n'.join(J) + '\n'); raise SystemExit('Aucun tableau lisible')
+          if not R: LOG.write_text('\n'.join(J + ['AVERTISSEMENT ' + datetime.datetime.utcnow().isoformat() + ' : fichier FAA introuvable ou illisible, données précédentes gardées (à vérifier par la séance hebdomadaire)']) + '\n'); print('Aucun tableau lisible : données précédentes gardées'); raise SystemExit(0)
           tete = next((i for i, r in enumerate(R[:15]) if any(re.search(r'icao', x, re.I) for x in r)), None)
           if tete is None: log('En-tête introuvable', R[:2]); LOG.write_text('\n'.join(J) + '\n'); raise SystemExit(1)
           h = [re.sub(r'\s+', ' ', x) for x in R[tete]]
