@@ -88,9 +88,10 @@ jobs:
                   a = None
               if not isinstance(a, dict):
                   continue
+              # 10/12/2026 : les jours jamais publiés par la source (sans_publication) ou incomplets (mis de côté) ne comptent pas comme un blocage
               if str(a.get('etat', '')).startswith('PLEIN'):
                   G.append({'depot': depot, 'robot': a['etat'], 'depuis': a.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/{depot}/actions'})
-              elif not str(a.get('etat', '')).startswith('à jour') and (a.get('mois_restants', 0) or a.get('restants', 0)) > 0 and a.get('maj', '9') < (now - datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M'):
+              elif not str(a.get('etat', '')).startswith('à jour') and (a.get('mois_restants', 0) or a.get('restants', 0)) - len(a.get('sans_publication') or []) - len(set(x.split(' : ')[0].split(' ')[-1] for x in (a.get('erreurs') if isinstance(a.get('erreurs'), list) else []) if 'mise de côté' in x)) > 0 and a.get('maj', '9') < (now - datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M'):
                   G.append({'depot': depot, 'robot': f"Rattrapage arrêté depuis plus de 8 h ({a.get('etat', '')})", 'depuis': a.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/{depot}/actions'})
           # Fiche d'une petite ville : sur le site principal ou dans le deuxième espace (après déplacement automatique)
           if not any(get(u) for u in [f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz',
