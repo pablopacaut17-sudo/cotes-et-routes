@@ -1,177 +1,140 @@
-Contrôle qualité du 2026-12-09T06:23Z
+Contrôle qualité du 2026-12-10T03:28Z
 
-⚠️ Le robot « Battement de cœur (relance des robots oubliés) » a échoué le 2026-12-09 01:24 UTC.
-⚠️ Le robot « Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public) » a échoué le 2026-12-09 05:34 UTC.
-⚠️ Le robot « Collisions avec la faune (FAA Wildlife Strike Database, domaine public) » a échoué le 2026-12-09 05:34 UTC.
-⚠️ Le robot « Météo des aéroports » a échoué le 2026-12-08 23:31 UTC.
-⚠️ Le robot « Vols observés (ADSB.lol, ex-OpenSky) » a échoué le 2026-12-08 22:03 UTC.
+⚠️ Le robot « Popularité des avions, compagnies et aéroports depuis 2015 (pages vues Wikipédia, CC0) » a échoué le 2026-12-08 20:06 UTC.
 
-── Actualité (copie de l'index et des journaux) : success (2026-12-09T05:35)
+── Actualité (copie de l'index et des journaux) : success (2026-12-09T21:39)
 
-── Archivage permanent (Hugging Face) : success (2026-12-08T21:29)
+── Archivage permanent (Hugging Face) : success (2026-12-10T00:15)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-08T20:49)
+── Archive du trafic mondial (heure par heure) : success (2026-12-09T21:38)
 
-── Avions du monde en direct : success (2026-12-08T21:49)
+── Avions du monde en direct : success (2026-12-09T14:41)
 
-── Base mondiale des accidents et incidents : success (2026-12-08T12:20)
+── Base mondiale des accidents et incidents : success (2026-12-09T13:34)
 
-── Battement de cœur (relance des robots oubliés) : cancelled (2026-12-09T01:24)
+── Battement de cœur (relance des robots oubliés) : success (2026-12-09T13:17)
 
-── Bilan du jour : success (2026-12-08T18:26)
+── Bilan du jour : success (2026-12-09T20:58)
 
-── Bourse (sociétés européennes et asiatiques) : success (2026-12-08T17:11)
+── Bourse (sociétés européennes et asiatiques) : success (2026-12-09T19:27)
 
-── Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public) : failure (2026-12-09T05:34)
-e.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')^[[0m
-robot	Collecter	2026-12-09T06:22:30.8762028Z ^[[36;1mPYEOF^[[0m
-robot	Collecter	2026-12-09T06:22:30.8762617Z ^[[36;1mpython3 /tmp/robot/acd.py^[[0m
-robot	Collecter	2026-12-09T06:22:30.8823244Z shell: /usr/bin/bash -e {0}
-robot	Collecter	2026-12-09T06:22:30.8823913Z env:
-robot	Collecter	2026-12-09T06:22:30.8824500Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter	2026-12-09T06:22:30.8825694Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
-robot	Collecter	2026-12-09T06:22:30.8826566Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter	2026-12-09T06:22:30.8827353Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter	2026-12-09T06:22:30.8827945Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter	2026-12-09T06:22:30.8828492Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
-robot	Collecter	2026-12-09T06:22:30.8829012Z ##[endgroup]
-robot	Collecter	2026-12-09T06:22:41.1144103Z Page ['aircraft_char_database', ''] : 391 liens ; utiles : ['https://www.faa.gov/sites/faa.gov/files/css/css_4C1JCuYAp54dkuVfOPh0tFD3OUwxLM6NJ0j4A8JB5as.css?delta=0&language=en&theme=faa&include=eJx1kMFuxDAIRH_IjS9Vf8fCmGSt2MYCvOn-fZNstVtF6gWYN4dBE5lNTaCHCCKZfRSChDJqdPHqNU7kcKWUjSXklqhZLIyr_3M75FKga346yEIusQWs6mduBhspVwpfL7oUjlA-1B4lt8XRt-179UlGhzL9ygMLhDlTSSGRouRumZv_hwdUdTPAJfMgl7wDFTAOmNoplIcgBYWmocuTdxBY9ipuGhbJyV_09Orq0-lDjaqPoORGsVypDY8gZNNeI29veL6ub83zjNDuoFMfeku8NXfPtKk_51Q5jUI_aPeqww', 'https://www.faa.gov/sites/faa.gov/files/css/css_qEKLK3VyY2nqZGIiuifjCYTDVZ7C-_fkVoh8_jc5BOk.css?delta=1&language=en&theme=faa&include=eJx1kMFuxDAIRH_IjS9Vf8fCmGSt2MYCvOn-fZNstVtF6gWYN4dBE5lNTaCHCCKZfRSChDJqdPHqNU7kcKWUjSXklqhZLIyr_3M75FKga346yEIusQWs6mduBhspVwpfL7oUjlA-1B4lt8XRt-179UlGhzL9ygMLhDlTSSGRouRumZv_hwdUdTPAJfMgl7wDFTAOmNoplIcgBYWmocuTdxBY9ipuGhbJyV_09Orq0-lDjaqPoORGsVypDY8gZNNeI29veL6ub83zjNDuoFMfeku8NXfPtKk_51Q5jUI_aPeqww', 'https://www.faa.gov/sites/faa.gov/files/css/css_cWQpulgzeTkZdxUe0ry0QHEmlG0ctpC80djQgdxqt78.css?delta=3&language=en&theme=faa&include=eJx1kMFuxDAIRH_IjS9Vf8fCmGSt2MYCvOn-fZNstVtF6gWYN4dBE5lNTaCHCCKZfRSChDJqdPHqNU7kcKWUjSXklqhZLIyr_3M75FKga346yEIusQWs6mduBhspVwpfL7oUjlA-1B4lt8XRt-179UlGhzL9ygMLhDlTSSGRouRumZv_hwdUdTPAJfMgl7wDFTAOmNoplIcgBYWmocuTdxBY9ipuGhbJyV_09Orq0-lDjaqPoORGsVypDY8gZNNeI29veL6ub83zjNDuoFMfeku8NXfPtKk_51Q5jUI_aPeqww']
-robot	Collecter	2026-12-09T06:22:41.3646207Z Page ['aircraft_char_database', 'aircraft_data'] : 0 liens ; utiles : []
-robot	Collecter	2026-12-09T06:22:41.7798061Z Fichiers trouvés : []
-robot	Collecter	2026-12-09T06:22:42.2981136Z Lecture HTML impossible ImportError `Import html5lib` failed.  Use pip, conda, or your preferred package management 
-robot	Collecter	2026-12-09T06:22:42.2982391Z Aucun tableau lisible
-robot	Collecter	2026-12-09T06:22:42.3572371Z ##[error]Process completed with exit code 1.
+── Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public) : success (2026-12-09T07:30)
 
+── Chasseur d'erreurs (contrôle automatique) : success (2026-12-09T18:22)
 
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-09T04:18)
+── Chasseur de liens cassés (répare tout seul) : success (2026-12-10T00:20)
 
-── Chasseur de liens cassés (répare tout seul) : success (2026-12-08T21:33)
+── Collisions avec la faune (FAA Wildlife Strike Database, domaine public) : success (2026-12-09T10:17)
 
-── Collisions avec la faune (FAA Wildlife Strike Database, domaine public) : failure (2026-12-09T05:34)
-2-09T06:22:55.7772579Z ^[[36;1mPYEOF^[[0m
-robot	Collecter les collisions	2026-12-09T06:22:55.7772773Z ^[[36;1mpython3 /tmp/robot/faune.py^[[0m
-robot	Collecter les collisions	2026-12-09T06:22:55.7803394Z shell: /usr/bin/bash -e {0}
-robot	Collecter les collisions	2026-12-09T06:22:55.7803616Z env:
-robot	Collecter les collisions	2026-12-09T06:22:55.7803837Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter les collisions	2026-12-09T06:22:55.7804203Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
-robot	Collecter les collisions	2026-12-09T06:22:55.7804674Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter les collisions	2026-12-09T06:22:55.7804973Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter les collisions	2026-12-09T06:22:55.7805279Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-robot	Collecter les collisions	2026-12-09T06:22:55.7805627Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
-robot	Collecter les collisions	2026-12-09T06:22:55.7806098Z ##[endgroup]
-robot	Collecter les collisions	2026-12-09T06:22:56.3263892Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:56.6982028Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:56.7756316Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:56.8674513Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:56.9811542Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:57.0761720Z   pas un zip : b'<!doctype html>\r\n<html lang="en" data-beasties-container>\r\n<head><link rel="preconnect" href="https://fonts.gstatic.com"'
-robot	Collecter les collisions	2026-12-09T06:22:57.0762667Z Téléchargement impossible
-robot	Collecter les collisions	2026-12-09T06:22:57.0782909Z /tmp/robot/faune.py:13: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-robot	Collecter les collisions	2026-12-09T06:22:57.0784418Z   LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n'); raise SystemExit(code)
-robot	Collecter les collisions	2026-12-09T06:22:57.0885970Z ##[error]Process completed with exit code 1.
+── Compteur de données : success (2026-12-09T21:42)
 
-
-── Compteur de données : success (2026-12-09T06:08)
+── Configurations des sièges par compagnie (Wikipédia) : success (2026-12-09T17:58)
 
 ── Consignes de navigabilité FAA par type d'avion (Federal Register, domaine public) : success (2026-12-08T19:56)
 
-── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-08T13:41)
+── Contrôle qualité et alerte des robots : success (2026-12-08T23:41)
 
-── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-08T21:25)
+── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-09T15:31)
+
+── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-10T02:55)
 
 ── Horaires des vols de tous les aéroports : success (2026-12-09T00:08)
 
-── Horaires habituels de chaque vol (par indicatif) : success (2026-12-08T19:02)
+── Horaires habituels de chaque vol (par indicatif) : success (2026-12-09T21:42)
 
-── Immatriculations récentes (avions vus en vol) : success (2026-12-08T20:32)
+── Immatriculations récentes (avions vus en vol) : success (2026-12-09T23:29)
 
-── Index de l'archive des vols (2023 et suivantes) : success (2026-12-09T05:36)
+── Index de l'archive des vols (2023 et suivantes) : success (2026-12-09T21:25)
 
-── Index des accidents pour la recherche : success (2026-12-08T15:44)
+── Index des accidents pour la recherche : success (2026-12-09T18:07)
 
-── Informations Wikidata : success (2026-12-08T15:10)
+── Informations Wikidata : success (2026-12-09T17:38)
 
-── Infrastructures aéroportuaires du monde (OurAirports) : success (2026-12-08T15:51)
+── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-09T06:39)
 
-── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-08T07:36)
+── Miroir de secours (Hugging Face) : success (2026-12-09T19:07)
 
-── Miroir de secours (Hugging Face) : success (2026-12-08T16:53)
+── Ménage de l’historique : success (2026-12-09T15:35)
 
-── Météo des aéroports : failure (2026-12-08T23:31)
-696722Z error: Please commit or stash them.
-run	Enregistrer	2026-12-09T06:23:04.0171980Z [main a94ae5a] Météo des aéroports
-run	Enregistrer	2026-12-09T06:23:04.0172817Z  2 files changed, 2 insertions(+), 2 deletions(-)
-run	Enregistrer	2026-12-09T06:23:04.5304847Z To https://github.com/pablopacaut17-sudo/cotes-et-routes
-run	Enregistrer	2026-12-09T06:23:04.5306142Z  ! [rejected]        main -> main (fetch first)
-run	Enregistrer	2026-12-09T06:23:04.5307220Z error: failed to push some refs to 'https://github.com/pablopacaut17-sudo/cotes-et-routes'
-run	Enregistrer	2026-12-09T06:23:04.5326175Z hint: Updates were rejected because the remote contains work that you do not
-run	Enregistrer	2026-12-09T06:23:04.5327820Z hint: have locally. This is usually caused by another repository pushing to
-run	Enregistrer	2026-12-09T06:23:04.5329293Z hint: the same ref. If you want to integrate the remote changes, use
-run	Enregistrer	2026-12-09T06:23:04.5330422Z hint: 'git pull' before pushing again.
-run	Enregistrer	2026-12-09T06:23:04.5331543Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
-run	Enregistrer	2026-12-09T06:23:10.2989680Z From https://github.com/pablopacaut17-sudo/cotes-et-routes
-run	Enregistrer	2026-12-09T06:23:10.2990827Z    22a78fa9..5631f44e  main       -> origin/main
-run	Enregistrer	2026-12-09T06:23:10.2991756Z  * [new branch]        direct     -> origin/direct
-run	Enregistrer	2026-12-09T06:23:10.2992597Z  * [new branch]        horaires   -> origin/horaires
-run	Enregistrer	2026-12-09T06:23:10.2993582Z  * [new branch]        index-vols -> origin/index-vols
-run	Enregistrer	2026-12-09T06:23:10.2994472Z  * [new branch]        indicatifs -> origin/indicatifs
-run	Enregistrer	2026-12-09T06:23:10.4226335Z Auto-merging data/logs/metar.json
-run	Enregistrer	2026-12-09T06:23:10.4227296Z CONFLICT (content): Merge conflict in data/logs/metar.json
-run	Enregistrer	2026-12-09T06:23:10.4228200Z Auto-merging data/weather.json
-run	Enregistrer	2026-12-09T06:23:10.4228967Z CONFLICT (content): Merge conflict in data/weather.json
-run	Enregistrer	2026-12-09T06:23:10.4669537Z Rebasing (1/1)
-run	Enregistrer	2026-12-09T06:23:10.4670480Z error: could not apply a94ae5a5... Météo des aéroports
-run	Enregistrer	2026-12-09T06:23:10.4671250Z hint: Resolve all conflicts manually, mark them as resolved with
-run	Enregistrer	2026-12-09T06:23:10.4672112Z hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
-run	Enregistrer	2026-12-09T06:23:10.4673030Z hint: You can instead skip this commit: run "git rebase --skip".
-run	Enregistrer	2026-12-09T06:23:10.4674068Z hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
-run	Enregistrer	2026-12-09T06:23:10.4674955Z hint: Disable this message with "git config set advice.mergeConflict false"
-run	Enregistrer	2026-12-09T06:23:10.4676316Z Could not apply a94ae5a5... # Météo des aéroports
-run	Enregistrer	2026-12-09T06:23:10.4723513Z ##[error]Process completed with exit code 1.
-
+── Météo des aéroports : success (2026-12-10T02:57)
 
 ── Passagers embarqués et fret des aéroports américains depuis 2001 (FAA, domaine public) : success (2026-12-08T22:37)
 
-── Prévisions météo des aéroports (TAF) : success (2026-12-08T21:27)
+── Ponctualité des vols réguliers au Brésil (ANAC, VRA, données ouvertes) : success (2026-12-09T22:34)
 
-── Questions-réponses (clé API) : success (2026-12-09T00:21)
+── Popularité des avions, compagnies et aéroports depuis 2015 (pages vues Wikipédia, CC0) : failure (2026-12-08T20:06)
+ot	UNKNOWN STEP	2026-12-09T06:22:39.0818505Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+robot	UNKNOWN STEP	2026-12-09T06:22:39.0819422Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+robot	UNKNOWN STEP	2026-12-09T06:22:39.0820204Z ##[endgroup]
+robot	UNKNOWN STEP	2026-12-09T06:23:16.5108679Z types : 71 articles candidats
+robot	UNKNOWN STEP	2026-12-09T06:23:16.5109364Z compagnies : 0 articles candidats
+robot	UNKNOWN STEP	2026-12-09T06:23:16.5110017Z aeroports : 0 articles candidats
+robot	UNKNOWN STEP	2026-12-09T06:25:23.3848294Z types : 30 articles gardés
+robot	UNKNOWN STEP	2026-12-09T06:25:23.3849006Z compagnies : 0 articles gardés
+robot	UNKNOWN STEP	2026-12-09T06:25:23.3849572Z aeroports : 0 articles gardés
+robot	UNKNOWN STEP	2026-12-09T06:25:23.3850944Z Trop peu de résultats : fichier non modifié
+robot	UNKNOWN STEP	2026-12-09T06:25:23.4119104Z ##[error]Process completed with exit code 1.
+robot	UNKNOWN STEP	2026-12-09T06:25:23.4291803Z Post job cleanup.
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5221324Z [command]/usr/bin/git version
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5272946Z git version 2.56.1
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5320731Z Temporarily overriding HOME='/home/runner/work/_temp/2cd530d9-2c75-424f-9117-5e11849499f1' before making global git config changes
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5322135Z Adding repository directory to the temporary git global config as a safe directory
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5327540Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cotes-et-routes/cotes-et-routes
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5381750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5428289Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5787496Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5823372Z http.https://github.com/.extraheader
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5834472Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+robot	UNKNOWN STEP	2026-12-09T06:25:23.5886572Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+robot	UNKNOWN STEP	2026-12-09T06:25:23.6274733Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+robot	UNKNOWN STEP	2026-12-09T06:25:23.6330030Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+robot	UNKNOWN STEP	2026-12-09T06:25:23.6896306Z Cleaning up orphan processes
 
-── Rapport du matin (robot, les deux sites) : success (2026-12-08T19:49)
 
-── Rapports de difficultés en service FAA par type d'avion (SDR, domaine public) : success (2026-12-08T19:59)
+── Prévisions météo des aéroports (TAF) : success (2026-12-10T02:55)
 
-── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-08T19:47)
+── Questions-réponses (clé API) : success (2026-12-09T21:22)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-09T04:04)
+── Rapport du matin (robot, les deux sites) : success (2026-12-09T22:46)
 
-── Registre des avions et résumé de la semaine : success (2026-12-08T19:46)
+── Rapports de difficultés en service FAA par type d'avion (SDR, domaine public) : success (2026-12-09T21:27)
 
-── Relance automatique des robots en échec : success (2026-12-09T05:55)
+── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-09T22:46)
 
-── Robot mécanicien (entretien des robots) : success (2026-12-08T16:53)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-09T13:22)
 
-── Robot médecin (relances et réparations automatiques) : success (2026-12-08T20:52)
+── Registre des avions et résumé de la semaine : success (2026-12-09T22:45)
 
-── Réponses de l'IA à vérifier : success (2026-12-08T17:57)
+── Relance automatique des robots en échec : success (2026-12-09T21:23)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-08T17:28)
+── Robot mécanicien (entretien des robots) : success (2026-12-09T19:06)
 
-── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-08T19:38)
+── Robot médecin (relances et réparations automatiques) : success (2026-12-09T21:45)
 
-── Testeur du site (chaque nuit) : success (2026-12-08T19:29)
+── Robot testeur (questions au site en ligne) : success (2026-12-09T23:10)
+
+── Réponses de l'IA à vérifier : success (2026-12-09T20:22)
+
+── SIGMET, PIREP et météo spatiale : success (2026-12-09T21:40)
+
+── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-09T22:35)
+
+── Testeur du site (chaque nuit) : success (2026-12-09T21:09)
 
 ── Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, Open Government Licence) : success (2026-12-08T22:18)
 
 ── Trafic historique : aéroports australiens (BITRE, CC BY) et mouvements d'avions au Canada (StatCan) : success (2026-12-08T20:08)
 
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-08T19:41)
+── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-09T17:02)
 
-── Veille des pannes graves (les deux sites) : success (2026-12-09T04:43)
+── Urgences, gros porteurs en vol et statut FAA : success (2026-12-09T18:43)
 
-── Vols du monde entier : totaux par ligne : success (2026-12-08T19:45)
+── Veille des pannes graves (les deux sites) : success (2026-12-09T19:40)
 
-── Vols observés (ADSB.lol, ex-OpenSky) : cancelled (2026-12-08T22:03)
+── Vols du monde entier : totaux par ligne : success (2026-12-09T22:44)
 
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-08T23:33)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-10T01:05)
 
-── Équipements des aéroports (OpenStreetMap) : success (2026-12-08T14:45)
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-10T03:02)
+
+── Équipements des aéroports (OpenStreetMap) : success (2026-12-09T17:09)
