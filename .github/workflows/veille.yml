@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   veiller:
@@ -112,3 +113,20 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "Veille des pannes graves"
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
+
+  # 10/12/2026 : GitHub saute souvent les passages programmés de ce dépôt (très chargé). Ce relais attend 1 h 50 puis
+  # relance la veille lui-même : la veille tourne donc toutes les 2 h quoi qu'il arrive. Un seul relais à la fois
+  # (un nouveau passage remplace le relais en attente). Dépôt public : les minutes d'attente sont gratuites.
+  relais:
+    needs: veiller
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    concurrency: { group: veille-relais, cancel-in-progress: true }
+    steps:
+      - name: Attendre puis relancer la veille
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 6600
+          gh workflow run veille.yml -R "$GITHUB_REPOSITORY" --ref main || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/veille.yml/dispatches" -f ref=main
