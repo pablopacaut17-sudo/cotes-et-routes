@@ -1,6 +1,6 @@
 {
 "maj": "2026-12-10",
-"ce_passage": 400,
+"ce_passage": 399,
 "valeurs": [
 {
 "fichier": "data/airports-plus.json",
@@ -419,7 +419,7 @@
 "champ": "end",
 "valeur": "http://www",
 "raison": "date impossible",
-"date": "2026-12-09"
+"date": "2026-12-10"
 },
 {
 "fichier": "data/wikidata.json",
@@ -551,6 +551,17 @@
 "champ": "passagers 2019",
 "valeur": 72390,
 "raison": "isolée : 597038 puis 72390 puis 521618",
+"date": "2026-12-10"
+},
+{
+"fichier": "data/wikidata.json",
+"cle": "ATG",
+"champ": "création et fin",
+"valeur": [
+"2012-01-01",
+"2006-01-01"
+],
+"raison": "fin avant la création (élément Wikidata mal rattaché)",
 "date": "2026-12-10"
 },
 {
@@ -1014,7 +1025,7 @@
 "2003-01-01"
 ],
 "raison": "fin avant la création (élément Wikidata mal rattaché)",
-"date": "2026-12-06"
+"date": "2026-12-10"
 },
 {
 "fichier": "data/wikidata.json",
@@ -1138,10 +1149,10 @@
 "champ": "création et fin",
 "valeur": [
 "2008-01-01",
-"2005-01-01"
+"1992-01-01"
 ],
 "raison": "fin avant la création (élément Wikidata mal rattaché)",
-"date": "2026-12-09"
+"date": "2026-12-10"
 },
 {
 "fichier": "data/wikidata.json",
@@ -2170,6 +2181,17 @@
 },
 {
 "fichier": "data/wikidata.json",
+"cle": "MAC",
+"champ": "création et fin",
+"valeur": [
+"2009-01-01",
+"2004-11-01"
+],
+"raison": "fin avant la création (élément Wikidata mal rattaché)",
+"date": "2026-12-10"
+},
+{
+"fichier": "data/wikidata.json",
 "cle": "MAK",
 "champ": "création et fin",
 "valeur": [
@@ -2371,7 +2393,7 @@
 "1996-01-08"
 ],
 "raison": "fin avant la création (élément Wikidata mal rattaché)",
-"date": "2026-12-05"
+"date": "2026-12-10"
 },
 {
 "fichier": "data/wikidata.json",
@@ -3139,6 +3161,17 @@
 },
 {
 "fichier": "data/wikidata.json",
+"cle": "SAY",
+"champ": "création et fin",
+"valeur": [
+"2016-01-01",
+"2013-05-16"
+],
+"raison": "fin avant la création (élément Wikidata mal rattaché)",
+"date": "2026-12-10"
+},
+{
+"fichier": "data/wikidata.json",
 "cle": "SCL",
 "champ": "passagers 2017",
 "valeur": 1976794,
@@ -3813,6 +3846,17 @@
 "champ": "passagers 2012",
 "valeur": 31128,
 "raison": "isolée : 279501 puis 31128 puis 358647",
+"date": "2026-12-10"
+},
+{
+"fichier": "data/wikidata.json",
+"cle": "VRE",
+"champ": "création et fin",
+"valeur": [
+"2012-01-01",
+"2009-01-01"
+],
+"raison": "fin avant la création (élément Wikidata mal rattaché)",
 "date": "2026-12-10"
 },
 {
