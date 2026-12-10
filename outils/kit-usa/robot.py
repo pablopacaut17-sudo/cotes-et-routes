@@ -383,6 +383,10 @@ def main():
             av["etat"] = "PLEIN : plus de 1,45 Go, rattrapage arrêté (utiliser le dépôt de réserve usa-6)"
             break
         cle = f"{a:04d}-{m:02d}"
+        age = (auj.year - a) * 12 + auj.month - m
+        if age <= 1 and not fichier:
+            recents_absents.add(cle)  # 10/12/2026 : mois en cours ou tout juste fini, jamais encore publié par le BTS : pas d'essai
+            continue
         tmp = "/tmp/bts.zip"
         if fichier:
             shutil.copy(fichier, tmp); r = "ok"
@@ -395,6 +399,10 @@ def main():
             print(f"{cle} : pas (encore) publié par le BTS")
             if (auj.year - a) * 12 + auj.month - m > 8 and absents > 3:
                 av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {cle} introuvable"])[-20:]
+            continue
+        if r != "ok" and age <= 4:
+            recents_absents.add(cle)  # 10/12/2026 : mois récent (publication BTS avec 2 à 3 mois de retard) : on réessaiera plus tard
+            print(f"{cle} : pas encore disponible ({r})")
             continue
         if r != "ok":
             print(f"{cle} : téléchargement impossible : {r}")
