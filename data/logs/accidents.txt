@@ -1,14 +1,14 @@
-Dernier passage : 2026-12-09 14:30 UTC
-✓ NTSB (États-Unis) : 95966 événements (28 s)
-✘ Wikidata (monde) : 0 événements (3261 s)
-✓ AAIB (Royaume-Uni) : 11358 événements (18 s)
-✓ TSB (Canada) : 54921 événements (4 s)
-✘ CENIPA (Brésil) : 0 événements (3 s)
+Dernier passage : 2026-12-10 16:48 UTC
+✓ NTSB (États-Unis) : 95966 événements (24 s)
+✓ Wikidata (monde) : 552 événements (3022 s)
+✓ AAIB (Royaume-Uni) : 11363 événements (17 s)
+✓ TSB (Canada) : 54921 événements (5 s)
+✘ CENIPA (Brésil) : 0 événements (1 s)
 
 Détail :
   NTSB avall.mdb : 32080 cumulés
   NTSB Pre2008.mdb : 95966 cumulés
-✓ NTSB (États-Unis) : 95966 événements (28 s)
+✓ NTSB (États-Unis) : 95966 événements (24 s)
   Wikidata 1900-1904 : essai 1 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
   Wikidata 1900-1904 : essai 2 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
   Wikidata 1900-1904 : essai 3 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
@@ -38,15 +38,14 @@ Détail :
   Wikidata 1930-1934 : essai 3 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
   Wikidata 1930-1934 : essai 4 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
   Wikidata 1935-1939 : essai 1 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1935-1939 : essai 2 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1935-1939 : essai 3 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1935-1939 : essai 4 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1940-1944 : essai 1 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1940-1944 : essai 2 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1940-1944 : essai 3 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
-  Wikidata 1940-1944 : essai 4 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
+  Wikidata 1935-1939 : 48
+  Wikidata 1940-1944 : 85
+  Wikidata 1945-1949 : essai 1 HTTPError HTTP Error 429: Aggressively rate-limiting to 1 req / min - 
+  Wikidata 1945-1949 : 151
+  Wikidata 1950-1954 : 117
+  Wikidata 1955-1959 : 151
   Wikidata : arrêt (50 min)
-✘ Wikidata (monde) : 0 événements (3261 s)
+✓ Wikidata (monde) : 552 événements (3022 s)
   AAIB : 995 rapports
   AAIB : 1995 rapports
   AAIB : 2995 rapports
@@ -55,14 +54,14 @@ Détail :
   AAIB : 5995 rapports
   AAIB : 6994 rapports
   AAIB : 7992 rapports
-  AAIB : 8990 rapports
+  AAIB : 8991 rapports
   AAIB : 9990 rapports
   AAIB : 10990 rapports
-  AAIB : 11358 rapports
-✓ AAIB (Royaume-Uni) : 11358 événements (18 s)
+  AAIB : 11363 rapports
+✓ AAIB (Royaume-Uni) : 11363 événements (17 s)
   TSB : ts/ASISdb_MDOTW_VW_OCCURRENCE_PUBLIC.csv : 54921 lignes, colonnes reconnues date=OccDate lieu=Location appareil=OccIncidentTypeID immat=None morts=TotalFatalCount
-✓ TSB (Canada) : 54921 événements (4 s)
+✓ TSB (Canada) : 54921 événements (5 s)
   CENIPA : pa.fab.mil.br/cenipa/media/opendata/ocorrencia.csv indisponible HTTP Error 403: Forbidden
   CENIPA : pa.aer.mil.br/cenipa/media/opendata/ocorrencia.csv indisponible <urlopen error [Errno -2] Name or service not known>
-✘ CENIPA (Brésil) : 0 événements (3 s)
-Base mondiale : 162534 événements sur 112 années
+✘ CENIPA (Brésil) : 0 événements (1 s)
+Base mondiale : 160143 événements sur 81 années
