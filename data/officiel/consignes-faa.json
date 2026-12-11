@@ -1,10 +1,10 @@
 {
- "maj": "2026-12-09",
+ "maj": "2026-12-11",
  "source": "FAA, consignes de navigabilité (Airworthiness Directives) publiées au Federal Register",
  "url": "https://www.federalregister.gov/",
  "licence": "Domaine public (administration américaine)",
  "note": "Consignes définitives (« final rule ») visant les cellules d’avions de ligne ; consignes moteurs et équipements non comptées. Textes officiels en anglais.",
- "total": 4960,
+ "total": 4963,
  "familles": {
   "a220": {
    "nom": "Airbus A220 (Bombardier CSeries)",
@@ -12,7 +12,7 @@
     "BCS1",
     "BCS3"
    ],
-   "total": 80,
+   "total": 81,
    "annees": {
     "2018": 1,
     "2019": 1,
@@ -22,9 +22,9 @@
     "2023": 9,
     "2024": 18,
     "2025": 13,
-    "2026": 12
+    "2026": 13
    },
-   "derniere": "2026-12-04"
+   "derniere": "2026-12-10"
   },
   "a300": {
    "nom": "Airbus A300",
@@ -180,7 +180,7 @@
     "A333",
     "A337"
    ],
-   "total": 355,
+   "total": 356,
    "annees": {
     "1998": 1,
     "1999": 3,
@@ -209,9 +209,9 @@
     "2023": 15,
     "2024": 10,
     "2025": 13,
-    "2026": 9
+    "2026": 10
    },
-   "derniere": "2026-10-19"
+   "derniere": "2026-12-10"
   },
   "a330neo": {
    "nom": "Airbus A330neo",
@@ -239,7 +239,7 @@
     "A345",
     "A346"
    ],
-   "total": 289,
+   "total": 290,
    "annees": {
     "1999": 4,
     "2000": 1,
@@ -266,9 +266,9 @@
     "2023": 10,
     "2024": 7,
     "2025": 5,
-    "2026": 3
+    "2026": 4
    },
-   "derniere": "2026-10-19"
+   "derniere": "2026-12-10"
   },
   "a350": {
    "nom": "Airbus A350",
@@ -502,7 +502,7 @@
     "B752",
     "B753"
    ],
-   "total": 135,
+   "total": 136,
    "annees": {
     "1997": 1,
     "1998": 6,
@@ -533,9 +533,9 @@
     "2023": 1,
     "2024": 4,
     "2025": 5,
-    "2026": 5
+    "2026": 6
    },
-   "derniere": "2026-10-27"
+   "derniere": "2026-12-10"
   },
   "b767": {
    "nom": "Boeing 767",
