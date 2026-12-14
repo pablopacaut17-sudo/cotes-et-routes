@@ -2,7 +2,7 @@ name: "Index des accidents pour la recherche"
 
 on:
   schedule:
-    - cron: "29 4 * * *"
+    - cron: "29 4,10,16,22 * * *"  # 4 fois par jour : la base des accidents grossit plusieurs fois par jour (Oiz 1985 absent le 13/12)
   push:
     paths:
       - ".github/workflows/index-accidents.yml"
