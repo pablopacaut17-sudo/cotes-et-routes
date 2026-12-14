@@ -1,4 +1,4 @@
-name: "Rubriques vivantes (accidents du jour, aéroports remarquables, avions de loisir)"
+name: "Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons)"
 
 on:
   schedule:
@@ -34,8 +34,11 @@ jobs:
              (codes OACI lus dans design/site-v34.js), OurAirports (domaine public) + OpenStreetMap (data/osm-airports.json).
           3. aviation-loisir : avions légers les plus immatriculés dans les registres ouverts (FAA, Transports Canada,
              ANAC Brésil, IAA Irlande) déjà rangés dans data/registres/.
+          4. pionniers (14/12 soir) : grandes figures de personnalites.json sans politiques, acteurs ni militaires.
+          5. compagnies-disparues : compagnies aériennes dissoutes (Wikidata, P576).
+          6. ballons : constructeurs de ballons et dirigeables dans les mêmes registres ouverts.
           Chaque volet est indépendant : en cas d'échec, l'ancien fichier est gardé."""
-          import json, gzip, glob, re, csv, io, statistics, datetime, pathlib, urllib.request, traceback
+          import json, gzip, glob, re, csv, io, statistics, datetime, pathlib, urllib.request, urllib.parse, traceback
 
           OUT = pathlib.Path('data/rubriques'); OUT.mkdir(parents=True, exist_ok=True)
           AUJ = datetime.date.today().isoformat()
@@ -167,7 +170,101 @@ jobs:
               ecrire('aviation-loisir.json', {'source': 'Registres ouverts : FAA (domaine public), Transports Canada, ANAC Brésil, IAA Irlande', 'pays': pays, 'registres': taille, 'familles': L})
 
 
-          for f in (accidents, aeroports, loisir):
+          def figures():
+              """pionniers : grandes figures de data/officiel/personnalites.json (savoirs.yml) sans les politiques, acteurs, militaires."""
+              d = json.load(open('data/officiel/personnalites.json', encoding='utf-8'))
+              OUI = re.compile(r"aviat|pilote|astronaute|cosmonaute|spationaute|taïkonaute|aéronaut|aérospatia|aérostier|parachut|ingénieur aéro|avionneur|constructeur d'avions|hélicopt|record|aviator|pilot|astronaut|cosmonaut|aircraft|aerospace|aeronaut|balloon", re.I)
+              NON = re.compile(r"homme d'[ée]tat|homme politique|femme politique|politicien|personnalité politique|président|sénat|député|ministre|gouverneur|maire|\broi\b|reine|prince|empereur|monarque|acteur|actrice|chanteu|musicien|réalisat|militaire|officier|général|amiral|maréchal|nazi|espion|terroris|chef d'état|dictateur|homme d'affaires|femme d'affaires|entrepreneu|milliardaire|sportif|footbal|basket|joueu|boxeu|journalist|politician|actor|actress|singer|businessman|military|general|air force|fighter|chasse|guerre|war\b|combat|bomb|flying ace", re.I)
+              o = {}
+              for k, ks in (('aviateurs', ('aviateurs', 'pilotes')), ('astronautes', ('astronautes',)), ('ingenieurs', ('ingenieurs',))):
+                  L, vus = [], set()
+                  for kk in ks:
+                      for p in d.get(kk, []):
+                          desc = p[1] or ''
+                          if p[5] in vus or not p[2] or not OUI.search(desc) or NON.search(desc):
+                              continue
+                          vus.add(p[5]); L.append(p[:5])
+                  L.sort(key=lambda x: -(x[4] or 0))
+                  o[k] = L
+              if len(o['aviateurs']) < 30:
+                  raise ValueError('trop peu de figures')
+              ecrire('pionniers.json', {'source': 'Wikidata (CC0), filtré par Cotes & Routes', 'champs': ['nom', 'description', 'article_fr', 'naissance', 'notoriete'], **o})
+
+
+          def sparql(q):
+              u = 'https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q)
+              r = urllib.request.Request(u, headers={'User-Agent': 'CotesEtRoutes/1.0 (https://pablopacaut17-sudo.github.io/cotes-et-routes/)', 'Accept': 'application/sparql-results+json'})
+              return json.load(urllib.request.urlopen(r, timeout=120))['results']['bindings']
+
+
+          def compagnies():
+              """compagnies-disparues : compagnies aériennes de Wikidata ayant une date de dissolution (P576)."""
+              B = sparql('SELECT ?i ?l ?d ?deb ?fin ?pays ?iata ?icao ?sl ?art WHERE { ?i wdt:P31 wd:Q46970 ; wdt:P576 ?fin ; wikibase:sitelinks ?sl . FILTER(?sl >= 2) '
+                         'OPTIONAL { ?i wdt:P571 ?deb } OPTIONAL { ?i wdt:P17 ?p . ?p rdfs:label ?pays FILTER(lang(?pays)="fr") } OPTIONAL { ?i wdt:P229 ?iata } OPTIONAL { ?i wdt:P230 ?icao } '
+                         'OPTIONAL { ?x schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?art } '
+                         'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?l . ?i schema:description ?d } }')
+              v = lambda b, k: b.get(k, {}).get('value', '')
+              R = {}
+              for b in B:
+                  q = v(b, 'i').rsplit('/', 1)[-1]; nom = v(b, 'l')
+                  if re.fullmatch(r'Q\d+', nom) or re.search(r'militaire|military|air force|armée', v(b, 'd'), re.I):
+                      continue
+                  an = lambda x: int(x[:4]) if re.match(r'\d{4}', x) else None
+                  f, dbt = an(v(b, 'fin')), an(v(b, 'deb'))
+                  if not f or f > datetime.date.today().year:
+                      continue
+                  c = R.get(q)
+                  if c:
+                      c[2] = min(x for x in (c[2], dbt) if x) if (c[2] or dbt) else None; c[3] = min(c[3], f)
+                      continue
+                  R[q] = [nom, v(b, 'pays'), dbt, f, v(b, 'iata'), v(b, 'icao'), int(v(b, 'sl') or 0), v(b, 'art'), q]
+              L = sorted(R.values(), key=lambda x: -x[6])
+              if len(L) < 200:
+                  raise ValueError(f'seulement {len(L)} compagnies')
+              ecrire('compagnies-disparues.json', {'source': 'Wikidata (CC0)', 'champs': ['nom', 'pays', 'creation', 'fin', 'iata', 'oaci', 'notoriete', 'article_fr', 'wikidata'], 'compagnies': L})
+
+
+          BALLONS = [('Cameron Balloons', r'cameron'), ('Lindstrand', r'lindstrand'), ('Thunder & Colt', r'thunder|colt balloon'), ('Ultramagic', r'ultramagic'),
+                     ('Kubíček', r'kubicek'), ('Firefly / Balloon Works', r'firefly|balloon works'), ('Head Balloons', r'head balloon'), ('Aerostar / Raven', r'aerostar international|aerostar (rx|s-?\d)|^raven'),
+                     ('Avian', r'\bavian\b'), ('Adams', r'\badams balloon'), ('Galaxy', r'galaxy balloon'), ('Schroeder', r'schroeder'), ('Sky Balloons', r'sky balloons'),
+                     ('Barnes', r'barnes'), ('Aerotek', r'aerotek'), ('Dirigeables (tous constructeurs)', r'airship|blimp|zeppelin|dirig')]
+          BRE = [(n, re.compile(e)) for n, e in BALLONS]
+          GEN = re.compile(r'balloon|ballon|balony|airship|blimp|zeppelin|dirig|cameron|lindstrand|ultramagic|kubicek|firefly|thunder.*colt|aerostar international|aerostar (rx|s-?\d)|^raven')
+
+
+          def ballons():
+              pays = {'us': 'États-Unis', 'ca': 'Canada', 'br': 'Brésil', 'ie': 'Irlande'}
+              tot = {n: {'n': {}, 'ans': [], 'mod': {}} for n, _ in BALLONS}; autres = {}; tous = 0
+              for code in pays:
+                  for f in sorted(glob.glob(f'data/registres/{code}/*.json')) or [f'data/registres/{code}.json']:
+                      try:
+                          av = json.load(open(f, encoding='utf-8'))['avions']
+                      except Exception:
+                          continue
+                      for imm, v in av.items():
+                          m = (v[0] or '').lower()
+                          if not m or not GEN.search(m):
+                              continue
+                          tous += 1
+                          for n, rx in BRE:
+                              if rx.search(m):
+                                  t = tot[n]; t['n'][code] = t['n'].get(code, 0) + 1
+                                  mo = (v[0] or '').strip(); t['mod'][mo] = t['mod'].get(mo, 0) + 1
+                                  an = (v[1] or '')[:4]
+                                  if an.isdigit() and 1900 < int(an) <= datetime.date.today().year: t['ans'].append(int(an))
+                                  break
+                          else:
+                              autres[code] = autres.get(code, 0) + 1
+              if tous < 1000:
+                  raise ValueError('registres incomplets')
+              L = [{'f': n, 't': sum(t['n'].values()), 'pays': t['n'], 'med': int(statistics.median(t['ans'])) if len(t['ans']) >= 10 else None,
+                    'modeles': sorted(t['mod'].items(), key=lambda x: -x[1])[:3]} for n, t in tot.items() if t['n']]
+              L.sort(key=lambda x: -x['t'])
+              ecrire('ballons.json', {'source': 'Registres ouverts : FAA (domaine public), Transports Canada, ANAC Brésil, IAA Irlande', 'pays': pays, 'total': tous, 'autres': autres, 'constructeurs': L})
+
+
+
+          for f in (accidents, aeroports, loisir, figures, compagnies, ballons):
               try:
                   f()
               except Exception as e:
@@ -181,6 +278,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/rubriques
           git diff --cached --quiet && { echo "Rien de neuf"; exit 0; }
-          git commit -qm "Rubriques vivantes : accidents du jour, aéroports remarquables, avions de loisir"
+          git commit -qm "Rubriques vivantes : accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons"
           for i in 1 2 3 4 5; do git push && exit 0; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done
           exit 1
