@@ -1,0 +1,223 @@
+name: "Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien)"
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  push:
+    paths:
+      - ".github/workflows/rubriques-vivantes-2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rubriques-vivantes-2
+  cancel-in-progress: false
+
+jobs:
+  calculer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Calculer les trois fichiers
+        run: |
+          cat > /tmp/rubriques2.py <<'PYEOF'
+          """Cotes & Routes : données vivantes de trois rubriques (robot rubriques-vivantes-2.yml, 14/12/2026, 3e séance).
+          1. helicopteres : hélicoptères immatriculés dans les registres ouverts (FAA, Transports Canada, ANAC Brésil, IAA Irlande)
+             déjà rangés dans data/registres/, par famille, constructeur et décennie de construction.
+          2. musees : les musées de l'aviation de Wikidata (data/officiel/wikidata-plus.json, robot wikidata-plus) avec l'aéroport
+             le plus proche (data/airports.json, OurAirports) + une liste compacte de villes à aéroport pour « le musée le plus proche ».
+          3. metiers : emploi dans le transport aérien en Europe (Eurostat : enquête sur les forces de travail, branche H51,
+             et statistiques d'entreprises), pays par pays.
+          Chaque volet est indépendant : en cas d'échec, l'ancien fichier est gardé."""
+          import json, glob, re, statistics, datetime, pathlib, urllib.request, urllib.parse, traceback, math
+
+          OUT = pathlib.Path('data/rubriques'); OUT.mkdir(parents=True, exist_ok=True)
+          AUJ = datetime.date.today().isoformat()
+
+
+          def ecrire(nom, d):
+              d['maj'] = AUJ
+              (OUT / nom).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+              print('écrit', nom, (OUT / nom).stat().st_size, 'octets')
+
+
+          HELICOS = [  # (famille affichée, constructeur, expression sur « constructeur modèle » en minuscules)
+              ('Robinson R22', 'Robinson', r'robinson.*r-?22|^robinson r22'), ('Robinson R44 Raven / Clipper', 'Robinson', r'robinson.*r-?44'),
+              ('Robinson R66', 'Robinson', r'robinson.*r-?66'), ('Bell 47', 'Bell', r'bell.*\b47[a-z-]|bell.*\b47$|\bh-?13'),
+              ('Bell 206 JetRanger / LongRanger', 'Bell', r'bell.*\b206|\boh-?58|\bth-?57'), ('Bell 407', 'Bell', r'bell.*\b407'),
+              ('Bell 429', 'Bell', r'bell.*\b429'), ('Bell 505 Jet Ranger X', 'Bell', r'bell.*\b505'),
+              ('Bell 204 / 205 / UH-1 (« Huey »)', 'Bell', r'bell.*\b(204|205|uh-?1)|\buh-?1[a-z]'), ('Bell 212 / 412', 'Bell', r'bell.*\b(212|412)|agusta.*\b(ab)?412'),
+              ('Bell 222 / 230 / 430', 'Bell', r'bell.*\b(222|230|430)'),
+              ('Écureuil AS350 / H125', 'Airbus Helicopters', r'as ?-?350|\bh-?125\b|ecureuil|astar'), ('Écureuil bimoteur AS355 / H125M', 'Airbus Helicopters', r'as ?-?355|twinstar'),
+              ('EC130 / H130', 'Airbus Helicopters', r'ec ?-?130|\bh-?130\b'), ('EC135 / H135', 'Airbus Helicopters', r'ec ?-?135|\bh-?135\b'),
+              ('BK117 / EC145 / H145', 'Airbus Helicopters', r'bk ?-?117|ec ?-?145|\bh-?145\b'), ('Dauphin AS365 / EC155 / H155', 'Airbus Helicopters', r'(as|sa) ?-?36[05]|ec ?-?155|dauphin'),
+              ('EC120 Colibri', 'Airbus Helicopters', r'ec ?-?120'), ('Alouette / Lama (SA313, SA315, SA316, SA319)', 'Airbus Helicopters', r'(sa|se) ?-?3(13|15|16|18|19)|alouette|lama'),
+              ('Bo 105', 'Airbus Helicopters', r'bo ?-?105'), ('Super Puma / H215 / H225', 'Airbus Helicopters', r'(as|sa) ?-?33[02]|ec ?-?225|super puma|\bh-?2[12]5\b'),
+              ('Hughes / Schweizer 269 / 300', 'Hughes, Schweizer', r'(hughes|schweizer|sikorsky).*\b(269|300c)|\b269[a-d]'), ('Hughes / MD 500 (369, 500, 530)', 'Hughes, MD Helicopters', r'(hughes|md heli|mcdonnell).*\b(369|500|530)|\b369[a-z]'),
+              ('MD 520N / 600N / Explorer', 'MD Helicopters', r'\b(520n|600n|md ?-?90[02]|explorer)'),
+              ('Sikorsky S-76', 'Sikorsky', r'sikorsky.*s-?76'), ('Sikorsky S-92', 'Sikorsky', r'sikorsky.*s-?92'), ('Sikorsky S-61 / S-62', 'Sikorsky', r'sikorsky.*s-?6[12]'),
+              ('Sikorsky S-64 Skycrane', 'Sikorsky', r's-?64|skycrane'), ('Sikorsky S-55 / S-58', 'Sikorsky', r'sikorsky.*s-?5[58]|\buh-?(19|34)'),
+              ('Sikorsky S-70 / UH-60 Black Hawk', 'Sikorsky', r's-?70|uh-?60'), ('AgustaWestland A109 / AW109', 'Leonardo (Agusta)', r'a ?-?109|aw ?-?109'),
+              ('A119 / AW119 Koala', 'Leonardo (Agusta)', r'a ?-?119|aw ?-?119|koala'), ('AW139', 'Leonardo (Agusta)', r'aw ?-?139'), ('AW169 / AW189', 'Leonardo (Agusta)', r'aw ?-?1[68]9'),
+              ('Enstrom F-28 / 280 / 480', 'Enstrom', r'enstrom'), ('Guimbal Cabri G2', 'Guimbal', r'guimbal|cabri'), ('Hiller UH-12', 'Hiller', r'hiller'),
+              ('Kaman K-MAX', 'Kaman', r'kaman'), ('Brantly B-2', 'Brantly', r'brantly'), ('RotorWay (construction amateur)', 'RotorWay', r'rotorway|rotor way'),
+          ]
+          HRE = [(n, c, re.compile(e)) for n, c, e in HELICOS]
+          HGEN = re.compile(r'robinson|\bbell\b|bell heli|bell textron|eurocopter|airbus heli|aerospatiale|sud aviation|sikorsky|hughes heli|\bhughes\b|md heli|mcdonnell douglas heli|schweizer|enstrom|agusta|leonardo|kaman|brantly|hiller|guimbal|helibras|mbb|messerschmitt|westland|helicop|rotorway')
+          HEXCL = re.compile(r'cirrus|sgs ?[12]|\bg-?164|grumman|bellanca|\bsr-?2[02]\b|\bcb-?\d|air tractor|fairchild|dornier|williams|arrow|texas|keystone|garlick')
+
+
+          def helicopteres():
+              pays = {'us': 'États-Unis', 'ca': 'Canada', 'br': 'Brésil', 'ie': 'Irlande'}
+              tot = {n: {'c': c, 'n': {}, 'ans': [], 'mod': {}} for n, c, _ in HELICOS}; autres = {}; tous = {}; ans_tous = []
+              for code in pays:
+                  for f in sorted(glob.glob(f'data/registres/{code}/*.json')) or [f'data/registres/{code}.json']:
+                      try:
+                          av = json.load(open(f, encoding='utf-8'))['avions']
+                      except Exception:
+                          continue
+                      for imm, v in av.items():
+                          m = (v[0] or '').lower()
+                          if not m or not HGEN.search(m) or HEXCL.search(m):
+                              continue
+                          for n, c, rx in HRE:
+                              if rx.search(m):
+                                  t = tot[n]; t['n'][code] = t['n'].get(code, 0) + 1
+                                  mo = (v[0] or '').strip(); t['mod'][mo] = t['mod'].get(mo, 0) + 1
+                                  tous[code] = tous.get(code, 0) + 1
+                                  an = (v[1] or '')[:4]
+                                  if an.isdigit() and 1940 < int(an) <= datetime.date.today().year:
+                                      t['ans'].append(int(an)); ans_tous.append(int(an))
+                                  break
+                          else:
+                              if 'heli' in m or 'robinson' in m:
+                                  autres[code] = autres.get(code, 0) + 1; tous[code] = tous.get(code, 0) + 1
+              if sum(tous.values()) < 5000:
+                  raise ValueError('registres incomplets')
+              L = [{'f': n, 'c': t['c'], 't': sum(t['n'].values()), 'pays': t['n'], 'med': int(statistics.median(t['ans'])) if len(t['ans']) >= 10 else None,
+                    'modeles': sorted(t['mod'].items(), key=lambda x: -x[1])[:3]} for n, t in tot.items() if t['n']]
+              L.sort(key=lambda x: -x['t'])
+              cons = {}
+              for x in L:
+                  cons[x['c']] = cons.get(x['c'], 0) + x['t']
+              dec = {}
+              for a in ans_tous:
+                  dec[a // 10 * 10] = dec.get(a // 10 * 10, 0) + 1
+              ecrire('helicopteres.json', {'source': 'Registres ouverts : FAA (domaine public), Transports Canada, ANAC Brésil, IAA Irlande', 'pays': pays, 'total': tous, 'autres': autres,
+                                           'constructeurs': sorted(cons.items(), key=lambda x: -x[1]), 'decennies': sorted(dec.items()), 'familles': L})
+
+
+          def dist(a, b, c, d):
+              p = math.pi / 180
+              h = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
+              return 12742 * math.asin(math.sqrt(h))
+
+
+          def musees():
+              M = json.load(open('data/officiel/wikidata-plus.json', encoding='utf-8'))['musees']
+              A = json.load(open('data/airports.json', encoding='utf-8'))['airports']
+              # iata, oaci, nom, ville, pays, continent, region, lat, lon, altitude, taille…
+              grands = [a for a in A if a[0] and a[7] is not None and (a[10] or 0) >= 2 and a[3]]
+              if len(M) < 100 or len(grands) < 1000:
+                  raise ValueError('données incomplètes')
+              MIL = re.compile(r'army|air force|airforce|\bnavy\b|naval|marine corps|militar|militär|military|\braf\b|royal air force|luftwaffe|bomber|fighter|war |warfare|warbird|chasse|guerre|armée|armee|veteran|airborne|squadron|escadrille|base aérienne|air base|fleet air arm|strategic|combat|battle|defen[cs]e|kriegs|aeronautica militare|ejército|ejercito|fuerza aérea|força aérea', re.I)
+              L, ecartes = [], 0
+              for m in M:
+                  nom, lat, lon, lieu, pays, site = (m + [''] * 6)[:6]
+                  if lat is None or lon is None:
+                      continue
+                  if MIL.search(nom or ''):
+                      ecartes += 1; continue
+                  best = min(grands, key=lambda a: (a[7] - lat) ** 2 + ((a[8] - lon) * math.cos(lat * math.pi / 180)) ** 2)
+                  L.append([nom, round(lat, 4), round(lon, 4), lieu or '', pays or '', site or '', best[0], best[3], round(dist(lat, lon, best[7], best[8]))])
+              villes, vu = [], set()
+              for a in sorted(grands, key=lambda a: -(a[10] or 0)):
+                  k = (a[3].lower(), a[4])
+                  if k in vu:
+                      continue
+                  vu.add(k); villes.append([a[3], a[4], a[0], round(a[7], 3), round(a[8], 3)])
+              pays = {}
+              for x in L:
+                  pays[x[4]] = pays.get(x[4], 0) + 1
+              ecrire('musees.json', {'source': 'Wikidata (CC0) pour les musées, OurAirports (domaine public) pour les aéroports', 'musees': L, 'villes': villes,
+                                     'pays': sorted(pays.items(), key=lambda x: -x[1]), 'ecartes': ecartes})
+
+
+          def eurostat(ds, params):
+              u = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/' + ds + '?' + urllib.parse.urlencode(params, doseq=True)
+              js = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'cotes-et-routes'}), timeout=120))
+              if 'value' not in js:
+                  return []
+              ids, size = js['id'], js['size']
+              cats = []
+              for d in ids:
+                  idx = js['dimension'][d]['category']['index']
+                  cats.append({p: c for c, p in idx.items()} if isinstance(idx, dict) else dict(enumerate(idx)))
+              out = []
+              for flat, val in js['value'].items():
+                  flat = int(flat); co = []
+                  for n in reversed(size):
+                      co.append(flat % n); flat //= n
+                  co.reverse()
+                  out.append({**{ids[i]: cats[i][co[i]] for i in range(len(ids))}, 'v': val})
+              return out
+
+
+          def essai(ds, variantes):
+              for p in variantes:
+                  try:
+                      L = eurostat(ds, p)
+                      if L:
+                          print(' ', ds, p, len(L), 'valeurs'); return L
+                  except Exception as e:
+                      print(' ', ds, p, str(e)[:100])
+              return []
+
+
+          def metiers():
+              R = {}
+              lfs = essai('lfsa_egan22d', [{'unit': 'THS_PER', 'sex': 'T', 'age': 'Y15-74', 'nace_r2': 'H51', 'sinceTimePeriod': '2008'},
+                                           {'unit': 'THS_PER', 'sex': 'T', 'age': 'Y20-64', 'nace_r2': 'H51', 'sinceTimePeriod': '2008'}])
+              S = {}
+              for x in lfs:
+                  if x.get('v') is not None:
+                      S.setdefault(x['geo'], {})[x['time']] = round(x['v'], 1)
+              if S:
+                  R['emploi'] = {'titre': 'Personnes employées dans le transport aérien (milliers, enquête sur les forces de travail, branche H51)', 'series': S}
+              for code, nom in (('H51', 'Transport aérien'), ('H5223', 'Services auxiliaires du transport aérien (aéroports, assistance, contrôle)')):
+                  L = essai('sbs_ovw_act', [{'nace_r2': code, 'indic_sbs': 'EMP_NR'}, {'nace_r2': code, 'indic_sbs': 'EMP_PERS_NR'}])
+                  L += essai('sbs_na_1a_se_r2', [{'nace_r2': code, 'indic_sb': 'V16110'}])
+                  T = {}
+                  for x in L:
+                      if x.get('v') is not None:
+                          T.setdefault(x['geo'], {})[x['time']] = int(x['v'])
+                  if T:
+                      R[code] = {'titre': nom + ' : personnes occupées (statistiques structurelles sur les entreprises)', 'series': T}
+              if not R:
+                  raise ValueError('Eurostat ne répond pas')
+              ecrire('metiers.json', {'source': 'Eurostat (réutilisation libre, crédit « Eurostat »)', 'jeux': R})
+
+
+          for f in (helicopteres, musees, metiers):
+              try:
+                  f()
+              except Exception as e:
+                  print('⚠️', f.__name__, ':', type(e).__name__, str(e)[:200]); traceback.print_exc()
+
+          PYEOF
+          python3 /tmp/rubriques2.py
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rubriques
+          git diff --cached --quiet && { echo "Rien de neuf"; exit 0; }
+          git commit -qm "Rubriques vivantes 2 : hélicoptères immatriculés, musées, emploi dans le transport aérien"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done
+          exit 1
