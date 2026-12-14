@@ -71,4 +71,4 @@ jobs:
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/archive-config.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Adresse de l’archive"
-          git push || (git pull --rebase && git push)
+          for i in 1 2 3 4 5; do git push && break; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done; git push
