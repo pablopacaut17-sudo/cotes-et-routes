@@ -1,0 +1,283 @@
+name: "Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons)"
+
+on:
+  schedule:
+    - cron: "13 5,17 * * *"
+  push:
+    paths:
+      - ".github/workflows/rubriques-vivantes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rubriques-vivantes
+  cancel-in-progress: false
+
+jobs:
+  calculer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Calculer les trois fichiers
+        run: |
+          cat > /tmp/rubriques.py <<'PYEOF'
+          """Cotes & Routes : données vivantes de trois rubriques (robot rubriques-vivantes.yml, 14/12/2026).
+          1. accidents-marquants : « le même jour dans l'histoire » (accidents d'au moins 20 morts), calculé sur
+             data/accidents-index.json.gz (base des accidents du site, aviation militaire déjà écartée).
+          2. aeroports-remarquables : altitude, pistes, plus longue piste et revêtement des aéroports du tableau
+             (codes OACI lus dans design/site-v34.js), OurAirports (domaine public) + OpenStreetMap (data/osm-airports.json).
+          3. aviation-loisir : avions légers les plus immatriculés dans les registres ouverts (FAA, Transports Canada,
+             ANAC Brésil, IAA Irlande) déjà rangés dans data/registres/.
+          4. pionniers (14/12 soir) : grandes figures de personnalites.json sans politiques, acteurs ni militaires.
+          5. compagnies-disparues : compagnies aériennes dissoutes (Wikidata, P576).
+          6. ballons : constructeurs de ballons et dirigeables dans les mêmes registres ouverts.
+          Chaque volet est indépendant : en cas d'échec, l'ancien fichier est gardé."""
+          import json, gzip, glob, re, csv, io, statistics, datetime, pathlib, urllib.request, urllib.parse, traceback
+
+          OUT = pathlib.Path('data/rubriques'); OUT.mkdir(parents=True, exist_ok=True)
+          AUJ = datetime.date.today().isoformat()
+
+
+          def ecrire(nom, d):
+              d['maj'] = AUJ
+              (OUT / nom).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+              print('écrit', nom, (OUT / nom).stat().st_size, 'octets')
+
+
+          def accidents():
+              d = json.load(gzip.open('data/accidents-index.json.gz'))
+              # champs : date, lieu, type, immat, exploitant, morts, pays, nature, cause, source
+              jour, n = {}, 0
+              for a in d['accidents']:
+                  try:
+                      m = int(a[5] or 0)
+                  except Exception:
+                      continue
+                  if m >= 20 and len(a[0]) >= 10 and (a[1] or a[6]):
+                      t = (a[8] or '').split(' : ')[0] if (a[9] or '').startswith('Wikidata') else ''
+                      jour.setdefault(a[0][5:10], []).append([a[0][:4], a[4] or '', a[1] or '', a[6] or '', m, a[2] or '', t[:80]]); n += 1
+              for k in jour:
+                  jour[k] = sorted(jour[k], key=lambda r: -r[4])[:4]
+              if n < 300:
+                  raise ValueError('base des accidents trop petite')
+              ecrire('accidents-marquants.json', {'source': 'Base des accidents de Cotes & Routes (NTSB, BEA, AAIB, Wikidata…), accidents d’au moins 20 morts, aviation militaire écartée',
+                                                  'jour': dict(sorted(jour.items()))})
+
+
+          def lire_csv(url):
+              with urllib.request.urlopen(url, timeout=120) as r:
+                  return list(csv.DictReader(io.StringIO(r.read().decode('utf-8', 'replace'))))
+
+
+          def aeroports():
+              s = pathlib.Path('design/site-v34.js').read_text(encoding='utf-8')
+              i = s.find('Hong Kong Chek Lap Kok')
+              codes = []
+              for nom, c in re.findall(r'\["([^"]+?) \(([A-Z][A-Z0-9]{3})\)"', s):
+                  if c not in codes: codes.append(c)
+              if len(codes) < 20:
+                  raise ValueError('liste des aéroports remarquables introuvable dans site-v34.js')
+              base = 'https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/'
+              ap = {r['ident']: r for r in lire_csv(base + 'airports.csv') if r['ident'] in codes}
+              pistes = {}
+              for r in lire_csv(base + 'runways.csv'):
+                  if r['airport_ident'] in codes and r.get('closed') != '1':
+                      pistes.setdefault(r['airport_ident'], []).append(r)
+              try:
+                  osm = json.load(open('data/osm-airports.json'))['airports']
+              except Exception:
+                  osm = {}
+              SURF = [('ASP', 'asphalte'), ('CON', 'béton'), ('PEM', 'revêtue'), ('BIT', 'bitume'), ('GRS', 'herbe'), ('GRV', 'gravier'), ('TURF', 'herbe'), ('DIRT', 'terre'), ('SAND', 'sable'), ('WATER', 'eau'), ('ICE', 'glace'), ('SNOW', 'neige')]
+              L = []
+              for c in codes:
+                  a = ap.get(c)
+                  if not a:
+                      continue
+                  p = pistes.get(c, [])
+                  lg = max(p, key=lambda r: float(r['length_ft'] or 0)) if p else None
+                  sf = ''
+                  if lg:
+                      u = (lg['surface'] or '').upper()
+                      sf = next((f for k, f in SURF if k in u), (lg['surface'] or '').lower())
+                  o = osm.get(a.get('iata_code') or '', {}).get('c', {})
+                  alt = a.get('elevation_ft')
+                  L.append({'o': c, 'i': a.get('iata_code') or '', 'n': a['name'], 'v': a.get('municipality') or '', 'p': a.get('iso_country') or '',
+                            'alt': round(float(alt) * 0.3048) if alt not in (None, '') else None,
+                            'np': len(p), 'lg': round(float(lg['length_ft']) * 0.3048) if lg and lg['length_ft'] else None,
+                            'q': (lg['le_ident'] + '/' + lg['he_ident']) if lg and lg['le_ident'] else '', 's': sf,
+                            'portes': o.get('gate') or None, 'postes': o.get('stand') or None, 'web': a.get('wikipedia_link') or ''})
+              if len(L) < 20:
+                  raise ValueError('trop peu d’aéroports retrouvés dans OurAirports')
+              ecrire('aeroports-remarquables.json', {'source': 'OurAirports (domaine public) ; portes et postes de stationnement : OpenStreetMap (ODbL)', 'aeroports': L})
+
+
+          FAMILLES = [  # (nom affiché, catégorie, expression sur « constructeur modèle » en minuscules)
+              ('Cessna 172 Skyhawk', 'avion', r'cessna.*\b(r|f|fr)?172(?!\d)'), ('Cessna 150 / 152', 'avion', r'cessna.*\b(a|f|fa)?15[02](?!\d)'),
+              ('Cessna 182 Skylane', 'avion', r'cessna.*\b(r|t|tr)?182'), ('Cessna 180 / 185', 'avion', r'cessna.*\b(a)?18[05]'),
+              ('Cessna 206 / 210', 'avion', r'cessna.*\b(t|u|tu|p)?2(06|07|10)'), ('Piper PA-28 (Cherokee, Warrior, Archer)', 'avion', r'piper.*pa-?28|cherokee|pa28'),
+              ('Piper PA-18 Super Cub', 'avion', r'piper.*pa-?18\b|super cub'), ('Piper J-3 Cub', 'avion', r'piper.*j-?3|\bj3c\b'),
+              ('Piper PA-32 (Cherokee Six, Saratoga)', 'avion', r'piper.*pa-?32'), ('Piper PA-34 Seneca', 'avion', r'piper.*pa-?34'),
+              ('Beechcraft Bonanza', 'avion', r'beech.*\b(a|b|c|d|e|f|g|h|j|m|n|p|s|v)?3[356](?!\d)|bonanza'), ('Mooney M20', 'avion', r'mooney.*m-?20'),
+              ('Cirrus SR20 / SR22', 'avion', r'cirrus.*sr-?2[02]'), ('Diamond DA20 / DA40 / DA42', 'avion', r'diamond.*da-?(20|40|42|62)|\bda4[02]\b'),
+              ('Robin DR400 et dérivés', 'avion', r'\brobin\b|\bdr-? ?[234]\d\d\b'), ('Aeronca Champion / Chief', 'avion', r'aeronca|7ac\b'),
+              ('Luscombe 8', 'avion', r'luscombe'), ('Ercoupe', 'avion', r'ercoupe|erco|415-?c'), ('Taylorcraft', 'avion', r'taylorcraft'),
+              ("Van's RV (construction amateur)", 'avion', r"\bvans?\b.*\brv|\brv-?[3-9]|\brv-?1[04]\b"), ('Grumman American AA-1 / AA-5', 'avion', r'grumman.*aa-?[15]|american.*aa-?[15]'),
+              ('Robinson R22 / R44 / R66', 'hélicoptère', r'robinson.*r-?(22|44|66)'), ('Schweizer / Hughes 269', 'hélicoptère', r'(schweizer|hughes).*269|\b269[abc]'),
+              ('Planeurs Schleicher (ASK, ASW…)', 'planeur', r'schleicher|\bask-?\d|\basw-?\d'), ('Planeurs Schempp-Hirth (Discus, Duo…)', 'planeur', r'schempp|discus|duo discus|ventus|janus'),
+              ('Planeurs Schweizer (SGS 2-33…)', 'planeur', r'sgs ?[12]-|schweizer.*(2-33|1-26|2-32|1-34)'), ('Montgolfières (ballons)', 'ballon', r'balloon|ballon|cameron|lindstrand|kubicek|ultramagic|head balloons'),
+          ]
+          FAMRE = [(n, c, re.compile(e)) for n, c, e in FAMILLES]
+
+
+          def loisir():
+              pays = {'us': 'États-Unis', 'ca': 'Canada', 'br': 'Brésil', 'ie': 'Irlande'}
+              tot = {n: {'c': c, 'n': {}, 'ans': []} for n, c, _ in FAMILLES}
+              taille = {}
+              for code in pays:
+                  fs = sorted(glob.glob(f'data/registres/{code}/*.json')) or [f'data/registres/{code}.json']
+                  nb = 0
+                  for f in fs:
+                      try:
+                          av = json.load(open(f, encoding='utf-8'))['avions']
+                      except Exception:
+                          continue
+                      for imm, v in av.items():
+                          m = (v[0] or '').lower()
+                          if not m:
+                              continue
+                          nb += 1
+                          for n, c, rx in FAMRE:
+                              if rx.search(m):
+                                  t = tot[n]; t['n'][code] = t['n'].get(code, 0) + 1
+                                  an = (v[1] or '')[:4]
+                                  if an.isdigit() and 1900 < int(an) <= datetime.date.today().year: t['ans'].append(int(an))
+                                  break
+                  taille[code] = nb
+              if taille.get('us', 0) < 100000:
+                  raise ValueError('registre américain incomplet')
+              L = []
+              for n, t in tot.items():
+                  s = sum(t['n'].values())
+                  if s:
+                      L.append({'f': n, 'c': t['c'], 't': s, 'pays': t['n'], 'med': int(statistics.median(t['ans'])) if len(t['ans']) >= 20 else None})
+              L.sort(key=lambda x: -x['t'])
+              ecrire('aviation-loisir.json', {'source': 'Registres ouverts : FAA (domaine public), Transports Canada, ANAC Brésil, IAA Irlande', 'pays': pays, 'registres': taille, 'familles': L})
+
+
+          def figures():
+              """pionniers : grandes figures de data/officiel/personnalites.json (savoirs.yml) sans les politiques, acteurs, militaires."""
+              d = json.load(open('data/officiel/personnalites.json', encoding='utf-8'))
+              OUI = re.compile(r"aviat|pilote|astronaute|cosmonaute|spationaute|taïkonaute|aéronaut|aérospatia|aérostier|parachut|ingénieur aéro|avionneur|constructeur d'avions|hélicopt|record|aviator|pilot|astronaut|cosmonaut|aircraft|aerospace|aeronaut|balloon", re.I)
+              NON = re.compile(r"homme d'[ée]tat|homme politique|femme politique|politicien|personnalité politique|président|sénat|député|ministre|gouverneur|maire|\broi\b|reine|prince|empereur|monarque|acteur|actrice|chanteu|musicien|réalisat|militaire|officier|général|amiral|maréchal|nazi|espion|terroris|chef d'état|dictateur|homme d'affaires|femme d'affaires|entrepreneu|milliardaire|sportif|footbal|basket|joueu|boxeu|journalist|politician|actor|actress|singer|businessman|military|general|air force|fighter|chasse|guerre|war\b|combat|bomb|flying ace", re.I)
+              o = {}
+              for k, ks in (('aviateurs', ('aviateurs', 'pilotes')), ('astronautes', ('astronautes',)), ('ingenieurs', ('ingenieurs',))):
+                  L, vus = [], set()
+                  for kk in ks:
+                      for p in d.get(kk, []):
+                          desc = p[1] or ''
+                          if p[5] in vus or not p[2] or not OUI.search(desc) or NON.search(desc):
+                              continue
+                          vus.add(p[5]); L.append(p[:5])
+                  L.sort(key=lambda x: -(x[4] or 0))
+                  o[k] = L
+              if len(o['aviateurs']) < 30:
+                  raise ValueError('trop peu de figures')
+              ecrire('pionniers.json', {'source': 'Wikidata (CC0), filtré par Cotes & Routes', 'champs': ['nom', 'description', 'article_fr', 'naissance', 'notoriete'], **o})
+
+
+          def sparql(q):
+              u = 'https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q)
+              r = urllib.request.Request(u, headers={'User-Agent': 'CotesEtRoutes/1.0 (https://pablopacaut17-sudo.github.io/cotes-et-routes/)', 'Accept': 'application/sparql-results+json'})
+              return json.load(urllib.request.urlopen(r, timeout=120))['results']['bindings']
+
+
+          def compagnies():
+              """compagnies-disparues : compagnies aériennes de Wikidata ayant une date de dissolution (P576)."""
+              B = sparql('SELECT ?i ?l ?d ?deb ?fin ?pays ?iata ?icao ?sl ?art WHERE { ?i wdt:P31 wd:Q46970 ; wdt:P576 ?fin ; wikibase:sitelinks ?sl . FILTER(?sl >= 2) '
+                         'OPTIONAL { ?i wdt:P571 ?deb } OPTIONAL { ?i wdt:P17 ?p . ?p rdfs:label ?pays FILTER(lang(?pays)="fr") } OPTIONAL { ?i wdt:P229 ?iata } OPTIONAL { ?i wdt:P230 ?icao } '
+                         'OPTIONAL { ?x schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?art } '
+                         'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?l . ?i schema:description ?d } }')
+              v = lambda b, k: b.get(k, {}).get('value', '')
+              R = {}
+              for b in B:
+                  q = v(b, 'i').rsplit('/', 1)[-1]; nom = v(b, 'l')
+                  if re.fullmatch(r'Q\d+', nom) or re.search(r'militaire|military|air force|armée', v(b, 'd'), re.I):
+                      continue
+                  an = lambda x: int(x[:4]) if re.match(r'\d{4}', x) else None
+                  f, dbt = an(v(b, 'fin')), an(v(b, 'deb'))
+                  if not f or f > datetime.date.today().year:
+                      continue
+                  c = R.get(q)
+                  if c:
+                      c[2] = min(x for x in (c[2], dbt) if x) if (c[2] or dbt) else None; c[3] = min(c[3], f)
+                      continue
+                  R[q] = [nom, v(b, 'pays'), dbt, f, v(b, 'iata'), v(b, 'icao'), int(v(b, 'sl') or 0), v(b, 'art'), q]
+              L = sorted(R.values(), key=lambda x: -x[6])
+              if len(L) < 200:
+                  raise ValueError(f'seulement {len(L)} compagnies')
+              ecrire('compagnies-disparues.json', {'source': 'Wikidata (CC0)', 'champs': ['nom', 'pays', 'creation', 'fin', 'iata', 'oaci', 'notoriete', 'article_fr', 'wikidata'], 'compagnies': L})
+
+
+          BALLONS = [('Cameron Balloons', r'cameron'), ('Lindstrand', r'lindstrand'), ('Thunder & Colt', r'thunder|colt balloon'), ('Ultramagic', r'ultramagic'),
+                     ('Kubíček', r'kubicek'), ('Firefly / Balloon Works', r'firefly|balloon works'), ('Head Balloons', r'head balloon'), ('Aerostar / Raven', r'aerostar international|aerostar (rx|s-?\d)|^raven'),
+                     ('Avian', r'\bavian\b'), ('Adams', r'\badams balloon'), ('Galaxy', r'galaxy balloon'), ('Schroeder', r'schroeder'), ('Sky Balloons', r'sky balloons'),
+                     ('Barnes', r'barnes'), ('Aerotek', r'aerotek'), ('Dirigeables (tous constructeurs)', r'airship|blimp|zeppelin|dirig')]
+          BRE = [(n, re.compile(e)) for n, e in BALLONS]
+          GEN = re.compile(r'balloon|ballon|balony|airship|blimp|zeppelin|dirig|cameron|lindstrand|ultramagic|kubicek|firefly|thunder.*colt|aerostar international|aerostar (rx|s-?\d)|^raven')
+
+
+          def ballons():
+              pays = {'us': 'États-Unis', 'ca': 'Canada', 'br': 'Brésil', 'ie': 'Irlande'}
+              tot = {n: {'n': {}, 'ans': [], 'mod': {}} for n, _ in BALLONS}; autres = {}; tous = 0
+              for code in pays:
+                  for f in sorted(glob.glob(f'data/registres/{code}/*.json')) or [f'data/registres/{code}.json']:
+                      try:
+                          av = json.load(open(f, encoding='utf-8'))['avions']
+                      except Exception:
+                          continue
+                      for imm, v in av.items():
+                          m = (v[0] or '').lower()
+                          if not m or not GEN.search(m):
+                              continue
+                          tous += 1
+                          for n, rx in BRE:
+                              if rx.search(m):
+                                  t = tot[n]; t['n'][code] = t['n'].get(code, 0) + 1
+                                  mo = (v[0] or '').strip(); t['mod'][mo] = t['mod'].get(mo, 0) + 1
+                                  an = (v[1] or '')[:4]
+                                  if an.isdigit() and 1900 < int(an) <= datetime.date.today().year: t['ans'].append(int(an))
+                                  break
+                          else:
+                              autres[code] = autres.get(code, 0) + 1
+              if tous < 1000:
+                  raise ValueError('registres incomplets')
+              L = [{'f': n, 't': sum(t['n'].values()), 'pays': t['n'], 'med': int(statistics.median(t['ans'])) if len(t['ans']) >= 10 else None,
+                    'modeles': sorted(t['mod'].items(), key=lambda x: -x[1])[:3]} for n, t in tot.items() if t['n']]
+              L.sort(key=lambda x: -x['t'])
+              ecrire('ballons.json', {'source': 'Registres ouverts : FAA (domaine public), Transports Canada, ANAC Brésil, IAA Irlande', 'pays': pays, 'total': tous, 'autres': autres, 'constructeurs': L})
+
+
+
+          for f in (accidents, aeroports, loisir, figures, compagnies, ballons):
+              try:
+                  f()
+              except Exception as e:
+                  print('⚠️', f.__name__, ':', type(e).__name__, str(e)[:200]); traceback.print_exc()
+
+          PYEOF
+          python3 /tmp/rubriques.py
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rubriques
+          git diff --cached --quiet && { echo "Rien de neuf"; exit 0; }
+          git commit -qm "Rubriques vivantes : accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done
+          exit 1
