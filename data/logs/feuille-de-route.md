@@ -1,12 +1,13 @@
 # Feuille de route de Cotes & Routes
 
 ## [ ] **Urgent** : trajet détaillé de chaque vol (cap, altitude, vitesse) — demande de Pablo du 14/12
-Fait le 15/12 : rubrique #trajet-vol (design/rejeu.js) accessible partout, cap/points cardinaux, altitude, vitesse, vitesse verticale, phases, profils, résumé, pays et villes, rejeu ; tracé fin + index des indicatifs dans robot.py. Reste :
-- [ ] Vérifier dans avancement.json des 4 dépôts tournants (champ « trace » et « taille_mo ») que le tracé fin tient sous 1,2 Go, et que indicatifs.json.gz est écrit/rattrapé.
-- [ ] Carte en direct : trace depuis le décollage du vol EN COURS (le relais radar-spotting n'expose que /adsb ; ajouter une route /trace vers les traces récentes d'ADSB.lol si sa licence et le relais le permettent).
-- [ ] Archives par trimestre au-delà de 1,5 Go (traj-2026-3 : 1 627 Mo ; traj-2026-4 ≈ 1,5 Go fin décembre) : passer à un dépôt par mois à partir de 2027.
-- [ ] Fiche avion complète (historique de tous les vols par immatriculation, annoncée par une autre séance mais absente de main le 15/12) : y mettre un bouton 🧭 par vol (CRTrajet.ouvrir({hex, j, i})).
-- [ ] Heures locales des aéroports de départ/arrivée à côté de l'UTC.
+Fait le 15/12 (2 séances) : rubrique #trajet-vol (design/rejeu.js) accessible partout (encart sur l'accueil, menu, recherche, vols du jour, archives, carte d'immatriculation, bulle de la carte en direct), cap/points cardinaux, altitude, vitesse, vitesse verticale, phases, profils, résumé, pays et villes dans l'ordre du vol, heures locales, rejeu ; journées absentes expliquées avec jours voisins ; vol en cours (positions horaires) ; tracé fin + index des indicatifs dans robot.py. Reste :
+- [ ] Vérifier dans avancement.json des 4 dépôts tournants (champ « trace » et « taille_mo ») que le tracé fin est bien écrit et tient sous 1,2 Go, et que jours/AAAA-MM-JJ/indicatifs.json.gz existe (à 11h45 le 15/12 le robot n'était pas encore repassé : 507-511 Mo, 10 minutes, pas d'index). Si rien le 16/12 : lire les journaux des amorces (gh api …/actions/runs) depuis une séance qui a accès à ces dépôts.
+- [ ] Vol en cours : la trace n'a qu'une position par heure archivée, et l'archive horaire (archive-trafic.yml) saute beaucoup d'heures quand les runners sont saturés (1 seule heure le 14/12). Mieux : route /trace du relais radar-spotting vers les traces récentes d'ADSB.lol (vérifier licence et limites), ou archive toutes les 10 min dans une branche à part.
+- [ ] Archives par trimestre au-delà de 1,5 Go (traj-2026-3 : 1 627 Mo ; traj-2026-4 ≈ 1,5 Go fin décembre) : un dépôt par mois à partir de 2027 (robot.py + amorces + depot() de rejeu.js).
+- [ ] Numéro commercial → indicatif radio (AF1234 → AFR12AB) : aujourd'hui « trajet AF1234 » ne trouve que les vols dont l'indicatif reprend le numéro.
+- [ ] Fiche avion complète (annoncée, absente de main le 15/12) : y mettre un bouton 🧭 par vol (CRTrajet.ouvrir({hex, j, i})).
+- [ ] Vérifier sur le site en ligne (téléphone) : encart de l'accueil, « trajet AF422 », un vol du 15/06/2024, bouton « Vol en cours » dans la carte en direct.
 
 ## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v63.js, recherches témoins dans tests/questions.json). Reste :

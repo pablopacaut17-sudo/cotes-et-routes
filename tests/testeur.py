@@ -118,6 +118,21 @@ def temoins_trajet(page, n=3):
         res.append(({"q": q, "contient": ["Cap", "°", "ft", "km/h", "Phase du vol", "Distance parcourue", cs]}, rep))
     if not vols:
         res.append(({"q": f"vols témoins du trajet ({j})", "contient": ["trajectoires lues"]}, "aucune trajectoire lisible pour " + j))
+    # Vols témoins FIXES des archives par trimestre (15/12/2026, 2e séance) + une journée absente des sources
+    fixes = [
+        ("#trajet-vol?vol=AFR159&j=2024-06-15", ".tv-info div", ["Cap", "°", "ft", "km/h", "Phase du vol", "AFR159", "F-HRBA", "Dallas"]),
+        ("#trajet-vol?im=G-EZWA&j=2025-07-20", ".tv-info div", ["Cap", "°", "ft", "km/h", "EZY42UA", "Amsterdam", "Heure locale"]),
+        ("#trajet-vol?vol=AFR006&j=2023-03-10", ".tv-jours", ["n’est pas dans les archives", "Journées disponibles"]),
+    ]
+    for h, sel, attendu in fixes:
+        try:
+            page.goto(f"{BASE}cotes-et-routes/index.html{h}", wait_until="domcontentloaded")
+            page.wait_for_selector(sel, timeout=150000)
+            page.wait_for_timeout(2500)
+            rep = page.inner_text("section[data-view='trajet-vol']")
+        except Exception as e:
+            rep = f"(erreur : {e})"
+        res.append(({"q": "trajet témoin " + h.split("?")[1], "contient": attendu}, rep))
     return res
 
 
