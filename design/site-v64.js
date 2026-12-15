@@ -159,7 +159,7 @@
       if (MILITAIRE.test(type)) { box.innerHTML = '<h3 style="margin:0">' + E(k) + '</h3><p>Cet appareil est un avion militaire : il est en dehors du périmètre de Cotes & Routes, consacré à l’aviation civile.</p>'; return; }
       var T = (window.CRFicheAvion && window.CRFicheAvion.types) || {}, tt = T[type] || null;
       var nomType = tt ? tt[0] : (a[3] || ((f.fab || faa.fab || '') + ' ' + (f.mod || faa.mod || '')).trim() || type);
-      var an = (f.b || '').slice(0, 4) || faa.an || a[4] || '';
+      var wd = f.wd || {}, an = (f.b || '').slice(0, 4) || faa.an || (wd.an || '').slice(0, 4) || f.anr || a[4] || '';  // 15/12 : + Wikidata (CC0) et registres IAA / ANAC / Transports Canada
       var id = 'av' + Math.random().toString(36).slice(2, 8);
       box.innerHTML = '<div class="cr-av-h"><div style="min-width:0"><p class="note" style="margin:0">Fiche de l’avion</p><h2 style="margin:2px 0;font-size:1.5rem">' + E(k.charAt(0) === '#' ? 'Adresse ' + k.slice(1).toUpperCase() : k) + '</h2>'
         + '<p style="margin:0"><b>' + E(nomType) + '</b>' + (an ? ' · construit en ' + E(an) + ' (' + age(an) + ')' : '') + '<span class="cr-av-cie"></span></p></div>'
@@ -172,7 +172,7 @@
         + '<details class="cr-av-regs"><summary>Anciennes immatriculations</summary><div class="cr-av-rc"><p class="note">…</p></div></details>'
         + '<details class="cr-av-src"><summary>Sources et licences</summary><div>'
         + '<p>Vols : archive ADSB.lol (antennes bénévoles, licence ODbL 1.0), rangée avion par avion depuis 2023 par les robots du site ; la couverture n’est pas complète partout (océans, Afrique, Russie…). Heures en temps universel (UTC).</p>'
-        + '<p>Appareil : base des appareils OpenSky Network (plusieurs éditions, créditée), registre de la FAA (États-Unis, domaine public), annuaire des avions vus en vol. Moteurs « proposés pour ce type » : articles Wikipédia des types (CC BY-SA). Photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>'
+        + '<p>Appareil : base des appareils OpenSky Network (plusieurs éditions, créditée), registre de la FAA (États-Unis, domaine public), registres nationaux IAA (Irlande), ANAC (Brésil) et Transports Canada, Wikidata (CC0, date de mise en service quand l’immatriculation ET le numéro de série concordent), annuaire des avions vus en vol. Moteurs « proposés pour ce type » : articles Wikipédia des types (CC BY-SA). Photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>'
         + '<p>Aucune donnée inventée : ce qui n’est pas publié dans ces sources est indiqué comme tel. Les noms des particuliers ne sont jamais affichés.</p></div></details>';
       if (!inline) box.querySelector('.cr-av-x').onclick = fermer;
       // Identité
@@ -192,8 +192,9 @@
           + ligne('Version exacte', E(f.mod || faa.mod || a[3] || ''))
           + ligne('Numéro de série (MSN)', E(f.msn || faa.msn || ''))
           + ligne('Numéro de ligne', E(f.ln || ''))
-          + ligne('Fabrication', f.b ? E(dfr(f.b)) : (faa.an ? E(faa.an) : (a[4] ? E(a[4]) : '')))
-          + ligne('Premier vol', E(dfr(f.pv || '')))
+          + ligne('Fabrication', f.b ? E(dfr(f.b)) : (faa.an ? E(faa.an) : wd.an ? E(dfr(wd.an)) + ' <span class="note">(Wikidata)</span>' : f.anr ? E(f.anr) + ' <span class="note">(' + E(f.anrs || 'registre national') + ')</span>' : (a[4] ? E(a[4]) : '')))
+          + ligne('Premier vol', E(dfr(f.pv || wd.pv || '')))
+          + ligne('Mise en service (livraison)', wd.ms ? E(dfr(wd.ms)) + ' <span class="note">(<a href="https://www.wikidata.org/wiki/' + E(wd.q) + '" target="_blank" rel="noopener">Wikidata</a>, CC0)</span>' : '<span class="note">date de livraison non publiée dans les sources ouvertes</span>')
           + ligne('Âge', an ? '<b>' + age(an) + '</b>' : '<span class="note">année de construction non publiée dans les sources ouvertes</span>')
           + ligne('Immatriculé depuis', E(dfr(f.ri || faa.cert || '')))
           + ligne('Navigabilité (FAA)', E(dfr(faa.nav || '')))

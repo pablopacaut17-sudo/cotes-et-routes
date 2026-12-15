@@ -28,7 +28,7 @@ jobs:
       - name: Rassembler les fiches
         run: |
           python3 - <<'PYEOF'
-          import csv, io, re, json, gzip, zipfile, pathlib, datetime, time, urllib.request, collections
+          import csv, io, re, json, gzip, zipfile, pathlib, datetime, time, urllib.request, urllib.parse, collections
           csv.field_size_limit(10**8)
           O = pathlib.Path('/tmp/fa/f'); O.mkdir(parents=True, exist_ok=True)
           def get(u, t=900, essais=3):
@@ -152,6 +152,36 @@ jobs:
                       if f is None or ('faa' not in f and not f.get('rad')): F.setdefault(reg, {})['rad'] = max(d, F.get(reg, {}).get('rad', ''))
               print('FAA :', n, 'appareils')
               sources.add('registre de la FAA (domaine public)')
+          # 2bis. (15/12) Année de construction manquante (avions européens surtout) : registres nationaux déjà collectés par le site
+          # (IAA Irlande, ANAC Brésil, Transports Canada : data/registres/*.json) et Wikidata (CC0) par immatriculation ET numéro
+          # de série (les deux doivent concorder : une immatriculation peut être réattribuée). Mise en service (P729) = livraison.
+          for cc in ('ie', 'br', 'ca'):
+              try: R = json.loads(pathlib.Path(f'data/registres/{cc}.json').read_text())
+              except Exception as e: print('registre', cc, e); continue
+              n = 0
+              for reg, v in (R.get('avions') or {}).items():
+                  an = str((v or ['', ''])[1] or '')[:4]
+                  if not re.match(r'^(19|20)\d\d$', an): continue
+                  f = F.setdefault(reg, {})
+                  if not f.get('b') and not (f.get('faa') or {}).get('an'): f['anr'] = an; f['anrs'] = R.get('source', cc); n += 1
+              print('registre', cc, ':', n, 'années ajoutées'); sources.add(R.get('source', cc))
+          q = ('SELECT ?i ?reg ?sn ?inc ?pv ?ms WHERE { ?i wdt:P426 ?reg . OPTIONAL{?i wdt:P2598 ?sn} OPTIONAL{?i wdt:P571 ?inc} '
+               'OPTIONAL{?i wdt:P606 ?pv} OPTIONAL{?i wdt:P729 ?ms} FILTER(BOUND(?inc)||BOUND(?pv)||BOUND(?ms)) }')
+          w = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 300)
+          n = 0
+          try: B = json.loads(w)['results']['bindings'] if w else []
+          except Exception as e: B = []; print('Wikidata', e)
+          for x in B:
+              reg = x['reg']['value'].upper().replace(' ', ''); f = F.get(reg)
+              if not f: continue
+              sw = re.sub(r'\W', '', x.get('sn', {}).get('value', '')).lstrip('0'); sf = re.sub(r'\W', '', f.get('msn') or (f.get('faa') or {}).get('msn', '')).lstrip('0')
+              if not sw or sw.upper() != sf.upper(): continue
+              d = {'q': x['i']['value'].rsplit('/', 1)[-1]}
+              for k, kk in (('inc', 'an'), ('pv', 'pv'), ('ms', 'ms')):
+                  if k in x: d[kk] = x[k]['value'][:10]
+              f['wd'] = d; n += 1
+          print('Wikidata :', len(B), 'avions,', n, 'reliés (immatriculation + numéro de série)')
+          if n: sources.add('Wikidata (CC0)')
           # 3. Historique d'une cellule : immatriculations et exploitants successifs
           for reg, f in F.items():
               cel = f.pop('cel', None)
