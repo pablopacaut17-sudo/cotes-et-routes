@@ -215,9 +215,18 @@ def main():
         d1 = dt.date(an + (t == 4), (3 * t) % 12 + 1, 1)
         archive = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days)]
         k = "archive"
+    # À partir du 01/01/2027 : un dépôt par MOIS, cotes-et-routes-traj-AAAA-MM (décision du 15/12/2026 avec Pablo :
+    # les trimestres dépassent 1,5 Go). Les jours jusqu'au 31/12/2026 restent dans les dépôts par trimestre.
+    mm = re.search(r"traj-(\d{4})-(\d{2})$", depot)
+    if mm and 1 <= int(mm.group(2)) <= 12:
+        an, mo = int(mm.group(1)), int(mm.group(2))
+        d0 = dt.date(an, mo, 1)
+        d1 = dt.date(an + (mo == 12), mo % 12 + 1, 1)
+        archive = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days)]
+        k = "archive"
     av = lire_json("avancement.json", {})
     av.update({"depot": depot, "source": SOURCE, "licence": "ODbL 1.0 – © contributeurs ADSB.lol",
-               "regle": ("archive permanente du trimestre (rien n'est effacé)" if archive else "jour rangé ici si (jours depuis le 01/01/1970) modulo 4 = " + str(k)),
+               "regle": (("archive permanente du mois" if mm else "archive permanente du trimestre") + " (rien n'est effacé)" if archive else "jour rangé ici si (jours depuis le 01/01/1970) modulo 4 = " + str(k)),
                "format": "jours/AAAA-MM-JJ/<2 car. icao24>.json.gz : {icao24: {r, t, v: [[indicatif, [[minute UTC, lat, lon, alt ft, vitesse kt]]]]}}"})
     av.setdefault("jours", {})
     av.setdefault("erreurs", [])

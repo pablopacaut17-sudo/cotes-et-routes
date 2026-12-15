@@ -18,11 +18,11 @@ Premier passage (15/12, 18h-19h) — reste à faire :
 - [ ] Poids : 8 Mo compressés et ≈ 170 fichiers dès l'accueil ; archives, direct et météo ≈ 20 Mo (rapport controle-vitesse.json).
 - [x] Corrigé le 15/12 : 3 624 immatriculations militaires retirées de data/immat (et filtrées à la source dans registre-semaine.yml) ; « trajet EZY42UA » et « trajet AFR159 15/06/2024 » dans la recherche (design/rejeu.js) ; bouton « ⬇ Image » des graphiques (Économie) en erreur après redessin du graphique (design/site-v28.js).
 
-## [ ] **Urgent avant le 01/01/2027** : trajectoires rangées par MOIS à partir de 2027 (décision du 15/12, avec Pablo)
+## [x] **Urgent avant le 01/01/2027** (CODE FAIT le 15/12 au soir ; reste : dépôts à créer par Pablo, amorces à installer) : trajectoires rangées par MOIS à partir de 2027 (décision du 15/12, avec Pablo)
 Les archives par trimestre dépassent 1,5 Go (traj-2026-3 : 1 627 Mo). À partir du 01/01/2027 : un dépôt public par mois, nommé exactement **cotes-et-routes-traj-AAAA-MM** (mois sur 2 chiffres : cotes-et-routes-traj-2027-01 … cotes-et-routes-traj-2028-12, 24 dépôts créés par Pablo). Les jours jusqu'au 31/12/2026 restent dans cotes-et-routes-traj-AAAA-T.
-- [ ] outils/kit-trajectoires/robot.py : reconnaître aussi `traj-(\d{4})-(\d{2})$` (archive d'un mois) en plus de `traj-(\d{4})-([1-4])$`.
-- [ ] design/rejeu.js, depot(j) : jour ≥ 2027-01-01 → cotes-et-routes-traj-AAAA-MM ; avant → AAAA-T (inchangé). Même règle partout où un nom de dépôt traj- est construit (veille.yml, rapport-du-matin.yml, compteur, robots de contrôle).
-- [ ] LISEZMOI du kit : nouvelle règle de nommage. Installer l'amorce dans chaque nouveau dépôt (comme pour traj-2026-4) dès que Pablo les a créés.
+- [x] 15/12 : outils/kit-trajectoires/robot.py : reconnaître aussi `traj-(\d{4})-(\d{2})$` (archive d'un mois) en plus de `traj-(\d{4})-([1-4])$`.
+- [x] 15/12 (testé : 2026-03-10 → traj-2026-1, 2026-12-31 → traj-2026-4, 2027-01-01 → traj-2027-01, 2027-12-31 → traj-2027-12 ; dépôt absent → message « Les trajectoires de <mois> ne sont pas encore en ligne » + jours voisins ; veille, rapport du matin, compteur : dépôts mensuels jusqu'au mois en cours ; les robots de contrôle ne construisent pas de nom traj-) design/rejeu.js, depot(j) : jour ≥ 2027-01-01 → cotes-et-routes-traj-AAAA-MM ; avant → AAAA-T (inchangé). Même règle partout où un nom de dépôt traj- est construit (veille.yml, rapport-du-matin.yml, compteur, robots de contrôle).
+- [x] 15/12 : LISEZMOI du kit : nouvelle règle de nommage. [ ] RESTE : Installer l'amorce dans chaque nouveau dépôt (comme pour traj-2026-4) dès que Pablo les a créés.
 - [ ] Prochaine création à prévoir : fin 2028 pour 2029.
 
 ## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12

@@ -12,7 +12,7 @@
    Accès : menu (« Trajet d'un vol »), recherche (« trajet AF1234 », « trajectoire F-GKXA », un numéro de vol, une immatriculation),
    carte d'une immatriculation / fiche avion, vols du jour, archives, carte en direct ; lien partageable
    #trajet-vol?im=F-GKXA&j=2026-12-13 ou #trajet-vol?vol=AF1234.
-   Données : dépôts publics cotes-et-routes-trajectoires, -2, -3, -4 (120 derniers jours) et cotes-et-routes-traj-AAAA-T
+   Données : dépôts publics cotes-et-routes-trajectoires, -2, -3, -4 (120 derniers jours) et cotes-et-routes-traj-AAAA-T (jusqu'en 2026) puis cotes-et-routes-traj-AAAA-MM (à partir de 2027)
    (depuis 2023), écrits par outils/kit-trajectoires/robot.py :
    jours/AAAA-MM-JJ/<2 car. icao24>.json.gz = {icao24: {r, t, v: [[indicatif, [[minute UTC, lat, lon, alt ft, vitesse kt(, cap)], …]], …]}}
    jours/AAAA-MM-JJ/indicatifs.json.gz = {indicatif: [icao24, …]} (depuis le 15/12/2026 ; sinon lecture des 256 morceaux).
@@ -32,7 +32,8 @@
   function hier() { return iso(new Date(Date.now() - 864e5)); }
   function depot(j) {
     var n = Math.floor(Date.parse(j + "T00:00:00Z") / 864e5);
-    if (Date.now() / 864e5 - n > 118) return GH + "cotes-et-routes-traj-" + j.slice(0, 4) + "-" + Math.ceil(+j.slice(5, 7) / 3) + "/main/";
+    // Archives permanentes : par trimestre jusqu'au 31/12/2026 (traj-AAAA-T), par MOIS à partir du 01/01/2027 (traj-AAAA-MM).
+    if (Date.now() / 864e5 - n > 118) return GH + "cotes-et-routes-traj-" + j.slice(0, 4) + "-" + (j >= "2027-01-01" ? j.slice(5, 7) : Math.ceil(+j.slice(5, 7) / 3)) + "/main/";
     return GH + "cotes-et-routes-trajectoires" + DEP[n % 4] + "/main/";
   }
   var C = {};
@@ -302,7 +303,16 @@
     var lancerEssai = function (cible) {
       if (!opts.j) return essai(0, cible);
       if (opts.j > hier() || opts.j < PREMIER) return absent();
-      dispo(opts.j).then(function (ok) { if (jeton !== ETAT.jeton) return; if (ok === false) absent(); else essai(0, cible); });
+      dispo(opts.j).then(function (ok) {
+        if (jeton !== ETAT.jeton) return;
+        if (ok === false) return absent();
+        if (ok === null && /cotes-et-routes-traj-/.test(depot(opts.j))) {  // archive du mois/trimestre pas encore ouverte (15/12/2026)
+          var nomD = depot(opts.j).split("/")[4], moisA = new Date(opts.j + "T12:00:00Z").toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+          var t1 = "Les trajectoires de " + esc(moisA) + " ne sont pas encore en ligne : leur archive (" + esc(nomD) + ") n’est pas encore ouverte ou ne répond pas pour le moment. Réessayez plus tard.";
+          msg(t1, true); voisins(opts.j).then(function (L) { if (jeton === ETAT.jeton && L.length) msg(t1 + boutonsJours(L, "Jours disponibles à côté :"), true); }); return;
+        }
+        essai(0, cible);
+      });
     };
     var absent = function () {
       var t = "La journée du " + esc(jfr(opts.j)) + " n’est pas dans les archives : " + esc(pourquoiAbsent(opts.j));

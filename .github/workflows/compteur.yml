@@ -96,7 +96,7 @@ jobs:
                           by["metar"] = by.get("metar", 0) + 8 * int(json.loads(r.read()).get("bulletins", 0) or 0)
                   except Exception: pass
               vus = {}  # trajectoires (kit outils/kit-trajectoires) : 5 données par point ; un jour compté une seule fois (120 derniers jours + archives par trimestre depuis 2023)
-              for s in ["cotes-et-routes-trajectoires" + x for x in ("", "-2", "-3", "-4")] + ["cotes-et-routes-traj-%d-%d" % (a, t) for a in range(2023, 2027) for t in range(1, 5)]:
+              for s in ["cotes-et-routes-trajectoires" + x for x in ("", "-2", "-3", "-4")] + ["cotes-et-routes-traj-%d-%d" % (a, t) for a in range(2023, 2027) for t in range(1, 5)] + ['cotes-et-routes-traj-%d-%02d' % (a, m) for a in range(2027, 2031) for m in range(1, 13) if '%d-%02d' % (a, m) <= __import__('datetime').date.today().strftime('%Y-%m')]:
                   try:
                       import urllib.request
                       with urllib.request.urlopen(f"https://raw.githubusercontent.com/pablopacaut17-sudo/{s}/main/avancement.json", timeout=30) as r:
