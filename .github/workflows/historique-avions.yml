@@ -1,0 +1,190 @@
+name: Historique complet des vols de chaque avion
+# 15/12/2026 (demande de Pablo du 14/12 : « quand je tape une immatriculation, je veux l'ensemble de l'historique des vols »).
+# Ce robot LIT les journées archivées (dépôts publics cotes-et-routes-vols et cotes-et-routes-vols-AAAA, ADSB.lol, ODbL 1.0,
+# par raw.githubusercontent.com) et range les vols AVION PAR AVION, mois par mois, en petits fichiers par préfixe
+# d'immatriculation (3 caractères, « - » → « _ » ; adresse OACI sans immatriculation : h_<2 chiffres hexa>) :
+#   branche « historique-avions » (historique gardé, mois terminés seulement, écrits UNE fois) : AAAA-MM/<préfixe>.json.gz
+#   branche « historique-avions-courant » (une seule version, réécrite à chaque passage) : courant/AAAA-MM/<préfixe>.json.gz
+#       (mois en cours et mois tout juste terminé), alias/h_XX.json.gz (adresse OACI → immatriculations successives, dates),
+#       etat.json (mois disponibles et branche de chacun, nombre de vols).
+# Format d'un fichier : {"F-GKXA": "392ae0;A320;<vols>", "#3c4b26": "<vols>"} ; <vols> = vols séparés par « | »,
+#   chacun « jour heure_debut_minutes durée_minutes départ arrivée indicatif » (jour vide = même jour que le vol précédent,
+#   départ vide = arrivée du vol précédent, « ? » = inconnu). Lu par design/site-v64.js (fiche avion complète).
+# Poids : ≈ 7 octets par vol compressé (≈ 350 Mo par année) ; le robot s'arrête si le dépôt dépasse 3,5 Go.
+on:
+  schedule:
+    - cron: "41 2,8,14,20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: historique-avions, cancel-in-progress: false }
+jobs:
+  ranger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEPOT: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Préparer les deux branches (sans télécharger les fichiers déjà rangés)
+        run: |
+          git config --global user.name "robot-cotes-et-routes"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git clone -q --filter=blob:none --no-checkout --depth 1 --branch historique-avions "$DEPOT" /tmp/ha; then
+            cd /tmp/ha && git reset -q && git ls-tree -d --name-only HEAD > /tmp/mois-faits.txt; cd -
+          else
+            mkdir -p /tmp/ha && cd /tmp/ha && git init -q -b historique-avions && git remote add origin "$DEPOT" && : > /tmp/mois-faits.txt; cd -
+          fi
+          mkdir -p /tmp/hc
+          git fetch -q --depth 1 origin historique-avions-courant && git --work-tree=/tmp/hc checkout FETCH_HEAD -- . && git reset -q || echo "Première version de la branche courante"
+          T=$(gh api repos/${{ github.repository }} -q .size || echo 0); echo "$T" > /tmp/taille-ko; echo "Taille du dépôt : $T Ko"
+          wc -l /tmp/mois-faits.txt
+      - name: Ranger les vols avion par avion
+        run: |
+          python3 - <<'PYEOF'
+          import json, gzip, pathlib, re, datetime, time, urllib.request, subprocess, concurrent.futures as cf, collections
+          U = 'https://raw.githubusercontent.com/pablopacaut17-sudo/'
+          T0 = time.time(); BUDGET = 85 * 60
+          HA = pathlib.Path('/tmp/ha'); HC = pathlib.Path('/tmp/hc')
+          AUJ = datetime.date.today()
+          faits = set(l.strip() for l in open('/tmp/mois-faits.txt') if re.match(r'^\d{4}-\d\d$', l.strip()))
+          taille = int(pathlib.Path('/tmp/taille-ko').read_text().strip() or 0)
+          def get(u, essais=4):
+              for i in range(essais):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'cotes-et-routes'}), timeout=180) as r: return r.read()
+                  except Exception as e:
+                      if '404' in str(e): return None
+                      time.sleep(6 * (i + 1))
+              return None
+          def pref(k):
+              if k.startswith('#'): return 'h_' + k[1:3].ljust(2, '0')
+              return re.sub(r'[^A-Z0-9]', '_', k[:3]).ljust(3, '_')
+          # 1. Journées disponibles et dépôt de chacune
+          JOURS = {}
+          for depot in [f'cotes-et-routes-vols-{a}' for a in range(2023, AUJ.year + 1)] + ['cotes-et-routes-vols']:
+              b = get(U + depot + '/main/index.json')
+              if not b: continue
+              try: L = json.loads(b).get('jours') or []
+              except Exception: continue
+              for j in L:
+                  if re.match(r'^\d{4}-\d\d-\d\d$', j): JOURS.setdefault(j, depot)
+          MOIS = collections.defaultdict(list)
+          for j in sorted(JOURS): MOIS[j[:7]].append(j)
+          def fige(m):  # mois terminé depuis au moins 3 jours : écrit une fois pour toutes
+              a, mm = int(m[:4]), int(m[5:])
+              fin = datetime.date(a + (mm == 12), mm % 12 + 1, 1)
+              return (AUJ - fin).days >= 3
+          N = ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee']
+          def lire_jour(j):
+              b = get(f'{U}{JOURS[j]}/main/jours/{j}.json.gz')
+              if not b: return j, None
+              try: d = json.loads(gzip.decompress(b))
+              except Exception: return j, None
+              c = d.get('champs') or N
+              ix = [c.index(n) if n in c else None for n in N]
+              return j, [[(v[i] if i is not None and i < len(v) else '') for i in ix] for v in d.get('vols', [])]
+          def mn(h):
+              try: return int(h[:2]) * 60 + int(h[3:5])
+              except Exception: return -1
+          ALIAS = {}
+          def charger_alias():
+              for f in (HC / 'alias').glob('*.json.gz'):
+                  try: ALIAS.update(json.loads(gzip.decompress(f.read_bytes())))
+                  except Exception: pass
+          charger_alias()
+          def ranger_mois(m, sortie):
+              par = collections.defaultdict(list); info = {}; nv = 0
+              with cf.ThreadPoolExecutor(8) as ex:
+                  for j, vols in ex.map(lire_jour, MOIS[m]):
+                      if not vols: print('  journée illisible', j); continue
+                      jour = int(j[8:])
+                      for v in vols:
+                          hx = str(v[0] or '').lower().strip(); im = str(v[1] or '').strip().upper()
+                          k = im or ('#' + hx)
+                          if k == '#' or not re.match(r'^(#[0-9a-f]{6}|[A-Z0-9][A-Z0-9-]{1,9})$', k): continue
+                          d0, d1 = mn(str(v[4] or '')), mn(str(v[5] or ''))
+                          if d0 < 0: continue
+                          par[k].append((jour, d0, (d1 - d0) % 1440 if d1 >= 0 else 0, str(v[6] or ''), str(v[7] or ''), re.sub(r'[^A-Z0-9]', '', str(v[3] or '').upper())))
+                          nv += 1
+                          if im:
+                              info[k] = (hx, str(v[2] or ''))
+                              if re.match(r'^[0-9a-f]{6}$', hx):
+                                  a = ALIAS.setdefault(hx, {}); p = a.get(im)
+                                  a[im] = [min(p[0], j), max(p[1], j)] if p else [j, j]
+              fichiers = collections.defaultdict(dict)
+              for k, L in par.items():
+                  L.sort(); out = []; pj = None; pa = None
+                  for (jour, h, du, dep, arr, cs) in L:
+                      dd = '' if dep and dep == pa else (dep or '?')
+                      out.append(f"{'' if jour == pj else jour} {h} {du} {dd} {arr} {cs}"); pj = jour; pa = arr
+                  s = '|'.join(out)
+                  fichiers[pref(k)][k] = (';'.join(info[k]) + ';' + s) if k in info else s
+              sortie.mkdir(parents=True, exist_ok=True)
+              for f in sortie.glob('*.json.gz'): f.unlink()
+              for p, d in fichiers.items():
+                  (sortie / f'{p}.json.gz').write_bytes(gzip.compress(json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(), 9, mtime=0))
+              return nv, len(par)
+          ETAT = {}
+          try: ETAT = json.loads((HC / 'etat.json').read_text())
+          except Exception: pass
+          ETAT.setdefault('mois', {})
+          for m in list(ETAT['mois']):
+              if ETAT['mois'][m].get('b') == 'h' and m not in faits: del ETAT['mois'][m]
+          # 2. Mois terminés (du plus récent au plus ancien), un commit et une poussée par mois
+          a_faire = sorted([m for m in MOIS if fige(m) and m not in faits], reverse=True)
+          print('Mois terminés à ranger :', len(a_faire))
+          for m in a_faire:
+              if time.time() - T0 > BUDGET - 12 * 60: break
+              if taille > 3_500_000: print('Dépôt au-delà de 3,5 Go : arrêt (voir feuille de route)'); break
+              t = time.time(); nv, na = ranger_mois(m, HA / m)
+              if nv < 1000: print(m, ': trop peu de vols, ignoré'); continue
+              cmd = ('cd /tmp/ha && git add -- ' + m + ' && TREE=$(git write-tree) && P=$(git rev-parse -q --verify HEAD || true)'
+                     ' && C=$(git commit-tree $TREE $([ -n "$P" ] && echo "-p $P") -m "Historique des vols par avion : ' + m + ' (' + str(nv) + ' vols)")'
+                     ' && git update-ref HEAD $C')
+              subprocess.run(cmd, shell=True, check=True, executable='/bin/bash')
+              ok = False
+              for essai in range(4):
+                  if subprocess.run('cd /tmp/ha && git -c push.negotiate=true push -q origin HEAD:refs/heads/historique-avions', shell=True).returncode == 0: ok = True; break
+                  time.sleep(20 * (essai + 1))
+              if not ok: raise SystemExit('Poussée impossible')
+              taille += sum(f.stat().st_size for f in (HA / m).glob('*')) // 1024
+              ETAT['mois'][m] = {'b': 'h', 'vols': nv, 'avions': na, 'jours': len(MOIS[m])}
+              print(m, ':', nv, 'vols,', na, 'avions,', int(time.time() - t), 's')
+          # 3. Mois en cours (et mois à peine terminé) : branche courante réécrite
+          C = HC / 'courant'
+          for f in C.glob('*') if C.exists() else []:
+              if f.name not in MOIS or fige(f.name):
+                  for g in f.glob('*'): g.unlink()
+                  f.rmdir()
+          for m in sorted(m for m in MOIS if not fige(m)):
+              nv, na = ranger_mois(m, C / m)
+              ETAT['mois'][m] = {'b': 'c', 'vols': nv, 'avions': na, 'jours': len(MOIS[m])}
+              print('courant', m, ':', nv, 'vols')
+          for m in list(ETAT['mois']):
+              if ETAT['mois'][m].get('b') == 'c' and not (C / m).exists(): del ETAT['mois'][m]
+          A = HC / 'alias'; A.mkdir(parents=True, exist_ok=True)
+          parts = collections.defaultdict(dict)
+          for hx, d in ALIAS.items(): parts['h_' + hx[:2]][hx] = d
+          for p, d in parts.items(): (A / f'{p}.json.gz').write_bytes(gzip.compress(json.dumps(d, separators=(',', ':')).encode(), 9, mtime=0))
+          ETAT['mois'] = dict(sorted(ETAT['mois'].items()))
+          ETAT['reste'] = len([m for m in MOIS if fige(m) and m not in ETAT['mois']])
+          ETAT['source'] = 'ADSB.lol (ODbL 1.0), dépôts cotes-et-routes-vols-AAAA'
+          ETAT['maj'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
+          ETAT['taille_depot_mo'] = taille // 1024
+          (HC / 'etat.json').write_text(json.dumps(ETAT, separators=(',', ':'), ensure_ascii=False))
+          print('Reste', ETAT['reste'], 'mois ; dépôt ≈', taille // 1024, 'Mo')
+          PYEOF
+      - name: Enregistrer la branche courante (une seule version)
+        run: |
+          cd /tmp/hc && rm -rf .git && git init -q -b historique-avions-courant && git add -A
+          git commit -qm "Vols du mois en cours, avion par avion"
+          for i in 1 2 3 4; do git -c push.negotiate=true push -qf "$DEPOT" historique-avions-courant && break; sleep $((i*20)); done
+      - name: Relancer s'il reste des mois
+        if: success()
+        run: |
+          R=$(python3 -c "import json;print(json.load(open('/tmp/hc/etat.json')).get('reste',0))" 2>/dev/null || echo 0)
+          [ "$R" -gt 0 ] && gh workflow run historique-avions.yml -R ${{ github.repository }} || true

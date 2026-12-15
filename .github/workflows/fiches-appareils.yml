@@ -1,0 +1,180 @@
+name: Fiches complètes des appareils (constructeur, série, moteurs, historique)
+# 15/12/2026 (demande de Pablo du 14/12 : « beaucoup plus d'informations sur l'appareil : compagnie actuelle, historique des
+# compagnies, âge, date de sortie, de production, type de moteur… »). Rassemble, pour CHAQUE immatriculation, sans saisie à la main :
+#   - base des appareils OpenSky Network (fichiers aircraft-database-complete-AAAA-MM, déjà utilisés par le site, crédités) :
+#     constructeur, modèle, code type, numéro de série (MSN), numéro de ligne, construction, premier vol, moteurs, sièges,
+#     exploitant, statut, dates d'immatriculation ; plusieurs éditions (une par semestre) → historique des immatriculations
+#     et des exploitants d'une même cellule (même constructeur + même numéro de série), avec les dates des éditions ;
+#   - registre de la FAA (domaine public, États-Unis) : MASTER (série, année, certificat, navigabilité, statut), ACFTREF
+#     (constructeur, modèle, nombre de moteurs et de sièges), ENGINE (modèle exact du moteur, poussée ou puissance),
+#     DEREG (immatriculations radiées : anciennes immatriculations d'une même cellule).
+# Jamais : noms de particuliers (propriétaire affiché seulement pour les sociétés), militaires, drones.
+# Sortie : branche « fiches-avions » (une seule version, réécrite) : f/<préfixe>.json.gz (préfixe = 3 premiers caractères,
+#   « - » → « _ »), etat.json. Lu par design/site-v64.js.
+on:
+  schedule:
+    - cron: "17 4 * * 2,5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: fiches-appareils, cancel-in-progress: false }
+jobs:
+  fiches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Rassembler les fiches
+        run: |
+          python3 - <<'PYEOF'
+          import csv, io, re, json, gzip, zipfile, pathlib, datetime, time, urllib.request, collections
+          csv.field_size_limit(10**8)
+          O = pathlib.Path('/tmp/fa/f'); O.mkdir(parents=True, exist_ok=True)
+          def get(u, t=900, essais=3):
+              for i in range(essais):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Cotes-et-Routes)'}), timeout=t) as r: return r.read()
+                  except Exception as e:
+                      print('  essai', i + 1, u, e); time.sleep(10 * (i + 1))
+              return None
+          MIL = re.compile(r'(air ?force|armée|armee|army|navy|naval|marine nationale|military|militar|luftwaffe|bundeswehr|aeronautica militare|fuerza a[eé]rea|ej[eé]rcito|for[cç]a a[eé]rea|royal air|gendarmerie|coast guard|ministry of defen|defence|defense)', re.I)
+          DRONE = re.compile(r'(drone|\buav\b|\buas\b|unmanned|mavic|phantom|\bdji\b)', re.I)
+          SOC = re.compile(r'(air|avia|aero|jet|flight|fly|charter|leasing|lease|bank|trust|capital|holding|ltd|limited|inc\b|llc|l\.l\.c|gmbh|\bag\b|\bsa\b|s\.a\.|sas\b|sarl|\bbv\b|b\.v\.|\bnv\b|corp|company|\bco\b|group|services|club|school|academy|university|universit|police|hospital|cargo|express|logistic)', re.I)
+          F = {}      # immatriculation → fiche
+          CELL = collections.defaultdict(dict)  # cellule → {immat|exploitant: [première édition, dernière édition]}
+          def c(x): return str(x or '').strip().strip("'").strip()
+          def cle_cellule(fab, typ, msn):
+              msn = re.sub(r'[^A-Z0-9]', '', msn.upper()).lstrip('0')
+              fab = re.sub(r'[^a-z]', '', fab.lower())[:6]
+              return (fab or typ) + ':' + msn if msn and len(msn) >= 2 else None
+          # 1. OpenSky : éditions disponibles
+          editions = []
+          xml = get('https://s3.opensky-network.org/data-samples?prefix=metadata/', 60)
+          if xml:
+              editions = sorted(set(re.findall(r'<Key>(metadata/aircraft-database-complete-(\d{4}-\d{2})\.csv)</Key>', xml.decode('utf-8', 'ignore'))), key=lambda x: x[1])
+          print('Éditions OpenSky :', [e[1] for e in editions])
+          choix = []
+          if editions:
+              derniere = editions[-1]; vus = set()
+              for k, d in editions:   # une édition par semestre, plus la dernière
+                  s = d[:4] + ('a' if int(d[5:]) <= 6 else 'b')
+                  if s not in vus: vus.add(s); choix.append((k, d))
+              if derniere not in choix: choix.append(derniere)
+              choix = choix[-10:]
+          sources = set()
+          for k, d in choix:
+              raw = get('https://s3.opensky-network.org/data-samples/' + k)
+              if not raw: continue
+              txt = raw.decode('utf-8', 'ignore'); raw = None
+              rows = csv.reader(io.StringIO(txt), quotechar="'" if txt[:1] == "'" else '"')
+              head = [h.strip().strip('\'"').lower() for h in next(rows)]
+              ix = {h: i for i, h in enumerate(head)}
+              def g(r, *n):
+                  for x in n:
+                      i = ix.get(x)
+                      if i is not None and i < len(r):
+                          v = c(r[i])
+                          if v: return v
+                  return ''
+              n = 0; derniere_ed = (k, d) == choix[-1]
+              for r in rows:
+                  reg = g(r, 'registration').upper().replace(' ', '')
+                  if not re.match(r'^[A-Z0-9][A-Z0-9-]{1,9}$', reg): continue
+                  op, own = g(r, 'operator'), g(r, 'owner')
+                  cat = g(r, 'categorydescription')
+                  if MIL.search(op + ' ' + own) or DRONE.search(cat + ' ' + g(r, 'model')): continue
+                  fab, typ, msn = g(r, 'manufacturername'), g(r, 'typecode').upper(), g(r, 'serialnumber')
+                  cel = cle_cellule(fab, typ, msn)
+                  if cel:
+                      z = CELL[cel]
+                      for cle in ('R|' + reg, 'O|' + (op if SOC.search(op) or g(r, 'operatoricao') else '')):
+                          if cle.endswith('|'): continue
+                          p = z.get(cle); z[cle] = [min(p[0], d), max(p[1], d)] if p else [d, d]
+                  f = F.setdefault(reg, {})
+                  if msn and f.get('msn') and re.sub(r'\W', '', f['msn']).lstrip('0') != re.sub(r'\W', '', msn).lstrip('0'): f.clear()  # immatriculation réattribuée à une autre cellule
+                  # chaque édition plus récente remplace les champs connus (et garde les anciens s'ils manquent)
+                  for cle, val in (('i', g(r, 'icao24').lower()), ('fab', fab), ('mod', g(r, 'model')), ('t', typ), ('msn', msn),
+                                   ('ln', g(r, 'linenumber')), ('b', g(r, 'built')), ('pv', g(r, 'firstflightdate')), ('e', g(r, 'engines')),
+                                   ('sc', g(r, 'seatconfiguration')), ('st', g(r, 'status')), ('cat', cat), ('ri', g(r, 'registered')),
+                                   ('ru', g(r, 'reguntil')), ('pays', g(r, 'country')), ('oi', g(r, 'operatoricao').upper()),
+                                   ('op', op if (SOC.search(op) or g(r, 'operatoricao')) else ''), ('pr', own if SOC.search(own) else ''),
+                                   ('prev', g(r, 'prevreg')), ('next', g(r, 'nextreg'))):
+                      if val: f[cle] = val[:120]
+                  if cel: f['cel'] = cel
+                  f['ed'] = d; n += 1
+              print('OpenSky', d, ':', n, 'appareils'); txt = None
+              sources.add('base des appareils OpenSky Network (éditions ' + choix[0][1] + ' à ' + choix[-1][1] + ')')
+          # 2. Registre de la FAA (domaine public)
+          z = get('https://registry.faa.gov/database/ReleasableAircraft.zip', 900)
+          if z:
+              Z = zipfile.ZipFile(io.BytesIO(z))
+              def table(nom):
+                  n = [x for x in Z.namelist() if x.upper().endswith(nom)]
+                  if not n: return []
+                  t = Z.read(n[0]).decode('utf-8-sig', 'ignore')
+                  R = csv.reader(io.StringIO(t)); h = [x.strip().upper() for x in next(R)]
+                  return [dict(zip(h, [v.strip() for v in r])) for r in R]
+              ACFT = {r.get('CODE', ''): r for r in table('ACFTREF.TXT')}
+              ENG = {r.get('CODE', ''): r for r in table('ENGINE.TXT')}
+              def dt(s): return f'{s[:4]}-{s[4:6]}-{s[6:8]}' if re.match(r'^\d{8}$', s or '') else ''
+              DER = collections.defaultdict(list)
+              for r in table('DEREG.TXT'):
+                  n = 'N' + r.get('N-NUMBER', '').strip(); sn = r.get('SERIAL-NUMBER', '').strip(); code = r.get('MFR-MDL-CODE', '').strip()
+                  if sn and code: DER[code + ':' + re.sub(r'[^A-Z0-9]', '', sn.upper())].append([n, dt(r.get('CANCEL-DATE', ''))])
+              TYP = {'1': 'planeur', '2': 'ballon', '3': 'dirigeable', '4': 'avion monomoteur', '5': 'avion multimoteur', '6': 'hélicoptère', '7': 'ULM pendulaire', '8': 'paramoteur', '9': 'autogire', 'H': 'hybride'}
+              ETYP = {'0': 'aucun', '1': 'à pistons', '2': 'turbopropulseur', '3': 'turbomoteur', '4': 'turboréacteur', '5': 'turbosoufflante', '6': 'rotatif', '7': 'à pistons (4 temps)', '8': 'électrique', '9': 'rotatif', '10': 'électrique', '11': 'électrique'}
+              n = 0
+              for r in table('MASTER.TXT'):
+                  reg = 'N' + r.get('N-NUMBER', '').strip()
+                  a = ACFT.get(r.get('MFR MDL CODE', ''), {}); e = ENG.get(r.get('ENG MFR MDL', ''), {})
+                  if r.get('TYPE AIRCRAFT', '') == 'O' or DRONE.search(a.get('MODEL', '') + ' ' + a.get('MFR', '')): continue
+                  if r.get('TYPE REGISTRANT', '') == '5' and MIL.search(r.get('NAME', '')): continue
+                  f = F.setdefault(reg, {}); sn = r.get('SERIAL NUMBER', '')
+                  pouss = e.get('THRUST', '').lstrip('0'); pui = e.get('HORSEPOWER', '').lstrip('0')
+                  moteur = ' '.join(x for x in (e.get('MFR', ''), e.get('MODEL', '')) if x)
+                  faa = {'fab': a.get('MFR', ''), 'mod': a.get('MODEL', ''), 'msn': sn, 'an': r.get('YEAR MFR', ''),
+                         'nm': a.get('NO-ENG', '').lstrip('0'), 'si': a.get('NO-SEATS', '').lstrip('0'), 'cat': TYP.get(r.get('TYPE AIRCRAFT', ''), ''),
+                         'mot': moteur, 'mt': ETYP.get(r.get('TYPE ENGINE', ''), ''), 'pous': (pouss + ' lbf') if pouss else ((pui + ' ch') if pui else ''),
+                         'cert': dt(r.get('CERT ISSUE DATE', '')), 'nav': dt(r.get('AIR WORTH DATE', '')), 'exp': dt(r.get('EXPIRATION DATE', '')),
+                         'st': r.get('STATUS CODE', ''), 'i': r.get('MODE S CODE HEX', '').lower(),
+                         'pr': r.get('NAME', '') if r.get('TYPE REGISTRANT', '') in ('3', '7', '8') else ''}
+                  f['faa'] = {k: v for k, v in faa.items() if v}
+                  anc = DER.get(r.get('MFR MDL CODE', '') + ':' + re.sub(r'[^A-Z0-9]', '', sn.upper()), [])
+                  anc = [x for x in anc if x[0] != reg]
+                  if anc: f['faa']['anc'] = sorted(anc, key=lambda x: x[1])[-8:]
+                  n += 1
+              # immatriculations radiées absentes du registre actuel : fiche minimale « radiée »
+              for k, L in DER.items():
+                  for reg, d in L:
+                      f = F.get(reg)
+                      if f is None or ('faa' not in f and not f.get('rad')): F.setdefault(reg, {})['rad'] = max(d, F.get(reg, {}).get('rad', ''))
+              print('FAA :', n, 'appareils')
+              sources.add('registre de la FAA (domaine public)')
+          # 3. Historique d'une cellule : immatriculations et exploitants successifs
+          for reg, f in F.items():
+              cel = f.pop('cel', None)
+              if not cel or cel not in CELL: continue
+              h = CELL[cel]
+              regs = sorted([[k[2:]] + v for k, v in h.items() if k.startswith('R|')], key=lambda x: x[1])
+              ops = sorted([[k[2:]] + v for k, v in h.items() if k.startswith('O|')], key=lambda x: x[1])
+              if len(regs) > 1: f['hr'] = regs[-12:]
+              if ops: f['ho'] = ops[-12:]
+          # 4. Écriture
+          parts = collections.defaultdict(dict)
+          for reg, f in F.items():
+              if not f: continue
+              parts[re.sub(r'[^A-Z0-9]', '_', reg[:3]).ljust(3, '_')][reg] = f
+          for p, d in parts.items():
+              (O / f'{p}.json.gz').write_bytes(gzip.compress(json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(), 9, mtime=0))
+          E = {'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'), 'appareils': len(F), 'fichiers': len(parts),
+               'editions_opensky': [x[1] for x in choix], 'sources': sorted(sources)}
+          pathlib.Path('/tmp/fa/etat.json').write_text(json.dumps(E, ensure_ascii=False))
+          print(E)
+          if len(F) < 50000: raise SystemExit('Trop peu de fiches : rien n’est remplacé')
+          PYEOF
+      - name: Enregistrer (branche fiches-avions, une seule version)
+        run: |
+          cd /tmp/fa && git init -q -b fiches-avions && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Fiches complètes des appareils"
+          for i in 1 2 3 4; do git -c push.negotiate=true push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fiches-avions && break; sleep $((i*20)); done
