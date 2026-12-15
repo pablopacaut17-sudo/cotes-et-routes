@@ -1,5 +1,15 @@
 # Feuille de route de Cotes & Routes
 
+## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
+Fait le 15/12 (design/site-v63.js, puis 2e séance : design/site-v65.js + index plein texte data/recherche/mots.json.gz, robot index-recherche.yml ; 21 recherches témoins dans tests/questions.json). Reste :
+- [x] 15/12 13h : « quel est l’avion le plus vendu ? » → question-réponse vérifiée (famille A320 devant le 737 : commandes 2019, livraisons octobre 2025) ; la question-réponse « avion le plus construit » corrigée (corrigees[182]) ; synonymes vendu = construit = produit dans recherche-plus.js.
+- [x] 15/12 13h : plein texte tolérant aux fautes, accents et pluriels dans les 5 400 grandes fiches et les 1 400 questions-réponses (site-v65, bloc « Dans les textes du site », replié quand la recherche a déjà répondu) ; fautes dans l’actualité corrigées par le vocabulaire des titres des 2 derniers mois.
+- [x] Adresse icao24 → immatriculation : faite par site-v64 (alias de la branche historique-avions-courant).
+- [ ] Vérifier le premier passage du robot index-recherche.yml (07h17 UTC, ou lancé à la main le 15/12) : « Index inchangé » ou un commit « Recherche : index des textes du site mis à jour ».
+- [ ] Indicatif radio réel des vols : relier le numéro commercial (AF1234) à l’indicatif (AFR12AB) quand les deux sont connus (horaires-vol.js ne connaît que l’indicatif). Source ouverte à trouver (aucune API payante).
+- [ ] Actualité : recherche plein texte dans tous les mois (aujourd’hui : le mois chargé par la rubrique + correction des fautes) ; extraits (quelques mots autour du mot trouvé) sous chaque résultat des fiches.
+- [ ] Vérifier sur le site en ligne (téléphone) les 21 recherches témoins, la frappe continue depuis l’accueil et la ligne « … est une immatriculation » sous les champs aéroport / compagnie / pays.
+
 ## [ ] **Urgent** : fiche avion complète et historique de tous les vols — demande de Pablo du 14/12
 Fait le 15/12 (midi) : robots historique-avions.yml (vols avion par avion, mois par mois, branches historique-avions / -courant), fiches-appareils.yml (OpenSky + FAA, branche fiches-avions), affichage design/site-v64.js (fenêtre #avion=…, clic sur toute immatriculation, recherche), contrôle controle-fiches-avions.yml. Reste :
 - [x] 15/12 13h : les 47 mois (févr. 2023 → déc. 2026, 167,9 millions de vols) sont rangés (etat.json « reste » = 0, dépôt ≈ 1,6 Go d'après le robot) ; contrôle en ligne vert (10 témoins + 1 absente, téléphone et ordinateur, photos Commons affichées). Reste à surveiller la taille du dépôt (taille_depot_mo) : ≈ 25 Mo de plus par mois.
@@ -17,14 +27,6 @@ Fait le 15/12 (2 séances) : rubrique #trajet-vol (design/rejeu.js) accessible p
 - [ ] Numéro commercial → indicatif radio (AF1234 → AFR12AB) : aujourd'hui « trajet AF1234 » ne trouve que les vols dont l'indicatif reprend le numéro.
 - [ ] Fiche avion complète (annoncée, absente de main le 15/12) : y mettre un bouton 🧭 par vol (CRTrajet.ouvrir({hex, j, i})).
 - [ ] Vérifier sur le site en ligne (téléphone) : encart de l'accueil, « trajet AF422 », un vol du 15/06/2024, bouton « Vol en cours » dans la carte en direct.
-
-## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
-Fait le 15/12 (design/site-v63.js, recherches témoins dans tests/questions.json). Reste :
-- [ ] Questions générales sans réponse juste dans les données : « quel est l'avion le plus vendu ? » renvoie la question-réponse du CFM56 (moteur). Ajouter par faq-verifiees.yml une question-réponse sourcée (famille A320 devant le 737 en commandes depuis 2019 et en livraisons depuis 2025) et faire passer la question-réponse au sujet exact avant une simple ressemblance de mots.
-- [ ] Recherche plein texte tolérante aux fautes dans les grandes fiches encyclopédiques et l'actualité (data/fiches-index.json.gz, data/news) : aujourd'hui la tolérance aux fautes ne vaut que pour les noms (avions, compagnies, villes, rubriques, accidents).
-- [ ] Indicatif radio réel des vols : relier le numéro commercial (AF1234) à l'indicatif (AFR12AB) quand les deux sont connus (horaires-vol.js ne connaît que l'indicatif).
-- [ ] Adresse icao24 → immatriculation (aujourd'hui type et exploitant seulement, sauf si l'archive connaît l'adresse).
-- [ ] Vérifier sur le site en ligne (téléphone) les 14 recherches témoins et la frappe continue depuis l'accueil.
 
 ## [ ] **Urgent** : design et navigation — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v62.js) : accueil « Que cherchez-vous ? » (recherche + 8 grandes entrées + Reprendre + Plus consultés), menu à deux niveaux (Menu, onglet « Rubriques », barre des familles sur ordinateur), fil d'Ariane par famille et bouton Retour, accueil téléphone 13 757 → ≈ 8 100 px. Les familles se règlent dans le tableau FAM de site-v62.js (toute nouvelle rubrique y est à ranger). Reste, dans l'ordre :
