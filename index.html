@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script src="design/charge-vite.js"></script>
 <script src="design/site-v58.js"></script>
 <script src="design/site-v16.js"></script>
 <meta charset="utf-8">
@@ -3516,7 +3517,7 @@ function buildIdx(){
     });
   });
 }
-const QSTOP=new Set("fiche,fiches,technique,techniques,caracteristique,caracteristiques,specification,specifications,specs,infos,info,informations,information,donnees,sur,de,du,des,la,le,les,l,d,un,une,donne,donnez,moi,montre,montrez,affiche,voir,je,veux,voudrais,avoir,avion,avions,appareil,quelles,quels,quel,quelle,sont,est,c,ce,qu,que,tout,toutes,tous,savoir,dis,dites,stp,svp,merci,s,il,te,plait,vous,en,pour,au,aux,et".split(","));
+const QSTOP=new Set("fiche,fiches,technique,techniques,caracteristique,caracteristiques,specification,specifications,specs,infos,info,informations,information,donnees,sur,de,du,des,la,le,les,l,d,un,une,donne,donnez,moi,montre,montrez,affiche,voir,je,veux,voudrais,avoir,avion,avions,appareil,quelles,quels,quel,quelle,sont,est,c,ce,qu,que,tout,toutes,tous,savoir,dis,dites,stp,svp,merci,s,il,te,plait,vous,en,pour,au,aux,et,compagnie,compagnies,airline,airlines".split(","));
 const OUTSCOPE=/\b(rafale|mirage|f ?16|f ?35|f ?18|a400m|c ?130|c ?17|eurofighter|typhoon|gripen|su ?\d\d|mig ?\d\d|apache|tigre|nh90|cessna 1\d\d|cirrus|piper|robin|diamond da|caravan)\b/;
 function avAnswer(list){const best=[...list].sort((x,y)=>(y.p===1)-(x.p===1)||(x.ref||0)-(y.ref||0)||x.n.length-y.n.length)[0];
   const rows=[["Constructeur",best.c],["Catégorie",best.cat],["Longueur",`${fmt(best.L,2)} m`],[best.cat==="Hélicoptère"?"Diamètre du rotor":"Envergure",`${fmt(best.E,2)} m`],["Hauteur",`${fmt(best.H,2)} m`],["Masse max. au décollage",`${fmt(best.mtow,1)} t`],["Autonomie",`${fmt(best.rg)} km`],[best.cat==="Cargo"?"Charge":"Sièges",best.max?`${best.st} (max. ${best.max})`:best.st],["Moteurs",`${best.ne} × ${best.eng}`]];
@@ -3733,7 +3734,7 @@ function gSearch(raw){
   const avd=wantsSpec?detectAv(q):null;
   if(avd&&SPECS.some(([re])=>re.test(q))||(avd&&/dimension/.test(q))){$("gAns").innerHTML=specAnswer(avd,q);$("gCount").textContent="";$("gRes").innerHTML="";return;}
   if(wantsSpec&&!avd){const mdl=q.match(/\b([a-z]{1,10})[ -]?(\d{1,4}[a-z]{0,3})\b/);if(mdl&&!["vol","vols"].includes(mdl[1])){const nameish=AV.some(a=>norm(a.n+" "+a.c).includes(mdl[1]));if(nameish){$("gAns").innerHTML=`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><p>Je n’ai pas de fiche pour « ${esc(mdl[1]+" "+mdl[2])} » dans l’encyclopédie. Les modèles proches qui y figurent : ${AV.filter(a=>norm(a.n+" "+a.c).includes(mdl[1])).slice(0,8).map(a=>`<a href="#avions" data-av="${a.id}">${a.n}</a>`).join(", ")}.</p></div></div>`;$("gCount").textContent="";$("gRes").innerHTML="";return;}}}
-  try{const nl=parseNL(raw);$("gAns").innerHTML=nl?nlAnswer(nl.A,nl.B)+euroRoute(nl.A,nl.B):"";if(nl){$("gCount").textContent="";$("gRes").innerHTML="";return;}}catch(e){$("gAns").innerHTML="";}
+  try{const nl=/^(la |une )?(compagnies?|airlines?|transporteur) /.test(q)?null:parseNL(raw);$("gAns").innerHTML=nl?nlAnswer(nl.A,nl.B)+euroRoute(nl.A,nl.B):"";if(nl){$("gCount").textContent="";$("gRes").innerHTML="";return;}}catch(e){$("gAns").innerHTML="";}
   if(!$("gAns").innerHTML&&!faqMatch(raw).length){const ga=glossAnswer(q);if(ga)$("gAns").innerHTML=ga;}
   const fm=faqMatch(raw);if(fm.length)$("gAns").innerHTML=fm.map(f=>`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.3rem">${f[0]}</h3><p>${f[1]}</p><p class="note">Source : ${f[3]}</p></div></div>`).join("");
   const toks=q.split(/[^a-z0-9]+/).filter(w=>w&&!QSTOP.has(w));
