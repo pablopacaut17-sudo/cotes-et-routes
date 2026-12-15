@@ -16,6 +16,7 @@
       + '@media (min-width:901px){.cr67{display:none}}'
       // 15/12 : cibles tactiles ≥ 28 px sur téléphone (robot de contrôle « vitesse » : 542 boutons < 24 px dans Vols, 12 dans Avions, 4 dans Archives)
       + '@media (max-width:900px){button.cr-lk{min-height:28px;min-width:28px;padding-top:3px;padding-bottom:3px}#avTable th button,#avTable button{min-height:28px}'
+      + '.v28-frise{margin-left:44px!important;margin-right:44px!important}.v28-frise div{width:86px!important}'  // frise de la fiche compagnie : débordait de 14 px (robot explorateur)
       + '[data-view="archives"] input:not([type=hidden]):not([type=checkbox]):not([type=radio]),[data-view="archives"] button,.v50-ok,.v50-imok{min-height:32px}}';
     document.head.appendChild(s);
   }
