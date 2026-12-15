@@ -1,0 +1,231 @@
+name: "Robot de contrôle : explorateur du site"
+# 15/12/2026 (Pablo, 14/12 : « plusieurs robots qui contrôlent comment se porte le site »). Ouvre les rubriques du site en ligne
+# (téléphone 390 px et ordinateur), clique boutons, onglets, filtres et menus, vérifie liens internes et images ; note erreurs
+# JavaScript, pages blanches, chargements sans fin, « undefined/NaN/null », 404, débordements, boutons sans effet.
+# Rotation en 6 tranches (une toutes les 2 h) : tout le site au moins deux fois par jour. Rapport : data/logs/controle-explorateur.json
+# + data/logs/controles/explorateur/AAAA-MM-JJ.md ; issue « Robot de contrôle : explorateur » ; problèmes graves → veille.json.
+on:
+  schedule:
+    - cron: "11 */2 * * *"
+    - cron: "41 1-23/4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: controle-explorateur, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Installer le navigateur
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Contrôler
+        run: |
+          python3 - <<'PYEOF'
+          """Robot explorateur de Cotes & Routes (15/12/2026, demande de Pablo du 14/12).
+          Ouvre les rubriques du site EN LIGNE (téléphone 390 px et ordinateur), clique les boutons, onglets, filtres et
+          menus déroulants de chaque rubrique, vérifie les liens internes et les images, et note tout ce qui cloche.
+          Rotation : 6 tranches (une toutes les 2 h) ; toutes les rubriques sont visitées au moins deux fois par jour.
+          Aucun appel payant : le relais IA est bloqué, la mesure d'audience aussi (les robots ne comptent pas comme visiteurs)."""
+          import json, os, re, sys, time, datetime, hashlib
+          from playwright.sync_api import sync_playwright
+
+          BASE = os.environ.get('BASE', 'https://pablopacaut17-sudo.github.io/cotes-et-routes/')
+          NT = 6
+          now = datetime.datetime.now(datetime.timezone.utc)
+          TR = int(os.environ.get('TRANCHE') or (now.timetuple().tm_yday * 12 + now.hour // 2) % NT)
+          MAXCLICS = int(os.environ.get('MAXCLICS', '30'))
+          BLOQUE = re.compile(r'relais-ia|goatcounter|gc\.zgo\.at|google-analytics|plausible', re.I)
+          # boutons jamais cliqués : IA payante, envois, effacement, micro, partage, impression, téléchargement, localisation
+          INTERDIT = re.compile(r'\bIA\b|Demander|Signaler|Envoyer|Effacer|Supprimer|Vider|Réinitialiser|Oublier|micro|voix|dict|Imprimer|'
+                                r'Partager|Télécharger|Exporter|notification|Installer|localiser|position|abonn|Copier|Connexion|Plein écran|'
+                                r'iaBtn|iaFaux|contact|courriel|mail', re.I)
+          IGNORE = re.compile(r'^(Event|Script error\.?|ResizeObserver loop.*|Load failed|Failed to fetch.*|NetworkError.*|.*AbortError.*|'
+                              r'.*Chart is not defined.*|.*L is not defined.*)$', re.I)
+          MAUVAIS = re.compile(r'(?<![\w-])(undefined|NaN|null)(?![\w-])|\[object Object\]|Infinity')
+          P = []
+
+
+          def pb(g, vue, ecran, typ, detail=''):
+              k = (vue, ecran, typ, detail[:120])
+              if k not in {(p['vue'], p['ecran'], p['type'], p['detail'][:120]) for p in P}:
+                  P.append({'gravite': g, 'vue': vue, 'ecran': ecran, 'type': typ, 'detail': detail[:300]})
+
+
+          ETAT = r"""v => { const s = document.querySelector('section[data-view="' + v + '"]'); if (!s) return {absente: true};
+           const t = (s.innerText || '').replace(/\s+/g, ' ');
+           const vw = innerWidth, larges = [];
+           if (vw < 500) for (const e of s.querySelectorAll('*')) { const r = e.getBoundingClientRect();
+             if (r.width && r.right > vw + 4 && e.offsetParent) { let a = e.parentElement, sc = false;
+               while (a && a !== document.body) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') { sc = true; break } a = a.parentElement }
+               if (!sc) larges.push((e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className == 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' (' + Math.round(r.right) + ' px)') }
+             if (larges.length > 3) break }
+           const imgs = [...s.querySelectorAll('img')].filter(i => i.complete && i.getAttribute('src') && !i.naturalWidth && i.offsetParent).map(i => i.getAttribute('src').slice(0, 120));
+           const vides = [...s.querySelectorAll('[id]')].filter(e => e.offsetParent && e.offsetHeight > 60 && e.children.length < 3 && !(e.innerText || '').trim()
+             && !e.querySelector('img,canvas,svg,iframe,video,input,select,textarea') && !/^(CANVAS|SVG|IFRAME|IMG|VIDEO|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && getComputedStyle(e).backgroundImage === 'none' && !/map|carte|leaflet|chart|graph|globe|bg|hero|ban/i.test(e.id + ' ' + e.className)).map(e => e.id).slice(0, 5);
+           return { visible: !!s.offsetParent, n: t.length, casse: /Affichage impossible|Erreur de chargement|impossible de charger/i.test(t),
+             charge: !!s.querySelector('.v26-sk') || /^\s*Chargement…?\s*$/m.test(s.innerText || '') || /Chargement en cours|Chargement…\s*$/.test(t.slice(-40)),
+             texte: t, larges: larges, imgs: imgs, vides: vides, debord: document.documentElement.scrollWidth - vw } }"""
+
+          LIENS = r"""v => { const s = document.querySelector('section[data-view="' + v + '"]'); const vues = new Set([...document.querySelectorAll('section[data-view]')].map(x => x.dataset.view));
+           const ext = [], ko = [];
+           for (const a of s.querySelectorAll('a[href]')) { const h = a.getAttribute('href');
+             if (h.startsWith('#')) { const c = decodeURIComponent(h.slice(1)).split(/[?=&/]/)[0];
+               if (c && !vues.has(c) && !document.getElementById(c) && !/^(avion|trajet|vol|aeroport|compagnie|im|immat|q|recherche|fiche|pays|type|top|haut)$/i.test(c)) ko.push(h.slice(0, 80)) }
+             else if (!/^(https?:|mailto:|tel:|javascript:|data:|blob:)/i.test(h)) ext.push(h) }
+           return {ko: [...new Set(ko)].slice(0, 10), fichiers: [...new Set(ext)].slice(0, 25)} }"""
+
+          MARQUER = r"""([v, max, dec]) => { const s = document.querySelector('section[data-view="' + v + '"]');
+           const c = [...s.querySelectorAll('button, [role=tab], select, summary, .chip, .tab, .onglet, [data-filtre], [data-tab]')].filter(e => e.offsetParent && !e.disabled && !e.closest('a'));
+           const out = []; const debut = c.length > max ? dec % c.length : 0;
+           for (let k = 0; k < c.length && out.length < max; k++) { const e = c[(debut + k) % c.length];
+             const lib = ((e.innerText || e.getAttribute('aria-label') || e.title || e.value || '').trim().replace(/\s+/g, ' ') + ' ' + (e.id || '')).slice(0, 60);
+             e.setAttribute('data-robot', out.length); out.push([lib, e.tagName, !!(e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-selected') === 'true' || /\b(on|actif|active|sel|selected|current)\b/.test(e.className))]) }
+           return out }"""
+
+
+          def explorer(pw, ecran, vp, vues, C):
+              b = pw.chromium.launch()
+              ctx = b.new_context(viewport=vp, user_agent=('Mozilla/5.0 (Linux; Android 14) robot-controle Mobile' if vp['width'] < 500 else 'Mozilla/5.0 robot-controle'))
+              ctx.route(BLOQUE, lambda r: r.abort())
+              pg = ctx.new_page()
+              errs, r404 = [], []
+              pg.on('pageerror', lambda e: errs.append(str(e).split('\n')[0][:200]))
+              pg.on('dialog', lambda d: d.dismiss())
+              hote = BASE.split('/')[2]
+              pg.on('response', lambda r: r404.append(r.url) if r.status in (404, 410) and hote in r.url else None)
+              pg.on('popup', lambda p: p.close())
+              pg.goto(BASE + 'index.html#accueil', wait_until='domcontentloaded', timeout=90000)
+              pg.wait_for_timeout(7000)
+              jour = int(now.strftime('%j'))
+              for v in vues:
+                  errs.clear(); r404.clear(); t0 = time.time()
+                  try:
+                      pg.evaluate("v => { location.hash = '#' + v; scrollTo(0, 0) }", v); pg.wait_for_timeout(3500)
+                      e = pg.evaluate(ETAT, v)
+                      k = 0
+                      while e.get('charge') and k < 4:
+                          pg.wait_for_timeout(4000); e = pg.evaluate(ETAT, v); k += 1
+                  except Exception as x:
+                      pb('grave', v, ecran, 'le navigateur a planté sur la rubrique', str(x)[:200]); continue
+                  C['rubriques'] += 1
+                  if e.get('absente'):
+                      pb('grave', v, ecran, 'rubrique absente de la page'); continue
+                  if not e['visible']: pb('grave', v, ecran, 'rubrique non affichée (reste cachée)')
+                  if e['casse']: pb('grave', v, ecran, 'message d’erreur affiché', re.search(r'.{0,60}(Affichage impossible|Erreur de chargement|impossible de charger).{0,60}', e['texte'], re.I).group(0))
+                  if e['n'] < 80: pb('grave', v, ecran, 'page blanche ou presque vide', f"{e['n']} caractères")
+                  if e['charge']: pb('important', v, ecran, 'chargement qui ne finit pas (plus de 20 s)')
+                  for m in list(dict.fromkeys(m.group(0) for m in MAUVAIS.finditer(e['texte'])))[:3]:
+                      i = e['texte'].find(m); pb('important', v, ecran, f'texte « {m} » affiché', e['texte'][max(0, i - 60):i + 40])
+                  if e['larges']: pb('moyen', v, ecran, 'débordement horizontal sur téléphone', ', '.join(e['larges'][:3]))
+                  for s in e['imgs'][:3]: pb('moyen', v, ecran, 'image absente', s)
+                  for s in e['vides'][:2]: pb('faible', v, ecran, 'bloc vide', '#' + s)
+                  # liens internes (une seule fois : sur ordinateur) et fichiers appelés par des liens relatifs
+                  if vp['width'] > 500:
+                      L = pg.evaluate(LIENS, v)
+                      for h in L['ko']: pb('important', v, ecran, 'lien interne vers une rubrique qui n’existe pas', h)
+                      for f in L['fichiers']:
+                          st = pg.evaluate("u => fetch(u, {method: 'HEAD'}).then(r => r.status).catch(() => 0)", f)
+                          C['liens'] += 1
+                          if st in (404, 410): pb('important', v, ecran, 'lien cassé (404)', f)
+                  # clics
+                  try:
+                      cl = pg.evaluate(MARQUER, [v, MAXCLICS, jour * 7 + TR])
+                  except Exception:
+                      cl = []
+                  for i, (lib, tag, actif) in enumerate(cl):
+                      if INTERDIT.search(lib): continue
+                      loc = pg.locator(f'section[data-view="{v}"] [data-robot="{i}"]')
+                      if not loc.count(): continue
+                      n_err = len(errs)
+                      avant = pg.evaluate("() => { window.__mut = 0; if (!window.__obs) { window.__obs = new MutationObserver(m => window.__mut += m.length); window.__obs.observe(document.body, {subtree: true, childList: true, attributes: true, characterData: true}) } return [location.hash, scrollY] }")
+                      try:
+                          if tag == 'SELECT':
+                              n = loc.first.evaluate('e => e.options.length')
+                              if n < 2: continue
+                              loc.first.select_option(index=1 if loc.first.evaluate('e => e.selectedIndex') != 1 else 0, timeout=3000)
+                          else:
+                              loc.first.click(timeout=3000)
+                      except Exception:
+                          continue
+                      C['clics'] += 1
+                      pg.wait_for_timeout(900)
+                      try:
+                          apres = pg.evaluate('() => [location.hash, scrollY, window.__mut || 0]')
+                      except Exception:
+                          pg.wait_for_timeout(3000); apres = ['?', 0, 1]
+                      nouv = [m for m in errs[n_err:] if not IGNORE.match(m.strip())]
+                      if nouv: pb('important', v, ecran, f'erreur JavaScript au clic sur « {lib.strip()} »', nouv[0])
+                      elif apres[2] == 0 and apres[0] == avant[0] and apres[1] == avant[1] and not actif and tag != 'SELECT':
+                          pb('faible', v, ecran, 'bouton sans effet visible', lib.strip())
+                      if apres[0] != avant[0]:
+                          pg.evaluate("v => { location.hash = '#' + v }", v); pg.wait_for_timeout(1500)
+                  # après les clics : textes anormaux apparus, erreurs au chargement
+                  try:
+                      e2 = pg.evaluate(ETAT, v)
+                      for m in list(dict.fromkeys(m.group(0) for m in MAUVAIS.finditer(e2.get('texte', ''))))[:2]:
+                          if m not in e['texte']:
+                              i = e2['texte'].find(m); pb('important', v, ecran, f'texte « {m} » affiché après un clic', e2['texte'][max(0, i - 60):i + 40])
+                      if e2.get('n', 999) < 40: pb('important', v, ecran, 'la rubrique se vide après des clics')
+                  except Exception:
+                      pass
+                  vraies = [m for m in errs if not IGNORE.match(m.strip())]
+                  if vraies: pb('important', v, ecran, 'erreur JavaScript', vraies[0])
+                  for u in list(dict.fromkeys(r404))[:3]: pb('moyen' if re.search(r'\.json(\.gz)?($|\?)', u) else 'important', v, ecran, 'fichier appelé par la page mais absent (404)', u.replace(BASE, ''))
+                  C['secondes'] += round(time.time() - t0)
+              b.close()
+
+
+          def main():
+              import urllib.request
+              with urllib.request.urlopen(urllib.request.Request(BASE + 'index.html', headers={'User-Agent': 'robot-controle'}), timeout=60) as r:
+                  html = r.read().decode('utf-8', 'replace')
+              toutes = list(dict.fromkeys(re.findall(r'<section data-view="([^"]+)"', html)))
+              vues = os.environ['VUES'].split(',') if os.environ.get('VUES') else [v for i, v in enumerate(toutes) if i % NT == TR]
+              if 'accueil' not in vues: vues = ['accueil'] + vues
+              C = {'rubriques': 0, 'clics': 0, 'liens': 0, 'secondes': 0, 'total_rubriques_site': len(toutes)}
+              with sync_playwright() as pw:
+                  for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                      try:
+                          explorer(pw, ecran, vp, vues, C)
+                      except Exception as x:
+                          pb('grave', 'accueil', ecran, 'le site ne s’ouvre pas', str(x)[:200])
+              # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
+              graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
+              if graves:
+                  gard = [p for p in P if p['gravite'] == 'grave']; P[:] = [p for p in P if p['gravite'] != 'grave']
+                  with sync_playwright() as pw:
+                      explorer(pw, 'téléphone', {'width': 390, 'height': 844}, graves, dict(C))
+                  P[:] = [p for p in P if p['gravite'] != 'grave' or p['vue'] in graves]
+                  if not any(p['gravite'] == 'grave' for p in P):
+                      print('Graves non reproduits au 2e essai :', [p['vue'] for p in gard])
+              R = {'robot': 'explorateur', 'date': now.strftime('%Y-%m-%d %H:%M UTC'), 'tranche': f'{TR + 1}/{NT}', 'site': BASE,
+                   'vues': vues, 'controles': C, 'problemes': sorted(P, key=lambda p: ['grave', 'important', 'moyen', 'faible'].index(p['gravite'])),
+                   'graves': [p for p in P if p['gravite'] == 'grave'], 'complet': True}
+              json.dump(R, open('/tmp/rapport.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+              print(json.dumps(C, ensure_ascii=False), len(P), 'problème(s)')
+
+
+          main()
+          PYEOF
+      - name: Rapport, issue GitHub et enregistrement
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -f /tmp/rapport.json ] || python3 -c "import json,datetime;json.dump({'robot':'explorateur','date':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),'problemes':[{'gravite':'grave','vue':'robot','ecran':'','type':'le robot de contrôle explorateur n’a pas pu terminer','detail':'voir le journal du passage'}],'complet':False},open('/tmp/rapport.json','w'))"
+          python3 outils/controle/rapporter.py /tmp/rapport.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/logs/controle-explorateur.json data/logs/controles/explorateur 
+          git diff --cached --quiet && exit 0
+          git commit -qm "Robot de contrôle (explorateur) : rapport du passage"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1

@@ -1,0 +1,232 @@
+name: "Robot de contrôle : cohérence des données"
+# 15/12/2026 (Pablo, 14/12). Contrôle les fichiers de données (complète le chasseur d'erreurs et le vérificateur des valeurs) :
+# codes OACI/IATA, coordonnées et pays, même aéroport dans deux fichiers, dates (futur, service avant premier vol), plages réalistes
+# par catégorie d'avion, durées des vols, doublons, aviation militaire. Corrige seul ce qui est sûr (OACI mal formé → case vide,
+# immatriculations militaires retirées de data/immat), noté dans data/logs/valeurs-retirees.json ; signale le reste.
+on:
+  schedule:
+    - cron: "52 3,9,15,21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: controle-coherence, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Contrôler
+        run: |
+          python3 - <<'PYEOF'
+          """Robot cohérence des données de Cotes & Routes (15/12/2026, demande de Pablo du 14/12).
+          Contrôle les fichiers de données publiés par le site (en complément du chasseur d'erreurs et du vérificateur des valeurs) :
+          codes OACI/IATA (forme, unicité, préfixe OACI cohérent avec le pays), coordonnées dans le bon pays, même aéroport
+          identique dans deux fichiers, dates possibles (vols dans le futur, mise en service avant le premier vol), vitesses,
+          capacités, autonomies et masses réalistes par catégorie d'avion, durées des vols archivés, doublons, aviation militaire.
+          Corrections automatiques sûres (comme le vérificateur des valeurs, notées dans data/logs/valeurs-retirees.json) :
+            - code OACI mal formé dans airports.json / airports-plus.json → case vidée (on préfère une case vide à un code faux) ;
+            - immatriculations d'avions militaires dans l'annuaire data/immat/ → retirées (aviation militaire hors sujet du site).
+          Tout le reste est signalé."""
+          import json, gzip, glob, re, math, datetime, pathlib, collections
+
+          now = datetime.datetime.now(datetime.timezone.utc)
+          AUJ = now.date().isoformat()
+          P, C, RETIRES = [], collections.Counter(), []
+
+
+          def pb(g, vue, typ, detail=''):
+              P.append({'gravite': g, 'vue': vue, 'ecran': 'données', 'type': typ, 'detail': str(detail)[:300]})
+
+
+          def J(p):
+              try:
+                  return json.loads(gzip.decompress(open(p, 'rb').read()) if p.endswith('.gz') else open(p, encoding='utf-8').read())
+              except Exception as e:
+                  if pathlib.Path(p).exists(): pb('grave', 'données', f'fichier illisible : {p}', e)
+                  return None
+
+
+          def km(a, b, c, d):
+              r = math.radians
+              x = math.sin(r(c - a) / 2) ** 2 + math.cos(r(a)) * math.cos(r(c)) * math.sin(r(d - b) / 2) ** 2
+              return 12742 * math.asin(min(1, math.sqrt(x)))
+
+
+          def ecrire(p, d):
+              t = json.dumps(d, ensure_ascii=False, separators=(',', ':')); json.loads(t)
+              pathlib.Path(p).write_text(t, encoding='utf-8')
+
+
+          # ---------- 1. aéroports ----------
+          LOIN = {'FR', 'US', 'GB', 'NL', 'NO', 'DK', 'ES', 'PT', 'AU', 'NZ', 'CL', 'EC', 'RU', 'CA', 'BR', 'IN', 'ID', 'JP', 'CN', 'AR', 'ZA', 'KI', 'FM', 'PF', 'UM', 'MX', 'CO', 'YE', 'GR', 'IT', 'TR', 'CV', 'GQ', 'SC', 'MU', 'MV', 'PH', 'MY', 'PG', 'SB', 'VU', 'FJ', 'TO', 'WS', 'CK', 'KZ', 'IR', 'SA', 'EG', 'DZ', 'LY', 'SD', 'CD', 'AO', 'TZ', 'KE', 'ET', 'NG', 'ML', 'NE', 'TD', 'MR', 'MN', 'PE', 'BO', 'VE', 'GL', 'IS', 'SE', 'FI', 'MZ', 'MG', 'NA', 'BW', 'ZM', 'SO', 'CM', 'CF', 'CG', 'GA', 'TH', 'VN', 'MM', 'PK', 'AF', 'UZ', 'TM', 'IQ', 'OM'}
+          for fic in ('data/airports.json', 'data/airports-plus.json'):
+              d = J(fic)
+              if not d: continue
+              A = d.get('airports', [])
+              modif = False
+              par_pays = collections.defaultdict(list)
+              vu_i, vu_o = collections.defaultdict(list), collections.defaultdict(list)
+              for x in A:
+                  if not isinstance(x, list) or len(x) < 9: continue
+                  C['aeroports'] += 1
+                  iata, oaci, nom, pays, lat, lon = x[0], x[1], x[2], x[4], x[7], x[8]
+                  if oaci and not re.match(r'^[A-Z]{4}$', oaci):
+                      RETIRES.append({'fichier': fic, 'cle': iata, 'champ': 'code OACI', 'valeur': oaci, 'raison': 'code OACI mal formé (4 lettres attendues)', 'date': AUJ})
+                      x[1] = ''; oaci = ''; modif = True
+                  if iata: vu_i[iata].append(nom)
+                  if oaci: vu_o[oaci].append(nom)
+                  if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
+                      par_pays[pays].append((lat, lon, iata, nom, oaci))
+                      if abs(lat) < .01 and abs(lon) < .01: pb('important', 'aeroports', f'{fic} : coordonnées 0,0 (île nulle)', f'{iata} {nom}')
+                  else:
+                      pb('moyen', 'aeroports', f'{fic} : coordonnées absentes', f'{iata} {nom}')
+              for k, v in vu_i.items():
+                  if len(v) > 1: pb('important', 'aeroports', f'{fic} : code IATA {k} attribué à {len(v)} aéroports', ' / '.join(v[:3]))
+              for k, v in vu_o.items():
+                  if len(v) > 1: pb('important', 'aeroports', f'{fic} : code OACI {k} attribué à {len(v)} aéroports', ' / '.join(v[:3]))
+              # préfixe OACI ↔ pays : le préfixe de 2 lettres le plus fréquent d'un pays ; un aéroport dont le préfixe appartient à un autre pays est suspect
+              pref = collections.defaultdict(collections.Counter)
+              for p_, L in par_pays.items():
+                  for la, lo, i, n, o in L:
+                      if o and o[0] not in 'K': pref[o[:2]][p_] += 1
+              for p_, L in par_pays.items():
+                  if len(L) >= 5 and p_ not in LOIN:
+                      mla = sorted(a[0] for a in L)[len(L) // 2]; mlo = sorted(a[1] for a in L)[len(L) // 2]
+                      for la, lo, i, n, o in L:
+                          dist = km(la, lo, mla, mlo)
+                          if dist > 2500: pb('important', 'aeroports', f'{fic} : aéroport à {round(dist)} km du centre de son pays ({p_}) : coordonnées ou pays faux ?', f'{i} {n} ({la}, {lo})')
+                  for la, lo, i, n, o in (L if len(L) >= 4 else []):
+                      if o and o[0] not in 'K' and pref[o[:2]].most_common(1)[0][0] != p_ and pref[o[:2]].most_common(1)[0][1] >= 5 and pref[o[:2]][p_] <= 1:
+                          pb('moyen', 'aeroports', f'{fic} : préfixe OACI {o[:2]} habituel pour {pref[o[:2]].most_common(1)[0][0]}, aéroport rangé en {p_}', f'{i} {o} {n}')
+              if modif: ecrire(fic, d)
+          # même aéroport dans deux fichiers : mêmes codes, même position
+          a1 = {x[0]: x for x in (J('data/airports.json') or {}).get('airports', []) if x and x[0]}
+          a2 = {x[0]: x for x in (J('data/airports-plus.json') or {}).get('airports', []) if x and x[0]}
+          for k in set(a1) & set(a2):
+              x, y = a1[k], a2[k]; C['aeroports_compares'] += 1
+              if x[1] and y[1] and x[1] != y[1]: pb('important', 'aeroports', 'code OACI différent selon la rubrique (airports.json / airports-plus.json)', f'{k} : {x[1]} / {y[1]}')
+              if all(isinstance(v, (int, float)) for v in (x[7], x[8], y[7], y[8])) and km(x[7], x[8], y[7], y[8]) > 10:
+                  pb('important', 'aeroports', 'position différente selon la rubrique (airports.json / airports-plus.json)', f'{k} : {round(km(x[7], x[8], y[7], y[8]))} km d’écart')
+          ro = J('data/routes.json') or {}
+          for k, v in (ro.get('airports') or {}).items():
+              if k in a1 and isinstance(v, list) and len(v) >= 2 and all(isinstance(z, (int, float)) for z in v[:2]) and isinstance(a1[k][7], (int, float)):
+                  C['aeroports_lignes'] += 1
+                  e = km(v[0], v[1], a1[k][7], a1[k][8])
+                  if e > 30: pb('moyen', 'lignes', 'aéroport placé différemment dans les lignes et dans la fiche aéroport', f'{k} : {round(e)} km d’écart')
+
+          # ---------- 2. catalogue des avions : plages réalistes par catégorie ----------
+          t = pathlib.Path('index.html').read_text(encoding='utf-8')
+          AV = []
+          for m in re.finditer(r'AV\.push\(\.\.\.(\[.*?\])\);', t, re.S):
+              try: AV += json.loads(m.group(1))
+              except Exception as e: pb('grave', 'catalogue', 'bloc du catalogue des avions illisible', e)
+          # catégorie : (places max, autonomie km, masse max t, vitesse de croisière km/h)
+          PL = {'Monocouloir': ((60, 300), (1500, 9000), (30, 125), (700, 1000)), 'Gros porteur': ((140, 900), (3000, 18500), (120, 600), (800, 1000)),
+                'Régional': ((30, 130), (900, 5000), (15, 60), (500, 900)), 'Turbopropulseur': ((4, 130), (500, 5500), (2, 65), (250, 700)),
+                'Avion d’affaires': ((2, 20), (1500, 15500), (2, 60), (500, 1100)), 'Cargo': ((0, 600), (1000, 15000), (10, 650), (450, 1000)),
+                'Hélicoptère': ((1, 30), (200, 1500), (0.5, 15), (150, 350)), 'Hélices à pistons': ((1, 110), (500, 9000), (0.5, 70), (150, 600)), 'Supersonique': ((90, 160), (5000, 8000), (150, 210), (2000, 2500))}
+          def vitesse(cr):
+              m = re.search(r'Mach\s*([\d,\.]+)', cr or '')
+              if m: return float(m.group(1).replace(',', '.')) * 1062
+              m = re.search(r'([\d\s  ]{3,6})\s*km/h', cr or '')
+              return float(re.sub(r'\D', '', m.group(1))) if m else None
+          noms = collections.Counter(a.get('n') for a in AV)
+          for a in AV:
+              C['avions'] += 1
+              n, cat = a.get('n', a.get('id')), a.get('cat')
+              if noms[n] > 1: pb('moyen', 'catalogue', 'avion en double dans le catalogue', n)
+              if cat not in PL: continue
+              (p0, p1), (r0, r1), (m0, m1), (v0, v1) = PL[cat]
+              if isinstance(a.get('max'), (int, float)) and not p0 <= a['max'] <= p1: pb('moyen', 'catalogue', f'places maximum inhabituelles pour un {cat.lower()}', f"{n} : {a['max']}")
+              if isinstance(a.get('rg'), (int, float)) and not r0 <= a['rg'] <= r1: pb('moyen', 'catalogue', f'autonomie inhabituelle pour un {cat.lower()}', f"{n} : {a['rg']} km")
+              if isinstance(a.get('mtow'), (int, float)) and not m0 <= a['mtow'] <= m1: pb('moyen', 'catalogue', f'masse maximale inhabituelle pour un {cat.lower()}', f"{n} : {a['mtow']} t")
+              v = vitesse(a.get('cr'))
+              if v and not v0 <= v <= v1: pb('moyen', 'catalogue', f'vitesse de croisière inhabituelle pour un {cat.lower()}', f"{n} : {a.get('cr')}")
+              ff = re.search(r'(\d{1,2})/(\d{1,2})/(\d{4})', a.get('ff') or '')
+              ff_a = int(ff.group(3)) if ff else None
+              eis = re.search(r'(\d{4})', a.get('eis') or '')
+              if ff and f'{ff.group(3)}-{int(ff.group(2)):02d}-{int(ff.group(1)):02d}' > AUJ: pb('important', 'catalogue', 'premier vol dans le futur', f"{n} : {a.get('ff')}")
+              if ff_a and eis and int(eis.group(1)) < ff_a: pb('important', 'catalogue', 'mise en service avant le premier vol', f"{n} : premier vol {a.get('ff')}, service {a.get('eis')}")
+              if eis and int(eis.group(1)) > now.year + 1 and 'prévu' not in (a.get('eis') or '').lower(): pb('moyen', 'catalogue', 'mise en service lointaine présentée comme acquise', f"{n} : {a.get('eis')}")
+
+          # ---------- 3. vols archivés : dates, durées, aéroports ----------
+          for f in sorted(glob.glob('data/flights/2*.json.gz'))[-7:]:
+              d = J(f) or {}
+              jour = d.get('day') or pathlib.Path(f).name[:10]
+              if jour > AUJ: pb('important', 'vols', 'journée de vols dans le futur', f)
+              t0 = datetime.datetime.fromisoformat(jour).replace(tzinfo=datetime.timezone.utc).timestamp()
+              futur, longs, inverses = 0, [], 0
+              for ap, L in (d.get('airports') or {}).items():
+                  for v in L:
+                      C['vols'] += 1
+                      if len(v) < 5 or not isinstance(v[3], (int, float)): continue
+                      if v[3] > now.timestamp() + 3600: futur += 1
+                      if isinstance(v[4], (int, float)):
+                          if v[4] < v[3]: inverses += 1
+                          elif v[4] - v[3] > 21 * 3600: longs.append(f'{v[1]} {ap}→{v[2]} {round((v[4] - v[3]) / 3600)} h')
+                      if not t0 - 86400 <= v[3] <= t0 + 2 * 86400: futur += 0
+              if futur: pb('important', 'vols', f'{futur} vol(s) daté(s) dans le futur', f)
+              if inverses: pb('moyen', 'vols', f'{inverses} vol(s) arrivé(s) avant d’être parti(s)', f)
+              if len(longs) > 3: pb('faible', 'vols', f'{len(longs)} vols de plus de 21 h (deux vols collés ?)', ', '.join(longs[:4]))
+
+          # ---------- 4. accidents : dates, bilans ----------
+          acc = (J('data/accidents-index.json.gz') or {}).get('accidents', [])
+          fut = [x for x in acc if isinstance(x, list) and x and str(x[0])[:10] > AUJ]
+          C['accidents'] = len(acc)
+          if fut: pb('important', 'accidents', f'{len(fut)} accident(s) daté(s) dans le futur', ', '.join(str(x[0]) + ' ' + str(x[1]) for x in fut[:4]))
+          cle = collections.Counter((str(x[0])[:10], str(x[3]) if len(x) > 3 else '', x[5] if len(x) > 5 else '') for x in acc if isinstance(x, list))
+          dbl = [k for k, n in cle.items() if n > 1 and k[2]]
+          if dbl: pb('moyen', 'accidents', f'{len(dbl)} accident(s) en double (même date, même avion, même bilan)', ', '.join(f'{k[0]} {k[1]}' for k in dbl[:4]))
+
+          # ---------- 5. aviation militaire ----------
+          MILOP = {'FAF', 'GAF', 'RFR', 'AME', 'NAF', 'PLF', 'AFP', 'BAF', 'SHF', 'RRR', 'IAM', 'CFC', 'RCH', 'CNV', 'MMF', 'HAF', 'NOW', 'SUI', 'ASY', 'CTM', 'FNY'}
+          MILTY = {'F16', 'F15', 'F18', 'F35', 'EUFI', 'RFAL', 'MIRA', 'M2000', 'TOR', 'A400', 'C130', 'C17', 'K35R', 'E3TF', 'MI24', 'SU27', 'MG29', 'TIGR', 'NH90', 'H47', 'H60', 'V22', 'P8', 'A10', 'B52', 'HAWK', 'AJET', 'PC21', 'T38', 'F5', 'JAS39', 'TPHR', 'RQ4', 'MQ9'}
+          for f in sorted(glob.glob('data/immat/*.json')):
+              d = J(f)
+              if not isinstance(d, dict): continue
+              av = len(d)
+              for k in [k for k, v in d.items() if isinstance(v, list) and len(v) > 2 and (str(v[2]) in MILOP or str(v[1]) in MILTY)]:
+                  RETIRES.append({'fichier': f, 'cle': k, 'champ': 'immatriculation', 'valeur': ' '.join(map(str, d[k][1:4])), 'raison': 'aviation militaire (hors sujet du site)', 'date': AUJ}); del d[k]
+              C['immatriculations'] += len(d)
+              if len(d) != av: ecrire(f, d)
+          fl = J('data/fleet.json') or {}
+          mt = [k for k in (fl.get('types') or {}) if k in MILTY]
+          if mt: pb('moyen', 'flottes', f'{len(mt)} types d’avions militaires dans data/fleet.json (vérifier qu’ils ne sont pas affichés)', ', '.join(mt[:10]))
+          ro_mil = [c[1] for c in ro.get('carriers', []) if len(c) > 1 and re.search(r'Air Force|Navy|Army|Militar|Armée|Luftwaffe', str(c[1]), re.I)]
+          if ro_mil: pb('important', 'lignes', 'compagnie militaire dans les lignes', ', '.join(ro_mil[:5]))
+          n_mil = sum(1 for r in RETIRES if 'militaire' in r['raison'])
+          if n_mil: pb('faible', 'immat', f'{n_mil} immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire', ', '.join(r['cle'] for r in RETIRES if 'militaire' in r['raison'])[:200])
+
+          # ---------- 6. corrections notées comme le vérificateur des valeurs ----------
+          if RETIRES:
+              p = pathlib.Path('data/logs/valeurs-retirees.json')
+              try: V = json.loads(p.read_text(encoding='utf-8'))
+              except Exception: V = {'valeurs': []}
+              deja = {(v['fichier'], v['cle'], v['champ']) for v in V.get('valeurs', [])}
+              V['valeurs'] = (V.get('valeurs', []) + [r for r in RETIRES if (r['fichier'], r['cle'], r['champ']) not in deja])[-3000:]
+              V['maj'] = AUJ
+              p.write_text(json.dumps(V, ensure_ascii=False, indent=0), encoding='utf-8')
+          C['corrections_auto'] = len(RETIRES)
+          R = {'robot': 'coherence', 'date': now.strftime('%Y-%m-%d %H:%M UTC'), 'controles': dict(C),
+               'problemes': sorted(P, key=lambda p: ['grave', 'important', 'moyen', 'faible'].index(p['gravite']))[:400], 'nb_problemes': len(P),
+               'corrections': RETIRES[:200], 'graves': [p for p in P if p['gravite'] == 'grave'], 'complet': True}
+          json.dump(R, open('/tmp/rapport.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print(json.dumps(dict(C), ensure_ascii=False), len(P), 'problème(s)')
+          PYEOF
+      - name: Rapport, issue GitHub et enregistrement
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -f /tmp/rapport.json ] || python3 -c "import json,datetime;json.dump({'robot':'coherence','date':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),'problemes':[{'gravite':'grave','vue':'robot','ecran':'','type':'le robot de contrôle coherence n’a pas pu terminer','detail':'voir le journal du passage'}],'complet':False},open('/tmp/rapport.json','w'))"
+          python3 outils/controle/rapporter.py /tmp/rapport.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/logs/controle-coherence.json data/logs/controles/coherence data/logs/valeurs-retirees.json data/airports.json data/airports-plus.json data/immat
+          git diff --cached --quiet && exit 0
+          git commit -qm "Robot de contrôle (coherence) : rapport du passage"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1

@@ -1,0 +1,123 @@
+name: "Robot de contrôle : accessibilité et vitesse"
+# 15/12/2026 (Pablo, 14/12). Accueil et grandes rubriques du site en ligne, téléphone (4G simulée) et ordinateur : temps d'affichage,
+# poids téléchargé, nombre de fichiers, contraste des textes, boutons trop petits, images sans texte de remplacement. Seuils dans SEUILS.
+on:
+  schedule:
+    - cron: "34 6,18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: controle-vitesse, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Installer le navigateur
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Contrôler
+        run: |
+          python3 - <<'PYEOF'
+          """Robot accessibilité et vitesse de Cotes & Routes (15/12/2026, demande de Pablo du 14/12).
+          Sur téléphone (390 px, réseau mobile simulé) puis sur ordinateur, pour l'accueil et les grandes rubriques du site EN LIGNE :
+          temps d'affichage, poids des données téléchargées, nombre de fichiers, contraste des textes (WCAG AA 4,5:1),
+          boutons trop petits pour le doigt (< 24 px), images sans texte de remplacement, champs sans étiquette.
+          Seuils d'alerte en tête du fichier. Aucun appel payant (relais IA et mesure d'audience bloqués)."""
+          import json, os, re, time, datetime
+          from playwright.sync_api import sync_playwright
+
+          BASE = os.environ.get('BASE', 'https://pablopacaut17-sudo.github.io/cotes-et-routes/')
+          PAGES = os.environ.get('VUES', 'accueil,recherche,actu,carte,direct,vols,meteo,aeroports,compagnies,avions,catalogue,accidents,archives,trajet-vol,immat,quiz').split(',')
+          SEUILS = {'affichage_s': 6, 'affichage_grave_s': 20, 'poids_mo': 8, 'poids_grave_mo': 30, 'fichiers': 150, 'contraste': 4.5, 'cible_px': 24}
+          now = datetime.datetime.now(datetime.timezone.utc)
+          P, M = [], {}
+
+
+          def pb(g, vue, ecran, typ, detail=''):
+              P.append({'gravite': g, 'vue': vue, 'ecran': ecran, 'type': typ, 'detail': str(detail)[:300]})
+
+
+          A11Y = r"""() => { const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map(x => { x = x / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4) }); return { L: .2126 * r + .7152 * g + .0722 * b, a: m.length > 3 ? +m[3] : 1 } };
+           const fond = e => { while (e) { const s = getComputedStyle(e); if (s.backgroundImage !== 'none') return null; const l = lum(s.backgroundColor); if (l && l.a > .9) return l; e = e.parentElement } return lum('rgb(255,255,255)') };
+           const vue = document.querySelector('section[data-view]:not([hidden])') || document.body; const zone = [...document.querySelectorAll('section[data-view]')].find(s => s.offsetParent) || document.body;
+           const faibles = []; let n = 0;
+           for (const e of zone.querySelectorAll('p, li, td, th, span, a, button, h1, h2, h3, h4, label, small, div')) {
+             if (n > 600) break; if (!e.offsetParent || !e.childNodes.length || ![...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim().length > 2)) continue; n++;
+             const s = getComputedStyle(e); const c = lum(s.color), f = fond(e); if (!c || !f || c.a < .5) continue;
+             const r = (Math.max(c.L, f.L) + .05) / (Math.min(c.L, f.L) + .05); const grand = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.7 && +s.fontWeight >= 700);
+             if (r >= 1.6 && r < (grand ? 3 : 4.5)) faibles.push(e.textContent.trim().slice(0, 40) + ' (' + r.toFixed(1) + ':1)') }
+           const petits = [...zone.querySelectorAll('button, [role=button], select, input:not([type=hidden]), a.btn, a.tout-voir, .chip')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && (r.width < 24 || r.height < 24) }).map(e => ((e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().slice(0, 25)));
+           const sansAlt = [...zone.querySelectorAll('img')].filter(i => i.offsetParent && !i.hasAttribute('alt')).map(i => (i.getAttribute('src') || '').slice(0, 60));
+           const sansNom = [...zone.querySelectorAll('input:not([type=hidden]), select, textarea, button')].filter(e => e.offsetParent && !(e.labels && e.labels.length) && !e.getAttribute('aria-label') && !e.getAttribute('title') && !e.getAttribute('placeholder') && !(e.innerText || '').trim()).map(e => e.id || e.tagName);
+           const res = performance.getEntriesByType('resource'); const nav = performance.getEntriesByType('navigation')[0] || {};
+           return { textes: n, contraste: [...new Set(faibles)], petits: [...new Set(petits)], sansAlt: [...new Set(sansAlt)], sansNom: [...new Set(sansNom)],
+             poids: res.reduce((s, r) => s + (r.transferSize || r.encodedBodySize || 0), 0) + (nav.transferSize || 0), fichiers: res.length } }"""
+
+
+          def mesurer(pw, ecran, vp, lent):
+              b = pw.chromium.launch()
+              for v in PAGES:
+                  ctx = b.new_context(viewport=vp, user_agent='Mozilla/5.0 (Linux; Android 14) robot-controle Mobile' if lent else 'Mozilla/5.0 robot-controle')
+                  ctx.route(re.compile(r'relais-ia|goatcounter|gc\.zgo\.at'), lambda r: r.abort())
+                  pg = ctx.new_page()
+                  if lent:  # réseau 4G moyen : 9 Mbit/s, 60 ms
+                      cdp = ctx.new_cdp_session(pg); cdp.send('Network.enable')
+                      cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 60, 'downloadThroughput': 9e6 / 8, 'uploadThroughput': 3e6 / 8})
+                  t0 = time.time()
+                  try:
+                      pg.goto(BASE + 'index.html#' + v, wait_until='domcontentloaded', timeout=120000)
+                      pg.wait_for_function("v => { const s = document.querySelector('section[data-view=\"' + v + '\"]'); return s && s.offsetParent && (s.innerText || '').replace(/\\s+/g, ' ').length > 150 && !s.querySelector('.v26-sk') }", arg=v, timeout=60000)
+                      t_aff = time.time() - t0
+                  except Exception:
+                      t_aff = time.time() - t0; pb('important', v, ecran, 'rubrique non affichée au bout de 60 s');
+                  try: pg.wait_for_load_state('networkidle', timeout=25000)
+                  except Exception: pass
+                  pg.wait_for_timeout(2000)
+                  try: r = pg.evaluate(A11Y)
+                  except Exception as e: r = {}; pb('moyen', v, ecran, 'mesure impossible', e)
+                  mo = r.get('poids', 0) / 1e6
+                  M[f'{v} ({ecran})'] = {'affichage_s': round(t_aff, 1), 'poids_mo': round(mo, 1), 'fichiers': r.get('fichiers'), 'textes_testes': r.get('textes')}
+                  if t_aff > SEUILS['affichage_grave_s']: pb('important', v, ecran, f'affichage très lent : {t_aff:.0f} s', f"seuil {SEUILS['affichage_grave_s']} s")
+                  elif t_aff > SEUILS['affichage_s']: pb('moyen', v, ecran, f'affichage lent : {t_aff:.1f} s', f"seuil {SEUILS['affichage_s']} s")
+                  if mo > SEUILS['poids_grave_mo']: pb('important', v, ecran, f'page très lourde : {mo:.1f} Mo téléchargés', f"seuil {SEUILS['poids_grave_mo']} Mo")
+                  elif mo > SEUILS['poids_mo']: pb('moyen', v, ecran, f'page lourde : {mo:.1f} Mo téléchargés', f"seuil {SEUILS['poids_mo']} Mo")
+                  if (r.get('fichiers') or 0) > SEUILS['fichiers']: pb('faible', v, ecran, f"{r['fichiers']} fichiers téléchargés", f"seuil {SEUILS['fichiers']}")
+                  if len(r.get('contraste') or []) >= 3: pb('faible', v, ecran, f"{len(r['contraste'])} textes peu contrastés (sous 4,5:1)", ' · '.join(r['contraste'][:5]))
+                  if lent and len(r.get('petits') or []) >= 3: pb('moyen', v, ecran, f"{len(r['petits'])} boutons trop petits pour le doigt (< 24 px)", ' · '.join(r['petits'][:6]))
+                  if r.get('sansAlt'): pb('faible', v, ecran, f"{len(r['sansAlt'])} image(s) sans texte de remplacement", ' · '.join(r['sansAlt'][:3]))
+                  if r.get('sansNom'): pb('faible', v, ecran, f"{len(r['sansNom'])} champ(s) ou bouton(s) sans nom lisible par un lecteur d’écran", ' · '.join(r['sansNom'][:5]))
+                  ctx.close()
+              b.close()
+
+
+          with sync_playwright() as pw:
+              mesurer(pw, 'téléphone', {'width': 390, 'height': 844}, True)
+              mesurer(pw, 'ordinateur', {'width': 1366, 'height': 900}, False)
+          R = {'robot': 'vitesse', 'date': now.strftime('%Y-%m-%d %H:%M UTC'), 'site': BASE, 'seuils': SEUILS, 'mesures': M,
+               'controles': {'pages': len(M), 'affichage_moyen_s': round(sum(m['affichage_s'] for m in M.values()) / max(1, len(M)), 1),
+                             'poids_moyen_mo': round(sum(m['poids_mo'] for m in M.values()) / max(1, len(M)), 1)},
+               'problemes': sorted(P, key=lambda p: ['grave', 'important', 'moyen', 'faible'].index(p['gravite'])), 'graves': [p for p in P if p['gravite'] == 'grave'], 'complet': True}
+          json.dump(R, open('/tmp/rapport.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print(json.dumps(R['controles'], ensure_ascii=False), len(P), 'problème(s)')
+          PYEOF
+      - name: Rapport, issue GitHub et enregistrement
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -f /tmp/rapport.json ] || python3 -c "import json,datetime;json.dump({'robot':'vitesse','date':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),'problemes':[{'gravite':'grave','vue':'robot','ecran':'','type':'le robot de contrôle vitesse n’a pas pu terminer','detail':'voir le journal du passage'}],'complet':False},open('/tmp/rapport.json','w'))"
+          python3 outils/controle/rapporter.py /tmp/rapport.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/logs/controle-vitesse.json data/logs/controles/vitesse 
+          git diff --cached --quiet && exit 0
+          git commit -qm "Robot de contrôle (vitesse) : rapport du passage"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1

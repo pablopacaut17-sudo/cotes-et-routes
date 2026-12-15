@@ -116,6 +116,9 @@ jobs:
                               pass
                       if not h or not reg or len(op) != 3 or (not tc) or (len(tc) > 4):
                           continue
+                      # 15/12/2026 (robot de contrôle « cohérence ») : pas d'aviation militaire dans l'annuaire
+                      if op in ('FAF', 'GAF', 'RFR', 'AME', 'NAF', 'PLF', 'AFP', 'BAF', 'SHF', 'RRR', 'IAM', 'CFC', 'RCH', 'CNV', 'MMF', 'HAF', 'NOW', 'SUI', 'ASY', 'CTM', 'FNY') or tc in ('F16', 'F15', 'F18', 'F35', 'EUFI', 'RFAL', 'MIRA', 'M2000', 'TOR', 'A400', 'C130', 'C17', 'K35R', 'E3TF', 'MI24', 'SU27', 'MG29', 'TIGR', 'NH90', 'H47', 'H60', 'V22', 'P8', 'A10', 'B52', 'HAWK', 'AJET', 'PC21', 'T38', 'F5', 'JAS39', 'TPHR', 'RQ4', 'MQ9'):
+                          continue
                       y = ''
                       if cb is not None:
                           try:

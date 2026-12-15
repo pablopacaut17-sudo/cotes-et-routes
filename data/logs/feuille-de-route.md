@@ -1,5 +1,14 @@
 # Feuille de route de Cotes & Routes
 
+
+## Contrôles automatiques (à lire EN PREMIER par chaque séance Amélioration) — demande de Pablo du 14/12
+Quatre robots gratuits contrôlent le site en ligne comme un visiteur (créés le 15/12) ; chacun écrit `data/logs/controle-<nom>.json` (dernier passage, problèmes des dernières 24 h dans `problemes_24h`, historique) et un résumé daté `data/logs/controles/<nom>/AAAA-MM-JJ.md`, ouvre l'issue « Robot de contrôle : <nom> » quand il trouve un problème grave ou important, et envoie les problèmes graves à `data/logs/veille.json` (via veille.yml) pour la tâche « Veille des pannes ».
+- **explorateur** (controle-explorateur.yml, toutes les 2 h, 6 tranches tournantes) : toutes les rubriques, téléphone 390 px + ordinateur, clics sur boutons/onglets/filtres, liens internes, images, erreurs JS, pages blanches, « undefined/NaN/null », 404, débordements.
+- **questions** (controle-questions.yml, toutes les 3 h) : ≈ 670 questions fabriquées depuis les données (immatriculations, modèles, aéroports, compagnies, accidents, vols, archives, météo, carte, rejeu), ≈ 80 par passage dans la recherche.
+- **coherence** (controle-coherence.yml, 4 fois par jour) : codes OACI/IATA, pays et coordonnées, même aéroport dans deux fichiers, dates, plages réalistes par catégorie d'avion, vols, doublons, militaire ; corrections sûres notées dans valeurs-retirees.json.
+- **vitesse** (controle-vitesse.yml, 2 fois par jour) : temps d'affichage (4G simulée), poids, contraste, boutons trop petits, images sans alt.
+Règle : commencer chaque séance par les problèmes « grave » puis « important » de ces rapports ; une fois réparés, le robot ferme lui-même l'issue au passage suivant.
+
 ## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v63.js, puis 2e séance : design/site-v65.js + index plein texte data/recherche/mots.json.gz, robot index-recherche.yml ; 21 recherches témoins dans tests/questions.json). Reste :
 - [x] 15/12 13h : « quel est l’avion le plus vendu ? » → question-réponse vérifiée (famille A320 devant le 737 : commandes 2019, livraisons octobre 2025) ; la question-réponse « avion le plus construit » corrigée (corrigees[182]) ; synonymes vendu = construit = produit dans recherche-plus.js.

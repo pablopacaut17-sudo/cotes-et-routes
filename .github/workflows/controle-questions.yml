@@ -1,0 +1,220 @@
+name: "Robot de contrôle : questions-réponses"
+# 15/12/2026 (Pablo, 14/12). Banque de plusieurs centaines de questions fabriquée à partir des données du site (immatriculations,
+# modèles, aéroports, compagnies, accidents, vols du jour, archives, météo, carte, rejeu), posée par tranches tournantes dans la
+# recherche du site en ligne (téléphone). Vérifie que la réponse existe, parle du sujet demandé et n'est pas générique.
+# Le bouton « Demander à l'IA » n'est jamais utilisé (relais bloqué) : aucun appel payant.
+on:
+  schedule:
+    - cron: "26 1-22/3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: controle-questions, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Installer le navigateur
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Contrôler
+        run: |
+          python3 - <<'PYEOF'
+          """Robot questions-réponses de Cotes & Routes (15/12/2026, demande de Pablo du 14/12).
+          Une banque de plusieurs centaines de questions est fabriquée à partir des données du site lui-même (avions par
+          immatriculation et par modèle, aéroports, compagnies, accidents, vols du jour, archives, météo, carte, rejeu) plus
+          des questions fixes. À chaque passage, une part différente est posée dans la recherche du site EN LIGNE (téléphone) :
+          la réponse doit exister, parler de ce qui est demandé (même avion, même aéroport, même date) et ne pas être générique.
+          Le bouton « Demander à l'IA » n'est jamais utilisé (relais IA bloqué) : aucun appel payant."""
+          import json, gzip, glob, os, re, random, time, datetime, unicodedata, hashlib, pathlib
+          from playwright.sync_api import sync_playwright
+
+          BASE = os.environ.get('BASE', 'https://pablopacaut17-sudo.github.io/cotes-et-routes/')
+          N = int(os.environ.get('NB', '70'))
+          now = datetime.datetime.now(datetime.timezone.utc)
+          PASSAGE = int(os.environ.get('PASSAGE') or (now.timetuple().tm_yday * 8 + now.hour // 3))
+          AUCUN = re.compile(r'Aucun résultat|Aucune réponse|introuvable|n’a rien trouvé', re.I)
+
+
+          def norm(t):
+              return re.sub(r'[\s  ]+', ' ', unicodedata.normalize('NFD', str(t)).encode('ascii', 'ignore').decode().lower()).strip()
+
+
+          def J(p):
+              try:
+                  return json.loads(gzip.decompress(open(p, 'rb').read()) if p.endswith('.gz') else open(p, encoding='utf-8').read())
+              except Exception:
+                  return None
+
+
+          def banque():
+              B = []
+              def q(cat, texte, *attendus, important=False, interdit=()):
+                  B.append({'cat': cat, 'q': texte, 'attendu': [a for a in attendus if a], 'important': important, 'interdit': list(interdit)})
+              R = random.Random(int(now.strftime('%Y%m')))  # banque stable sur le mois, ordre tournant à chaque passage
+              # 1. avions par immatriculation : témoins fixes + annuaire du site (sans militaires)
+              MIL = re.compile(r'^(FAF|GAF|RFR|AME|NAF|PLF|AFP|BAF|SHF|RRR|IAM|CFC|RCH|CNV|MMF|SUI|HAF|TUAF|USAF|NATO|NOW|AIO)$')
+              for k in ['F-GKXA', 'F-HPJA', 'EI-DCL', 'D-AIMA', 'N12004', 'G-EUPA', 'F-GZNG', 'F-HBXA', 'EC-MXV']:
+                  q('avion (immatriculation)', k, k, important=True)
+              im = []
+              for f in sorted(glob.glob('data/immat/*.json')):
+                  d = J(f) or {}
+                  im += [(k, v) for k, v in d.items() if isinstance(v, list) and len(v) > 2 and '-' in k and len(k) >= 5 and v[1] and not MIL.match(str(v[2]))]
+              R.shuffle(im)
+              for k, v in im[:90]:
+                  q('avion (immatriculation)', k if R.random() < .6 else f'immatriculation {k}', k)
+              # 2. avions par modèle (catalogue du site)
+              t = pathlib.Path('index.html').read_text(encoding='utf-8')
+              AV = []
+              for m in re.finditer(r'AV\.push\(\.\.\.(\[.*?\])\);', t, re.S):
+                  try: AV += json.loads(m.group(1))
+                  except Exception: pass
+              for a in AV:
+                  n = re.sub(r'\s*\(.*?\)', '', a.get('n', '')).strip()
+                  if not n or a.get('cat') == 'Hélicoptère' and R.random() < .5: continue
+                  nom = n if n.lower().startswith(a.get('c', '').lower()[:4]) else f"{a.get('c', '')} {n}".strip()
+                  mot = re.sub(r'[^\w]', '', n.split()[0] if n.split() else n)
+                  var = R.choice([nom, f'{nom} capacité', f'autonomie {nom}', f'fiche {nom}', f'{nom} premier vol'])
+                  q('avion (modèle)', var, n.split()[0], important=a.get('cat') in ('Monocouloir', 'Gros porteur'))
+              # 3. aéroports (grands et moyens) : par ville, code IATA, code OACI
+              A = (J('data/airports.json') or {}).get('airports', [])
+              A = [x for x in A if len(x) > 10 and x[10] and x[10] >= 2 and re.match(r'^[A-Z]{3}$', x[0] or '') and re.match(r'^[A-Z]{4}$', x[1] or '')]
+              R.shuffle(A)
+              for x in A[:120]:
+                  iata, oaci, nom, ville = x[0], x[1], x[2], x[3]
+                  c = R.random()
+                  if c < .35: q('aéroport', f'aéroport {iata}', iata, important=x[10] >= 3)
+                  elif c < .6: q('aéroport', oaci, oaci + '|' + iata)
+                  elif c < .8 and ville: q('aéroport', f'aéroport de {ville}', ville + '|' + iata)
+                  else: q('aéroport', f'pistes {iata}', iata, 'piste')
+              for v, c in [('Paris', 'CDG|ORY'), ('Lyon', 'LYS'), ('Nice', 'NCE'), ('Marseille', 'MRS'), ('Toulouse', 'TLS'), ('Bordeaux', 'BOD'), ('Nantes', 'NTE'), ('Londres', 'LHR|LGW'),
+                           ('New York', 'JFK|EWR|LGA'), ('Tokyo', 'HND|NRT'), ('Dubaï', 'DXB'), ('Montréal', 'YUL'), ('Genève', 'GVA'), ('Bruxelles', 'BRU'), ('Francfort', 'FRA')]:
+                  q('aéroport', f'aéroport de {v}', c, important=True)
+              # 4. compagnies
+              car = (J('data/routes.json') or {}).get('carriers', [])
+              car = [c for c in car if len(c) > 1 and c[1] and len(c[1]) > 3 and not re.search(r'Air Force|Navy|Army|Militar|Armée', c[1], re.I)]
+              R.shuffle(car)
+              for iata, nom in car[:70]:
+                  q('compagnie', R.choice([nom, f'compagnie {nom}', f'flotte {nom}']), nom.split()[0])
+              for c in ['Air France', 'Lufthansa', 'easyJet', 'Ryanair', 'Emirates', 'Corsair', 'Transavia', 'KLM']:
+                  q('compagnie', c, c, important=True)
+              # 5. accidents (base du site)
+              acc = (J('data/accidents-index.json.gz') or {}).get('accidents', [])
+              acc = [x for x in acc if len(x) > 5 and x[1] and x[5] and x[5] >= 10 and x[0][:4] >= '1960']
+              R.shuffle(acc)
+              for x in acc[:80]:
+                  q('accident', f"accident {x[1].split(',')[0]} {x[0][:4]}", f'{x[5]}|{x[0][:4]}', interdit=['L’avion est-il sûr'])
+              for t_, a_ in [('accident du vol Rio Paris 2009', '228'), ('catastrophe de Ténérife', '583'), ('crash Germanwings 2015', '150'), ('accident Concorde 2000', 'Gonesse'),
+                             ('vol MH370', 'Malaysia'), ('accident du mont Sainte-Odile', '1992'), ('vol AF447', '228')]:
+                  q('accident', t_, a_, important=True)
+              # 6. vols du jour et des jours passés (archive du site)
+              fl = sorted(glob.glob('data/flights/2*.json.gz'))
+              if fl:
+                  d = J(fl[-1]) or {}
+                  cs = list(dict.fromkeys(v[1] for L in (d.get('airports') or {}).values() for v in L if re.match(r'^(AFR|EZY|DLH|BAW|KLM|RYR|TVF|EJU|SWR|IBE|UAE|AAL|DAL|UAL)\d{1,4}$', v[1] or '')))
+                  R.shuffle(cs)
+                  for c in cs[:40]:
+                      q('vol du jour', R.choice([f'vol {c}', c, f'horaires {c}']), c)
+              for c in ['AF1234', 'AFR006', 'U22201', 'LH1029']:
+                  q('vol du jour', f'vol {c}', re.sub(r'\D', '', c)[-3:])
+              # 7. archives, météo, carte, rejeu
+              for j in ['2024-06-15', '2025-07-20', '2023-11-01', '2026-01-10']:
+                  jj = '/'.join(reversed(j.split('-')))
+                  q('archives', f'vols du {jj}', jj + '|' + j)
+              for x in A[:40]:
+                  q('météo', R.choice([f'météo {x[3] or x[0]}', f'metar {x[1]}', f'météo aéroport {x[0]}']), x[1] + '|' + x[0] + '|' + (x[3] or x[0]))
+              for v in ['Paris', 'Nice', 'Lyon', 'Toulouse', 'Bordeaux', 'Brest', 'Ajaccio']:
+                  q('météo', f'météo {v}', v + '|METAR', important=True)
+              for t_, a_ in [('carte des vols en direct', 'carte|direct|en vol'), ('avions en vol', 'en vol|direct'), ('radar des avions', 'carte|direct|radar'),
+                             ('carte des aéroports', 'carte|aéroport'), ('trajet AFR159 15/06/2024', 'AFR159'), ('rejeu du vol AF422', 'AF422|AFR422'),
+                             ('trajet du vol EZY42UA', 'EZY42UA'), ('trajectoire de F-GKXA', 'F-GKXA')]:
+                  q('carte / rejeu', t_, a_, important=True)
+              return B
+
+
+          def poser(pg, texte):
+              if 'cotes-et-routes' not in pg.url and 'localhost' not in pg.url:
+                  pg.goto(BASE + 'index.html#accueil', wait_until='load', timeout=90000); pg.wait_for_timeout(5000)
+              champ = next((i for i in ('#gq3', '#gq2', '#gq') if pg.locator(i).count() and pg.is_visible(i)), '#gq')
+              pg.fill(champ, ''); pg.fill(champ, texte); pg.press(champ, 'Enter')
+              t0, rep, avant = time.time(), '', None
+              pg.wait_for_timeout(2500)
+              while time.time() - t0 < 16:
+                  pg.wait_for_timeout(1200)
+                  rep = pg.evaluate("() => ['gAns', 'gRes', 'v30R', 'cru65'].map(i => { const e = document.getElementById(i); return e ? e.innerText : '' }).join('\\n')")
+                  if rep == avant and len(rep.strip()) > 40 and not re.search(r'Je cherche|Recherche en cours|Chargement|Recherche de l', rep[:300]): break
+                  avant = rep
+              return rep
+
+
+          def main():
+              B = banque()
+              ordre = sorted(range(len(B)), key=lambda i: hashlib.md5(B[i]['q'].encode()).hexdigest())
+              debut = (PASSAGE * N) % len(B)
+              choix = [B[ordre[(debut + k) % len(B)]] for k in range(min(N, len(B)))]
+              choix += [b for b in B if b['important'] and b not in choix][:10]  # quelques questions importantes à chaque passage
+              P, vus, debuts = [], [], {}
+              with sync_playwright() as pw:
+                  nav = pw.chromium.launch()
+                  ctx = nav.new_context(viewport={'width': 390, 'height': 844}, user_agent='Mozilla/5.0 (Linux; Android 14) robot-controle Mobile')
+                  ctx.route(re.compile(r'relais-ia|goatcounter|gc\.zgo\.at'), lambda r: r.abort())
+                  pg = ctx.new_page(); err = []
+                  pg.on('pageerror', lambda e: err.append(str(e)[:200]))
+                  pg.goto(BASE + 'index.html#accueil', wait_until='load', timeout=90000); pg.wait_for_timeout(6000)
+                  for b in choix:
+                      try:
+                          rep = poser(pg, b['q'])
+                      except Exception as e:
+                          rep = ''; pg.goto(BASE + 'index.html#accueil', wait_until='load', timeout=90000); pg.wait_for_timeout(4000)
+                      n = norm(rep); pbs = []
+                      if len(rep.strip()) < 30 or (AUCUN.search(rep[:400]) and len(rep) < 600): pbs.append('aucune réponse')
+                      else:
+                          for a in b['attendu']:
+                              if not any(norm(x) in n for x in a.split('|')): pbs.append(f'la réponse ne parle pas de « {a} »')
+                          for x in b['interdit']:
+                              if norm(x) in n[:600]: pbs.append(f'réponse hors sujet (« {x} »)')
+                      sig = hashlib.md5(n[:300].encode()).hexdigest()
+                      debuts.setdefault(sig, []).append(b['q'])
+                      vus.append({'q': b['q'], 'cat': b['cat'], 'ok': not pbs, 'debut': rep.strip()[:160]})
+                      if pbs:
+                          g = 'grave' if b['important'] and 'aucune réponse' in pbs else ('important' if b['important'] or 'aucune réponse' in pbs else 'moyen')
+                          P.append({'gravite': g, 'vue': 'recherche', 'ecran': 'téléphone', 'type': f"{b['cat']} : « {b['q']} » → {' ; '.join(pbs)}", 'detail': rep.strip().replace('\n', ' · ')[:220], 'q': b['q']})
+                  nav.close()
+              for sig, qs in debuts.items():
+                  if len(qs) >= 4 and len({norm(q).split()[-1] for q in qs}) >= 3:
+                      P.append({'gravite': 'important', 'vue': 'recherche', 'ecran': 'téléphone', 'type': f'même réponse générique à {len(qs)} questions différentes', 'detail': ' / '.join(qs[:6])})
+              if err: P.append({'gravite': 'moyen', 'vue': 'recherche', 'ecran': 'téléphone', 'type': 'erreur JavaScript pendant les recherches', 'detail': err[0]})
+              cats = {}
+              for v in vus: c = cats.setdefault(v['cat'], [0, 0]); c[0] += 1; c[1] += v['ok']
+              C = {'banque': len(B), 'posees': len(vus), 'bonnes': sum(v['ok'] for v in vus), 'par_categorie': {k: f'{b_}/{a_}' for k, (a_, b_) in cats.items()}}
+              # graves : seulement si une question importante n'a aucune réponse (la tâche Veille des pannes s'en occupe)
+              R = {'robot': 'questions', 'date': now.strftime('%Y-%m-%d %H:%M UTC'), 'tranche': f'{(PASSAGE * N) % len(B)}-{(PASSAGE * N) % len(B) + N}', 'site': BASE, 'controles': C,
+                   'problemes': sorted(P, key=lambda p: ['grave', 'important', 'moyen', 'faible'].index(p['gravite'])), 'questions': vus,
+                   'graves': [p for p in P if p['gravite'] == 'grave'], 'complet': True}
+              json.dump(R, open('/tmp/rapport.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+              print(json.dumps(C, ensure_ascii=False), len(P), 'problème(s)')
+
+
+          main()
+          PYEOF
+      - name: Rapport, issue GitHub et enregistrement
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -f /tmp/rapport.json ] || python3 -c "import json,datetime;json.dump({'robot':'questions','date':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),'problemes':[{'gravite':'grave','vue':'robot','ecran':'','type':'le robot de contrôle questions n’a pas pu terminer','detail':'voir le journal du passage'}],'complet':False},open('/tmp/rapport.json','w'))"
+          python3 outils/controle/rapporter.py /tmp/rapport.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/logs/controle-questions.json data/logs/controles/questions 
+          git diff --cached --quiet && exit 0
+          git commit -qm "Robot de contrôle (questions) : rapport du passage"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1
