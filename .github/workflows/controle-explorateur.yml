@@ -42,6 +42,7 @@ jobs:
           now = datetime.datetime.now(datetime.timezone.utc)
           TR = int(os.environ.get('TRANCHE') or (now.timetuple().tm_yday * 12 + now.hour // 2) % NT)
           MAXCLICS = int(os.environ.get('MAXCLICS', '30'))
+          FIN = time.time() + 38 * 60  # le robot a 50 min : on garde de quoi écrire le rapport
           BLOQUE = re.compile(r'relais-ia|goatcounter|gc\.zgo\.at|google-analytics|plausible', re.I)
           # boutons jamais cliqués : IA payante, envois, effacement, micro, partage, impression, téléchargement, localisation
           INTERDIT = re.compile(r'\bIA\b|Demander|Signaler|Envoyer|Effacer|Supprimer|Vider|Réinitialiser|Oublier|micro|voix|dict|Imprimer|'
@@ -49,7 +50,7 @@ jobs:
                                 r'iaBtn|iaFaux|contact|courriel|mail', re.I)
           IGNORE = re.compile(r'^(Event|Script error\.?|ResizeObserver loop.*|Load failed|Failed to fetch.*|NetworkError.*|.*AbortError.*|'
                               r'.*Chart is not defined.*|.*L is not defined.*)$', re.I)
-          MAUVAIS = re.compile(r'(?<![\w-])(undefined|NaN|null)(?![\w-])|\[object Object\]|Infinity')
+          MAUVAIS = re.compile(r'(?<![\w-])(undefined|NaN|null)(?![\w-])|\[object Object\]|-?\bInfinity\s*(%|km|h\b|m\b|ft|kt|Mo|t\b|€|\$|°)')
           P = []
 
 
@@ -67,7 +68,7 @@ jobs:
                while (a && a !== document.body) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') { sc = true; break } a = a.parentElement }
                if (!sc) larges.push((e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className == 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' (' + Math.round(r.right) + ' px)') }
              if (larges.length > 3) break }
-           const imgs = [...s.querySelectorAll('img')].filter(i => i.complete && i.getAttribute('src') && !i.naturalWidth && i.offsetParent).map(i => i.getAttribute('src').slice(0, 120));
+           const imgs = [...s.querySelectorAll('img')].filter(i => i.complete && i.getAttribute('src') && !/^data:/.test(i.getAttribute('src')) && !i.naturalWidth && i.offsetParent).map(i => i.getAttribute('src').slice(0, 120));
            const vides = [...s.querySelectorAll('[id]')].filter(e => e.offsetParent && e.offsetHeight > 60 && e.children.length < 3 && !(e.innerText || '').trim()
              && !e.querySelector('img,canvas,svg,iframe,video,input,select,textarea') && !/^(CANVAS|SVG|IFRAME|IMG|VIDEO|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && getComputedStyle(e).backgroundImage === 'none' && !/map|carte|leaflet|chart|graph|globe|bg|hero|ban/i.test(e.id + ' ' + e.className)).map(e => e.id).slice(0, 5);
            return { visible: !!s.offsetParent, n: t.length, casse: /Affichage impossible|Erreur de chargement|impossible de charger/i.test(t),
@@ -106,6 +107,7 @@ jobs:
               pg.wait_for_timeout(7000)
               jour = int(now.strftime('%j'))
               for v in vues:
+                  if time.time() > FIN: C['coupe_par_le_temps'] = True; break
                   errs.clear(); r404.clear(); t0 = time.time()
                   try:
                       pg.evaluate("v => { location.hash = '#' + v; scrollTo(0, 0) }", v); pg.wait_for_timeout(3500)

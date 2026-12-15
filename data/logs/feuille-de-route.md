@@ -8,6 +8,15 @@ Quatre robots gratuits contrôlent le site en ligne comme un visiteur (créés l
 - **coherence** (controle-coherence.yml, 4 fois par jour) : codes OACI/IATA, pays et coordonnées, même aéroport dans deux fichiers, dates, plages réalistes par catégorie d'avion, vols, doublons, militaire ; corrections sûres notées dans valeurs-retirees.json.
 - **vitesse** (controle-vitesse.yml, 2 fois par jour) : temps d'affichage (4G simulée), poids, contraste, boutons trop petits, images sans alt.
 Règle : commencer chaque séance par les problèmes « grave » puis « important » de ces rapports ; une fois réparés, le robot ferme lui-même l'issue au passage suivant.
+Premier passage (15/12, 18h-19h) — reste à faire :
+- [ ] Recherche « carte des vols en direct » / « carte en direct » → réponse hors sujet (FAQ « Pourquoi le trajet paraît-il courbe ») au lieu de la carte en direct (#direct / #carte).
+- [ ] « compagnie Central Mountain Air » → répond par une ligne Bloomington → Tura au lieu de la compagnie (petites compagnies absentes des fiches ?).
+- [ ] data/airports-plus.json : Borongan (RPVW) en double sous BPA et BPR (le vrai code IATA est BPR) → dédoublonner dans aeroports-complement.yml.
+- [ ] 253 accidents en double (même date, même avion, même bilan) dans data/accidents-index.json.gz : fusionner à la source.
+- [ ] Fichiers attendus absents (404) : data/officiel/ets-compagnies.json, boeing.json (Bourse, Actualité), caracteristiques-faa.json, lignes-officielles.json (Actualité), inde.json (Mondial) : produire les fichiers ou ne plus les demander.
+- [ ] data/fleet.json garde 24 types militaires (F16, EUFI, C130, A400…) : vérifier qu'aucune rubrique ne les affiche, sinon les filtrer dans le robot qui l'écrit.
+- [ ] Poids : 8 Mo compressés et ≈ 170 fichiers dès l'accueil ; archives, direct et météo ≈ 20 Mo (rapport controle-vitesse.json).
+- [x] Corrigé le 15/12 : 3 624 immatriculations militaires retirées de data/immat (et filtrées à la source dans registre-semaine.yml) ; « trajet EZY42UA » et « trajet AFR159 15/06/2024 » dans la recherche (design/rejeu.js) ; bouton « ⬇ Image » des graphiques (Économie) en erreur après redessin du graphique (design/site-v28.js).
 
 ## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v63.js, puis 2e séance : design/site-v65.js + index plein texte data/recherche/mots.json.gz, robot index-recherche.yml ; 21 recherches témoins dans tests/questions.json). Reste :
