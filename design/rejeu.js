@@ -352,17 +352,30 @@
     ETAT.F = null; box.querySelector(".tv-vue").innerHTML = ""; ETAT.opts = { hex: hex, im: o.im };
     msg("Vol en cours : lecture des positions enregistrées aujourd’hui…");
     var auj = iso(new Date()), veille = hier(), base = Date.parse(auj + "T00:00:00Z");
-    lire("data/trafic/index.json").then(function (I) {
+    var lecture = lire("data/trafic/index.json").then(function (I) {
       var U = []; [veille, auj].forEach(function (J) { ((I && I.jours && I.jours[J]) || []).forEach(function (H) { if (Date.parse(J + "T" + H + ":00:00Z") > Date.now() - 20 * 36e5) U.push([J, H]); }); });
       return Promise.all(U.map(function (x) { return lire("data/trafic/" + x[0] + "/" + x[1] + ".json.gz", true).then(function (D) { return [x, D]; }, function () { return null; }); }));
     }, function () { return []; }).then(function (R) {
       var P = [];
+      // 15/12 : traces toutes les 10 minutes (branche « traces » tenue par monde-direct.yml), hier et aujourd'hui ; absentes = ignorées
+      var TR = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/traces/";
+      var tr = Promise.all([veille, auj].map(function (J) {
+        return lire(TR + J + "/h_" + hex.slice(0, 2) + ".json.gz?t=" + Math.floor(Date.now() / 3e5), true).then(function (D) {
+          var d0 = (Date.parse(J + "T00:00:00Z") - base) / 6e4;
+          ((D && D[hex]) || []).forEach(function (p) { if (p[1] != null) P.push([p[0] + d0, p[1], p[2], p[3], p[4], p[5] || ""]); });
+        }, function () { });
+      }));
+      return tr.then(function () { return suite(R, P); });
+    }).then(function (P) { return P; });
+    function suite(R, P) {
+      R = R || [];
       R.forEach(function (r) { if (!r) return; var t = (Date.parse(r[0][0] + "T" + r[0][1] + ":00:00Z") - base) / 6e4; (r[1].avions || []).forEach(function (a) { if (a[0] === hex && a[2] != null) P.push([t, a[2], a[3], a[4] == null ? null : Math.round(a[4] / 0.3048), a[5] == null ? null : Math.round(a[5] / 1.852), (a[1] || "").trim()]); }); });
       return lire("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/direct/monde.json?t=" + Math.floor(Date.now() / 3e5)).then(function (M) {
         var t = (M.t * 1000 - base) / 6e4; (M.avions || []).forEach(function (a) { if (a[0] === hex && a[2] != null && !a[5]) P.push([t, a[2], a[3], a[4] == null ? null : Math.round(a[4] / 0.3048), a[6] == null ? null : Math.round(a[6] / 1.852), (a[1] || "").trim()]); });
         return P;
       }, function () { return P; });
-    }).then(function (P) {
+    }
+    Promise.resolve().then(function () { return lecture; }).then(function (P) {
       if (jeton !== ETAT.jeton) return;
       P.sort(function (a, b) { return a[0] - b[0]; });
       // une photographie horaire peut recopier la même position que la suivante : on garde l'heure la plus tardive (la vraie)
@@ -372,14 +385,14 @@
       P = P.filter(function (p) { return !cs || !p[5] || p[5] === cs; });
       for (var k = P.length - 1; k > 0; k--) if (P[k][0] - P[k - 1][0] > 180) { P = P.slice(k); break; }
       if (P.length < 2) {
-        msg("Vol en cours : sa trace depuis le décollage n’est pas encore disponible (positions archivées une fois par heure quand le robot passe ; tracé complet publié demain). Voici ses derniers vols complets :");
+        msg("Vol en cours : sa trace depuis le décollage n’est pas encore disponible (positions enregistrées toutes les 10 minutes quand le robot tourne ; tracé complet publié demain). Voici ses derniers vols complets :");
         var t0 = jeton; setTimeout(function () { if (t0 === ETAT.jeton) ouvrir({ hex: hex, im: o.im }, true); }, 2500); return;
       }
       var a = { hex: hex, r: o.im || "", t: "", v: [[cs, P.map(function (p) { return p.slice(0, 5); })]] };
       ETAT.a = a; ETAT.j = auj;
       dessiner(a, auj, 0, a.v[0]);
-      [].forEach.call(box.querySelectorAll(".tv-vue p.note"), function (n) { if (/^Précision/.test(n.textContent)) n.innerHTML = n.innerHTML.replace(/^Précision : [^.]*\./, "Précision : vol en cours, une position par heure archivée et la dernière photographie du trafic mondial (source OpenSky Network) ; entre deux points, le tracé est lissé le long du grand cercle."); });
-      msg("✈️ Vol en cours : " + P.length + " positions depuis " + hm(P[0][0]) + " UTC (une par heure archivée + la dernière photographie du trafic mondial). Le tracé fin complet sera publié demain.");
+      [].forEach.call(box.querySelectorAll(".tv-vue p.note"), function (n) { if (/^Précision/.test(n.textContent)) n.innerHTML = n.innerHTML.replace(/^Précision : [^.]*\./, "Précision : vol en cours, une position toutes les 10 minutes quand le robot tourne (sinon une par heure archivée) et la dernière photographie du trafic mondial (source OpenSky Network) ; entre deux points, le tracé est lissé le long du grand cercle."); });
+      msg("✈️ Vol en cours : " + P.length + " positions depuis " + hm(P[0][0]) + " UTC (une toutes les 10 minutes quand le robot tourne, sinon une par heure + la dernière photographie du trafic mondial). Le tracé fin complet sera publié demain.");
     });
   }
   function arreter() { if (ETAT.anim) { cancelAnimationFrame(ETAT.anim); ETAT.anim = null; } var b = document.querySelector(".tv-play"); if (b) b.textContent = "▶ Lecture"; }

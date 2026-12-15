@@ -150,6 +150,32 @@ jobs:
               if f.name[:10] < lim: f.unlink()
           print(f"{len(AV)} avions ; {nd} décollages et {na} vols complets détectés ; {len(N)} avions suivis")
           PYEOF
+          cat > /tmp/trace.py <<'PYEOF'
+          """15/12/2026 : trace des vols en cours toutes les 10 minutes (branche « traces », une seule version, aujourd'hui et hier
+          seulement : ≈ 10-15 Mo compressés par jour). traces/AAAA-MM-JJ/h_XX.json.gz (XX = 2 premiers caractères de l'adresse OACI) :
+          {icao24: [[minute UTC du jour, lat, lon, altitude ft, vitesse kt, indicatif], …]}. Lu par design/rejeu.js (« Vol en cours »)."""
+          import json, gzip, pathlib, datetime, shutil
+          B = pathlib.Path("/tmp/traces"); M = json.loads(pathlib.Path("/tmp/direct/monde.json").read_text())
+          t = int(M["t"]); d = datetime.datetime.utcfromtimestamp(t); jour = d.strftime("%Y-%m-%d"); m = d.hour * 60 + d.minute
+          hier = (d - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+          for x in B.glob("20*"):
+              if x.is_dir() and x.name not in (jour, hier): shutil.rmtree(x)
+          D = B / jour; D.mkdir(parents=True, exist_ok=True); P = {}
+          for a in M["avions"]:
+              try:
+                  if a[5] or a[2] is None or not a[0]: continue
+                  P.setdefault(a[0][:2], {})[a[0]] = [m, a[2], a[3], None if a[4] is None else round(a[4] / 0.3048), None if a[6] is None else round(a[6] / 1.852), (a[1] or "").strip()]
+              except Exception as e: print("ignoré", e)
+          n = 0
+          for k, L in P.items():
+              f = D / f"h_{k}.json.gz"; old = json.loads(gzip.decompress(f.read_bytes())) if f.exists() else {}
+              for h, pt in L.items():
+                  v = old.setdefault(h, [])
+                  if not v or v[-1][0] < m: v.append(pt); n += 1
+              f.write_bytes(gzip.compress(json.dumps(old, separators=(",", ":")).encode(), 6, mtime=0))
+          (B / "etat.json").write_text(json.dumps({"maj": d.strftime("%Y-%m-%dT%H:%MZ"), "jours": sorted(x.name for x in B.glob("20*"))}))
+          print("traces :", n, "positions ajoutées", jour, d.strftime("%H:%M"))
+          PYEOF
           export GIT_AUTHOR_NAME="robot-cotes-et-routes" GIT_COMMITTER_NAME="robot-cotes-et-routes" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
           URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           if git clone -q --depth 1 --branch direct "$URL" /tmp/ancien; then NEUF=0; else rm -rf /tmp/ancien; mkdir -p /tmp/ancien; git -C /tmp/ancien init -q -b direct; NEUF=1; fi
@@ -157,6 +183,7 @@ jobs:
           if [ ! -s aeroports.json ]; then
             curl -sfL "https://raw.githubusercontent.com/${REPO}/main/data/airports.json" -o /tmp/ap.json && python3 -c "import json;a=json.load(open('/tmp/ap.json'))['airports'];json.dump([[x[1],x[7],x[8]] for x in a if x[1] and x[7] is not None],open('aeroports.json','w'),separators=(',',':'))" || true
           fi
+          if git clone -q --depth 1 --branch traces "$URL" /tmp/traces; then TNEUF=0; else rm -rf /tmp/traces; mkdir -p /tmp/traces; git -C /tmp/traces init -q -b traces; TNEUF=1; fi
           for i in $(seq 1 11); do
             debut=$(date +%s)
             if python3 /tmp/monde.py; then
@@ -166,6 +193,9 @@ jobs:
               git add -A
               if [ "$NEUF" = "1" ]; then git commit -qm "Avions du monde en direct"; NEUF=0; else git commit -q --amend -m "Avions du monde en direct"; fi
               git push -qf "$URL" HEAD:direct || echo "Envoi impossible cette fois"
+              if [ $((i % 2)) = 1 ] && python3 /tmp/trace.py; then
+                ( cd /tmp/traces && git add -A && { if [ "$TNEUF" = "1" ]; then git commit -qm "Traces des vols en cours"; else git commit -q --amend -m "Traces des vols en cours"; fi; } && git push -qf "$URL" HEAD:traces ) && TNEUF=0 || echo "Traces : envoi impossible cette fois"
+              fi
             fi
             if [ "$i" -lt 11 ]; then reste=$(( 300 - $(date +%s) + debut )); if [ "$reste" -gt 0 ]; then sleep "$reste"; fi; fi
           done
