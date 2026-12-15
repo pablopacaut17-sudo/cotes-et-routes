@@ -1,10 +1,10 @@
 {
- "date": "2026-12-14 19:19 UTC",
+ "date": "2026-12-15 00:08 UTC",
  "controles": {
-  "json": 3296,
+  "json": 3297,
   "avions": 240,
   "aeroports": 4009,
-  "oaci_local": 38,
+  "oaci_local": 39,
   "villes_multi_aeroports": 125,
   "accidents": 162369,
   "acc_doublons": 0,
@@ -15,7 +15,15 @@
   "faq": 1323,
   "liens": 27
  },
- "resume": {},
+ "resume": {
+  "attention:aeroports": 1
+ },
  "erreurs": 0,
- "alertes": []
+ "alertes": [
+  {
+   "niveau": "attention",
+   "rubrique": "aeroports",
+   "message": "Pamplona Airport (PNA) : piste 03/21 de 1 m"
+  }
+ ]
 }
