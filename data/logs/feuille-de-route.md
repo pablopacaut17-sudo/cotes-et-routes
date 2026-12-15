@@ -1,5 +1,12 @@
 # Feuille de route de Cotes & Routes
 
+## [ ] **Urgent** : design et navigation — demande de Pablo du 14/12
+Fait le 15/12 (design/site-v62.js) : accueil « Que cherchez-vous ? » (recherche + 8 grandes entrées + Reprendre + Plus consultés), menu à deux niveaux (Menu, onglet « Rubriques », barre des familles sur ordinateur), fil d'Ariane par famille et bouton Retour, accueil téléphone 13 757 → ≈ 8 100 px. Les familles se règlent dans le tableau FAM de site-v62.js (toute nouvelle rubrique y est à ranger). Reste, dans l'ordre :
+- [ ] Fiches avion (carte d'immatriculation + fiche-avion.js), aéroport, compagnie, vol (horaires-vol.js) : même structure partout = résumé de 3 lignes en haut (l'essentiel), puis sections fixes dans le même ordre (Résumé · Vols · Carte/trajet · Données techniques · Historique · Sources), avec une barre d'onglets collante qui saute aux sections.
+- [ ] Longues rubriques : sommaire collant et repliable en haut (celui de site-v26 n'apparaît qu'à partir de 6 titres h3) et sections repliables (toutes ouvertes sur ordinateur, les 2 premières sur téléphone).
+- [ ] Rapidité : l'accueil lit encore ≈ 25 Mo de données après l'affichage (opensky.json 4 Mo, actualité du mois 3,4 Mo, flights/stats.json 2,4 Mo, wikidata.json 1,6 Mo, routes.json 1,5 Mo…) : ne charger que ce que la rubrique affichée utilise (la recherche universelle à la première frappe), squelettes de chargement là où un bloc attend ses données.
+- [ ] Vérifier à 390 px chaque rubrique (tableaux dans un cadre qui défile, rien de plus large que l'écran, texte ≥ 16 px) et mesurer les 15 besoins sur le site en ligne (la séance du 15/12 n'a pu mesurer que sur la copie locale).
+
 
 > **RÈGLE PERMANENTE (Pablo, 08/12/2026) : toute donnée des sites doit être LISIBLE ET TROUVABLE** : affichée sur une page, et accessible par la recherche du site ou par un lien depuis une rubrique. Chaque séance vérifie que ce qu'elle ajoute se trouve en tapant son sujet dans la recherche (ex. « metar de CDG », « trajectoire de F-GKXA »), sinon elle branche la recherche.
 
