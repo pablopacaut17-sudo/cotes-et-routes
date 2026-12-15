@@ -1,85 +1,50 @@
 {
  "robot": "explorateur",
- "date": "2026-12-15 18:17 UTC",
- "tranche": "4/6",
+ "date": "2026-12-15 20:49 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "carte",
-  "sources",
-  "records",
-  "france",
-  "constructeurs",
-  "histoire",
-  "aeroport",
-  "ponctualite",
-  "registre",
-  "archives",
-  "cmpap",
-  "helicopteres",
-  "avions-legende",
-  "meteo-aero",
-  "airbus",
-  "jeux",
-  "palmares",
-  "carteciel",
-  "etat"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 144,
+  "clics": 76,
   "liens": 1,
-  "secondes": 1455,
+  "secondes": 1572,
   "total_rubriques_site": 116
  },
  "problemes": [
   {
    "gravite": "moyen",
-   "vue": "aeroport",
+   "vue": "compagnie",
    "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/lignes-officielles.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "aeroport",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/ponctualite-europe.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "aeroport",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/mouvements-ca.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "aeroport",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/ponctualite-europe.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "aeroport",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/lignes-officielles.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "aeroport",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/mouvements-ca.json"
+   "type": "débordement horizontal sur téléphone",
+   "detail": "div (404 px)"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "moyen": 6
+  "moyen": 1
  },
  "historique": [
   {
@@ -108,6 +73,20 @@
     "clics": 144,
     "liens": 1,
     "secondes": 1455,
+    "total_rubriques_site": 116
+   }
+  },
+  {
+   "date": "2026-12-15 20:49 UTC",
+   "tranche": "5/6",
+   "compte": {
+    "moyen": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 76,
+    "liens": 1,
+    "secondes": 1572,
     "total_rubriques_site": 116
    }
   }
@@ -162,6 +141,10 @@
   },
   "4/6": {
    "date": "2026-12-15 18:17 UTC",
+   "problemes": []
+  },
+  "5/6": {
+   "date": "2026-12-15 20:49 UTC",
    "problemes": []
   }
  },
