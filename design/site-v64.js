@@ -168,6 +168,7 @@
         + '<details open class="cr-av-id"><summary>Identité de l’appareil</summary><div class="cr-av-idc"></div></details>'
         + '<details open class="cr-av-vols"><summary>Historique de tous les vols</summary><div class="cr-av-vc"><p class="note">Chargement de l’archive…</p></div></details>'
         + '<details open class="cr-av-cies"><summary>Compagnies successives</summary><div class="cr-av-cc"><p class="note">Calcul à partir des vols archivés…</p></div></details>'
+        + (/^N[1-9]/.test(k) ? '<details class="cr-av-usa"><summary>Vols intérieurs américains depuis 1995 (BTS)</summary><div class="cr-av-uc"><p class="note">Ouverture…</p></div></details>' : '')
         + '<details class="cr-av-regs"><summary>Anciennes immatriculations</summary><div class="cr-av-rc"><p class="note">…</p></div></details>'
         + '<details class="cr-av-src"><summary>Sources et licences</summary><div>'
         + '<p>Vols : archive ADSB.lol (antennes bénévoles, licence ODbL 1.0), rangée avion par avion depuis 2023 par les robots du site ; la couverture n’est pas complète partout (océans, Afrique, Russie…). Heures en temps universel (UTC).</p>'
@@ -206,10 +207,7 @@
           + ligne('Statut', E(st));
         box.querySelector('.cr-av-idc').innerHTML = '<table class="kv">' + rows + '</table>'
           + (f.ed ? '<p class="note">Base OpenSky, édition ' + E(f.ed) + '.</p>' : '')
-          + (/^N[1-9]/.test(k) ? '<p><button type="button" class="cr-av-bts">Vols des compagnies américaines depuis 1995 (BTS, domaine public)</button></p>' : '')
           + '<div class="fa-config"></div>';
-        var b = box.querySelector('.cr-av-bts');
-        if (b) b.onclick = function () { fermer(); try { ['gq', 'gq2', 'gq3'].forEach(function (x) { var i = document.getElementById(x); if (i) i.value = 'historique de ' + k; }); window.syncSearch('historique de ' + k, 'cr-av'); } catch (e) {} };
         anciennes(box, k, f, hex);
         // Année absente des fiches : annuaire, registres nationaux et flottes déjà utilisés par fiche-avion.js
         if (!an && window.CRFicheAvion && k.charAt(0) !== '#') window.CRFicheAvion.infos(k).then(function (o) {
@@ -218,6 +216,7 @@
           if (td) td.nextElementSibling.innerHTML = '<b>' + age(y) + '</b> <span class="note">(construit en ' + y + ', ' + E(o.srcAn || '') + ')</span>';
         }).catch(function () {});
       });
+      var du = box.querySelector('.cr-av-usa'); if (du) du.addEventListener('toggle', function () { if (du.open) usa(du.querySelector('.cr-av-uc'), k); });
       if (k.charAt(0) !== '#') photo(box.querySelector('.cr-av-photo'), k);
       // Vols
       historiqueVols(box, k, r, id);
@@ -238,6 +237,38 @@
         + '<figcaption class="note">Photo de ' + E(im) + ' : ' + E(txt(v(L[0], 'Artist')).slice(0, 80) || 'auteur sur Wikimedia Commons') + (txt(v(L[0], 'LicenseShortName')) ? ' · ' + E(txt(v(L[0], 'LicenseShortName'))) : '')
         + ' · <a href="' + E(i.descriptionurl) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>';
     }).catch(function () {});
+  }
+  /* Vols intérieurs des grandes compagnies américaines (BTS « On-Time Performance », domaine public), dépôts cotes-et-routes-usa-1…5 :
+     index/<année>/<préfixe>.json = {immatriculation: {mois: [jours]}} ; jours/<année>/<date>.json.gz = vols du jour (lu à la demande). */
+  var USA = 'https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-usa-';
+  function depotUsa(an) { an = +an; return an <= 1995 ? 1 : an <= 2003 ? 2 : an <= 2011 ? 3 : an <= 2018 ? 4 : 5; }
+  function usa(z, k) {
+    if (z.dataset.ok) return; z.dataset.ok = 1;
+    var ans = []; for (var a = new Date().getFullYear(); a >= 1995; a--) ans.push(a);
+    z.innerHTML = '<p class="note">Recherche de ' + E(k) + ' dans ' + ans.length + ' années de vols déclarés au ministère américain des Transports…</p>';
+    var p = k.slice(0, 3).replace(/[^A-Z0-9]/g, '_');
+    Promise.all(ans.map(function (a) { return json(USA + depotUsa(a) + '/main/index/' + a + '/' + p + '.json').then(function (d) { return d && d[k] ? [a, d[k]] : null; }); })).then(function (R) {
+      R = R.filter(Boolean);
+      if (!R.length) { z.innerHTML = '<p>' + E(k) + ' n’apparaît pas dans les vols intérieurs des grandes compagnies américaines (1995 → ' + ans[0] + ') : avion privé, d’affaires, cargo ou étranger, ou petite compagnie non déclarante.</p>'; return; }
+      var tot = 0;
+      var h = R.map(function (x) {
+        var m = x[1], n = 0;
+        var det = Object.keys(m).sort().map(function (mm) { n += m[mm].length; return '<p style="margin:4px 0"><b>' + MOIS[+mm - 1] + '</b> : ' + m[mm].map(function (j) { var d = x[0] + '-' + mm + '-' + ('0' + j).slice(-2); return '<button type="button" class="rj us-j" data-d="' + d + '">' + j + '</button>'; }).join(' ') + '</p>'; }).join('');
+        tot += n;
+        return '<details><summary>' + x[0] + ' : ' + nb(n) + ' jour' + (n > 1 ? 's' : '') + ' de vol</summary>' + det + '</details>';
+      }).join('');
+      z.innerHTML = '<p><b>' + nb(tot) + ' jours de vol</b> de ' + R[R.length - 1][0] + ' à ' + R[0][0] + '. Touchez un jour pour voir ses vols (heures locales, retard, annulation).</p>' + h + '<div class="us-v"></div>'
+        + '<p class="note">Bureau of Transportation Statistics (BTS), « On-Time Performance », domaine public : vols intérieurs des grandes compagnies américaines seulement.</p>';
+      z.onclick = function (e) {
+        var b = e.target.closest && e.target.closest('.us-j'); if (!b) return;
+        var out = z.querySelector('.us-v'); out.innerHTML = '<p class="note">Chargement du ' + dfr(b.dataset.d) + '…</p>';
+        gz(USA + depotUsa(b.dataset.d.slice(0, 4)) + '/main/jours/' + b.dataset.d.slice(0, 4) + '/' + b.dataset.d + '.json.gz').then(function (J) {
+          var L = ((J && J.vols) || []).filter(function (v) { return String(v[2] || '').toUpperCase() === k; });
+          out.innerHTML = '<h4 style="margin:10px 0 4px">' + dfr(b.dataset.d) + ' : ' + nb(L.length) + ' vol' + (L.length > 1 ? 's' : '') + '</h4>' + (L.length ? '<div class="defile"><table class="vols"><thead><tr><th>Cie</th><th>Vol</th><th>De</th><th>À</th><th>Départ prévu</th><th>Réel</th><th>Arrivée prévue</th><th>Réelle</th><th>Retard</th><th>État</th></tr></thead><tbody>'
+            + L.map(function (v) { var et = v[10] ? 'annulé' : v[11] ? 'dérouté' : ''; return '<tr><td>' + E(v[0]) + '</td><td>' + E(v[1]) + '</td><td>' + E(v[3]) + '</td><td>' + E(v[4]) + '</td><td>' + E(v[5] || '') + '</td><td>' + E(v[6] || '–') + '</td><td>' + E(v[7] || '') + '</td><td>' + E(v[8] || '–') + '</td><td>' + (v[9] == null ? '–' : (v[9] > 0 ? '+' : '') + v[9] + ' min') + '</td><td>' + et + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Journée illisible.</p>');
+        });
+      };
+    });
   }
   function anciennes(box, k, f, hex) {
     var z = box.querySelector('.cr-av-rc'), L = [];

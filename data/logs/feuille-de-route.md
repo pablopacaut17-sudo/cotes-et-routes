@@ -5,7 +5,7 @@ Fait le 15/12 (midi) : robots historique-avions.yml (vols avion par avion, mois 
 - [x] 15/12 13h : les 47 mois (févr. 2023 → déc. 2026, 167,9 millions de vols) sont rangés (etat.json « reste » = 0, dépôt ≈ 1,6 Go d'après le robot) ; contrôle en ligne vert (10 témoins + 1 absente, téléphone et ordinateur, photos Commons affichées). Reste à surveiller la taille du dépôt (taille_depot_mo) : ≈ 25 Mo de plus par mois.
 - [ ] Relire la licence de la base OpenSky (opensky-network.org/datasets/metadata) ; si réutilisation interdite, retirer cette source de fiches-appareils.yml.
 - [ ] Âge manquant pour beaucoup d'avions européens (OpenSky « built » vide) : chercher une autre source ouverte (Wikidata par MSN, registres irlandais/brésilien/canadien déjà collectés → les brancher dans fiches-appareils.yml).
-- [ ] Vols intérieurs américains BTS (usa-1…6) intégrés DANS le tableau de la fiche (aujourd'hui bouton vers la recherche « historique de N… »).
+- [x] 15/12 13h30 : vols intérieurs américains BTS dans la fiche des avions N… (section « Vols intérieurs américains depuis 1995 » : jours de vol année par année, puis vols d'un jour avec retards). Reste possible : un résumé par année (lignes, retards moyens) calculé par un robot dans les dépôts usa-*.
 - [ ] Liens cliquables : immatriculations affichées dans des liens/boutons existants (non transformées) et immatriculations sans tiret (JA, HL, N dans un texte) ; afficher le nom de l'exploitant à la place de « Propriétaire » quand c'est le même.
 - [ ] Livraison (date de livraison à la compagnie) : non publiée par OpenSky/FAA ; à chercher (Wikidata ?).
 

@@ -312,3 +312,4 @@
 - CONTRÔLE : controle-fiches-avions.yml (chaque jour + workflow_dispatch) : 10 immatriculations témoins + 1 absente, téléphone et ordinateur, sur le site en ligne.
 - TESTS : copie locale + Playwright 390 px et 1 280 px (F-GKXL, N12004, F-GKXA, EI-DCL, 3c65a1, recherche) : aucune erreur JavaScript, pas de défilement horizontal. Site en ligne et Wikimedia injoignables depuis la machine de la séance (photo non vérifiée en ligne).
 - LICENCES : base OpenSky créditée comme dans le reste du site (licence non relue cette séance : pages injoignables) ; tar1090-db/Mictronics NON utilisée (licence non vérifiée).
+- RELANCE 13h30 (même chantier) : aucune autre séance n'avait poussé sur ce sujet ce matin ; ajout dans la fiche des avions américains (N…) de la section « Vols intérieurs américains depuis 1995 (BTS) » : N12004 = 705 jours de vol 2019-2026, puis les vols d'un jour (UA2641 EWR→LAX le 05/01/2026, +6 min). Testé 390 px et 1 280 px, sans erreur.
