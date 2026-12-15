@@ -598,15 +598,19 @@
     derniere = q;
     var old = document.getElementById("tv-zone"); if (old) old.remove();
     var n = q.toUpperCase().replace(/[’']/g, " ");
+    // 15/12/2026 (robot de contrôle « questions ») : date du vol dans la question (« trajet AFR159 15/06/2024 »)
+    var jj = "", dm = n.match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\b/) || n.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if (dm) { jj = dm[3].length === 4 ? dm[3] + "-" + ("0" + dm[2]).slice(-2) + "-" + ("0" + dm[1]).slice(-2) : dm[1] + "-" + dm[2] + "-" + dm[3]; n = n.replace(dm[0], " "); }
     var mot = /\b(TRAJET|TRAJETS|TRAJECTOIRE|TRAJECTOIRES|ITIN[EÉ]RAIRE|PARCOURS|ROUTE|REJEU|REJOUER|CAP|O[UÙ] (EST|[EÉ]TAIT) PASS[EÉ])\b/.test(n);
     var mots = n.replace(/\b(TRAJET|TRAJETS|TRAJECTOIRE|TRAJECTOIRES|ITIN[EÉ]RAIRE|PARCOURS|ROUTE|REJEU|REJOUER|DU|DE|D|LA|LE|VOL|AVION|L)\b/g, " ").trim().split(/\s+/).filter(Boolean);
     var cible = mots.join("");
-    var im = mots.filter(function (m) { return estImmat(m); })[0], vol = /^([A-Z]{3}|[A-Z][A-Z0-9]|[0-9][A-Z])\s?\d{1,4}[A-Z]?$/.test(mots.join(" ")) ? cible : "";
+    var im = mots.filter(function (m) { return estImmat(m); })[0], vol = /^([A-Z]{3}|[A-Z][A-Z0-9]|[0-9][A-Z])\s?\d{1,4}[A-Z]{0,2}$/.test(mots.join(" ")) ? cible : "";
     if (!im && !vol) return;
-    if (!mot && vol && !/^([A-Z]{3}\d{1,4}[A-Z]?|[A-Z0-9]{2}\d{3,4}[A-Z]?)$/.test(vol)) return; // « A320 » n'est pas un vol
+    if (!mot && vol && !/^([A-Z]{3}\d{1,4}[A-Z]{0,2}|[A-Z0-9]{2}\d{3,4}[A-Z]?)$/.test(vol)) return; // « A320 » n'est pas un vol
     var o = im ? { im: im } : { q: vol };
+    if (jj) o.j = jj;
     var z = document.createElement("div"); z.id = "tv-zone"; z.className = "sheet"; z.style.cssText = "grid-template-columns:1fr;margin:12px 0";
-    z.innerHTML = '<div style="min-width:0"><p class="note">Trajet détaillé · ADSB.lol</p><h3 style="font-size:1.15rem;margin:2px 0">🧭 Trajet ' + (im ? "des derniers vols de " : "du vol ") + esc(im || vol) + '</h3><p class="note">Carte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.</p></div>';
+    z.innerHTML = '<div style="min-width:0"><p class="note">Trajet détaillé · ADSB.lol</p><h3 style="font-size:1.15rem;margin:2px 0">🧭 Trajet ' + (im ? (jj ? "de " : "des derniers vols de ") : "du vol ") + esc(im || vol) + (jj ? " le " + jj.split("-").reverse().join("/") : "") + '</h3><p class="note">Carte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.</p></div>';
     z.firstChild.appendChild(bouton("🧭 Voir le trajet détaillé", o));
     ans.insertBefore(z, ans.firstChild);
     if (mot) { var g = document.getElementById("gRes"); if (g && /Aucun résultat/.test(g.textContent)) g.innerHTML = ""; }
