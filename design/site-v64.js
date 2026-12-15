@@ -330,9 +330,9 @@
         var page = Vf.slice(S.page * PAR, S.page * PAR + PAR);
         html += Vf.length ? '<div class="defile"><table class="vols"><thead><tr><th>Date</th><th>Départ</th><th>Arrivée</th><th>De</th><th>À</th><th>Vol</th><th>Durée</th><th>Trajet</th></tr></thead><tbody>'
           + page.map(function (v) {
-            var recent = (Date.now() - Date.parse(v.j)) / 864e5 < 118;
+            var recent = v.j >= '2023-02-17';  // 15/12 : tous les vols archivés (dépôts tournants + archives traj- par trimestre / par mois)
             return '<tr><td>' + E(dfr(v.j)) + '</td><td>' + hm(v.h) + '</td><td>' + (v.d ? hm(v.h + v.d) : '') + '</td><td>' + lieu(A, v.de) + '</td><td>' + lieu(A, v.a) + '</td><td>' + E(v.cs || '') + '</td><td>' + (v.d ? Math.floor(v.d / 60) + ' h ' + ('0' + v.d % 60).slice(-2) : '') + '</td>'
-              + '<td>' + (recent && window.CRTrajet ? '<button type="button" class="rj" title="Rejouer la trajectoire" data-j="' + v.j + '" data-cs="' + E(v.cs) + '" data-hex="' + E(v.hex) + '">🧭</button>' : '') + '</td></tr>';
+              + '<td>' + (recent && window.CRTrajet ? '<button type="button" class="rj" title="Voir le trajet de ce vol (carte, cap, altitude, vitesse)" data-j="' + v.j + '" data-cs="' + E(v.cs) + '" data-hex="' + E(v.hex) + '" style="white-space:nowrap;min-height:40px">🧭 Voir le trajet</button>' : '') + '</td></tr>';
           }).join('') + '</tbody></table></div>'
           + '<p class="note">Vols ' + nb(S.page * PAR + 1) + ' à ' + nb(Math.min(Vf.length, S.page * PAR + PAR)) + ' sur ' + nb(Vf.length) + ' (du plus récent au plus ancien). Heures UTC.</p>'
           + '<div class="filtres">' + (S.page > 0 ? '<button type="button" class="f-prec">← Plus récents</button>' : '') + ((S.page + 1) * PAR < Vf.length ? '<button type="button" class="f-suiv">Plus anciens →</button>' : '') + '</div>'
