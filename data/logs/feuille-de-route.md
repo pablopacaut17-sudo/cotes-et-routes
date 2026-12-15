@@ -18,6 +18,13 @@ Premier passage (15/12, 18h-19h) — reste à faire :
 - [ ] Poids : 8 Mo compressés et ≈ 170 fichiers dès l'accueil ; archives, direct et météo ≈ 20 Mo (rapport controle-vitesse.json).
 - [x] Corrigé le 15/12 : 3 624 immatriculations militaires retirées de data/immat (et filtrées à la source dans registre-semaine.yml) ; « trajet EZY42UA » et « trajet AFR159 15/06/2024 » dans la recherche (design/rejeu.js) ; bouton « ⬇ Image » des graphiques (Économie) en erreur après redessin du graphique (design/site-v28.js).
 
+## [ ] **Urgent avant le 01/01/2027** : trajectoires rangées par MOIS à partir de 2027 (décision du 15/12, avec Pablo)
+Les archives par trimestre dépassent 1,5 Go (traj-2026-3 : 1 627 Mo). À partir du 01/01/2027 : un dépôt public par mois, nommé exactement **cotes-et-routes-traj-AAAA-MM** (mois sur 2 chiffres : cotes-et-routes-traj-2027-01 … cotes-et-routes-traj-2028-12, 24 dépôts créés par Pablo). Les jours jusqu'au 31/12/2026 restent dans cotes-et-routes-traj-AAAA-T.
+- [ ] outils/kit-trajectoires/robot.py : reconnaître aussi `traj-(\d{4})-(\d{2})$` (archive d'un mois) en plus de `traj-(\d{4})-([1-4])$`.
+- [ ] design/rejeu.js, depot(j) : jour ≥ 2027-01-01 → cotes-et-routes-traj-AAAA-MM ; avant → AAAA-T (inchangé). Même règle partout où un nom de dépôt traj- est construit (veille.yml, rapport-du-matin.yml, compteur, robots de contrôle).
+- [ ] LISEZMOI du kit : nouvelle règle de nommage. Installer l'amorce dans chaque nouveau dépôt (comme pour traj-2026-4) dès que Pablo les a créés.
+- [ ] Prochaine création à prévoir : fin 2028 pour 2029.
+
 ## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v63.js, puis 2e séance : design/site-v65.js + index plein texte data/recherche/mots.json.gz, robot index-recherche.yml ; 21 recherches témoins dans tests/questions.json). Reste :
 - [x] 15/12 13h : « quel est l’avion le plus vendu ? » → question-réponse vérifiée (famille A320 devant le 737 : commandes 2019, livraisons octobre 2025) ; la question-réponse « avion le plus construit » corrigée (corrigees[182]) ; synonymes vendu = construit = produit dans recherche-plus.js.
