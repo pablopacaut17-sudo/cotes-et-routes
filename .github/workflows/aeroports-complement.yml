@@ -170,6 +170,16 @@ jobs:
                       out.append([k, a['icao_code'] or a['gps_code'] or a['ident'], a['name'], a['municipality'] or e[1], a['iso_country'] or e[2], a['continent'], (regions.get(a['iso_region'], '') + (' · ' + tp if tp else '')).strip(' ·'), round(float(a['latitude_deg']), 3), round(float(a['longitude_deg']), 3), num(a['elevation_ft'], 0.3048), size, sorted(R.get(a['id'], []), key=lambda x: -(x[1] or 0)), F.get(a['id'], [])[:8], wiki, (a.get('home_link') or '')[:120]])
                   except Exception as _e_:
                       print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              # 15/12/2026 (robot de contrôle) : même aéroport sous deux codes IATA (Borongan RPVW : BPA et BPR) → la fiche garde le code
+              # officiel d'OurAirports, l'autre devient un renvoi « autre code … » sans code OACI (plus de doublon OACI).
+              par = {}
+              for r in out:
+                  if r[1] and 'code ' not in r[2]: par.setdefault(r[1], []).append(r)
+              for L in par.values():
+                  if len(L) < 2: continue
+                  bon = next((r for r in L if (choix.get(r[0]) or {}).get('iata_code') == r[0]), None) or L[0]
+                  for r in L:
+                      if r is not bon: r[1] = ''; r[2] = bon[2] + ' (autre code ' + r[0] + ', voir ' + bon[0] + ')'
               sans = [r for r in out if not r[11] and (not str(r[6]).startswith('Gare')) and ('ancien code' not in r[2])] + [r for r in AP if not r[11]]
               PIS = {}
               for i in range(0, len(sans), 20):

@@ -182,7 +182,7 @@ jobs:
           if dbl: pb('moyen', 'accidents', f'{len(dbl)} accident(s) en double (même date, même avion, même bilan)', ', '.join(f'{k[0]} {k[1]}' for k in dbl[:4]))
 
           # ---------- 5. aviation militaire ----------
-          MILOP = {'FAF', 'GAF', 'RFR', 'AME', 'NAF', 'PLF', 'AFP', 'BAF', 'SHF', 'RRR', 'IAM', 'CFC', 'RCH', 'CNV', 'MMF', 'HAF', 'NOW', 'SUI', 'ASY', 'CTM', 'FNY'}
+          MILOP = {'AIO', 'FAF', 'GAF', 'RFR', 'AME', 'NAF', 'PLF', 'AFP', 'BAF', 'SHF', 'RRR', 'IAM', 'CFC', 'RCH', 'CNV', 'MMF', 'HAF', 'NOW', 'SUI', 'ASY', 'CTM', 'FNY'}
           MILTY = {'F16', 'F15', 'F18', 'F35', 'EUFI', 'RFAL', 'MIRA', 'M2000', 'TOR', 'A400', 'C130', 'C17', 'K35R', 'E3TF', 'MI24', 'SU27', 'MG29', 'TIGR', 'NH90', 'H47', 'H60', 'V22', 'P8', 'A10', 'B52', 'HAWK', 'AJET', 'PC21', 'T38', 'F5', 'JAS39', 'TPHR', 'RQ4', 'MQ9'}
           for f in sorted(glob.glob('data/immat/*.json')):
               d = J(f)
@@ -194,7 +194,14 @@ jobs:
               if len(d) != av: ecrire(f, d)
           fl = J('data/fleet.json') or {}
           mt = [k for k in (fl.get('types') or {}) if k in MILTY]
-          if mt: pb('moyen', 'flottes', f'{len(mt)} types d’avions militaires dans data/fleet.json (vérifier qu’ils ne sont pas affichés)', ', '.join(mt[:10]))
+          if mt or any(o in MILOP for o in fl.get('operators', {})):  # 15/12 : retirés seuls (militaire hors sujet)
+              for s in ('types', 'type_operators', 'models'): [fl.get(s, {}).pop(k, None) for k in mt]
+              for o in list(fl.get('operator_types', {})):
+                  for k in mt: fl['operator_types'][o].pop(k, None)
+                  if o in MILOP or not fl['operator_types'][o]: fl['operator_types'].pop(o, None); fl.get('operators', {}).pop(o, None)
+              for o in [o for o in fl.get('operators', {}) if o in MILOP]: fl['operators'].pop(o)
+              for v in fl.get('type_operators', {}).values(): [v.pop(o) for o in [o for o in v if o in MILOP]]
+              ecrire('data/fleet.json', fl); RETIRES.append({'fichier': 'data/fleet.json', 'cle': ','.join(mt[:20]), 'champ': 'types', 'valeur': str(len(mt)), 'raison': 'aviation militaire (hors sujet du site)', 'date': AUJ})
           ro_mil = [c[1] for c in ro.get('carriers', []) if len(c) > 1 and re.search(r'Air Force|Navy|Army|Militar|Armée|Luftwaffe', str(c[1]), re.I)]
           if ro_mil: pb('important', 'lignes', 'compagnie militaire dans les lignes', ', '.join(ro_mil[:5]))
           n_mil = sum(1 for r in RETIRES if 'militaire' in r['raison'])
@@ -225,7 +232,7 @@ jobs:
           python3 outils/controle/rapporter.py /tmp/rapport.json
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/logs/controle-coherence.json data/logs/controles/coherence data/logs/valeurs-retirees.json data/airports.json data/airports-plus.json data/immat
+          git add -A data/logs/controle-coherence.json data/logs/controles/coherence data/logs/valeurs-retirees.json data/airports.json data/airports-plus.json data/immat data/fleet.json
           git diff --cached --quiet && exit 0
           git commit -qm "Robot de contrôle (coherence) : rapport du passage"
           for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done

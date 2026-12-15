@@ -182,6 +182,27 @@ jobs:
               except Exception as _e_:
                   print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           print(corr, 'noms de lieux corrigés')
+          def fusion_doublons(L):
+              """15/12/2026 (robot de contrôle) : même date, même bilan, et une ligne qui n'apporte rien de plus qu'une autre
+              (chaque champ vide ou identique, même pays) → une seule ligne gardée (la plus complète)."""
+              import collections
+              pays = lambda p: {'CA': 'Canada', 'US': 'États-Unis', 'GB': 'Royaume-Uni', 'FR': 'France'}.get(p, p)
+              G = collections.defaultdict(list)
+              for i, x in enumerate(L):
+                  if isinstance(x, list) and len(x) > 6 and x[5]: G[(str(x[0])[:10], x[5])].append(i)
+              out = set()
+              for ids in G.values():
+                  if len(ids) < 2: continue
+                  ids.sort(key=lambda i: -sum(1 for v in L[i][1:5] + [L[i][8] if len(L[i]) > 8 else ''] if v))
+                  for k, j in enumerate(ids):
+                      y = L[j]
+                      for i in ids[:k]:
+                          if i in out: continue
+                          x = L[i]
+                          if pays(y[6]) == pays(x[6]) and all(not y[f] or y[f] == x[f] for f in (1, 2, 3, 4)):
+                              out.add(j); break
+              return [x for i, x in enumerate(L) if i not in out], len(out)
+          L, nd = fusion_doublons(L); print(nd, 'accidents en double fusionnés')
           L.sort(key=lambda x: x[0])
           pathlib.Path('data/accidents-index.json.gz').write_bytes(gzip.compress(json.dumps({'champs': ['date', 'lieu', 'appareil', 'immatriculation', 'exploitant', 'morts', 'pays', 'gravite', 'cause', 'source'], 'accidents': L}, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
           print(len(L), 'accidents indexés')

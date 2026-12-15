@@ -255,11 +255,31 @@
       return carte('cru-meteo', 'Météo · bulletins METAR des aéroports', 'Météo à ' + E(apNom(c)), corps);
     });
   }
+  // Synonymes des rubriques (15/12/2026, robot de contrôle : « carte en direct » répondait par une FAQ hors sujet)
+  var SYN = [[/^(la |une )?(carte|radar|suivi|suivre)( des| les)?( (vols|avions|trafic))?( aeriens?)? (en direct|en temps reel|live|en ce moment|maintenant)$|^(flightradar|flight radar|radar (aerien|des avions|des vols)|avions en vol|vols en direct|trafic en direct|avions en direct)( 24)?$/, 'direct']];
+  function rubriqueSyn(n) { for (var i = 0; i < SYN.length; i++) if (SYN[i][0].test(n)) return SYN[i][1]; return null; }
   function carteRubrique(raw) {
     var n = N(raw); if (n.length < 4) return null;
-    var R = rubriques().filter(function (r) { return r.n.indexOf(n) === 0 || N(r.t) === n; });
+    var sv = rubriqueSyn(n);
+    var R = rubriques().filter(function (r) { return r.v === sv || r.n.indexOf(n) === 0 || N(r.t) === n; });
+    if (sv) R.sort(function (a, b) { return (b.v === sv) - (a.v === sv); });
     if (!R.length) return null;
     return carte('cru-rub', 'Rubrique du site', '', '<p>' + R.slice(0, 3).map(function (r) { return bv('Ouvrir la rubrique « ' + E(r.t) + ' »', r.v); }).join('') + '</p>');
+  }
+
+  /* « compagnie Central Mountain Air » (15/12/2026, robot de contrôle) : petites compagnies du réseau (routes.json) */
+  function carteCompagnie(raw) {
+    var m = N(raw).match(/^(?:la |une )?(?:compagnies?|airlines?|transporteur) (?:aerienne )?(.{3,})$/); if (!m) return null;
+    var rn; try { rn = RN; } catch (e) { return null; } if (!rn || !rn.C || !rn.alN) return null;
+    var cible = m[1], best = null;
+    rn.alN.forEach(function (n, id) { var c = rn.C[id]; if (!c) return; var nn = N(c[1] || ''); if (!nn) return;
+      var sc = nn === cible ? 3 : nn.indexOf(cible) === 0 ? 2 : nn.indexOf(cible) >= 0 ? 1 : 0;
+      if (sc && (!best || sc > best.sc || (sc === best.sc && n > best.n))) best = { id: id, c: c, n: n, sc: sc }; });
+    if (!best) return null;
+    var ap = rn.alAp && rn.alAp.get(best.id), nom = best.c[1] || best.c[0];
+    return carte('cru-cie', 'Compagnie aérienne', E(nom) + (best.c[0] ? ' (' + E(best.c[0]) + ')' : ''),
+      '<p><b>' + best.n.toLocaleString('fr-FR') + '</b> ligne' + (best.n > 1 ? 's' : '') + (ap ? ' vers <b>' + ap.size.toLocaleString('fr-FR') + '</b> aéroports' : '') + ' dans le réseau du site.</p>'
+      + '<p>' + bq('Lignes de ' + E(nom), 'lignes de ' + nom) + bv('Rubrique Compagnies', 'compagnies') + '</p>');
   }
 
   /* Analyse complète : renvoie une promesse de HTML (ou '') */
@@ -274,17 +294,18 @@
     var v = volDe(q); if (v) P(carteVol(v, q), 'bas');
     var m = carteMeteo(q); if (m) P(m, 'haut');
     else if (d && (mots.length <= 4 || / (vols?|combien|trafic|decollages?|atterrissages?|archive)/.test(' ' + N(q))) && (!aeroportsDe(q.replace(d.texte, ' ')).length || /hier|aujourd/.test(d.texte))) P(carteDate(d, q), 'haut');
-    var r = carteRubrique(q); if (r) P(r, 'bas');
+    var r = carteRubrique(q); if (r) P(r, rubriqueSyn(N(q)) ? 'haut' : 'bas');
+    var cc = carteCompagnie(q); if (cc) P(cc, 'haut');
     return Promise.all(t).then(function (L) { return L.filter(Boolean); });
   }
 
   /* ---------- Branchement sur la grande recherche ---------- */
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
-  var derniere = '', tSecours = null, tAnalyse = null;
+  var derniere = '', tSecours = null, tAnalyse = null, nbCartes = 0;
   function apresRecherche() {
     var q = question(), ans = $('gAns'); if (!ans) return;
-    if (q === derniere) { grouper(); return; }
-    derniere = q;
+    if (q === derniere && (ans.querySelector('.cru-carte') || nbCartes > 2)) { grouper(); return; }  // réponse réécrite (données arrivées après coup) : analyse refaite (3 fois au plus)
+    nbCartes = q === derniere ? nbCartes + 1 : 0; derniere = q;
     clearTimeout(tSecours); clearTimeout(tAnalyse);
     var sec = $('cruSecours'); if (sec) sec.remove();
     if (q.length < 2) return;
@@ -297,6 +318,7 @@
           var g = $('gRes'); if (g && /Aucun résultat/.test(g.textContent)) g.innerHTML = '';
           a.insertAdjacentHTML(x.ou === 'haut' || x.ou === 'immat' || a.textContent.trim().length < 30 ? 'afterbegin' : 'beforeend', x.html);
           var s = $('cruSecours'); if (s && x.ou !== 'bas') s.remove();
+          if (/cru-cie|cru-rub/.test(x.html) && x.ou === 'haut') a.querySelectorAll(':scope > .sheet').forEach(function (z) { if (!z.classList.contains('cru-carte') && /^\s*Réponse/.test(z.textContent)) z.remove(); });
           if (/cru-meteo/.test(x.html)) a.querySelectorAll('.sheet').forEach(function (z) { var n = z.querySelector('p.note'); if (n && n.textContent.trim() === 'Lexique' && /^Temps/.test((z.querySelector('h3') || {}).textContent || '')) z.remove(); });
         };
         L.forEach(function (x) {
