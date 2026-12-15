@@ -1,5 +1,15 @@
 # Feuille de route de Cotes & Routes
 
+## [ ] **Urgent** : fiche avion complète et historique de tous les vols — demande de Pablo du 14/12
+Fait le 15/12 (midi) : robots historique-avions.yml (vols avion par avion, mois par mois, branches historique-avions / -courant), fiches-appareils.yml (OpenSky + FAA, branche fiches-avions), affichage design/site-v64.js (fenêtre #avion=…, clic sur toute immatriculation, recherche), contrôle controle-fiches-avions.yml. Reste :
+- [ ] Vérifier que historique-avions.yml a rangé les 47 mois (etat.json « reste » = 0) et que le dépôt reste sous 2 Go (taille_depot_mo).
+- [ ] Vérifier en ligne la photo Commons et le contrôle quotidien (controle-fiches-avions.yml vert).
+- [ ] Relire la licence de la base OpenSky (opensky-network.org/datasets/metadata) ; si réutilisation interdite, retirer cette source de fiches-appareils.yml.
+- [ ] Âge manquant pour beaucoup d'avions européens (OpenSky « built » vide) : chercher une autre source ouverte (Wikidata par MSN, registres irlandais/brésilien/canadien déjà collectés → les brancher dans fiches-appareils.yml).
+- [ ] Vols intérieurs américains BTS (usa-1…6) intégrés DANS le tableau de la fiche (aujourd'hui bouton vers la recherche « historique de N… »).
+- [ ] Liens cliquables : immatriculations affichées dans des liens/boutons existants (non transformées) et immatriculations sans tiret (JA, HL, N dans un texte) ; afficher le nom de l'exploitant à la place de « Propriétaire » quand c'est le même.
+- [ ] Livraison (date de livraison à la compagnie) : non publiée par OpenSky/FAA ; à chercher (Wikidata ?).
+
 ## [ ] **Urgent** : trajet détaillé de chaque vol (cap, altitude, vitesse) — demande de Pablo du 14/12
 Fait le 15/12 (2 séances) : rubrique #trajet-vol (design/rejeu.js) accessible partout (encart sur l'accueil, menu, recherche, vols du jour, archives, carte d'immatriculation, bulle de la carte en direct), cap/points cardinaux, altitude, vitesse, vitesse verticale, phases, profils, résumé, pays et villes dans l'ordre du vol, heures locales, rejeu ; journées absentes expliquées avec jours voisins ; vol en cours (positions horaires) ; tracé fin + index des indicatifs dans robot.py. Reste :
 - [ ] Vérifier dans avancement.json des 4 dépôts tournants (champ « trace » et « taille_mo ») que le tracé fin est bien écrit et tient sous 1,2 Go, et que jours/AAAA-MM-JJ/indicatifs.json.gz existe (à 11h45 le 15/12 le robot n'était pas encore repassé : 507-511 Mo, 10 minutes, pas d'index). Si rien le 16/12 : lire les journaux des amorces (gh api …/actions/runs) depuis une séance qui a accès à ces dépôts.
