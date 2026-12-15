@@ -1,149 +1,85 @@
 {
  "robot": "explorateur",
- "date": "2026-12-15 17:47 UTC",
- "tranche": "3/6",
+ "date": "2026-12-15 18:17 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 293,
+  "clics": 144,
   "liens": 1,
-  "secondes": 1445,
+  "secondes": 1455,
   "total_rubriques_site": 116
  },
  "problemes": [
   {
-   "gravite": "important",
-   "vue": "actu",
-   "ecran": "téléphone",
-   "type": "texte « Infinity » affiché",
-   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
-  },
-  {
-   "gravite": "important",
-   "vue": "economie",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript au clic sur « ⬇ Image »",
-   "detail": "Cannot read properties of null (reading 'toDataURL')"
-  },
-  {
-   "gravite": "important",
-   "vue": "economie",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'toDataURL')"
-  },
-  {
-   "gravite": "important",
-   "vue": "actu",
-   "ecran": "ordinateur",
-   "type": "texte « Infinity » affiché",
-   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
-  },
-  {
-   "gravite": "important",
-   "vue": "economie",
-   "ecran": "ordinateur",
-   "type": "erreur JavaScript au clic sur « ⬇ Image »",
-   "detail": "Cannot read properties of null (reading 'toDataURL')"
-  },
-  {
-   "gravite": "important",
-   "vue": "economie",
-   "ecran": "ordinateur",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'toDataURL')"
-  },
-  {
    "gravite": "moyen",
-   "vue": "actu",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/ets-compagnies.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "actu",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/caracteristiques-faa.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "actu",
+   "vue": "aeroport",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/officiel/lignes-officielles.json"
   },
   {
    "gravite": "moyen",
-   "vue": "pionniers",
-   "ecran": "téléphone",
-   "type": "image absente",
-   "detail": "data:image/gif;base64,R0lGODlhAQABAAAAACw="
-  },
-  {
-   "gravite": "moyen",
-   "vue": "mondial",
+   "vue": "aeroport",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/inde.json"
+   "detail": "data/officiel/ponctualite-europe.json"
   },
   {
    "gravite": "moyen",
-   "vue": "actu",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/mouvements-ca.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "aeroport",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/ets-compagnies.json"
+   "detail": "data/officiel/ponctualite-europe.json"
   },
   {
    "gravite": "moyen",
-   "vue": "actu",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/caracteristiques-faa.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "actu",
+   "vue": "aeroport",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/officiel/lignes-officielles.json"
   },
   {
    "gravite": "moyen",
-   "vue": "mondial",
+   "vue": "aeroport",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/officiel/inde.json"
+   "detail": "data/officiel/mouvements-ca.json"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "important": 6,
-  "moyen": 9
+  "moyen": 6
  },
  "historique": [
   {
@@ -158,6 +94,20 @@
     "clics": 293,
     "liens": 1,
     "secondes": 1445,
+    "total_rubriques_site": 116
+   }
+  },
+  {
+   "date": "2026-12-15 18:17 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 144,
+    "liens": 1,
+    "secondes": 1455,
     "total_rubriques_site": 116
    }
   }
@@ -209,6 +159,10 @@
      "detail": "Cannot read properties of null (reading 'toDataURL')"
     }
    ]
+  },
+  "4/6": {
+   "date": "2026-12-15 18:17 UTC",
+   "problemes": []
   }
  },
  "problemes_24h": [
