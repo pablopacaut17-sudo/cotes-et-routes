@@ -1,0 +1,258 @@
+{
+ "robot": "explorateur",
+ "date": "2026-12-15 17:47 UTC",
+ "tranche": "3/6",
+ "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
+ "vues": [
+  "accueil",
+  "actu",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
+ ],
+ "controles": {
+  "rubriques": 40,
+  "clics": 293,
+  "liens": 1,
+  "secondes": 1445,
+  "total_rubriques_site": 116
+ },
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "actu",
+   "ecran": "téléphone",
+   "type": "texte « Infinity » affiché",
+   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript au clic sur « ⬇ Image »",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "actu",
+   "ecran": "ordinateur",
+   "type": "texte « Infinity » affiché",
+   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript au clic sur « ⬇ Image »",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/ets-compagnies.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/caracteristiques-faa.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/lignes-officielles.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "pionniers",
+   "ecran": "téléphone",
+   "type": "image absente",
+   "detail": "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+  },
+  {
+   "gravite": "moyen",
+   "vue": "mondial",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/inde.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/ets-compagnies.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/caracteristiques-faa.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "actu",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/lignes-officielles.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "mondial",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/officiel/inde.json"
+  }
+ ],
+ "graves": [],
+ "complet": true,
+ "compte": {
+  "important": 6,
+  "moyen": 9
+ },
+ "historique": [
+  {
+   "date": "2026-12-15 17:47 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 6,
+    "moyen": 9
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 293,
+    "liens": 1,
+    "secondes": 1445,
+    "total_rubriques_site": 116
+   }
+  }
+ ],
+ "par_tranche": {
+  "3/6": {
+   "date": "2026-12-15 17:47 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "actu",
+     "ecran": "téléphone",
+     "type": "texte « Infinity » affiché",
+     "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+    },
+    {
+     "gravite": "important",
+     "vue": "economie",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript au clic sur « ⬇ Image »",
+     "detail": "Cannot read properties of null (reading 'toDataURL')"
+    },
+    {
+     "gravite": "important",
+     "vue": "economie",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript",
+     "detail": "Cannot read properties of null (reading 'toDataURL')"
+    },
+    {
+     "gravite": "important",
+     "vue": "actu",
+     "ecran": "ordinateur",
+     "type": "texte « Infinity » affiché",
+     "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+    },
+    {
+     "gravite": "important",
+     "vue": "economie",
+     "ecran": "ordinateur",
+     "type": "erreur JavaScript au clic sur « ⬇ Image »",
+     "detail": "Cannot read properties of null (reading 'toDataURL')"
+    },
+    {
+     "gravite": "important",
+     "vue": "economie",
+     "ecran": "ordinateur",
+     "type": "erreur JavaScript",
+     "detail": "Cannot read properties of null (reading 'toDataURL')"
+    }
+   ]
+  }
+ },
+ "problemes_24h": [
+  {
+   "gravite": "important",
+   "vue": "actu",
+   "ecran": "téléphone",
+   "type": "texte « Infinity » affiché",
+   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript au clic sur « ⬇ Image »",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "actu",
+   "ecran": "ordinateur",
+   "type": "texte « Infinity » affiché",
+   "detail": "ormation.ma Loudoun Times-Mirror Louisiana Illuminator Luxe Infinity M Ta Ville MTV Lebanon Manufact"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript au clic sur « ⬇ Image »",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  },
+  {
+   "gravite": "important",
+   "vue": "economie",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'toDataURL')"
+  }
+ ]
+}
