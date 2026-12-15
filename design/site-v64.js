@@ -62,7 +62,7 @@
           for (var i = 0; i < b.length * 8; i++) if (b.charCodeAt(i >> 3) >> (i & 7) & 1) { var j = new Date(t0 + i * 864e5).toISOString(); m[j.slice(0, 7)] = (m[j.slice(0, 7)] || 0) + 1; }
           return Object.keys(m).map(function (x) { return [x, m[x]]; });
         });
-      })).then(function (R) { var o = {}; R.forEach(function (L) { L.forEach(function (x) { o[x[0]] = x[1]; }); }); return o; });
+      })).then(function (R) { var o = {}; R.forEach(function (L) { L.forEach(function (x) { o[x[0]] = x[1]; }); }); if (ans.length) Object.defineProperty(o, '__ok', { value: true }); return o; });
     }).catch(function () { return {}; });
   }
   /* Résout ce qui a été tapé : {k: immatriculation ou #hex, a: annuaire, f: fiche} ou null */
@@ -263,7 +263,8 @@
       var et = x[0] || { mois: {} }, bm = x[1] || {}, A = x[2] || {}, OP = x[3] || {};
       var dispo = et.mois || {};
       // mois à lire : ceux où l'avion a volé (index des jours), sinon tous les mois rangés
-      var avec = Object.keys(bm).length ? Object.keys(bm) : Object.keys(dispo);
+      // index des jours de vol lisible et vide : l'avion n'a pas été capté depuis 2023, rien à télécharger
+      var avec = Object.keys(bm).length ? Object.keys(bm) : (bm.__ok ? [] : Object.keys(dispo));
       var lus = avec.filter(function (m) { return dispo[m]; }).sort().reverse();
       var pasRanges = Object.keys(bm).filter(function (m) { return !dispo[m]; }).sort().reverse();
       var S = { vols: [], charges: {}, page: 0, an: '', apt: '' };
@@ -315,7 +316,9 @@
         z.querySelectorAll('.rj').forEach(function (b) { b.onclick = function () { fermer(); try { window.CRTrajet.ouvrir({ hex: b.dataset.hex, im: k.charAt(0) === '#' ? '' : k, j: b.dataset.j, cs: b.dataset.cs }); } catch (e) {} }; });
         compagnies(box, V, OP, r);
       }
-      charger(lus.slice(0, 12)).then(dessiner);
+      // les 12 mois les plus récents d'abord, puis tout le reste par paquets de 6 (toute l'histoire, sans clic)
+      var suite = function () { var r = lus.filter(function (m) { return !S.charges[m]; }).slice(0, 6); if (!r.length || !document.body.contains(z)) return; charger(r).then(function () { dessiner(); setTimeout(suite, 300); }); };
+      charger(lus.slice(0, 12)).then(function () { dessiner(); setTimeout(suite, 800); });
     });
   }
   function compagnies(box, V, OP, r) {
