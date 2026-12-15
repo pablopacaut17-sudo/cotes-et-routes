@@ -211,6 +211,12 @@
         var b = box.querySelector('.cr-av-bts');
         if (b) b.onclick = function () { fermer(); try { ['gq', 'gq2', 'gq3'].forEach(function (x) { var i = document.getElementById(x); if (i) i.value = 'historique de ' + k; }); window.syncSearch('historique de ' + k, 'cr-av'); } catch (e) {} };
         anciennes(box, k, f, hex);
+        // Année absente des fiches : annuaire, registres nationaux et flottes déjà utilisés par fiche-avion.js
+        if (!an && window.CRFicheAvion && k.charAt(0) !== '#') window.CRFicheAvion.infos(k).then(function (o) {
+          var y = parseInt(o && o.annee, 10); if (!(y > 1900)) return;
+          var td = [].filter.call(box.querySelectorAll('.cr-av-idc th'), function (t) { return t.textContent === 'Âge'; })[0];
+          if (td) td.nextElementSibling.innerHTML = '<b>' + age(y) + '</b> <span class="note">(construit en ' + y + ', ' + E(o.srcAn || '') + ')</span>';
+        }).catch(function () {});
       });
       if (k.charAt(0) !== '#') photo(box.querySelector('.cr-av-photo'), k);
       // Vols
