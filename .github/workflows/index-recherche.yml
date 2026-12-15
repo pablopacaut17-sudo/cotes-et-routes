@@ -1,0 +1,33 @@
+name: Index de la recherche dans les textes
+
+# Recherche universelle (demande de Pablo du 14/12/2026) : index plein texte léger des grandes fiches encyclopédiques,
+# des questions-réponses et du vocabulaire de l'actualité → data/recherche/mots.json.gz, lu par design/site-v65.js.
+# Aucun appel payant : seulement les fichiers du dépôt et les titres de l'actualité (raw.githubusercontent.com).
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: index-recherche, cancel-in-progress: false }
+
+jobs:
+  indexer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construire l'index
+        run: |
+          python3 outils/index-recherche.py
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add data/recherche/mots.json.gz
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Recherche : index des textes du site mis à jour"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
+          exit 1

@@ -331,7 +331,9 @@
   var SYN_FAQ = { indemnisation: 'droit', indemnite: 'droit', indemnise: 'droit', indemniser: 'droit', remboursement: 'droit', rembourse: 'droit', rembourser: 'droit',
     compensation: 'droit', dedommagement: 'droit', annulation: 'annul', annule: 'annul', annulee: 'annul', retarde: 'retard', retardee: 'retard',
     oreille: 'oreil', bouche: 'bouch', bouchee: 'bouch', bouchent: 'bouch', pressurisation: 'pressuris', pressurise: 'pressuris', pressurisee: 'pressuris',
-    reacteur: 'moteur', reacteurs: 'moteur', valise: 'bagage', enceinte: 'grossesse', avions: 'avion' };
+    reacteur: 'moteur', reacteurs: 'moteur', valise: 'bagage', enceinte: 'grossesse', avions: 'avion',
+    // « le plus vendu » = « le plus construit » = « le plus produit » (15/12 : « quel est l'avion le plus vendu ? » ne doit pas tomber sur le moteur CFM56)
+    vendu: 'vend', vendus: 'vend', vendue: 'vend', construit: 'vend', construits: 'vend', produit: 'vend', produits: 'vend', fabrique: 'vend', fabriques: 'vend' };
   function jetonsFaq(t) {
     var o = {}; norm(t).replace(/\b(\d{1,3}) (\d{3})\b/g, '$1$2').split(' ').forEach(function (w) {  // « 10 000 » = « 10000 »
       if (w.length <= 1 || VIDES_FAQ[w]) return;

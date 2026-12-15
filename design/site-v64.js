@@ -34,7 +34,7 @@
   /* ---------- Préfixes de nationalité (pour reconnaître une immatriculation dans un texte) ---------- */
   var PFX = ('A2 A3 A4O A5 A6 A7 A8 A9C AP B C C2 C3 C5 C6 C9 CC CN CP CS CU CX D D2 D4 D6 DQ E3 E5 E7 EC EI EK EL EP ER ES ET EW EX EY EZ F G H4 HA HB HC HH HI HK HL HP HR HS HZ I J2 J3 J5 J6 J7 J8 JA JU JY LN LV LX LY LZ M OB OD OE OH OK OM OO OY P2 P4 PH PJ PK PP PR PS PT PU PZ RA RP S2 S5 S7 S9 SE SP ST SU SX T7 T8A T9 TC TF TG TI TJ TL TN TR TS TT TU TY TZ UK UN UP UR V2 V3 V4 V5 V6 V7 V8 VH VN VP VQ VT XA XB XC XT XU XY YA YI YJ YK YL YN YR YS YU YV Z3 ZA ZK ZP ZS 3A 3B 3C 3D 3X 4K 4L 4O 4R 4X 5A 5B 5H 5N 5R 5T 5U 5V 5W 5X 5Y 6O 6V 6Y 7O 7P 7Q 7T 8P 8Q 8R 9A 9G 9H 9J 9K 9L 9M 9N 9Q 9U 9V 9XR 9Y').split(' ');
   var RE_T = new RegExp('(^|[^A-Za-z0-9-])((?:' + PFX.slice().sort(function (a, b) { return b.length - a.length; }).join('|') + ')-[A-Z0-9]{2,5})(?![A-Za-z0-9-])', 'g');
-  function plausible(s) { var p = s.split('-'); return p.length === 2 && /[A-Z]/.test(p[1]) || /^B-\d{4,5}$/.test(s); }
+  function plausible(s) { var p = s.split('-'); return p.length === 2 && p[1].length <= 5 && /[A-Z]/.test(p[1]) || /^B-\d{4,5}$/.test(s); }  // « BOEING777 » n'est pas « B-OEING777 »
 
   /* ---------- Ce qui a été tapé → clés possibles ---------- */
   function cles(q) {

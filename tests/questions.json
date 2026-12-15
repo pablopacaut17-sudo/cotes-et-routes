@@ -360,5 +360,58 @@
    "Demander à l’IA"
   ],
   "temoin": "recherche universelle : jamais de page vide"
+ },
+ {
+  "q": "Boeing 777",
+  "contient": [
+   "Boeing 777"
+  ],
+  "interdit": [
+   "Cette immatriculation n’est ni"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance)"
+ },
+ {
+  "q": "quel est l'avion le plus vendu ?",
+  "contient": [
+   "famille Airbus A320",
+   "2025"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance)"
+ },
+ {
+  "q": "Nice",
+  "contient": [
+   "NCE"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance)"
+ },
+ {
+  "q": "pourquoi les avions laissent des traînées ?",
+  "contient": [
+   "condensation"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance)"
+ },
+ {
+  "q": "lufthanza",
+  "contient": [
+   "Lufthansa"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance)"
+ },
+ {
+  "q": "île artificielle",
+  "contient": [
+   "Kansai|Hong Kong"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance) : plein texte"
+ },
+ {
+  "q": "pressurisaton cabine",
+  "contient": [
+   "pressuris"
+  ],
+  "temoin": "recherche universelle (15/12, 2e séance) : faute de frappe"
  }
 ]

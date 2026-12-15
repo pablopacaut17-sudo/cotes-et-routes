@@ -83,7 +83,9 @@ def poser_cr(page, q):
     page.press(champ, "Enter")
     page.wait_for_timeout(4000)
     v30 = page.locator("#v30R")  # réponse des questions-réponses affichée sous la recherche (design/site-v30.js)
-    return page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
+    t65 = page.locator("#cru65")  # recherche dans les textes du site (design/site-v65.js, 15/12/2026)
+    return (page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
+            + ("\n" + t65.text_content() if t65.count() else ""))
 
 
 def temoins_trajet(page, n=3):
