@@ -8,6 +8,14 @@ Fait le 15/12 : rubrique #trajet-vol (design/rejeu.js) accessible partout, cap/p
 - [ ] Fiche avion complète (historique de tous les vols par immatriculation, annoncée par une autre séance mais absente de main le 15/12) : y mettre un bouton 🧭 par vol (CRTrajet.ouvrir({hex, j, i})).
 - [ ] Heures locales des aéroports de départ/arrivée à côté de l'UTC.
 
+## [ ] **Urgent** : recherche universelle — demande de Pablo du 14/12
+Fait le 15/12 (design/site-v63.js, recherches témoins dans tests/questions.json). Reste :
+- [ ] Questions générales sans réponse juste dans les données : « quel est l'avion le plus vendu ? » renvoie la question-réponse du CFM56 (moteur). Ajouter par faq-verifiees.yml une question-réponse sourcée (famille A320 devant le 737 en commandes depuis 2019 et en livraisons depuis 2025) et faire passer la question-réponse au sujet exact avant une simple ressemblance de mots.
+- [ ] Recherche plein texte tolérante aux fautes dans les grandes fiches encyclopédiques et l'actualité (data/fiches-index.json.gz, data/news) : aujourd'hui la tolérance aux fautes ne vaut que pour les noms (avions, compagnies, villes, rubriques, accidents).
+- [ ] Indicatif radio réel des vols : relier le numéro commercial (AF1234) à l'indicatif (AFR12AB) quand les deux sont connus (horaires-vol.js ne connaît que l'indicatif).
+- [ ] Adresse icao24 → immatriculation (aujourd'hui type et exploitant seulement, sauf si l'archive connaît l'adresse).
+- [ ] Vérifier sur le site en ligne (téléphone) les 14 recherches témoins et la frappe continue depuis l'accueil.
+
 ## [ ] **Urgent** : design et navigation — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v62.js) : accueil « Que cherchez-vous ? » (recherche + 8 grandes entrées + Reprendre + Plus consultés), menu à deux niveaux (Menu, onglet « Rubriques », barre des familles sur ordinateur), fil d'Ariane par famille et bouton Retour, accueil téléphone 13 757 → ≈ 8 100 px. Les familles se règlent dans le tableau FAM de site-v62.js (toute nouvelle rubrique y est à ranger). Reste, dans l'ordre :
 - [ ] Fiches avion (carte d'immatriculation + fiche-avion.js), aéroport, compagnie, vol (horaires-vol.js) : même structure partout = résumé de 3 lignes en haut (l'essentiel), puis sections fixes dans le même ordre (Résumé · Vols · Carte/trajet · Données techniques · Historique · Sources), avec une barre d'onglets collante qui saute aux sections.

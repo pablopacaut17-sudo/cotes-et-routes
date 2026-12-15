@@ -249,5 +249,116 @@
   "contient": [
    "Automatic Terminal Information"
   ]
+ },
+ {
+  "q": "FGKXA",
+  "contient": [
+   "F-GKXA",
+   "A320"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "f-gkxa",
+  "contient": [
+   "F-GKXA",
+   "Air France|AFR"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "N12004",
+  "contient": [
+   "N12004",
+   "jours de vol"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "3944ef",
+  "contient": [
+   "Air France|AFR"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "AFR1234",
+  "contient": [
+   "Air France"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "AF1234",
+  "contient": [
+   "Air France"
+  ],
+  "interdit": [
+   "Adresse OACI 24 bits"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "15/06/2024",
+  "contient": [
+   "15 juin 2024",
+   "vols"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "quel temps à Nice ?",
+  "contient": [
+   "Nice",
+   "METAR"
+  ],
+  "interdit": [
+   "Temps bloc"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "metar LFPG",
+  "contient": [
+   "LFPG",
+   "°C"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "boieng 737",
+  "contient": [
+   "Boeing 737"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "combien de vols hier à Orly ?",
+  "contient": [
+   "ORY",
+   "vols"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "LFPG",
+  "contient": [
+   "Charles"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "Air France",
+  "contient": [
+   "AFR"
+  ],
+  "temoin": "recherche universelle"
+ },
+ {
+  "q": "zzqxw",
+  "contient": [
+   "Demander à l’IA"
+  ],
+  "temoin": "recherche universelle : jamais de page vide"
  }
 ]
