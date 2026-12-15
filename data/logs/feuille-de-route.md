@@ -1,5 +1,13 @@
 # Feuille de route de Cotes & Routes
 
+## [ ] **Urgent** : trajet détaillé de chaque vol (cap, altitude, vitesse) — demande de Pablo du 14/12
+Fait le 15/12 : rubrique #trajet-vol (design/rejeu.js) accessible partout, cap/points cardinaux, altitude, vitesse, vitesse verticale, phases, profils, résumé, pays et villes, rejeu ; tracé fin + index des indicatifs dans robot.py. Reste :
+- [ ] Vérifier dans avancement.json des 4 dépôts tournants (champ « trace » et « taille_mo ») que le tracé fin tient sous 1,2 Go, et que indicatifs.json.gz est écrit/rattrapé.
+- [ ] Carte en direct : trace depuis le décollage du vol EN COURS (le relais radar-spotting n'expose que /adsb ; ajouter une route /trace vers les traces récentes d'ADSB.lol si sa licence et le relais le permettent).
+- [ ] Archives par trimestre au-delà de 1,5 Go (traj-2026-3 : 1 627 Mo ; traj-2026-4 ≈ 1,5 Go fin décembre) : passer à un dépôt par mois à partir de 2027.
+- [ ] Fiche avion complète (historique de tous les vols par immatriculation, annoncée par une autre séance mais absente de main le 15/12) : y mettre un bouton 🧭 par vol (CRTrajet.ouvrir({hex, j, i})).
+- [ ] Heures locales des aéroports de départ/arrivée à côté de l'UTC.
+
 ## [ ] **Urgent** : design et navigation — demande de Pablo du 14/12
 Fait le 15/12 (design/site-v62.js) : accueil « Que cherchez-vous ? » (recherche + 8 grandes entrées + Reprendre + Plus consultés), menu à deux niveaux (Menu, onglet « Rubriques », barre des familles sur ordinateur), fil d'Ariane par famille et bouton Retour, accueil téléphone 13 757 → ≈ 8 100 px. Les familles se règlent dans le tableau FAM de site-v62.js (toute nouvelle rubrique y est à ranger). Reste, dans l'ordre :
 - [ ] Fiches avion (carte d'immatriculation + fiche-avion.js), aéroport, compagnie, vol (horaires-vol.js) : même structure partout = résumé de 3 lignes en haut (l'essentiel), puis sections fixes dans le même ordre (Résumé · Vols · Carte/trajet · Données techniques · Historique · Sources), avec une barre d'onglets collante qui saute aux sections.

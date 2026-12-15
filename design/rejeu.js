@@ -1,22 +1,39 @@
-/* Cotes & Routes : rejeu d'un vol des 120 derniers jours (design/rejeu.js, 07/12/2026, marathon séance 2).
-   Données : dépôts publics cotes-et-routes-trajectoires, -2, -3, -4 (outils/kit-trajectoires/robot.py) :
-   jours/AAAA-MM-JJ/<2 car. icao24>.json.gz = {icao24: {r, t, v: [[indicatif, [[minute UTC, lat, lon, alt ft, vitesse kt], …]], …]}},
-   un point toutes les 10 minutes ; jour rangé dans le dépôt n° (jours depuis le 01/01/1970) modulo 4.
-   Source : ADSB.lol (ODbL 1.0) ; aviation militaire écartée par le robot.
-   Affichage : bloc « Rejouer un vol » dans « Archives des vols » (#archives), et bouton « Rejouer ses vols » sur la carte d'une
-   immatriculation dans la recherche. Fond de carte OpenStreetMap (Leaflet). */
+/* Cotes & Routes : LE TRAJET DÉTAILLÉ DE CHAQUE VOL (design/rejeu.js)
+   07/12/2026 : premier rejeu dans « Archives des vols ».
+   15/12/2026 (demande de Pablo du 14/12 : « les itinéraires de chaque vol, avec les points cardinaux, la vitesse, l'altitude ») :
+   rubrique « Trajet d'un vol » (#trajet-vol) ouverte depuis partout :
+     - carte Leaflet + OpenStreetMap (chargée à la demande), aéroports de départ et d'arrivée, tracé coloré selon l'altitude ;
+     - rejeu animé (lecture, pause, ×10 / ×60 / ×300, curseur de temps) ;
+     - à chaque instant : heure, position, cap en degrés et en points cardinaux, altitude (ft et m), vitesse (kt et km/h),
+       vitesse verticale, phase du vol ;
+     - profils d'altitude et de vitesse synchronisés avec le curseur ;
+     - résumé : distance parcourue, durée, maxima, route directe (orthodromie), pays et grandes villes survolés ;
+     - tableau de tous les points.
+   Accès : menu (« Trajet d'un vol »), recherche (« trajet AF1234 », « trajectoire F-GKXA », un numéro de vol, une immatriculation),
+   carte d'une immatriculation / fiche avion, vols du jour, archives, carte en direct ; lien partageable
+   #trajet-vol?im=F-GKXA&j=2026-12-13 ou #trajet-vol?vol=AF1234.
+   Données : dépôts publics cotes-et-routes-trajectoires, -2, -3, -4 (120 derniers jours) et cotes-et-routes-traj-AAAA-T
+   (depuis 2023), écrits par outils/kit-trajectoires/robot.py :
+   jours/AAAA-MM-JJ/<2 car. icao24>.json.gz = {icao24: {r, t, v: [[indicatif, [[minute UTC, lat, lon, alt ft, vitesse kt(, cap)], …]], …]}}
+   jours/AAAA-MM-JJ/indicatifs.json.gz = {indicatif: [icao24, …]} (depuis le 15/12/2026 ; sinon lecture des 256 morceaux).
+   Source : ADSB.lol (ODbL 1.0) ; aviation militaire écartée par le robot. Pays : Natural Earth (domaine public) ;
+   villes : GeoNames (CC BY 4.0) → data/trajet/. */
 (function () {
   "use strict";
-  var DEP = ["", "-2", "-3", "-4"], R = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires";
-  var SRC = "Source : ADSB.lol (licence ODbL 1.0), un point toutes les 10 minutes, depuis 2023 (archives par trimestre en cours de remplissage) ; aviation militaire écartée. Fond de carte © contributeurs OpenStreetMap.";
+  var DEP = ["", "-2", "-3", "-4"], GH = "https://raw.githubusercontent.com/pablopacaut17-sudo/";
+  var IND = GH + "cotes-et-routes/indicatifs/iata.json";
+  var MILT = /^(C17|C5M?|C130|C30J|C160|C295|CN35|A400|K35R|K35E|KC10|KC46|E3TF|E3CF|E6|E8|P3|P8|F15|F16|F18|F22|F35|FA18|EUFI|RFAL|MIR2|TOR|HAWK|B52|B1|B2|H60|UH1|V22|CH47|Q4|Q9|MQ9|HRON)$/;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function nb(x) { return x == null ? "–" : Math.round(x).toLocaleString("fr-FR"); }
-  function hm(min) { var m = ((min % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + " h " + String(m % 60).padStart(2, "0"); }
+  function nb(x, d) { return x == null || isNaN(x) ? "–" : (+x).toLocaleString("fr-FR", { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
+  function hm(min) { var m = Math.round(((min % 1440) + 1440) % 1440); return String(Math.floor(m / 60)).padStart(2, "0") + " h " + String(m % 60).padStart(2, "0") + (min >= 1440 ? " (J+1)" : min < 0 ? " (J-1)" : ""); }
   function iso(d) { return d.toISOString().slice(0, 10); }
+  function jfr(j) { return j ? new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""; }
+  function decale(j, n) { return iso(new Date(Date.parse(j + "T12:00:00Z") + n * 864e5)); }
+  function hier() { return iso(new Date(Date.now() - 864e5)); }
   function depot(j) {
     var n = Math.floor(Date.parse(j + "T00:00:00Z") / 864e5);
-    if (Date.now() / 864e5 - n > 118) return "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-traj-" + j.slice(0, 4) + "-" + Math.ceil(+j.slice(5, 7) / 3) + "/main/"; // archive par trimestre depuis 2023
-    return R + DEP[n % 4] + "/main/";
+    if (Date.now() / 864e5 - n > 118) return GH + "cotes-et-routes-traj-" + j.slice(0, 4) + "-" + Math.ceil(+j.slice(5, 7) / 3) + "/main/";
+    return GH + "cotes-et-routes-trajectoires" + DEP[n % 4] + "/main/";
   }
   var C = {};
   function lire(u, gz) {
@@ -25,122 +42,477 @@
       if (!gz || typeof DecompressionStream === "undefined") return r.json();
       return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
     });
+    C[u].catch(function () { delete C[u]; });
     return C[u];
   }
-  /* immatriculation → adresse OACI 24 bits (data/immat, comme la recherche) */
-  function hexDe(q) {
-    q = String(q || "").trim().toUpperCase();
-    if (/^[0-9A-F]{6}$/.test(q) && !/^[A-Z]-/.test(q)) return Promise.resolve({ hex: q.toLowerCase(), r: "" });
-    var cands = [q, q.replace(/^([A-Z]{1,2})([A-Z0-9]{3,4})$/, "$1-$2"), q.replace("-", "")];
-    var prefs = {}; cands.forEach(function (c) { prefs[(c + "-").slice(0, 2).replace(/[^A-Z0-9]/g, "_")] = 1; });
-    return Promise.all(Object.keys(prefs).map(function (p) { return lire("data/immat/" + p + ".json").catch(function () { return {}; }); })).then(function (T) {
-      for (var i = 0; i < T.length; i++) for (var j = 0; j < cands.length; j++) if (T[i][cands[j]]) return { hex: String(T[i][cands[j]][0]).toLowerCase(), r: cands[j] };
-      return null;
-    });
+  function morceau(j, p) { return lire(depot(j) + "jours/" + j + "/" + p + ".json.gz", true); }
+
+  /* ---------- Géographie ---------- */
+  var RAD = Math.PI / 180;
+  function dist(a, b, c, d) { var x = Math.sin((c - a) * RAD / 2), y = Math.sin((d - b) * RAD / 2); return 2 * 6371 * Math.asin(Math.sqrt(x * x + Math.cos(a * RAD) * Math.cos(c * RAD) * y * y)); }
+  function cap(a, b, c, d) {
+    var y = Math.sin((d - b) * RAD) * Math.cos(c * RAD), x = Math.cos(a * RAD) * Math.sin(c * RAD) - Math.sin(a * RAD) * Math.cos(c * RAD) * Math.cos((d - b) * RAD);
+    return (Math.atan2(y, x) / RAD + 360) % 360;
   }
+  var CARD = ["nord", "nord-nord-est", "nord-est", "est-nord-est", "est", "est-sud-est", "sud-est", "sud-sud-est", "sud", "sud-sud-ouest", "sud-ouest", "ouest-sud-ouest", "ouest", "ouest-nord-ouest", "nord-ouest", "nord-nord-ouest"];
+  var ABR = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+  function card(c) { return CARD[Math.round(c / 22.5) % 16]; }
+  function vers(c) { var n = card(c); return (/^[eo]/.test(n) ? "vers l’" : "vers le ") + n; }
+  function abr(c) { return ABR[Math.round(c / 22.5) % 16]; }
+  function posTxt(la, lo) { return nb(Math.abs(la), 3) + "° " + (la >= 0 ? "N" : "S") + ", " + nb(Math.abs(lo), 3) + "° " + (lo >= 0 ? "E" : "O"); }
+  /* grand cercle entre deux points (tracé lissé : pas de ligne droite trompeuse sur la carte quand les points sont espacés) */
+  function arc(a, b, n) {
+    var o = [], la1 = a[0] * RAD, lo1 = a[1] * RAD, la2 = b[0] * RAD, lo2 = b[1] * RAD;
+    var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((la2 - la1) / 2), 2) + Math.cos(la1) * Math.cos(la2) * Math.pow(Math.sin((lo2 - lo1) / 2), 2)));
+    if (d < 1e-6) return [a, b];
+    for (var i = 0; i <= n; i++) {
+      var f = i / n, A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+      var x = A * Math.cos(la1) * Math.cos(lo1) + B * Math.cos(la2) * Math.cos(lo2), y = A * Math.cos(la1) * Math.sin(lo1) + B * Math.cos(la2) * Math.sin(lo2), z = A * Math.sin(la1) + B * Math.sin(la2);
+      o.push([Math.atan2(z, Math.sqrt(x * x + y * y)) / RAD, Math.atan2(y, x) / RAD]);
+    }
+    for (var k = 1; k < o.length; k++) { while (o[k][1] - o[k - 1][1] > 180) o[k][1] -= 360; while (o[k][1] - o[k - 1][1] < -180) o[k][1] += 360; }
+    return o;
+  }
+  function couleur(alt) { return alt == null ? "#8C9AA8" : alt <= 0 ? "#8C9AA8" : alt < 3000 ? "#2E9D62" : alt < 10000 ? "#22A7B5" : alt < 25000 ? "#1B6FD1" : alt < 35000 ? "#7A5AE0" : "#C2187A"; }
+
+  /* ---------- Aéroports, pays, villes (chargés à la demande) ---------- */
+  var APT = null, PAYS = null, VILLES = null;
+  function aeroports() { return APT = APT || lire("data/airports.json").then(function (d) { return (d && d.airports) || []; }).catch(function () { return []; }); }
+  function proche(L, la, lo, max) { var m = null, dm = max; L.forEach(function (a) { if (a[7] == null || Math.abs(a[7] - la) > 1 || Math.abs(a[8] - lo) > 1.5) return; var x = dist(la, lo, a[7], a[8]); if (x < dm) { dm = x; m = a; } }); return m; }
+  function nomApt(a) { return a ? String(a[3] || a[2]).split(/[(,\/]/)[0].trim() + " (" + (a[0] || a[1]) + ")" : ""; }
+  function dans(pt, r) { var x = pt[1], y = pt[0], ok = false; for (var i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { var xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ok = !ok; } return ok; }
+  function paysDe(pt) {
+    var P = PAYS || [];
+    for (var i = 0; i < P.length; i++) for (var k = 0; k < P[i][2].length; k++) { var poly = P[i][2][k]; if (dans(pt, poly[0])) { var trou = false; for (var h = 1; h < poly.length; h++) if (dans(pt, poly[h])) trou = true; if (!trou) return P[i][0]; } }
+    return null;
+  }
+
+  /* ---------- Calcul du vol ---------- */
+  function enrichir(v) {
+    var P = v[1].filter(function (p) { return p[1] != null && p[2] != null; }).map(function (p) { return { t: p[0], la: p[1], lo: p[2], alt: p[3], gs: p[4], capR: p.length > 5 ? p[5] : null }; });
+    P.sort(function (a, b) { return a.t - b.t; });
+    var n = P.length, amax = 0;
+    P.forEach(function (p, i) {
+      var a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)];
+      if (i < n - 1) p.capS = cap(p.la, p.lo, b.la, b.lo); else if (n > 1) p.capS = cap(a.la, a.lo, p.la, p.lo); else p.capS = null;
+      p.cap = p.capR != null ? p.capR : p.capS;
+      var dt = b.t - a.t; p.vs = dt > 0 && a.alt != null && b.alt != null ? (b.alt - a.alt) / dt : null; // ft/min
+      if (p.alt > amax) amax = p.alt;
+      p.d = i ? P[i - 1].d + dist(P[i - 1].la, P[i - 1].lo, p.la, p.lo) : 0;
+    });
+    var ipic = 0; P.forEach(function (p, i) { if (p.alt === amax && !ipic) ipic = i; });
+    P.forEach(function (p, i) { p.ph = phase(p, i, ipic, amax, n); });
+    return { cs: (v[0] || "").trim(), P: P, amax: amax };
+  }
+  function phase(p, i, ipic, amax, n) {
+    var a = p.alt, vs = p.vs || 0, avant = i <= ipic;
+    if (a == null) return "inconnue";
+    if (a <= 0) return (p.gs || 0) < 50 ? "roulage" : avant ? "décollage" : "atterrissage";
+    if (a < 1500) return avant ? "décollage" : "atterrissage";
+    if (vs > 400) return "montée";
+    if (vs < -400) return a < 10000 && !avant ? "approche" : "descente";
+    if (a >= amax * 0.85 || a >= 20000) return "croisière";
+    return avant ? "montée" : a < 10000 ? "approche" : "descente";
+  }
+  var PH_IC = { "roulage": "🛞", "décollage": "🛫", "montée": "↗️", "croisière": "➡️", "descente": "↘️", "approche": "🎯", "atterrissage": "🛬", "inconnue": "❔" };
+  function etat(F, t) { // état interpolé à la minute t
+    var P = F.P, n = P.length; if (!n) return null;
+    if (t <= P[0].t) return Object.assign({}, P[0], { i: 0 });
+    if (t >= P[n - 1].t) return Object.assign({}, P[n - 1], { i: n - 1 });
+    var i = 0; while (i < n - 2 && P[i + 1].t < t) i++;
+    var a = P[i], b = P[i + 1], k = (t - a.t) / Math.max(1e-6, b.t - a.t), m = arc([a.la, a.lo], [b.la, b.lo], 20)[Math.round(k * 20)];
+    var r = function (x, y) { return x == null || y == null ? (k < 0.5 ? x : y) : x + (y - x) * k; };
+    var lo = m[1]; while (lo > 180) lo -= 360; while (lo < -180) lo += 360;
+    var c = a.capR != null && b.capR != null ? b.capR : cap(a.la, a.lo, b.la, b.lo);
+    return { t: t, la: m[0], lo: lo, alt: r(a.alt, b.alt), gs: r(a.gs, b.gs), cap: c, vs: (b.alt != null && a.alt != null) ? (b.alt - a.alt) / (b.t - a.t) : a.vs, ph: k < 0.5 ? a.ph : b.ph, d: a.d + (b.d - a.d) * k, i: i };
+  }
+
+  /* ---------- Leaflet (chargé à la demande) ---------- */
   var leafletP = null;
   function leaflet() {
     if (window.L && window.L.map) return Promise.resolve(window.L);
     if (!leafletP) leafletP = new Promise(function (ok, ko) {
       var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l);
-      var s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = function () { ok(window.L); }; s.onerror = ko; document.head.appendChild(s);
+      var s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = function () { ok(window.L); }; s.onerror = function () { leafletP = null; ko(new Error("leaflet")); }; document.head.appendChild(s);
     });
     return leafletP;
   }
-  function construire(box, imInit) {
-    if (box.querySelector(".rj-f")) return;
-    var hier = new Date(Date.now() - 864e5), min = new Date("2023-01-01T00:00:00Z");
-    box.innerHTML = '<div class="controls rj-f" style="display:flex;flex-wrap:wrap;gap:8px">' +
-      '<input class="rj-im" placeholder="Immatriculation (ex. F-GKXA)" size="22" aria-label="Immatriculation ou adresse OACI">' +
-      '<input class="rj-d" type="date" min="' + iso(min) + '" max="' + iso(hier) + '" value="' + iso(hier) + '" aria-label="Date">' +
-      '<button type="button" class="rj-ok">Voir ses vols</button></div><div class="rj-res note"></div>' +
-      '<div class="rj-carte" style="height:340px;max-width:100%;border-radius:10px;margin-top:8px;display:none"></div>' +
-      '<div class="rj-ctl" style="display:none;margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="rj-play">▶ Rejouer</button>' +
-      '<input class="rj-sl" type="range" min="0" max="1000" value="0" style="flex:1;min-width:140px" aria-label="Position dans le vol"></div><p class="rj-info" style="margin:6px 0"></p></div>' +
-      '<p class="note">' + esc(SRC) + "</p>";
-    var im = box.querySelector(".rj-im"), dt = box.querySelector(".rj-d"), res = box.querySelector(".rj-res");
-    if (imInit) im.value = imInit;
-    var carte = null, couche = null, avion = null, P = [], anim = null;
-    function arreter() { if (anim) { cancelAnimationFrame(anim); anim = null; box.querySelector(".rj-play").textContent = "▶ Rejouer"; } }
-    function placer(f) {
-      if (!P.length) return;
-      var x = f * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)), k = x - i, a = P[i], b = P[i + 1] || a;
-      var lat = a[1] + (b[1] - a[1]) * k, lon = a[2] + (b[2] - a[2]) * k;
-      avion.setLatLng([lat, lon]);
-      var q = k < 0.5 ? a : b;
-      box.querySelector(".rj-info").textContent = hm(Math.round(a[0] + (b[0] - a[0]) * k)) + " UTC · " + (q[3] == null ? "altitude inconnue" : nb(q[3] * 0.3048) + " m (" + nb(q[3]) + " ft)") + (q[4] == null ? "" : " · " + nb(q[4] * 1.852) + " km/h");
-    }
-    function tracer(vol) {
-      P = vol[1].filter(function (p) { return p[1] != null && p[2] != null; });
-      if (P.length < 2) { res.textContent = "Trop peu de points pour ce vol."; return; }
-      leaflet().then(function (L) {
-        var el = box.querySelector(".rj-carte"); el.style.display = "block"; box.querySelector(".rj-ctl").style.display = "block";
-        if (!carte) {
-          carte = L.map(el, { worldCopyJump: true }); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 12, attribution: "© OpenStreetMap" }).addTo(carte);
-          couche = L.layerGroup().addTo(carte);
-        }
-        couche.clearLayers(); arreter();
-        var ll = P.map(function (p) { return [p[1], p[2]]; });
-        L.polyline(ll, { weight: 3, opacity: 0.85 }).addTo(couche);
-        L.circleMarker(ll[0], { radius: 5, color: "#2E9D62" }).addTo(couche).bindTooltip("Départ " + hm(P[0][0]) + " UTC");
-        L.circleMarker(ll[ll.length - 1], { radius: 5, color: "#C0392B" }).addTo(couche).bindTooltip("Arrivée " + hm(P[P.length - 1][0]) + " UTC");
-        avion = L.circleMarker(ll[0], { radius: 7, color: "#1B6FD1", fillOpacity: 1 }).addTo(couche);
-        setTimeout(function () { carte.invalidateSize(); carte.fitBounds(ll, { padding: [20, 20] }); }, 50);
-        var sl = box.querySelector(".rj-sl"); sl.value = 0; placer(0);
-        sl.oninput = function () { arreter(); placer(sl.value / 1000); };
-        box.querySelector(".rj-play").onclick = function () {
-          if (anim) { arreter(); return; }
-          var t0 = performance.now(), d0 = +sl.value / 1000; if (d0 >= 1) d0 = 0; this.textContent = "⏸ Pause";
-          (function pas(t) { var f = Math.min(1, d0 + (t - t0) / 20000); sl.value = Math.round(f * 1000); placer(f); anim = f < 1 ? requestAnimationFrame(pas) : null; if (!anim) box.querySelector(".rj-play").textContent = "▶ Rejouer"; })(t0);
-        };
-      }).catch(function () { res.textContent = "La carte n’a pas pu se charger."; });
-    }
-    function chercher() {
-      var q = im.value.trim(), j = dt.value; if (!q || !j) { res.textContent = "Indiquez une immatriculation et une date."; return; }
-      res.textContent = "Recherche…";
-      hexDe(q).then(function (h) {
-        if (!h) { res.textContent = "Immatriculation inconnue. Essayez avec le tiret (F-GKXA) ou l’adresse OACI à 6 caractères."; return; }
-        return lire(depot(j) + "jours/" + j + "/" + h.hex.slice(0, 2) + ".json.gz", true).then(function (D) {
-          var a = D[h.hex];
-          if (!a || !a.v || !a.v.length) { res.textContent = (h.r || h.hex) + " : aucun vol enregistré ce jour-là."; return; }
-          res.innerHTML = "<b>" + esc(a.r || h.r || h.hex) + "</b>" + (a.t ? " (" + esc(a.t) + ")" : "") + " · " + a.v.length + " vol" + (a.v.length > 1 ? "s" : "") + " le " + j.split("-").reverse().join("/") + " : " +
-            a.v.map(function (v, i) { var p = v[1]; return '<button type="button" class="rj-v" data-i="' + i + '" style="margin:3px">' + esc(v[0] || "vol " + (i + 1)) + " · " + hm(p[0][0]) + " → " + hm(p[p.length - 1][0]) + "</button>"; }).join(" ");
-          res.onclick = function (e) { var b = e.target.closest && e.target.closest(".rj-v"); if (b) tracer(a.v[+b.dataset.i]); };
-          tracer(a.v[0]);
-        }, function () { res.textContent = "Cette journée n’est pas encore archivée (les trajectoires se remplissent jour après jour, du plus récent au plus ancien)."; });
-      }).catch(function () { res.textContent = "Recherche impossible pour le moment."; });
-    }
-    box.querySelector(".rj-ok").onclick = chercher;
-    im.onkeydown = function (e) { if (e.key === "Enter") chercher(); };
-    if (imInit) chercher();
-  }
-  var demande = "";
-  function rubrique() {
-    var sec = document.querySelector('section[data-view="archives"]');
-    if (!sec) return;
-    var d = document.getElementById("rejeu-vol");
-    if (!d) {
-      d = document.createElement("div"); d.id = "rejeu-vol"; d.className = "group"; d.style.marginTop = "24px";
-      d.innerHTML = "<h2>🎬 Rejouer un vol (depuis 2023)</h2><p class=\"note\">Le trajet d’un avion jour par jour, sur une carte, avec son altitude et sa vitesse : choisissez l’avion et la date, puis rejouez le vol.</p><div class=\"rj-box\"></div>";
-      var vue = sec.querySelector(".ey-vue"); if (vue && vue.parentNode === sec) vue.insertAdjacentElement("afterend", d); else sec.insertBefore(d, sec.children[2] || null);
-      construire(d.querySelector(".rj-box"), demande);
-    } else if (demande) { var i = d.querySelector(".rj-im"); i.value = demande; d.querySelector(".rj-ok").click(); }
-    if (demande) { setTimeout(function () { d.scrollIntoView({ block: "start" }); }, 300); demande = ""; }
-  }
-  function vue() { if ((location.hash || "").replace("#", "").split(/[/?&=]/)[0] === "archives") [300, 1500, 4000].forEach(function (t) { setTimeout(rubrique, t); }); }
-  /* Bouton sur la carte d'une immatriculation (recherche) */
-  function boutons() {
-    document.querySelectorAll(".rp-immat").forEach(function (c) {
-      if (c.querySelector(".rj-go")) return;
-      var p = c.querySelector(".rp-photo-im"), im = p && p.getAttribute("data-im"); if (!im) return;
-      var b = document.createElement("a"); b.href = "#archives"; b.className = "rj-go"; b.style.cssText = "display:inline-block;margin:8px 0"; b.textContent = "🎬 Rejouer ses vols";
-      b.onclick = function () { demande = im; setTimeout(rubrique, 400); };
-      (c.firstElementChild || c).appendChild(b);
+
+  /* ---------- Recherche de l'avion ou du vol ---------- */
+  function hexDe(q) {
+    q = String(q || "").trim().toUpperCase();
+    if (/^[0-9A-F]{6}$/.test(q) && !/^[A-Z]-/.test(q) && /\d/.test(q)) return Promise.resolve({ hex: q.toLowerCase(), r: "" });
+    var cands = [q, q.replace(/^([A-Z]{1,2})([A-Z0-9]{3,4})$/, "$1-$2"), q.replace(/^([A-Z])([A-Z]{4})$/, "$1-$2"), q.replace("-", "")];
+    var prefs = {}; cands.forEach(function (c) { prefs[(c + "-").slice(0, 2).replace(/[^A-Z0-9]/g, "_")] = 1; });
+    return Promise.all(Object.keys(prefs).map(function (p) { return lire("data/immat/" + p + ".json").catch(function () { return {}; }); })).then(function (T) {
+      for (var i = 0; i < T.length; i++) for (var j = 0; j < cands.length; j++) if (T[i] && T[i][cands[j]]) return { hex: String(T[i][cands[j]][0]).toLowerCase(), r: cands[j] };
+      return null;
     });
   }
-  function lancer() {
-    vue(); window.addEventListener("hashchange", vue);
-    var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(boutons, 500); }).observe(document.body, { childList: true, subtree: true });
+  function estImmat(q) { q = String(q || "").trim().toUpperCase(); return /^[A-Z0-9]{1,2}-[A-Z0-9]{2,5}$/.test(q) || /^N\d{1,5}[A-Z]{0,2}$/.test(q) || /^[0-9A-F]{6}$/.test(q) && /\d/.test(q) && /[A-F]/.test(q); }
+  /* numéro de vol → indicatif OACI (AF1234 → AFR1234) */
+  function indicatifs(q) {
+    var u = String(q || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var m = /^([A-Z]{3})(\d{1,4}[A-Z]{0,2})$/.exec(u), n = /^([A-Z][A-Z0-9]|[0-9][A-Z])(\d{1,4}[A-Z]?)$/.exec(u);
+    var vari = function (c, num) { var o = [c + num]; if (/^0/.test(num)) o.push(c + num.replace(/^0+(?=\d)/, "")); return o; };
+    if (m) return Promise.resolve(vari(m[1], m[2]));
+    if (!n) return Promise.resolve([]);
+    return lire(IND).then(function (I) { var c = I && I.iata && I.iata[n[1]]; return c ? vari(c, n[2]) : []; }).catch(function () { return []; });
   }
+  var HEX = "0123456789abcdef";
+  function chercherIndicatif(css, j, prog) {
+    return lire(depot(j) + "jours/" + j + "/indicatifs.json.gz", true).then(function (I) {
+      for (var k = 0; k < css.length; k++) if (I[css[k]]) return { hex: I[css[k]][0], cs: css[k] };
+      return null;
+    }, function () { // journée écrite avant l'index : lecture des 256 morceaux, 12 à la fois
+      var pref = []; for (var a = 0; a < 16; a++) for (var b = 0; b < 16; b++) pref.push(HEX[a] + HEX[b]);
+      var pri = { AFR: "39", EZY: "40", BAW: "40", DLH: "3c", KLM: "48", RYR: "4c", IBE: "34", AZA: "30", SWR: "4b", EJU: "44", TAP: "49", VLG: "34", AAL: "a", DAL: "a", UAL: "a", SWA: "a" }[css[0].slice(0, 3)];
+      if (pri) pref.sort(function (x, y) { return (y.indexOf(pri) === 0) - (x.indexOf(pri) === 0); });
+      var trouve = null, fait = 0;
+      function lot(i) {
+        if (trouve || i >= pref.length) return Promise.resolve(trouve);
+        return Promise.all(pref.slice(i, i + 12).map(function (p) {
+          return morceau(j, p).then(function (D) {
+            fait++; if (prog) prog(fait, pref.length);
+            if (trouve) return;
+            for (var h in D) { var v = D[h].v || []; for (var x = 0; x < v.length; x++) if (css.indexOf((v[x][0] || "").trim()) >= 0) { trouve = { hex: h, cs: v[x][0].trim() }; return; } }
+          }, function () { fait++; });
+        })).then(function () { return lot(i + 12); });
+      }
+      return lot(0);
+    });
+  }
+
+  /* ---------- Rubrique #trajet-vol ---------- */
+  var CSS = ".tv-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tv-f input{font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--card,#fff);color:inherit;max-width:100%}" +
+    ".tv-f .tv-q{flex:1 1 200px}.tv-b{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.tv-b.on,.tv-b.pri{background:#1B6FD1;color:#fff;border-color:#1B6FD1}" +
+    ".tv-carte{height:min(56vh,460px);min-height:280px;border-radius:12px;margin:10px 0;background:#dfe7ee}.tv-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.tv-ctl input[type=range]{flex:1 1 100%;min-height:36px}" +
+    ".tv-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}.tv-info div{background:var(--card,#f4f7fa);border:1px solid var(--line,#dde3ea);border-radius:10px;padding:8px 10px;min-width:0}.tv-info small{display:block;opacity:.7;font-size:.82rem}.tv-info b{font-size:1.05rem;overflow-wrap:anywhere}" +
+    ".tv-prof svg{width:100%;height:auto;display:block;touch-action:none;cursor:pointer}.tv-prof h4{margin:10px 0 2px;font-size:.95rem}.tv-vols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tv-vols .tv-b{font-size:.92rem}" +
+    ".tv-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}.tv-res div{border-left:4px solid #1B6FD1;padding:4px 8px}.tv-res small{display:block;opacity:.75}.tv-tab{overflow-x:auto;max-width:100%}.tv-tab table{border-collapse:collapse;font-size:.88rem;width:100%}.tv-tab td,.tv-tab th{padding:4px 6px;border-bottom:1px solid var(--line,#e3e8ee);white-space:nowrap;text-align:right}.tv-tab td:first-child,.tv-tab th:first-child{text-align:left}" +
+    ".tv-avion{background:none;border:0}.tv-avion svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.tv-go{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 10px;margin:4px 4px 4px 0;border-radius:999px;border:1px solid #1B6FD1;color:#1B6FD1;background:transparent;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}.tv-go.mini{min-height:28px;padding:2px 8px;font-size:.82rem}" +
+    ".tv-prog{height:6px;background:var(--line,#e3e8ee);border-radius:3px;overflow:hidden;margin:6px 0}.tv-prog i{display:block;height:100%;background:#1B6FD1;width:0}";
+  function style() { if (document.getElementById("tv-css")) return; var s = document.createElement("style"); s.id = "tv-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  function section() {
+    var sec = document.querySelector('section[data-view="trajet-vol"]');
+    if (!sec) return null;
+    var box = sec.querySelector(".tv-box");
+    if (!box.querySelector(".tv-f")) {
+      style();
+      box.innerHTML = '<div class="tv-f"><input class="tv-q" placeholder="Numéro de vol ou immatriculation (AF1234, F-GKXA)" aria-label="Numéro de vol ou immatriculation" autocomplete="off">' +
+        '<input class="tv-d" type="date" min="2023-01-01" max="' + hier() + '" value="" aria-label="Date du vol (vide : le plus récent)"><button type="button" class="tv-b pri tv-ok">Voir le trajet</button></div>' +
+        '<p class="note">Sans date : le vol le plus récent des 7 derniers jours. Les trajectoires sont publiées le lendemain du vol (archives depuis 2023).</p><div class="tv-msg note" aria-live="polite"></div><div class="tv-vols"></div><div class="tv-vue"></div>';
+      var go = function () { var q = box.querySelector(".tv-q").value.trim(); if (q) ouvrir({ q: q, j: box.querySelector(".tv-d").value || "" }, true); };
+      box.querySelector(".tv-ok").onclick = go;
+      box.querySelector(".tv-q").onkeydown = function (e) { if (e.key === "Enter") go(); };
+      box.querySelector(".tv-vols").onclick = function (e) { var b = e.target.closest && e.target.closest("[data-i]"); if (b && ETAT.a) montrer(ETAT.a, ETAT.j, +b.dataset.i); };
+    }
+    return box;
+  }
+  var ETAT = { a: null, j: "", jeton: 0, carte: null, anim: null };
+  function msg(t, html) { var b = section(); if (b) b.querySelector(".tv-msg")[html ? "innerHTML" : "textContent"] = t; }
+
+  /* opts : {q, im, hex, cs, j, i} ; q = texte libre (numéro de vol ou immatriculation) */
+  function ouvrir(opts, dejaLa) {
+    opts = opts || {};
+    if (!dejaLa) {
+      try { if (location.hash !== "#trajet-vol") history.pushState(null, "", "#trajet-vol"); } catch (e) {}
+      if (typeof window.show === "function") window.show("trajet-vol"); else location.hash = "#trajet-vol";
+    }
+    var box = section(); if (!box) return;
+    var jeton = ++ETAT.jeton;
+    var q = opts.q || opts.im || opts.hex || opts.cs || "";
+    box.querySelector(".tv-q").value = opts.im || (opts.cs && !opts.hex ? opts.cs : "") || opts.q || opts.hex || "";
+    box.querySelector(".tv-d").value = opts.j || "";
+    box.querySelector(".tv-vols").innerHTML = ""; arreter();
+    if (ETAT.carte) { try { ETAT.carte.remove(); } catch (e) {} ETAT.carte = null; }
+    ETAT.F = null; box.querySelector(".tv-vue").innerHTML = "";
+    var jours = opts.j ? [opts.j] : [0, 1, 2, 3, 4, 5, 6].map(function (k) { return decale(hier(), -k); });
+    var parAvion = opts.hex || opts.im || (!opts.cs && estImmat(q));
+    msg("Recherche du vol…");
+    var essai = function (k, cible) {
+      if (jeton !== ETAT.jeton) return;
+      if (k >= jours.length) {
+        msg(opts.j ? "Aucun vol trouvé le " + jfr(opts.j) + ". Essayez une autre date (archives depuis le 1er janvier 2023)." : "Aucun vol trouvé ces 7 derniers jours. Indiquez une date : les archives remontent à 2023. Un vol d’aujourd’hui apparaîtra demain.");
+        return;
+      }
+      var j = jours[k];
+      var suite;
+      if (parAvion) suite = morceau(j, cible.hex.slice(0, 2)).then(function (D) { var a = D[cible.hex]; return a && a.v && a.v.length ? { a: a, hex: cible.hex } : null; });
+      else suite = chercherIndicatif(cible, j, function (f, t) { if (jeton === ETAT.jeton) msg('Recherche du vol ' + esc(cible[0]) + ' le ' + esc(jfr(j)) + ' (journée sans index : lecture des ' + t + ' morceaux)… <div class="tv-prog"><i style="width:' + Math.round(100 * f / t) + '%"></i></div>', true); })
+        .then(function (r) { if (!r) return null; return morceau(j, r.hex.slice(0, 2)).then(function (D) { var a = D[r.hex]; return a ? { a: a, hex: r.hex, cs: r.cs } : null; }); });
+      suite.then(function (r) {
+        if (jeton !== ETAT.jeton) return;
+        if (!r) return essai(k + 1, cible);
+        if (MILT.test(r.a.t || "")) { msg("Appareil militaire : non affiché."); return; }
+        r.a.hex = r.hex; ETAT.a = r.a; ETAT.j = j;
+        var i = r.a.v.length - 1, cs = opts.cs || r.cs;
+        if (cs) for (var x = r.a.v.length - 1; x >= 0; x--) if ((r.a.v[x][0] || "").trim() === cs) { i = x; break; }
+        if (opts.i != null && r.a.v[opts.i]) i = +opts.i;
+        montrer(r.a, j, i);
+      }, function () { if (jeton === ETAT.jeton) essai(k + 1, cible); });
+    };
+    if (parAvion) {
+      (opts.hex ? Promise.resolve({ hex: String(opts.hex).toLowerCase().replace(/^~/, ""), r: opts.im || "" }) : hexDe(opts.im || q)).then(function (h) {
+        if (!h) { msg("Immatriculation inconnue. Essayez avec le tiret (F-GKXA) ou l’adresse OACI à 6 caractères."); return; }
+        essai(0, h);
+      });
+    } else {
+      indicatifs(opts.cs || q).then(function (css) {
+        if (!css.length) { msg("Numéro de vol ou immatriculation non reconnu. Exemples : AF1234, AFR1234, U24812, F-GKXA."); return; }
+        essai(0, css);
+      });
+    }
+  }
+
+  function arreter() { if (ETAT.anim) { cancelAnimationFrame(ETAT.anim); ETAT.anim = null; } var b = document.querySelector(".tv-play"); if (b) b.textContent = "▶ Lecture"; }
+
+  /* Vol à cheval sur minuit UTC : la fin (ou le début) est dans la journée voisine, recollée ici. */
+  function completer(a, j, i) {
+    var v = a.v[i], P = v[1], cs = (v[0] || "").trim(), der = P[P.length - 1], pre = P[0], taches = [];
+    var cherche = function (jj, prem) {
+      return morceau(jj, a.hex.slice(0, 2)).then(function (D) {
+        var b = D[a.hex], L = (b && b.v) || [];
+        var w = prem ? L.filter(function (x) { return (x[0] || "").trim() === cs && x[1][0][0] <= 120; })[0] : L.filter(function (x) { return (x[0] || "").trim() === cs && x[1][x[1].length - 1][0] >= 1320; }).pop();
+        return w ? w[1] : null;
+      }).catch(function () { return null; });
+    };
+    if (der[0] >= 1380 && (der[3] || 0) > 3000 && j < hier()) taches.push(cherche(decale(j, 1), true).then(function (Q) { if (Q) P = P.concat(Q.map(function (p) { var q = p.slice(); q[0] += 1440; return q; })); }));
+    if (pre[0] <= 60 && (pre[3] || 0) > 3000 && j > "2023-01-01") taches.push(cherche(decale(j, -1), false).then(function (Q) { if (Q) P = Q.map(function (p) { var q = p.slice(); q[0] -= 1440; return q; }).concat(P); }));
+    return Promise.all(taches).then(function () { return [v[0], P]; });
+  }
+  function montrer(a, j, i) {
+    var jeton = ETAT.jeton;
+    completer(a, j, i).then(function (v) { if (jeton === ETAT.jeton) dessiner(a, j, i, v); });
+  }
+  function dessiner(a, j, i, vol) {
+    var box = section(); if (!box) return;
+    arreter();
+    var F = enrichir(vol);
+    var vols = box.querySelector(".tv-vols");
+    vols.innerHTML = a.v.length > 1 ? '<span class="note" style="align-self:center">Ses ' + a.v.length + " vols ce jour-là :</span>" + a.v.map(function (v, k) {
+      var p = v[1]; return '<button type="button" class="tv-b' + (k === i ? " on" : "") + '" data-i="' + k + '">' + esc((v[0] || "").trim() || "vol " + (k + 1)) + " · " + hm(p[0][0]) + " → " + hm(p[p.length - 1][0]) + "</button>";
+    }).join("") : "";
+    if (F.P.length < 2) { msg("Trop peu de points pour ce vol."); box.querySelector(".tv-vue").innerHTML = ""; return; }
+    msg("");
+    var fin = F.P.some(function (p) { return p.capR != null; });
+    var P = F.P, d0 = P[0], d1 = P[P.length - 1], duree = d1.t - d0.t;
+    var vmax = Math.max.apply(null, P.map(function (p) { return p.gs || 0; }));
+    var direct = dist(d0.la, d0.lo, d1.la, d1.lo);
+    var vue = box.querySelector(".tv-vue");
+    var titre = (F.cs || "Vol") + " · " + (a.r || a.hex.toUpperCase()) + (a.t ? " (" + a.t + ")" : "");
+    vue.innerHTML = '<h3 class="tv-titre" style="margin:12px 0 2px">' + esc(titre) + '</h3><p class="tv-de" style="margin:0 0 4px">' + esc(jfr(j)) + " · " + hm(d0.t) + " → " + hm(d1.t) + ' UTC</p>' +
+      '<div class="tv-carte" role="img" aria-label="Carte du trajet"></div>' +
+      '<div class="tv-ctl"><button type="button" class="tv-b pri tv-play">▶ Lecture</button><span class="note">Vitesse :</span>' +
+      [10, 60, 300].map(function (x) { return '<button type="button" class="tv-b tv-x' + (x === 60 ? " on" : "") + '" data-x="' + x + '">×' + x + "</button>"; }).join("") +
+      '<input class="tv-sl" type="range" min="0" max="1000" value="0" aria-label="Instant du vol"></div>' +
+      '<div class="tv-info" aria-live="off"></div>' +
+      '<div class="tv-prof"><h4>Altitude</h4><div class="tv-pa"></div><h4>Vitesse sol</h4><div class="tv-pv"></div></div>' +
+      '<h4 style="margin:14px 0 6px">Résumé du vol</h4><div class="tv-res"></div><p class="tv-geo note"></p>' +
+      '<details style="margin-top:10px"><summary>Tous les points (' + P.length + ")</summary><div class=\"tv-tab\"></div></details>" +
+      '<p class="note">Précision : ' + (fin ? "tracé fin (un point toutes les 2 minutes sous 10 000 ft, à chaque virage et toutes les 10 minutes en croisière ; cap mesuré par l’avion)" : "un point toutes les 10 minutes ; entre deux points, le tracé est lissé le long de la route la plus courte (grand cercle) et le cap est calculé entre deux points") +
+      ". Phase du vol déduite de l’altitude et de la vitesse verticale. Source : ADSB.lol (licence ODbL 1.0), antennes bénévoles : un vol peut commencer ou finir hors couverture ; aviation militaire écartée. Fond de carte © contributeurs OpenStreetMap. Pays : Natural Earth (domaine public) ; villes : GeoNames (CC BY 4.0).</p>";
+    /* Résumé */
+    var R = vue.querySelector(".tv-res");
+    var ecart = direct > 1 ? Math.round(100 * (d1.d / direct - 1)) : 0;
+    R.innerHTML = [["Distance parcourue", nb(d1.d) + " km", nb(d1.d / 1.852) + " NM"], ["Durée suivie", Math.floor(duree / 60) + " h " + String(Math.round(duree % 60)).padStart(2, "0"), "de " + hm(d0.t) + " à " + hm(d1.t) + " UTC"],
+      ["Altitude maximale", nb(F.amax) + " ft", nb(F.amax * 0.3048) + " m"], ["Vitesse maximale", nb(vmax) + " kt", nb(vmax * 1.852) + " km/h (vitesse sol)"],
+      ["Route directe", nb(direct) + " km", ecart > 0 ? "trajet réel " + ecart + " % plus long" : "trajet réel au plus court"], ["Cap général", Math.round(cap(d0.la, d0.lo, d1.la, d1.lo)) + "°", vers(cap(d0.la, d0.lo, d1.la, d1.lo))]]
+      .map(function (x) { return "<div><small>" + x[0] + "</small><b>" + x[1] + "</b><small>" + esc(x[2]) + "</small></div>"; }).join("");
+    vue.querySelector(".tv-tab").innerHTML = "<table><thead><tr><th>Heure UTC</th><th>Phase</th><th>Cap</th><th>Altitude</th><th>Vitesse</th><th>Vert.</th><th>Position</th></tr></thead><tbody>" + P.map(function (p) {
+      return "<tr><td>" + hm(p.t) + "</td><td>" + esc(p.ph) + "</td><td>" + (p.cap == null ? "–" : Math.round(p.cap) + "° " + abr(p.cap)) + "</td><td>" + (p.alt == null ? "–" : nb(p.alt) + " ft / " + nb(p.alt * 0.3048) + " m") + "</td><td>" + (p.gs == null ? "–" : nb(p.gs) + " kt / " + nb(p.gs * 1.852) + " km/h") + "</td><td>" + (p.vs == null ? "–" : (p.vs > 0 ? "+" : "") + nb(p.vs) + " ft/min") + "</td><td>" + posTxt(p.la, p.lo) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    /* Aéroports, pays, villes (en tâche de fond) */
+    Promise.all([aeroports(), PAYS ? 0 : lire("data/trajet/pays.json").then(function (d) { PAYS = d.pays; }).catch(function () { PAYS = []; }), VILLES ? 0 : lire("data/trajet/villes.json").then(function (d) { VILLES = d.villes; }).catch(function () { VILLES = []; })]).then(function (x) {
+      if (F !== ETAT.F) return;
+      var A = x[0], ad = (d0.alt || 0) < 6000 ? proche(A, d0.la, d0.lo, 25) : null, aa = (d1.alt || 0) < 6000 ? proche(A, d1.la, d1.lo, 25) : null;
+      ETAT.apt = [ad, aa];
+      vue.querySelector(".tv-de").textContent = jfr(j) + " · " + (ad ? nomApt(ad) : "départ hors couverture (avion déjà en vol, " + nb(d0.alt) + " ft)") + " " + hm(d0.t) + " → " + (aa ? nomApt(aa) : "arrivée hors couverture (" + nb(d1.alt) + " ft)") + " " + hm(d1.t) + " UTC";
+      if (ETAT.marqueApt) ETAT.marqueApt(ad, aa);
+      // échantillon le long du tracé : un point tous les ≈ 20 km
+      var S = []; for (var k = 0; k < P.length - 1; k++) { var n = Math.max(1, Math.round(dist(P[k].la, P[k].lo, P[k + 1].la, P[k + 1].lo) / 20)); arc([P[k].la, P[k].lo], [P[k + 1].la, P[k + 1].lo], n).forEach(function (q) { S.push(q); }); }
+      var vus = [], dejaP = {}; S.forEach(function (q, k) { if (k % 2) return; var lo = ((q[1] + 540) % 360) - 180, n = paysDe([q[0], lo]); if (n && !dejaP[n]) { dejaP[n] = 1; vus.push(n); } });
+      var villes = [], dejaV = {}; (VILLES || []).forEach(function (c) { if (villes.length > 40) return; for (var k = 0; k < S.length; k++) { var lo = ((S[k][1] + 540) % 360) - 180; if (Math.abs(S[k][0] - c[1]) < 0.3 && Math.abs(lo - c[2]) < 0.45 && dist(S[k][0], lo, c[1], c[2]) < 25 && !dejaV[c[0]]) { dejaV[c[0]] = 1; villes.push(c); break; } } });
+      vue.querySelector(".tv-geo").innerHTML = "<b>Pays survolés" + (vus.length ? " (" + vus.length + ")" : "") + " :</b> " + (vus.length ? esc(vus.join(" → ")) : "aucun (au-dessus de la mer)") +
+        "<br><b>Grandes villes survolées ou frôlées (moins de 25 km, plus de 300 000 habitants) :</b> " + (villes.length ? esc(villes.slice(0, 25).map(function (c) { return c[0]; }).join(", ")) : "aucune");
+    });
+    ETAT.F = F; ETAT.T = d0.t;
+    var sl = vue.querySelector(".tv-sl"), vit = 60;
+    function info(s) {
+      if (!s) return;
+      var I = vue.querySelector(".tv-info");
+      I.innerHTML = [["Heure", hm(s.t) + " UTC", "+" + Math.floor((s.t - d0.t) / 60) + " h " + String(Math.round((s.t - d0.t) % 60)).padStart(2, "0") + " de vol"],
+        ["Phase du vol", (PH_IC[s.ph] || "") + " " + s.ph, nb(s.d) + " km parcourus"],
+        ["Cap", s.cap == null ? "–" : Math.round(s.cap) + "° (" + abr(s.cap) + ")", s.cap == null ? "" : vers(s.cap)],
+        ["Altitude", s.alt == null ? "–" : nb(s.alt) + " ft", s.alt == null ? "" : nb(s.alt * 0.3048) + " m"],
+        ["Vitesse sol", s.gs == null ? "–" : nb(s.gs) + " kt", s.gs == null ? "" : nb(s.gs * 1.852) + " km/h"],
+        ["Vitesse verticale", s.vs == null ? "–" : (Math.abs(s.vs) < 150 ? "en palier" : s.vs > 0 ? "montée" : "descente"), s.vs == null ? "" : (s.vs > 0 ? "+" : "") + nb(s.vs) + " ft/min · " + (s.vs > 0 ? "+" : "") + nb(s.vs * 0.3048 / 60, 1) + " m/s"],
+        ["Position", posTxt(s.la, s.lo), ""]]
+        .map(function (x) { return "<div><small>" + x[0] + "</small><b>" + esc(x[1]) + "</b>" + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</div>"; }).join("");
+    }
+    /* Profils SVG */
+    function profil(el, cle, unite, conv, coul) {
+      var W = 600, H = 120, mx = Math.max(1, Math.max.apply(null, P.map(function (p) { return p[cle] || 0; })));
+      var X = function (t) { return 34 + (W - 40) * (t - d0.t) / Math.max(1, duree); }, Y = function (v) { return H - 16 - (H - 26) * (v || 0) / mx; };
+      var pts = P.map(function (p) { return X(p.t).toFixed(1) + "," + Y(p[cle]).toFixed(1); }).join(" ");
+      el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Profil ' + unite + '"><line x1="34" y1="' + (H - 16) + '" x2="' + W + '" y2="' + (H - 16) + '" stroke="currentColor" stroke-opacity=".25"/>' +
+        '<polygon points="' + X(d0.t) + "," + (H - 16) + " " + pts + " " + X(d1.t) + "," + (H - 16) + '" fill="' + coul + '" fill-opacity=".18"/><polyline points="' + pts + '" fill="none" stroke="' + coul + '" stroke-width="2"/>' +
+        '<text x="2" y="14" font-size="11" fill="currentColor" opacity=".75">' + nb(mx) + " " + unite + '</text><text x="2" y="' + (H - 18) + '" font-size="11" fill="currentColor" opacity=".75">0</text>' +
+        '<text x="34" y="' + (H - 2) + '" font-size="11" fill="currentColor" opacity=".75">' + hm(d0.t) + '</text><text x="' + W + '" y="' + (H - 2) + '" font-size="11" text-anchor="end" fill="currentColor" opacity=".75">' + hm(d1.t) + " UTC</text>" +
+        '<text x="' + (W - 2) + '" y="14" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">' + conv(mx) + '</text><line class="tv-cur" x1="34" x2="34" y1="4" y2="' + (H - 16) + '" stroke="#C0392B" stroke-width="2"/><circle class="tv-pt" r="4" fill="#C0392B" cx="34" cy="' + (H - 16) + '"/></svg>';
+      var svg = el.querySelector("svg");
+      var viser = function (e) { var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; aller(d0.t + Math.max(0, Math.min(1, (x - 34) / (W - 40))) * duree, true); };
+      svg.addEventListener("pointerdown", function (e) { arreter(); viser(e); svg.setPointerCapture && svg.setPointerCapture(e.pointerId); svg.onpointermove = viser; });
+      svg.addEventListener("pointerup", function () { svg.onpointermove = null; });
+      return function (s) { var x = X(s.t); svg.querySelector(".tv-cur").setAttribute("x1", x); svg.querySelector(".tv-cur").setAttribute("x2", x); svg.querySelector(".tv-pt").setAttribute("cx", x); svg.querySelector(".tv-pt").setAttribute("cy", Y(s[cle])); };
+    }
+    var majA = profil(vue.querySelector(".tv-pa"), "alt", "ft", function (m) { return nb(m * 0.3048) + " m"; }, "#7A5AE0");
+    var majV = profil(vue.querySelector(".tv-pv"), "gs", "kt", function (m) { return nb(m * 1.852) + " km/h"; }, "#1B6FD1");
+    var avion = null, carte = null;
+    function aller(t, depuisCurseur) {
+      ETAT.T = t; var s = etat(F, t); if (!s) return;
+      info(s); majA(s); majV(s);
+      sl.value = Math.round(1000 * (t - d0.t) / Math.max(1, duree));
+      if (avion) { avion.setLatLng([s.la, s.lo]); var g = avion.getElement && avion.getElement(); if (g && s.cap != null) g.querySelector("svg").style.transform = "rotate(" + Math.round(s.cap) + "deg)"; }
+    }
+    sl.oninput = function () { arreter(); aller(d0.t + duree * sl.value / 1000, true); };
+    vue.querySelectorAll(".tv-x").forEach(function (b) { b.onclick = function () { vit = +b.dataset.x; vue.querySelectorAll(".tv-x").forEach(function (c) { c.classList.toggle("on", c === b); }); }; });
+    vue.querySelector(".tv-play").onclick = function () {
+      if (ETAT.anim) { arreter(); return; }
+      if (ETAT.T >= d1.t) ETAT.T = d0.t;
+      this.textContent = "⏸ Pause"; var prec = performance.now();
+      (function pas(now) { var t = Math.min(d1.t, ETAT.T + (now - prec) / 60000 * vit); prec = now; aller(t); ETAT.anim = t < d1.t ? requestAnimationFrame(pas) : null; if (!ETAT.anim) arreter(); })(prec);
+    };
+    aller(d0.t);
+    /* Carte */
+    leaflet().then(function (L) {
+      if (F !== ETAT.F) return;
+      if (ETAT.carte) { try { ETAT.carte.remove(); } catch (e) {} }
+      carte = ETAT.carte = L.map(vue.querySelector(".tv-carte"), { worldCopyJump: true, zoomControl: true });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 13, attribution: "© contributeurs <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> · trajectoire ADSB.lol (ODbL)" }).addTo(carte);
+      var tout = [];
+      for (var k = 0; k < P.length - 1; k++) {
+        var n = Math.max(1, Math.min(30, Math.round(dist(P[k].la, P[k].lo, P[k + 1].la, P[k + 1].lo) / 25))), seg = arc([P[k].la, P[k].lo], [P[k + 1].la, P[k + 1].lo], n);
+        if (tout.length) { var dec = tout[tout.length - 1][1] - seg[0][1]; seg = seg.map(function (q) { return [q[0], q[1] + Math.round(dec / 360) * 360]; }); }
+        L.polyline(seg, { color: couleur(Math.max(P[k].alt || 0, P[k + 1].alt || 0)), weight: 4, opacity: 0.9 }).addTo(carte);
+        tout = tout.concat(seg);
+      }
+      P.forEach(function (p, k) {
+        L.circleMarker([p.la, p.lo], { radius: 3, color: "#fff", weight: 1, fillColor: couleur(p.alt), fillOpacity: 1 }).addTo(carte)
+          .bindTooltip(hm(p.t) + " UTC · " + (p.cap == null ? "" : Math.round(p.cap) + "° " + vers(p.cap) + " · ") + nb(p.alt) + " ft · " + nb(p.gs) + " kt · " + p.ph);
+      });
+      L.circleMarker([d0.la, d0.lo], { radius: 7, color: "#2E9D62", weight: 3, fillOpacity: 0.3 }).addTo(carte).bindTooltip("Début du suivi " + hm(d0.t) + " UTC");
+      L.circleMarker([d1.la, d1.lo], { radius: 7, color: "#C0392B", weight: 3, fillOpacity: 0.3 }).addTo(carte).bindTooltip("Fin du suivi " + hm(d1.t) + " UTC");
+      ETAT.marqueApt = function (ad, aa) {
+        [[ad, "🛫 Départ : "], [aa, "🛬 Arrivée : "]].forEach(function (x) { if (x[0]) L.marker([x[0][7], x[0][8]], { title: x[1] + nomApt(x[0]) }).addTo(carte).bindTooltip(x[1] + nomApt(x[0]), { permanent: P.length < 400, direction: "top" }); });
+      };
+      if (ETAT.apt && F === ETAT.F) ETAT.marqueApt(ETAT.apt[0], ETAT.apt[1]);
+      avion = L.marker([d0.la, d0.lo], { zIndexOffset: 1000, icon: L.divIcon({ className: "tv-avion", iconSize: [28, 28], iconAnchor: [14, 14], html: '<svg viewBox="0 0 24 24" width="28" height="28" style="transform-origin:50% 50%"><path fill="#C0392B" stroke="#fff" stroke-width=".8" d="M12 2c.8 0 1.2.9 1.2 2v5.2l7.8 4.6v2l-7.8-2.4v4.8l2.2 1.6v1.6L12 20.4l-3.4 1v-1.6l2.2-1.6v-4.8L3 15.8v-2l7.8-4.6V4c0-1.1.4-2 1.2-2z"/></svg>' }) }).addTo(carte);
+      setTimeout(function () { carte.invalidateSize(); carte.fitBounds(tout, { padding: [24, 24] }); aller(ETAT.T); }, 60);
+    }).catch(function () { var c = vue.querySelector(".tv-carte"); c.style.height = "auto"; c.style.minHeight = "0"; c.innerHTML = '<p class="note" style="padding:10px">La carte n’a pas pu se charger (connexion) : les informations du vol restent ci-dessous.</p>'; });
+    /* lien partageable */
+    try { history.replaceState(null, "", "#trajet-vol"); } catch (e) {}
+    vue.insertAdjacentHTML("beforeend", '<p class="note">Lien de ce trajet : <a href="#trajet-vol?hex=' + a.hex + "&j=" + j + "&i=" + i + '">' + esc(titre) + " le " + j.split("-").reverse().join("/") + "</a></p>");
+  }
+
+  /* ---------- Bloc dans « Archives des vols » (ancien rejeu) ---------- */
+  function blocArchives() {
+    var sec = document.querySelector('section[data-view="archives"]'); if (!sec || document.getElementById("rejeu-vol")) return;
+    style();
+    var d = document.createElement("div"); d.id = "rejeu-vol"; d.className = "group"; d.style.marginTop = "24px";
+    d.innerHTML = '<h2>🧭 Trajet détaillé d’un vol (depuis 2023)</h2><p class="note">Carte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé, pour chaque vol capté. Indiquez un numéro de vol ou une immatriculation, et éventuellement la date.</p>' +
+      '<div class="tv-f"><input class="rv-q" placeholder="AF1234 ou F-GKXA" aria-label="Numéro de vol ou immatriculation"><input class="rv-d" type="date" min="2023-01-01" max="' + hier() + '" aria-label="Date"><button type="button" class="tv-b pri rv-ok">Voir le trajet</button></div>';
+    var vue = sec.querySelector(".ey-vue"); if (vue && vue.parentNode === sec) vue.insertAdjacentElement("afterend", d); else sec.insertBefore(d, sec.children[2] || null);
+    var go = function () { var q = d.querySelector(".rv-q").value.trim(); if (q) ouvrir({ q: q, j: d.querySelector(".rv-d").value }); };
+    d.querySelector(".rv-ok").onclick = go; d.querySelector(".rv-q").onkeydown = function (e) { if (e.key === "Enter") go(); };
+  }
+
+  /* ---------- Boutons « Voir le trajet » partout ---------- */
+  function bouton(txt, o, mini) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "tv-go" + (mini ? " mini" : ""); b.textContent = txt;
+    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); ouvrir(o); }; return b;
+  }
+  var RE_CS = /^[A-Z]{3}\d[0-9A-Z]{0,4}$/;
+  function dateDe(sec) {
+    var x = sec.querySelector('input[type="date"]:not(.rv-d)'), s = sec.querySelector("select#voJ");
+    var v = (s && s.value) || (x && x.value) || ""; return /^\d{4}-\d\d-\d\d$/.test(v) && v < iso(new Date()) ? v : "";
+  }
+  function decorer() {
+    style();
+    // 1. carte d'une immatriculation / fiche avion (recherche)
+    document.querySelectorAll(".rp-immat").forEach(function (c) {
+      if (c.querySelector(".tv-go")) return;
+      var p = c.querySelector(".rp-photo-im"), im = p && p.getAttribute("data-im"); if (!im) return;
+      var old = c.querySelector(".rj-go"); if (old) old.remove();
+      (c.firstElementChild || c).appendChild(bouton("🧭 Voir le trajet de ses derniers vols", { im: im }));
+    });
+    // 2. tableaux des vols du jour et des archives : une ligne = un vol (indicatif dans une cellule)
+    ["vols", "archives", "aeroport"].forEach(function (v) {
+      var sec = document.querySelector('section[data-view="' + v + '"]'); if (!sec) return;
+      sec.querySelectorAll("tbody tr").forEach(function (tr) {
+        if (tr.dataset.tv) return; tr.dataset.tv = 1;
+        var td = [].slice.call(tr.children).filter(function (x) { return RE_CS.test(x.textContent.trim()); })[0]; if (!td) return;
+        var cs = td.textContent.trim();
+        var b = bouton("🧭", null, true); b.title = "Voir le trajet du vol " + cs; b.setAttribute("aria-label", "Voir le trajet du vol " + cs);
+        b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); ouvrir({ cs: cs, j: dateDe(sec) }); };
+        td.appendChild(document.createTextNode(" ")); td.appendChild(b);
+      });
+    });
+    // 3. carte en direct et carte du ciel : bulle d'un avion
+    document.querySelectorAll(".leaflet-popup-content").forEach(function (c) {
+      if (c.querySelector(".tv-go") || c.closest(".tv-carte")) return;
+      var t = c.textContent, hx = /\b([0-9a-f]{6})\b/.exec(t), im = /\b([A-Z0-9]{1,2}-[A-Z0-9]{3,5}|N\d{1,5}[A-Z]{0,2})\b/.exec(t), cs = /\b([A-Z]{3}\d[0-9A-Z]{0,4})\b/.exec(t);
+      if (!hx && !im && !cs) return;
+      var o = hx ? { hex: hx[1], im: im ? im[1] : "" } : im ? { im: im[1] } : { cs: cs[1] };
+      var w = document.createElement("div"); w.appendChild(bouton("🧭 Voir le trajet", o, true));
+      var n = document.createElement("small"); n.className = "note"; n.style.display = "block"; n.textContent = "Trace publiée le lendemain : derniers vols complets"; w.appendChild(n);
+      c.appendChild(w);
+    });
+  }
+  /* ---------- Recherche universelle : « trajet AF1234 », « trajectoire de F-GKXA », un numéro de vol ---------- */
+  function question() { var q = ""; ["gq", "gq2", "gq3"].forEach(function (id) { var x = document.getElementById(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
+  var derniere = "";
+  function recherche() {
+    var ans = document.getElementById("gAns"), q = question();
+    if (!ans || !q || (q === derniere && document.getElementById("tv-zone"))) return;
+    derniere = q;
+    var old = document.getElementById("tv-zone"); if (old) old.remove();
+    var n = q.toUpperCase().replace(/[’']/g, " ");
+    var mot = /\b(TRAJET|TRAJETS|TRAJECTOIRE|TRAJECTOIRES|ITIN[EÉ]RAIRE|PARCOURS|ROUTE|REJEU|REJOUER|CAP|O[UÙ] (EST|[EÉ]TAIT) PASS[EÉ])\b/.test(n);
+    var mots = n.replace(/\b(TRAJET|TRAJETS|TRAJECTOIRE|TRAJECTOIRES|ITIN[EÉ]RAIRE|PARCOURS|ROUTE|REJEU|REJOUER|DU|DE|D|LA|LE|VOL|AVION|L)\b/g, " ").trim().split(/\s+/).filter(Boolean);
+    var cible = mots.join("");
+    var im = mots.filter(function (m) { return estImmat(m); })[0], vol = /^([A-Z]{3}|[A-Z][A-Z0-9]|[0-9][A-Z])\s?\d{1,4}[A-Z]?$/.test(mots.join(" ")) ? cible : "";
+    if (!im && !vol) return;
+    if (!mot && vol && !/^([A-Z]{3}\d{1,4}[A-Z]?|[A-Z0-9]{2}\d{3,4}[A-Z]?)$/.test(vol)) return; // « A320 » n'est pas un vol
+    var o = im ? { im: im } : { q: vol };
+    var z = document.createElement("div"); z.id = "tv-zone"; z.className = "sheet"; z.style.cssText = "grid-template-columns:1fr;margin:12px 0";
+    z.innerHTML = '<div style="min-width:0"><p class="note">Trajet détaillé · ADSB.lol</p><h3 style="font-size:1.15rem;margin:2px 0">🧭 Trajet ' + (im ? "des derniers vols de " : "du vol ") + esc(im || vol) + '</h3><p class="note">Carte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.</p></div>';
+    z.firstChild.appendChild(bouton("🧭 Voir le trajet détaillé", o));
+    ans.insertBefore(z, ans.firstChild);
+    if (mot) { var g = document.getElementById("gRes"); if (g && /Aucun résultat/.test(g.textContent)) g.innerHTML = ""; }
+  }
+
+  /* ---------- Lancement ---------- */
+  function lienDirect() {
+    var h = location.hash || ""; if (h.indexOf("#trajet-vol?") !== 0) return false;
+    var o = {}; h.slice(12).split("&").forEach(function (kv) { var x = kv.split("="); if (x[0]) o[decodeURIComponent(x[0])] = decodeURIComponent(x[1] || ""); });
+    var opts = { hex: o.hex, im: o.im, cs: o.cs, j: o.j, i: o.i != null && o.i !== "" ? +o.i : null, q: o.vol || o.q };
+    try { history.replaceState(null, "", "#trajet-vol"); } catch (e) {}
+    if (typeof window.show === "function") window.show("trajet-vol");
+    ouvrir(opts, true); return true;
+  }
+  function vue() {
+    var v = (location.hash || "").replace("#", "").split(/[/?&=]/)[0];
+    if (v === "archives") [300, 1500, 4000].forEach(function (t) { setTimeout(blocArchives, t); });
+    if (v === "trajet-vol") { if (!lienDirect()) section(); }
+  }
+  function lancer() {
+    if (!lienDirect()) vue();
+    window.addEventListener("hashchange", function () { if (!lienDirect()) vue(); });
+    window.addEventListener("popstate", function () { setTimeout(vue, 30); });
+    var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { decorer(); recherche(); }, 350); }).observe(document.body, { childList: true, subtree: true });
+  }
+  window.CRTrajet = { ouvrir: ouvrir, enrichir: enrichir, card: card, vers: vers };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lancer); else lancer();
 })();

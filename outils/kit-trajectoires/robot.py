@@ -20,7 +20,13 @@ import datetime as dt, glob, gzip, json, os, re, shutil, subprocess, sys, time, 
 DEBUT = time.time()
 BUDGET = 150 * 60     # secondes de travail par passage (l'amorce autorise 340 min)
 GARDE = 120           # jours gardés en tout (30 par dépôt)
-PAS = 600             # un point toutes les 10 minutes
+PAS = 600             # un point toutes les 10 minutes (archives par trimestre)
+# 15/12/2026 (demande de Pablo : cap, altitude, vitesse de chaque vol) : dans les 4 dépôts TOURNANTS (120 derniers jours),
+# tracé plus fin : un point toutes les 2 minutes sous 10 000 ft (décollage, montée initiale, approche), un point à chaque
+# virage de plus de 20° (au plus un par minute) et le cap réel (6e valeur). Les archives par trimestre gardent 10 minutes
+# (traj-2026-3 dépasse déjà 1,5 Go). Garde-fou : au-delà de PLAFOND_MO, le dépôt repasse à 10 minutes.
+PAS_BAS, ALT_BAS, VIRAGE, PAS_VIRAGE = 120, 10000, 20, 60
+PLAFOND_MO = 1200
 RANG = ["prod-0", "prod-1", "staging-0", "test-0", "test-1"]
 SUFFIXE = {"": 0, "2": 1, "3": 2, "4": 3}
 SOURCE = "ADSB.lol (licence ODbL 1.0), historiques quotidiens globe_history"
@@ -107,8 +113,14 @@ def alt(pt):
     return 0 if a == "ground" else (a if isinstance(a, (int, float)) else None)
 
 
-def resumer(dossier, jour):
-    """Lit les trace_full_*.json et renvoie {préfixe: {icao: {...}}} et des totaux."""
+def ecart_cap(a, b):
+    d = abs((a - b) % 360)
+    return min(d, 360 - d)
+
+
+def resumer(dossier, jour, fin=False):
+    """Lit les trace_full_*.json et renvoie {préfixe: {icao: {...}}} et des totaux.
+    fin=True : tracé fin (dépôts tournants), sinon un point toutes les 10 minutes."""
     t_jour = dt.datetime.fromisoformat(jour).replace(tzinfo=dt.timezone.utc).timestamp()
     out, avions, vols, points, mil = {}, 0, 0, 0, 0
     for p in glob.iglob(os.path.join(dossier, "**", "trace_full_*.json"), recursive=True):
@@ -139,15 +151,23 @@ def resumer(dossier, jour):
             for q in leg:
                 if len(q) > 8 and isinstance(q[8], dict) and q[8].get("flight"):
                     cs = q[8]["flight"].strip(); break
-            pts, dernier = [], None
+            pts, dernier, cap0 = [], None, None
             for i, q in enumerate(leg):
                 t = t0 + q[0]
-                if dernier is None or t - dernier >= PAS or i == len(leg) - 1:
-                    a = alt(q)
+                a = alt(q)
+                cap = q[5] if len(q) > 5 and isinstance(q[5], (int, float)) else None
+                garder = dernier is None or t - dernier >= PAS or i == len(leg) - 1
+                if fin and not garder and dernier is not None:
+                    garder = ((a is not None and a < ALT_BAS and t - dernier >= PAS_BAS) or
+                              (cap is not None and cap0 is not None and t - dernier >= PAS_VIRAGE and ecart_cap(cap, cap0) >= VIRAGE))
+                if garder:
                     v = q[4] if len(q) > 4 and isinstance(q[4], (int, float)) else None
-                    pts.append([int((t - t_jour) // 60), round(q[1], 3), round(q[2], 3),
-                                None if a is None else int(round(a, -1)), None if v is None else int(v)])
-                    dernier = t
+                    pt = [int((t - t_jour) // 60), round(q[1], 3), round(q[2], 3),
+                          None if a is None else int(round(a, -1)), None if v is None else int(v)]
+                    if fin:
+                        pt.append(None if cap is None else int(round(cap)) % 360)
+                    pts.append(pt)
+                    dernier, cap0 = t, cap
             garde.append([cs, pts])
             vols += 1
             points += len(pts)
@@ -155,7 +175,30 @@ def resumer(dossier, jour):
             icao = (d.get("icao") or os.path.basename(p)[11:17]).lower().lstrip("~")
             out.setdefault(icao[:2], {})[icao] = {"r": d.get("r") or "", "t": d.get("t") or "", "v": garde}
             avions += 1
-    return out, {"avions": avions, "vols": vols, "points": points, "militaires_ecartes": mil}
+    return out, {"avions": avions, "vols": vols, "points": points, "militaires_ecartes": mil, "trace": "fin" if fin else "10 min"}
+
+
+def ecrire_index(j, out=None):
+    """jours/J/indicatifs.json.gz = {indicatif: [icao24, …]} : retrouver un vol par son numéro (« trajet AF1234 »)
+    sans lire les 256 morceaux de la journée. Sans « out », relit les morceaux déjà écrits (rattrapage)."""
+    if out is None:
+        out = {}
+        for p in glob.glob(f"jours/{j}/??.json.gz"):
+            try:
+                out[os.path.basename(p)[:2]] = lire(p)
+            except Exception:
+                continue
+    idx = {}
+    for contenu in out.values():
+        for icao, a in contenu.items():
+            for v in a.get("v", []):
+                if v and v[0]:
+                    L = idx.setdefault(v[0], [])
+                    if icao not in L:
+                        L.append(icao)
+    if idx:
+        ecrire_json(f"jours/{j}/indicatifs.json.gz", idx, gz=True)
+    return len(idx)
 
 
 def main():
@@ -199,11 +242,23 @@ def main():
     # Essai local
     if "--dossier" in args:
         j = args[args.index("--jour") + 1]
-        out, tot = resumer(args[args.index("--dossier") + 1], j)
+        out, tot = resumer(args[args.index("--dossier") + 1], j, fin=not archive)
         for pref, contenu in out.items():
             ecrire_json(f"jours/{j}/{pref}.json.gz", contenu, gz=True)
+        tot["indicatifs"] = ecrire_index(j, out)
         av["jours"][j] = dict(tot, fait=f"{maintenant():%Y-%m-%d %H:%M}")
         ecrire_json("avancement.json", av); print(j, tot); return
+    # Tracé fin seulement dans les dépôts tournants, et tant que le dépôt reste sous PLAFOND_MO
+    fin = (not archive) and float(av.get("taille_mo") or 0) < PLAFOND_MO
+    av["trace"] = ("fin : 1 point / 2 min sous 10 000 ft, à chaque virage > 20°, sinon 10 min ; cap réel en 6e valeur" if fin
+                   else "un point toutes les 10 minutes")
+    # Rattrapage de l'index des indicatifs pour les jours déjà écrits (petit fichier, lu sur place)
+    if float(av.get("taille_mo") or 0) < 1400:
+        for j in [x for x in miens if x in av["jours"] and "indicatifs" not in av["jours"][x]]:
+            if time.time() - DEBUT > BUDGET * 0.2:
+                break
+            av["jours"][j]["indicatifs"] = ecrire_index(j)
+            print("Index des indicatifs rattrapé :", j, av["jours"][j]["indicatifs"])
     a_faire = [j for j in miens if j not in av["jours"]]
     print(f"{depot} : {len(miens)} jours à garder, {len(a_faire)} à faire")
     pubs = publications(sorted({int(j[:4]) for j in a_faire} | {int(j[:4]) + 1 for j in a_faire})) if a_faire else {}
@@ -217,7 +272,7 @@ def main():
         if r != "ok":
             av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {j} : {r}"])[-20:]
             print(j, r); break
-        out, tot = resumer(TRAVAIL + "/x", j)
+        out, tot = resumer(TRAVAIL + "/x", j, fin=fin)
         shutil.rmtree(TRAVAIL, ignore_errors=True)
         if tot["vols"] < 20000:
             av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {j} : seulement {tot['vols']} vols, journée mise de côté"])[-20:]
@@ -225,6 +280,7 @@ def main():
         shutil.rmtree(f"jours/{j}", ignore_errors=True)
         for pref, contenu in out.items():
             ecrire_json(f"jours/{j}/{pref}.json.gz", contenu, gz=True)
+        tot["indicatifs"] = ecrire_index(j, out)
         av["jours"][j] = dict(tot, fait=f"{maintenant():%Y-%m-%d %H:%M}")
         faits += 1
         print(j, tot)

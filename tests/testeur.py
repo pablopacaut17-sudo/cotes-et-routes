@@ -86,6 +86,41 @@ def poser_cr(page, q):
     return page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
 
 
+def temoins_trajet(page, n=3):
+    """Vols témoins (15/12/2026, demande de Pablo : trajet détaillé de chaque vol) : 3 vols tirés au hasard dans les
+    trajectoires d'avant-hier (dépôts cotes-et-routes-trajectoires*) ; la rubrique #trajet-vol doit afficher la carte,
+    le cap (°), l'altitude (ft) et la vitesse (km/h)."""
+    import datetime as dt
+    j = (dt.date.today() - dt.timedelta(days=2)).isoformat()
+    k = (dt.date.fromisoformat(j) - dt.date(1970, 1, 1)).days % 4
+    base = f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{['', '-2', '-3', '-4'][k]}/main/jours/{j}/"
+    vols = []
+    for pref in random.sample(["39", "3c", "40", "48", "4c", "a0", "a4", "ab", "34", "44"], 4):
+        try:
+            D = lire(base + pref + ".json.gz", gz=True)
+        except Exception:
+            continue
+        for h, a in D.items():
+            for i, v in enumerate(a.get("v", [])):
+                if v[0] and len(v[1]) >= 6:
+                    vols.append((h, i, v[0], a.get("r", "")))
+    random.shuffle(vols)
+    res = []
+    for h, i, cs, r in vols[:n]:
+        q = f"trajet du vol {cs} ({r or h}) le {j}"
+        try:
+            page.goto(f"{BASE}cotes-et-routes/index.html#trajet-vol?hex={h}&j={j}&i={i}", wait_until="domcontentloaded")
+            page.wait_for_selector(".tv-info div", timeout=60000)
+            page.wait_for_timeout(2500)
+            rep = page.inner_text(".tv-vue")
+        except Exception as e:
+            rep = f"(erreur : {e})"
+        res.append(({"q": q, "contient": ["Cap", "°", "ft", "km/h", "Phase du vol", "Distance parcourue", cs]}, rep))
+    if not vols:
+        res.append(({"q": f"vols témoins du trajet ({j})", "contient": ["trajectoires lues"]}, "aucune trajectoire lisible pour " + j))
+    return res
+
+
 def verifier(t, rep):
     plat = ESPACES.sub("", rep).lower()
     pb = []
@@ -150,6 +185,13 @@ def main():
             print(("ÉCHEC " if pb else "ok    ") + t["q"] + (" → " + " ; ".join(pb) if pb else ""))
             if pb:
                 echecs.append({"q": t["q"], "pb": pb, "rep": " ".join(rep.split()), "hasard": t.get("hasard")})
+        if a.site == "cotes-et-routes":
+            for t, rep in temoins_trajet(page):
+                tests.append(t)
+                pb = verifier(t, rep)
+                print(("ÉCHEC " if pb else "ok    ") + t["q"] + (" → " + " ; ".join(pb) if pb else ""))
+                if pb:
+                    echecs.append({"q": t["q"], "pb": pb, "rep": " ".join(rep.split())})
         if erreurs:
             echecs.append({"q": "(erreurs JavaScript sur la page)", "pb": sorted(set(erreurs))[:5], "rep": ""})
         nav.close()
