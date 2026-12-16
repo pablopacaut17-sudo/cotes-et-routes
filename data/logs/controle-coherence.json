@@ -1,20 +1,20 @@
 {
  "robot": "coherence",
- "date": "2026-12-15 21:27 UTC",
+ "date": "2026-12-16 09:38 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
   "vols": 538302,
-  "accidents": 12128,
-  "immatriculations": 57653,
-  "corrections_auto": 0
+  "accidents": 12181,
+  "immatriculations": 57654,
+  "corrections_auto": 908
  },
  "problemes": [
   {
    "gravite": "moyen",
    "vue": "accidents",
    "ecran": "données",
-   "type": "16 accident(s) en double (même date, même avion, même bilan)",
+   "type": "17 accident(s) en double (même date, même avion, même bilan)",
    "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
   },
   {
@@ -65,15 +65,1623 @@
    "ecran": "données",
    "type": "72 vols de plus de 21 h (deux vols collés ?)",
    "detail": "LMU710 UUEE→ 24 h, QTR54Y KSEA→ 22 h, ASA246 KSEA→KMCO 22 h, TFIAA KSEA→ 22 h"
+  },
+  {
+   "gravite": "faible",
+   "vue": "immat",
+   "ecran": "données",
+   "type": "908 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
+   "detail": "00-9001, 00-1934, 00-3569, 00-3570, 00-3571, 00-3572, 00-3573, 00-3574, 00-3575, 00-3576, 00-3577, 00-3578, 00-3580, 00-3581, 00-3582, 00-3583, 00-3584, 00-3585, 00-3586, 00-3587, 00-3588, 00-3589, 00"
   }
  ],
- "nb_problemes": 8,
- "corrections": [],
+ "nb_problemes": 9,
+ "corrections": [
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-9001",
+   "champ": "immatriculation",
+   "valeur": "B752 AIO C-32B",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-1934",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO EC-130J Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3569",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3570",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3571",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3572",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3573",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3574",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3575",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3576",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3577",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3578",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3580",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3581",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3582",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3583",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3584",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3585",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3586",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3587",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3588",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3589",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3590",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3591",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3592",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3594",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3595",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3596",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-3597",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/00.json",
+   "cle": "00-2000",
+   "champ": "immatriculation",
+   "valeur": "B703 AIO E-8C Joint STARS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3673",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3674",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3675",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3676",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3677",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3678",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3679",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3680",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3681",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3682",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3683",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3684",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3685",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3686",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3687",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3688",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3689",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3690",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3691",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3692",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3693",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3694",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3695",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3696",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3697",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3698",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3699",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3700",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3701",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3702",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3703",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3704",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-3705",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/03.json",
+   "cle": "03-8154",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3760",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3761",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3762",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3763",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3764",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3765",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3766",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3767",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3768",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3769",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3770",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3771",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3772",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3773",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3774",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3775",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3776",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3777",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3778",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3779",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3780",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3781",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3782",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3783",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3784",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3785",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3786",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3787",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3788",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3789",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3790",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3791",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3792",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3793",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3794",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3795",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3796",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3797",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3798",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3799",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3800",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3801",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3802",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3803",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3804",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3805",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3806",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3807",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3808",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3809",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3810",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3811",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3812",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-6208",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-6209",
+   "champ": "immatriculation",
+   "valeur": "TEX2 AIO T-6A Texan II",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-1435",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-1436",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-1465",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-1466",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-8152",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-8156",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-8157",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-8158",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3145",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-3146",
+   "champ": "immatriculation",
+   "valeur": "C30J AIO C-130J-30 Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-0730",
+   "champ": "immatriculation",
+   "valeur": "B737 AIO C-40C",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-4613",
+   "champ": "immatriculation",
+   "valeur": "B737 AIO C-40C",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-0932",
+   "champ": "immatriculation",
+   "valeur": "B737 AIO C-40C",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-2024",
+   "champ": "immatriculation",
+   "valeur": "UAV AIO Northrop Grumman RQ-4B-30 Global Hawk",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-0409",
+   "champ": "immatriculation",
+   "valeur": "PC12 AIO PC-XII U-28A",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-0424",
+   "champ": "immatriculation",
+   "valeur": "PC12 AIO PC-XII U-28A",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/05.json",
+   "cle": "05-0573",
+   "champ": "immatriculation",
+   "valeur": "PC12 AIO PC-XII U-28A",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/16.json",
+   "cle": "16-3020",
+   "champ": "immatriculation",
+   "valeur": "D328 AIO Dornier C-146A (Do-328-120)",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/17.json",
+   "cle": "17",
+   "champ": "immatriculation",
+   "valeur": "AS65 FNY Dauphin SA.365 N",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/17.json",
+   "cle": "17401",
+   "champ": "immatriculation",
+   "valeur": "FA50 AFP Falcon 50",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/17.json",
+   "cle": "17402",
+   "champ": "immatriculation",
+   "valeur": "FA50 AFP Falcon 50",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/17.json",
+   "cle": "17403",
+   "champ": "immatriculation",
+   "valeur": "FA50 AFP Falcon 50",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/18.json",
+   "cle": "185",
+   "champ": "immatriculation",
+   "valeur": "FA10 FNY Falcon 10 MER",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "199",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "198",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "197",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "196",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "195",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "194",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/19.json",
+   "cle": "193",
+   "champ": "immatriculation",
+   "valeur": "CN35 FAF CN-235 300M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/1_.json",
+   "cle": "1",
+   "champ": "immatriculation",
+   "valeur": "E2 FNY E-2C Hawkeye",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/22.json",
+   "cle": "2235",
+   "champ": "immatriculation",
+   "valeur": "AS32 FAF Super Puma AS.332 M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/22.json",
+   "cle": "2233",
+   "champ": "immatriculation",
+   "valeur": "AS32 FAF Super Puma AS.332 M",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/22.json",
+   "cle": "22",
+   "champ": "immatriculation",
+   "valeur": "ATLA FNY Atlantique ATL 2",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30",
+   "champ": "immatriculation",
+   "valeur": "FA50 FNY Falcon 50",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+35",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+75",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+30",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+84",
+   "champ": "immatriculation",
+   "valeur": "EUF1 GAF Eurofighter Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+68",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+03",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+06",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+10",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+11",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+12",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+14",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+15",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+20",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+23",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+24",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+25",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+27",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon T",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+28",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+33",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "30+40",
+   "champ": "immatriculation",
+   "valeur": "EUFI GAF Typhoon",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/30.json",
+   "cle": "309",
+   "champ": "immatriculation",
+   "valeur": "C130 IAF C-130E Hercules",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/3_.json",
+   "cle": "3",
+   "champ": "immatriculation",
+   "valeur": "E2 FNY E-2C Hawkeye",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+23",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Panavia Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+33",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+21",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Panavia Tornado ECR",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+70",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+75",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Pananvia Tornado",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+06",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+16",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+29",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+30",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+34",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+58",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+61",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+64",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+65",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+69",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+72",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS(T)",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+78",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+79",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/44.json",
+   "cle": "44+90",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado IDS",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/46.json",
+   "cle": "46+32",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado ECR",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/46.json",
+   "cle": "4636",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado Ecr",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/46.json",
+   "cle": "46+49",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Panavia Tornado",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/46.json",
+   "cle": "46+44",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Tornado ECR",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  },
+  {
+   "fichier": "data/immat/46.json",
+   "cle": "46+54",
+   "champ": "immatriculation",
+   "valeur": "TOR GAF Panavia Tornado ECR",
+   "raison": "aviation militaire (hors sujet du site)",
+   "date": "2026-12-16"
+  }
+ ],
  "graves": [],
  "complet": true,
  "compte": {
   "moyen": 1,
-  "faible": 7
+  "faible": 8
  },
  "historique": [
   {
@@ -124,11 +1732,27 @@
     "immatriculations": 57653,
     "corrections_auto": 0
    }
+  },
+  {
+   "date": "2026-12-16 09:38 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 538302,
+    "accidents": 12181,
+    "immatriculations": 57654,
+    "corrections_auto": 908
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-15 21:27 UTC",
+   "date": "2026-12-16 09:38 UTC",
    "problemes": []
   }
  },
