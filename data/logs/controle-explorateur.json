@@ -1,41 +1,86 @@
 {
  "robot": "explorateur",
- "date": "2026-12-16 19:40 UTC",
- "tranche": "4/6",
+ "date": "2026-12-16 23:12 UTC",
+ "tranche": "6/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "carte",
-  "sources",
-  "records",
-  "france",
-  "constructeurs",
-  "histoire",
-  "aeroport",
-  "ponctualite",
-  "registre",
-  "archives",
-  "cmpap",
-  "helicopteres",
-  "avions-legende",
-  "meteo-aero",
-  "airbus",
-  "jeux",
-  "palmares",
-  "carteciel",
-  "etat"
+  "historique",
+  "catalogue",
+  "annuaire",
+  "lignes",
+  "tourisme",
+  "graphiques",
+  "trajets",
+  "immat",
+  "calendrier",
+  "tendances",
+  "typesoaci",
+  "organismes",
+  "ballons",
+  "compagnies-disparues",
+  "aerodromes",
+  "ciel",
+  "cimetieres",
+  "comparer",
+  "mentions"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 142,
-  "liens": 1,
-  "secondes": 1662,
+  "clics": 181,
+  "liens": 7,
+  "secondes": 1041,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "moyen": 6
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -157,6 +202,20 @@
     "secondes": 1662,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-16 23:12 UTC",
+   "tranche": "6/6",
+   "compte": {
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 181,
+    "liens": 7,
+    "secondes": 1041,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -178,6 +237,10 @@
   },
   "5/6": {
    "date": "2026-12-16 09:37 UTC",
+   "problemes": []
+  },
+  "6/6": {
+   "date": "2026-12-16 23:12 UTC",
    "problemes": []
   }
  },
