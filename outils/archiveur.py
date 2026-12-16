@@ -326,6 +326,14 @@ def main():
         e['t'], e['s'], e['m'] = th, sl, mode
         idx = lire_json(base + '/index.json', None) or {'source': src, 'titre': titre(src), 'theme': th, 'versions': [], 'series': {'t': [], 'm': {}}}
         idx['titre'], idx['mode'] = titre(src), mode
+        # même créneau déjà archivé (passage forcé) : la nouvelle version remplace l'ancienne dans la liste
+        S0 = idx.setdefault('series', {'t': [], 'm': {}})
+        while idx['versions'] and idx['versions'][-1][0] == cle:
+            idx['versions'].pop()
+        while S0['t'] and S0['t'][-1] == cle:
+            S0['t'].pop()
+            for v in S0['m'].values():
+                del v[len(S0['t']):]
         d = charger(b, src)
         rep = f'{base}/{cle[:4]}/{cle[5:7]}'
         complet = True
