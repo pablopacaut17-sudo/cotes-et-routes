@@ -160,6 +160,18 @@ jobs:
           if taille > 900:
               PB.append(f'Cotes & Routes : {taille:.0f} Mo, proche de la limite de 1 Go')
 
+          # 3 bis. Archives de tout (archiveur.yml, branche « archives » ; demande de Pablo du 15/12/2026)
+          st = raw('cotes-et-routes', 'stats.json', 'archives') or {}
+          if isinstance(st, dict) and st:
+              hier_j = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+              j = (st.get('jours') or {}).get(hier_j) or {}
+              L.append(f"- Archives de tout : hier {n(j.get('fichiers', 0))} fichiers archivés ({j.get('complets', 0)} complets, {j.get('resumes', 0)} résumés, {j.get('octets', 0) / 1048576:.1f} Mo) ; branche archives {st.get('total_octets', 0) / 1048576:.0f} Mo, {n(st.get('fichiers_suivis'))} données suivies, {n(st.get('versions'))} versions depuis le {st.get('premier')} (maj {st.get('maj')} UTC)")
+              if st.get('alerte'):
+                  PB.append('Cotes & Routes : ' + st['alerte'])
+          else:
+              L.append('- Archives de tout : branche archives pas encore créée ou illisible')
+              PB.append('Cotes & Routes : archives de tout illisibles (robot archiveur.yml)')
+
           # 4. Vols (archive ADSB.lol)
           r = raw('cotes-et-routes-vols', 'rapport.json') or {}
           if isinstance(r, dict) and r:

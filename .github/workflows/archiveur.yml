@@ -1,0 +1,66 @@
+name: Archiveur (archives de tout, jour par jour)
+# Demande de Pablo du 15/12/2026 : « des archives sur absolument tout ». Chaque heure (minute 56, après les robots),
+# copie dans la branche « archives » chaque fichier de données qui a changé (outils/archiveur.py) :
+# <thème>/<nom>/AAAA/MM/AAAA-MM-JJ[-HH].json.gz, résumés des changements pour les fichiers lourds,
+# catalogue.json (rubrique « Archives » du site) et stats.json (veille, rapport du matin).
+# La branche n'est jamais publiée par Pages ; le site la lit par raw.githubusercontent.com.
+
+on:
+  schedule:
+    - cron: "56 * * * *"
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: "Archiver tout de suite chaque fichier changé, même si une version existe déjà pour ce créneau (1 = oui)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archiveur
+  cancel-in-progress: false
+
+jobs:
+  archiver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          path: src
+          sparse-checkout: |
+            data
+            outils
+      - name: Archiver ce qui a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCER: ${{ github.event.inputs.forcer }}
+        run: |
+          set -e
+          git config --global user.name "robot-cotes-et-routes"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone -q --depth 1 --filter=blob:none --no-checkout --branch archives "$URL" arc; then
+            echo "Branche archives trouvée."
+          else
+            rm -rf arc; mkdir arc; git -C arc init -q -b archives; git -C arc remote add origin "$URL"
+            echo "Première fois : création de la branche archives."
+          fi
+          export ARCHIVEUR_SORTIE=/tmp/ecrits.txt
+          export TAILLE_DEPOT_KO=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .size 2>/dev/null || echo 0)
+          python3 src/outils/archiveur.py src arc | tee /tmp/archiveur.log
+          cd arc
+          [ -s /tmp/ecrits.txt ] || { echo "Rien à archiver."; exit 0; }
+          xargs -a /tmp/ecrits.txt git add --sparse -f --
+          if git diff --cached --quiet; then echo "Rien de neuf."; exit 0; fi
+          git commit -qm "Archives du $(date -u '+%Y-%m-%d %H:%M') UTC : $(head -1 /tmp/archiveur.log | cut -c1-120)"
+          for i in 1 2 3 4 5; do
+            if git -c push.negotiate=true push -q origin HEAD:archives; then echo "Envoyé (essai $i)."; exit 0; fi
+            echo "Envoi refusé (essai $i), nouvel essai dans $((i * 20)) s."; sleep $((i * 20))
+          done
+          echo "::error::Archives non envoyées après 5 essais (rien n'est perdu : le prochain passage reprendra)."
+          exit 1

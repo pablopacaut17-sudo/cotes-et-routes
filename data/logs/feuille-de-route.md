@@ -1,5 +1,17 @@
 # Feuille de route de Cotes & Routes
 
+## RÈGLE PERMANENTE — Archives de tout (Pablo, 15/12) : toute nouvelle donnée est archivée dès sa création et consultable à une date passée
+- Méthode commune (16/12/2026) : robot **archiveur.yml** (chaque heure, minute 56) + outils/archiveur.py → branche **archives** du dépôt (`<thème>/<nom>/AAAA/MM/AAAA-MM-JJ[-HH].json.gz`, seulement les versions qui ont changé ; résumés des changements pour les fichiers lourds ; `catalogue.json`, `stats.json`). Tout fichier `data/**/*.json(.gz)` est pris automatiquement : un NOUVEAU robot n'a rien à faire, sauf (1) donner un titre lisible dans TITRES et un thème dans THEMES (outils/archiveur.py), (2) ajouter sa rubrique dans RUB (design/site-v68.js) pour le bouton « 🗓️ Voir à une date passée », (3) s'il produit plus de 2 Mo/jour compressés ou des fichiers datés effacés ensuite : prévoir résumé + dépôt dédié, comme data/trafic.
+- Consultation : rubrique Archives (#archives, liste de tout par thème), bouton des rubriques, recherche (« bourse Air France le 3 décembre », « météo CDG archives », « urgences hier »), lien `#archive=data/officiel/bourse.json@2026-12-16`. Inventaire complet : data/logs/archives-inventaire.md.
+- Surveillance : battement.yml (relance automatique), veille.yml (muet > 3 h ou alerte de poids), rapport-du-matin.yml (fichiers archivés hier, poids de la branche).
+- Place : ≈ 1 à 1,4 Go/an estimés ; alerte à 1,5 Go de branche ou 3,2 Go de dépôt (tout passe au rythme hebdomadaire), résumés seulement au-delà de 1,8 Go / 3,4 Go. ⚠️ menage.yml remplace l'historique de main au-delà de 4 Go : la branche archives n'est pas touchée, mais ne jamais compter sur l'historique de main comme archive.
+Reste à faire :
+- [ ] **Pablo** (pas urgent, avant mi-2028) : créer un dépôt public dédié **cotes-et-routes-archives** quand la veille signale l'alerte de poids ; une séance y déplacera alors la branche archives (et y mettra le trafic mondial heure par heure complet, ≈ 3 Mo/jour, aujourd'hui seulement résumé + une heure par semaine).
+- [ ] Courbes plus riches : mesures spécifiques (outils/archiveur.py, mesures()) pour popularité (vues par type), prix des billets, retards Europe, registres (nombre d'avions par pays).
+- [ ] Données des sites annexes non encore archivées ici : Dix Mille Escales (dépôt dix-mille-escales) — même méthode à installer là-bas (séance dédiée, dépôt non attaché à cette séance).
+- [ ] Rubriques sans bouton « date passée » (données non repérées) : compléter RUB dans design/site-v68.js au fil des séances (la rubrique Archives couvre déjà tout).
+- [ ] Données d'avant le 16/12/2026 : l'historique git de main (jusqu'à un ménage) contient les versions précédentes ; un rattrapage pourrait les verser dans la branche archives (non fait : coût et risque).
+
 
 ## Contrôles automatiques (à lire EN PREMIER par chaque séance Amélioration) — demande de Pablo du 14/12
 Quatre robots gratuits contrôlent le site en ligne comme un visiteur (créés le 15/12) ; chacun écrit `data/logs/controle-<nom>.json` (dernier passage, problèmes des dernières 24 h dans `problemes_24h`, historique) et un résumé daté `data/logs/controles/<nom>/AAAA-MM-JJ.md`, ouvre l'issue « Robot de contrôle : <nom> » quand il trouve un problème grave ou important, et envoie les problèmes graves à `data/logs/veille.json` (via veille.yml) pour la tâche « Veille des pannes ».

@@ -112,6 +112,15 @@ jobs:
                       G.append({'depot': 'cotes-et-routes', 'robot': f"Contrôle {c.get('robot')} : {x.get('vue')} — {x.get('type')}"[:200], 'depuis': c.get('date', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/cotes-et-routes/blob/main/{f.as_posix()}', 'detail': str(x.get('detail', ''))[:200]})
               except Exception as e:
                   print('rapport de contrôle illisible', f, e)
+          # 16/12/2026 : archiveur (archives de tout, branche « archives ») : muet depuis plus de 3 h, ou branche trop lourde
+          try:
+              st = json.loads(get(f'https://raw.githubusercontent.com/{U}/cotes-et-routes/archives/stats.json') or b'{}')
+              if st and st.get('maj', '') < (now - datetime.timedelta(hours=3)).strftime('%Y-%m-%d %H:%M'):
+                  G.append({'depot': 'cotes-et-routes', 'robot': 'Archiveur : aucune archive depuis plus de 3 h', 'depuis': st.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/cotes-et-routes/actions/workflows/archiveur.yml'})
+              if st.get('alerte'):
+                  G.append({'depot': 'cotes-et-routes', 'robot': 'Archiveur : ' + st['alerte'][:180], 'depuis': st.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/cotes-et-routes/tree/archives'})
+          except Exception as e:
+              print('stats des archives illisibles', e)
           p = pathlib.Path('data/logs/veille.json')
           avant = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
           cle = lambda L: sorted((g['depot'], g['robot']) for g in L)

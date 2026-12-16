@@ -86,7 +86,7 @@
             ['v', 'dangers', 'Dangers en vol', 'Phénomènes dangereux, cendres, météo spatiale']],
       all: ['accidents', 'enquetes', 'accidents-marquants', 'securite', 'dangers', 'environnement'] },
     { id: 'archives', t: 'Archives et chiffres', c: 'Archives', d: 'Vols d’un jour passé, rejeu, trafic et classements', col: '#8A6A12',
-      ess: [['v', 'archives', 'Archives des vols d’un jour', 'Depuis 2023 : choisissez une date'],
+      ess: [['v', 'archives', 'Archives de tout le site', 'Bourse, météo, direct… à une date passée ; vols depuis 2023'],
             ['v', 'trajet-vol', 'Trajet détaillé d’un vol', 'Cap, altitude, vitesse, rejeu, depuis 2023'],
             ['v', 'historique', 'Historique et archives du site', 'Ce qui a été relevé jour après jour'],
             ['v', 'trafic', 'Trafic mondial', 'Passagers et vols, année par année'],
