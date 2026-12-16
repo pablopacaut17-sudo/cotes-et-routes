@@ -1,41 +1,51 @@
 {
  "robot": "explorateur",
- "date": "2026-12-16 09:37 UTC",
- "tranche": "5/6",
+ "date": "2026-12-16 16:16 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "faq",
-  "avions",
-  "cargo",
-  "trafic",
-  "fournisseurs",
-  "lexique",
-  "compagnie",
-  "partir",
-  "semaine",
-  "anim",
-  "navigation",
-  "controle-aerien",
-  "musees",
-  "technologies",
-  "trajet",
-  "nouveautes",
-  "popularite",
-  "coupdoeil",
-  "contact"
+  "actu",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 82,
+  "clics": 307,
   "liens": 1,
-  "secondes": 1616,
+  "secondes": 1512,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "fichepays",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 1
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -131,11 +141,25 @@
     "secondes": 1616,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-16 16:16 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 307,
+    "liens": 1,
+    "secondes": 1512,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
   "3/6": {
-   "date": "2026-12-16 04:37 UTC",
+   "date": "2026-12-16 16:16 UTC",
    "problemes": [
     {
      "gravite": "important",
