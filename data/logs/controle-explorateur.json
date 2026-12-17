@@ -1,86 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-16 23:12 UTC",
- "tranche": "6/6",
+ "date": "2026-12-17 01:23 UTC",
+ "tranche": "1/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "accidents",
+  "comparateur",
+  "base",
+  "annee2026",
+  "europe",
+  "photos",
+  "robots",
+  "cmpcie",
+  "zone",
+  "lignesobs",
+  "devine",
+  "metiers",
+  "espace",
+  "accidents-marquants",
+  "enquetes",
+  "dangers",
+  "spots",
+  "monespace",
+  "dossier"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 181,
-  "liens": 7,
-  "secondes": 1041,
+  "clics": 125,
+  "liens": 1,
+  "secondes": 1132,
   "total_rubriques_site": 116
  },
- "problemes": [
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "moyen": 6
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -216,6 +171,18 @@
     "secondes": 1041,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-17 01:23 UTC",
+   "tranche": "1/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 125,
+    "liens": 1,
+    "secondes": 1132,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -241,6 +208,10 @@
   },
   "6/6": {
    "date": "2026-12-16 23:12 UTC",
+   "problemes": []
+  },
+  "1/6": {
+   "date": "2026-12-17 01:23 UTC",
    "problemes": []
   }
  },
