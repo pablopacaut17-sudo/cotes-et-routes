@@ -1,58 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-17 16:29 UTC",
- "tranche": "3/6",
+ "date": "2026-12-17 18:39 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 293,
+  "clics": 172,
   "liens": 1,
-  "secondes": 1450,
+  "secondes": 1547,
   "total_rubriques_site": 116
  },
- "problemes": [
-  {
-   "gravite": "important",
-   "vue": "fichepays",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "fichepays",
-   "ecran": "ordinateur",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "important": 2
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -252,6 +235,18 @@
     "secondes": 1450,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-17 18:39 UTC",
+   "tranche": "4/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 172,
+    "liens": 1,
+    "secondes": 1547,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -275,7 +270,7 @@
    ]
   },
   "4/6": {
-   "date": "2026-12-16 19:40 UTC",
+   "date": "2026-12-17 18:39 UTC",
    "problemes": []
   },
   "5/6": {
