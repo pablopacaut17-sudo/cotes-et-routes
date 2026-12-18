@@ -1,130 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-18 15:57 UTC",
- "tranche": "2/6",
+ "date": "2026-12-18 20:28 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "recherche",
-  "compteur",
-  "moteurs",
-  "pays",
-  "annuel",
-  "securite",
-  "comprendre",
-  "direct",
-  "classements",
-  "vols",
-  "vieavion",
-  "methodologie",
-  "passagers",
-  "industrie",
-  "culture",
-  "metar",
-  "bourse",
-  "clubs",
-  "apropos",
-  "horaires"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
-  "rubriques": 42,
-  "clics": 303,
-  "liens": 2,
-  "secondes": 1527,
+  "rubriques": 40,
+  "clics": 76,
+  "liens": 1,
+  "secondes": 1630,
   "total_rubriques_site": 116
  },
- "problemes": [
-  {
-   "gravite": "important",
-   "vue": "direct",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "direct",
-   "ecran": "ordinateur",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "ordinateur",
-   "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "lien cassé (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "important": 6,
-  "moyen": 6
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -454,6 +365,18 @@
     "secondes": 1527,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-18 20:28 UTC",
+   "tranche": "5/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 76,
+    "liens": 1,
+    "secondes": 1630,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -482,7 +405,7 @@
    ]
   },
   "5/6": {
-   "date": "2026-12-18 08:04 UTC",
+   "date": "2026-12-18 20:28 UTC",
    "problemes": []
   },
   "1/6": {
