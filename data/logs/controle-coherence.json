@@ -1,10 +1,10 @@
 {
  "robot": "coherence",
- "date": "2026-12-18 01:01 UTC",
+ "date": "2026-12-18 10:06 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 536650,
+  "vols": 538951,
   "accidents": 12177,
   "immatriculations": 57849,
   "corrections_auto": 906
@@ -16,13 +16,6 @@
    "ecran": "données",
    "type": "17 accident(s) en double (même date, même avion, même bilan)",
    "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "103 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "QTR54Y KSEA→ 21 h, ICE681 KSEA→ 22 h, QTR8171 KORD→VHHH 21 h, XASCZ MMMY→ 23 h"
   },
   {
    "gravite": "faible",
@@ -65,6 +58,13 @@
    "ecran": "données",
    "type": "96 vols de plus de 21 h (deux vols collés ?)",
    "detail": "UAL1749 KSFO→KSFO 22 h, QTR54Y KSEA→ 21 h, ICE681 KSEA→ 22 h,  LEMD→SBGR 22 h"
+  },
+  {
+   "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "74 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "RAM215 SBGR→ 23 h, JB2060MX KJFK→KJFK 24 h, DAL298 KJFK→KJFK 24 h, RAM201N KJFK→ 22 h"
   },
   {
    "gravite": "faible",
@@ -1828,11 +1828,27 @@
     "immatriculations": 57849,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-18 10:06 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 538951,
+    "accidents": 12177,
+    "immatriculations": 57849,
+    "corrections_auto": 906
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-18 01:01 UTC",
+   "date": "2026-12-18 10:06 UTC",
    "problemes": []
   }
  },
