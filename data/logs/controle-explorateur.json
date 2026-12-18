@@ -1,42 +1,42 @@
 {
  "robot": "explorateur",
- "date": "2026-12-18 05:46 UTC",
- "tranche": "3/6",
+ "date": "2026-12-18 07:11 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 317,
+  "clics": 173,
   "liens": 1,
-  "secondes": 1598,
+  "secondes": 1541,
   "total_rubriques_site": 116
  },
  "problemes": [
   {
    "gravite": "important",
-   "vue": "fichepays",
-   "ecran": "ordinateur",
+   "vue": "aeroport",
+   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
   }
@@ -307,6 +307,20 @@
     "secondes": 1598,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-18 07:11 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 173,
+    "liens": 1,
+    "secondes": 1541,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -323,8 +337,16 @@
    ]
   },
   "4/6": {
-   "date": "2026-12-17 18:39 UTC",
-   "problemes": []
+   "date": "2026-12-18 07:11 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript",
+     "detail": "Cannot read properties of null (reading 'closest')"
+    }
+   ]
   },
   "5/6": {
    "date": "2026-12-17 21:58 UTC",
@@ -344,6 +366,13 @@
    "gravite": "important",
    "vue": "fichepays",
    "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
   }
