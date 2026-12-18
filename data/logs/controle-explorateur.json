@@ -1,41 +1,123 @@
 {
  "robot": "explorateur",
- "date": "2026-12-18 12:01 UTC",
- "tranche": "1/6",
+ "date": "2026-12-18 14:57 UTC",
+ "tranche": "2/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "recherche",
+  "compteur",
+  "moteurs",
+  "pays",
+  "annuel",
+  "securite",
+  "comprendre",
+  "direct",
+  "classements",
+  "vols",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
-  "rubriques": 40,
-  "clics": 118,
-  "liens": 1,
-  "secondes": 1176,
+  "rubriques": 42,
+  "clics": 303,
+  "liens": 2,
+  "secondes": 1523,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "direct",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 5,
+  "moyen": 6
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -335,6 +417,21 @@
     "secondes": 1176,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-18 14:57 UTC",
+   "tranche": "2/6",
+   "compte": {
+    "important": 5,
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 303,
+    "liens": 2,
+    "secondes": 1523,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -366,13 +463,49 @@
    "date": "2026-12-18 08:04 UTC",
    "problemes": []
   },
-  "6/6": {
-   "date": "2026-12-17 11:56 UTC",
-   "problemes": []
-  },
   "1/6": {
    "date": "2026-12-18 12:01 UTC",
    "problemes": []
+  },
+  "2/6": {
+   "date": "2026-12-18 14:57 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "téléphone",
+     "type": "texte « NaN » affiché",
+     "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "direct",
+     "ecran": "ordinateur",
+     "type": "erreur JavaScript",
+     "detail": "Cannot read properties of null (reading 'closest')"
+    },
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "ordinateur",
+     "type": "texte « NaN » affiché",
+     "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "lien cassé (404)",
+     "detail": "www.lespitroux.com"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "fichier appelé par la page mais absent (404)",
+     "detail": "www.lespitroux.com"
+    }
+   ]
   }
  },
  "problemes_24h": [
@@ -389,6 +522,41 @@
    "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "direct",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date immat/17.json 17 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
   }
  ]
 }
