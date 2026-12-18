@@ -1,6 +1,6 @@
 {
  "robot": "vitesse",
- "date": "2026-12-18 13:17 UTC",
+ "date": "2026-12-18 22:24 UTC",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "seuils": {
   "affichage_s": 6,
@@ -14,99 +14,99 @@
  "mesures": {
   "accueil (téléphone)": {
    "affichage_s": 1.7,
-   "poids_mo": 1.1,
+   "poids_mo": 1.4,
    "fichiers": 105,
    "textes_testes": 285
   },
   "recherche (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.3,
+   "poids_mo": 21.5,
    "fichiers": 172,
    "textes_testes": 43
   },
   "actu (téléphone)": {
-   "affichage_s": 1.6,
-   "poids_mo": 21.3,
+   "affichage_s": 1.7,
+   "poids_mo": 21.5,
    "fichiers": 172,
    "textes_testes": 601
   },
   "carte (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.7,
+   "poids_mo": 21.8,
    "fichiers": 172,
    "textes_testes": 123
   },
   "direct (téléphone)": {
-   "affichage_s": 1.7,
-   "poids_mo": 8.2,
+   "affichage_s": 1.6,
+   "poids_mo": 8.3,
    "fichiers": 189,
    "textes_testes": 160
   },
   "vols (téléphone)": {
-   "affichage_s": 1.7,
-   "poids_mo": 10.4,
+   "affichage_s": 1.3,
+   "poids_mo": 23.7,
    "fichiers": 174,
    "textes_testes": 601
   },
   "meteo (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.3,
+   "poids_mo": 8.3,
    "fichiers": 181,
    "textes_testes": 289
   },
   "aeroports (téléphone)": {
    "affichage_s": 1.7,
-   "poids_mo": 21.4,
+   "poids_mo": 21.5,
    "fichiers": 176,
    "textes_testes": 601
   },
   "compagnies (téléphone)": {
    "affichage_s": 1.7,
-   "poids_mo": 21.4,
+   "poids_mo": 21.5,
    "fichiers": 176,
    "textes_testes": 601
   },
   "avions (téléphone)": {
    "affichage_s": 1.8,
-   "poids_mo": 21.4,
+   "poids_mo": 21.5,
    "fichiers": 175,
    "textes_testes": 601
   },
   "catalogue (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.4,
+   "poids_mo": 21.5,
    "fichiers": 176,
    "textes_testes": 601
   },
   "accidents (téléphone)": {
    "affichage_s": 1.7,
-   "poids_mo": 23.1,
+   "poids_mo": 21.9,
    "fichiers": 185,
    "textes_testes": 601
   },
   "archives (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.3,
+   "poids_mo": 21.5,
    "fichiers": 178,
    "textes_testes": 577
   },
   "trajet-vol (téléphone)": {
-   "affichage_s": 1.7,
-   "poids_mo": 8.2,
+   "affichage_s": 1.6,
+   "poids_mo": 21.5,
    "fichiers": 172,
    "textes_testes": 8
   },
   "immat (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.7,
+   "poids_mo": 21.8,
    "fichiers": 173,
    "textes_testes": 48
   },
   "quiz (téléphone)": {
    "affichage_s": 1.6,
-   "poids_mo": 21.7,
+   "poids_mo": 21.8,
    "fichiers": 177,
-   "textes_testes": 95
+   "textes_testes": 100
   },
   "accueil (ordinateur)": {
    "affichage_s": 0.6,
@@ -116,225 +116,225 @@
   },
   "recherche (ordinateur)": {
    "affichage_s": 0.9,
-   "poids_mo": 8.0,
-   "fichiers": 167,
+   "poids_mo": 7.2,
+   "fichiers": 165,
    "textes_testes": 43
   },
   "actu (ordinateur)": {
-   "affichage_s": 1.3,
-   "poids_mo": 21.0,
-   "fichiers": 166,
+   "affichage_s": 1.4,
+   "poids_mo": 21.2,
+   "fichiers": 167,
    "textes_testes": 601
   },
   "carte (ordinateur)": {
    "affichage_s": 0.8,
-   "poids_mo": 21.3,
+   "poids_mo": 21.5,
    "fichiers": 172,
    "textes_testes": 123
   },
   "direct (ordinateur)": {
-   "affichage_s": 0.9,
-   "poids_mo": 21.3,
+   "affichage_s": 0.8,
+   "poids_mo": 21.5,
    "fichiers": 213,
    "textes_testes": 160
   },
   "vols (ordinateur)": {
    "affichage_s": 0.9,
    "poids_mo": 23.3,
-   "fichiers": 169,
+   "fichiers": 168,
    "textes_testes": 601
   },
   "meteo (ordinateur)": {
-   "affichage_s": 0.8,
-   "poids_mo": 21.1,
-   "fichiers": 182,
+   "affichage_s": 0.9,
+   "poids_mo": 21.4,
+   "fichiers": 186,
    "textes_testes": 289
   },
   "aeroports (ordinateur)": {
    "affichage_s": 1.0,
-   "poids_mo": 21.1,
-   "fichiers": 171,
+   "poids_mo": 21.5,
+   "fichiers": 176,
    "textes_testes": 601
   },
   "compagnies (ordinateur)": {
    "affichage_s": 1.0,
-   "poids_mo": 21.4,
+   "poids_mo": 21.5,
    "fichiers": 176,
    "textes_testes": 601
   },
   "avions (ordinateur)": {
-   "affichage_s": 1.1,
-   "poids_mo": 21.4,
-   "fichiers": 175,
+   "affichage_s": 1.2,
+   "poids_mo": 21.3,
+   "fichiers": 170,
    "textes_testes": 601
   },
   "catalogue (ordinateur)": {
    "affichage_s": 0.9,
-   "poids_mo": 21.4,
-   "fichiers": 175,
+   "poids_mo": 21.5,
+   "fichiers": 176,
    "textes_testes": 601
   },
   "accidents (ordinateur)": {
-   "affichage_s": 1.2,
-   "poids_mo": 21.8,
+   "affichage_s": 1.0,
+   "poids_mo": 21.9,
    "fichiers": 188,
    "textes_testes": 601
   },
   "archives (ordinateur)": {
-   "affichage_s": 0.8,
-   "poids_mo": 21.1,
+   "affichage_s": 0.9,
+   "poids_mo": 21.2,
    "fichiers": 173,
    "textes_testes": 569
   },
   "trajet-vol (ordinateur)": {
-   "affichage_s": 0.8,
-   "poids_mo": 21.3,
+   "affichage_s": 0.7,
+   "poids_mo": 21.5,
    "fichiers": 172,
    "textes_testes": 8
   },
   "immat (ordinateur)": {
-   "affichage_s": 0.8,
-   "poids_mo": 21.3,
-   "fichiers": 172,
+   "affichage_s": 0.7,
+   "poids_mo": 21.2,
+   "fichiers": 168,
    "textes_testes": 47
   },
   "quiz (ordinateur)": {
-   "affichage_s": 0.8,
-   "poids_mo": 21.4,
-   "fichiers": 176,
-   "textes_testes": 100
+   "affichage_s": 0.7,
+   "poids_mo": 21.5,
+   "fichiers": 177,
+   "textes_testes": 95
   }
  },
  "controles": {
   "pages": 32,
   "affichage_moyen_s": 1.3,
-  "poids_moyen_mo": 18.6
+  "poids_moyen_mo": 19.1
  },
  "problemes": [
   {
    "gravite": "moyen",
    "vue": "recherche",
    "ecran": "téléphone",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "actu",
    "ecran": "téléphone",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "carte",
    "ecran": "téléphone",
-   "type": "page lourde : 21.7 Mo téléchargés",
+   "type": "page lourde : 21.8 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "direct",
    "ecran": "téléphone",
-   "type": "page lourde : 8.2 Mo téléchargés",
+   "type": "page lourde : 8.3 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "vols",
    "ecran": "téléphone",
-   "type": "page lourde : 10.4 Mo téléchargés",
+   "type": "page lourde : 23.7 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "meteo",
    "ecran": "téléphone",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 8.3 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "aeroports",
    "ecran": "téléphone",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "compagnies",
    "ecran": "téléphone",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "avions",
    "ecran": "téléphone",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "catalogue",
    "ecran": "téléphone",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "accidents",
    "ecran": "téléphone",
-   "type": "page lourde : 23.1 Mo téléchargés",
+   "type": "page lourde : 21.9 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "archives",
    "ecran": "téléphone",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "trajet-vol",
    "ecran": "téléphone",
-   "type": "page lourde : 8.2 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "immat",
    "ecran": "téléphone",
-   "type": "page lourde : 21.7 Mo téléchargés",
+   "type": "page lourde : 21.8 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "quiz",
    "ecran": "téléphone",
-   "type": "page lourde : 21.7 Mo téléchargés",
+   "type": "page lourde : 21.8 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "actu",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.0 Mo téléchargés",
+   "type": "page lourde : 21.2 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "carte",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "direct",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
@@ -348,70 +348,70 @@
    "gravite": "moyen",
    "vue": "meteo",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.1 Mo téléchargés",
+   "type": "page lourde : 21.4 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "aeroports",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.1 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "compagnies",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "avions",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.3 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "catalogue",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "accidents",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.8 Mo téléchargés",
+   "type": "page lourde : 21.9 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "archives",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.1 Mo téléchargés",
+   "type": "page lourde : 21.2 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "trajet-vol",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "immat",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.3 Mo téléchargés",
+   "type": "page lourde : 21.2 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
    "gravite": "moyen",
    "vue": "quiz",
    "ecran": "ordinateur",
-   "type": "page lourde : 21.4 Mo téléchargés",
+   "type": "page lourde : 21.5 Mo téléchargés",
    "detail": "seuil 8 Mo"
   },
   {
@@ -593,14 +593,14 @@
    "gravite": "faible",
    "vue": "recherche",
    "ecran": "ordinateur",
-   "type": "167 fichiers téléchargés",
+   "type": "165 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
    "gravite": "faible",
    "vue": "actu",
    "ecran": "ordinateur",
-   "type": "166 fichiers téléchargés",
+   "type": "167 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
@@ -621,7 +621,7 @@
    "gravite": "faible",
    "vue": "vols",
    "ecran": "ordinateur",
-   "type": "169 fichiers téléchargés",
+   "type": "168 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
@@ -642,14 +642,14 @@
    "gravite": "faible",
    "vue": "meteo",
    "ecran": "ordinateur",
-   "type": "182 fichiers téléchargés",
+   "type": "186 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
    "gravite": "faible",
    "vue": "aeroports",
    "ecran": "ordinateur",
-   "type": "171 fichiers téléchargés",
+   "type": "176 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
@@ -677,14 +677,14 @@
    "gravite": "faible",
    "vue": "avions",
    "ecran": "ordinateur",
-   "type": "175 fichiers téléchargés",
+   "type": "170 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
    "gravite": "faible",
    "vue": "catalogue",
    "ecran": "ordinateur",
-   "type": "175 fichiers téléchargés",
+   "type": "176 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
@@ -719,14 +719,14 @@
    "gravite": "faible",
    "vue": "immat",
    "ecran": "ordinateur",
-   "type": "172 fichiers téléchargés",
+   "type": "168 fichiers téléchargés",
    "detail": "seuil 150"
   },
   {
    "gravite": "faible",
    "vue": "quiz",
    "ecran": "ordinateur",
-   "type": "176 fichiers téléchargés",
+   "type": "177 fichiers téléchargés",
    "detail": "seuil 150"
   }
  ],
@@ -840,11 +840,24 @@
     "affichage_moyen_s": 1.3,
     "poids_moyen_mo": 18.6
    }
+  },
+  {
+   "date": "2026-12-18 22:24 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 29,
+    "faible": 45
+   },
+   "controles": {
+    "pages": 32,
+    "affichage_moyen_s": 1.3,
+    "poids_moyen_mo": 19.1
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-18 13:17 UTC",
+   "date": "2026-12-18 22:24 UTC",
    "problemes": []
   }
  },
