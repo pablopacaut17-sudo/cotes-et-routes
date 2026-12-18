@@ -1,41 +1,51 @@
 {
  "robot": "explorateur",
- "date": "2026-12-18 01:26 UTC",
- "tranche": "1/6",
+ "date": "2026-12-18 05:46 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "actu",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 118,
+  "clics": 317,
   "liens": 1,
-  "secondes": 1171,
+  "secondes": 1598,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "fichepays",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 1
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -283,19 +293,26 @@
     "secondes": 1171,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-18 05:46 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 317,
+    "liens": 1,
+    "secondes": 1598,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
   "3/6": {
-   "date": "2026-12-17 16:29 UTC",
+   "date": "2026-12-18 05:46 UTC",
    "problemes": [
-    {
-     "gravite": "important",
-     "vue": "fichepays",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript",
-     "detail": "Cannot read properties of null (reading 'closest')"
-    },
     {
      "gravite": "important",
      "vue": "fichepays",
@@ -323,13 +340,6 @@
   }
  },
  "problemes_24h": [
-  {
-   "gravite": "important",
-   "vue": "fichepays",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
   {
    "gravite": "important",
    "vue": "fichepays",
