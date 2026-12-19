@@ -1,6 +1,6 @@
 {
  "robot": "explorateur",
- "date": "2026-12-19 06:46 UTC",
+ "date": "2026-12-19 07:46 UTC",
  "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
@@ -27,15 +27,25 @@
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 243,
+  "clics": 259,
   "liens": 1,
-  "secondes": 1212,
+  "secondes": 1246,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 1
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -413,24 +423,34 @@
     "secondes": 1212,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-19 07:46 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 259,
+    "liens": 1,
+    "secondes": 1246,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
-  "3/6": {
-   "date": "2026-12-18 05:46 UTC",
+  "4/6": {
+   "date": "2026-12-19 07:46 UTC",
    "problemes": [
     {
      "gravite": "important",
-     "vue": "fichepays",
+     "vue": "aeroport",
      "ecran": "ordinateur",
      "type": "erreur JavaScript",
      "detail": "Cannot read properties of null (reading 'closest')"
     }
    ]
-  },
-  "4/6": {
-   "date": "2026-12-19 06:46 UTC",
-   "problemes": []
   },
   "5/6": {
    "date": "2026-12-18 21:19 UTC",
@@ -491,7 +511,7 @@
  "problemes_24h": [
   {
    "gravite": "important",
-   "vue": "fichepays",
+   "vue": "aeroport",
    "ecran": "ordinateur",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
