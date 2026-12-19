@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19 09:54 UTC",
+ "date": "2026-12-19 12:48 UTC",
  "graves": [
   {
    "depot": "cotes-et-routes",
@@ -7,6 +7,13 @@
    "depuis": "2026-12-19T06:57:37Z",
    "echecs": 1,
    "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/actions/runs/50457118731"
+  },
+  {
+   "depot": "cotes-et-routes",
+   "robot": "Archiveur : aucune archive depuis plus de 3 h",
+   "depuis": "2026-12-19 09:47",
+   "echecs": 1,
+   "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/actions/workflows/archiveur.yml"
   }
  ]
 }
