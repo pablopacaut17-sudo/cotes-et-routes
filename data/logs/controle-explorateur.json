@@ -1,35 +1,35 @@
 {
  "robot": "explorateur",
- "date": "2026-12-19 00:54 UTC",
- "tranche": "1/6",
+ "date": "2026-12-19 06:46 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 144,
+  "clics": 243,
   "liens": 1,
-  "secondes": 1062,
+  "secondes": 1212,
   "total_rubriques_site": 116
  },
  "problemes": [],
@@ -401,6 +401,18 @@
     "secondes": 1062,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-19 06:46 UTC",
+   "tranche": "4/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 243,
+    "liens": 1,
+    "secondes": 1212,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -417,16 +429,8 @@
    ]
   },
   "4/6": {
-   "date": "2026-12-18 07:11 UTC",
-   "problemes": [
-    {
-     "gravite": "important",
-     "vue": "aeroport",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript",
-     "detail": "Cannot read properties of null (reading 'closest')"
-    }
-   ]
+   "date": "2026-12-19 06:46 UTC",
+   "problemes": []
   },
   "5/6": {
    "date": "2026-12-18 21:19 UTC",
@@ -489,13 +493,6 @@
    "gravite": "important",
    "vue": "fichepays",
    "ecran": "ordinateur",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "aeroport",
-   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
   },
