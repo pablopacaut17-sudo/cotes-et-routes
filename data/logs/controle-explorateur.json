@@ -1,41 +1,100 @@
 {
  "robot": "explorateur",
- "date": "2026-12-19 20:31 UTC",
- "tranche": "5/6",
+ "date": "2026-12-19 22:57 UTC",
+ "tranche": "6/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "faq",
-  "avions",
-  "cargo",
-  "trafic",
-  "fournisseurs",
-  "lexique",
-  "compagnie",
-  "partir",
-  "semaine",
-  "anim",
-  "navigation",
-  "controle-aerien",
-  "musees",
-  "technologies",
-  "trajet",
-  "nouveautes",
-  "popularite",
-  "coupdoeil",
-  "contact"
+  "historique",
+  "catalogue",
+  "annuaire",
+  "lignes",
+  "tourisme",
+  "graphiques",
+  "trajets",
+  "immat",
+  "calendrier",
+  "tendances",
+  "typesoaci",
+  "organismes",
+  "ballons",
+  "compagnies-disparues",
+  "aerodromes",
+  "ciel",
+  "cimetieres",
+  "comparer",
+  "mentions"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 76,
-  "liens": 1,
-  "secondes": 1611,
+  "clics": 209,
+  "liens": 7,
+  "secondes": 999,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "moyen",
+   "vue": "accueil",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/registres/fr.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "accueil",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/FH.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/registres/ch.json"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "moyen": 8
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -495,6 +554,20 @@
     "secondes": 1611,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-19 22:57 UTC",
+   "tranche": "6/6",
+   "compte": {
+    "moyen": 8
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 209,
+    "liens": 7,
+    "secondes": 999,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -564,6 +637,10 @@
      "detail": "www.lespitroux.com"
     }
    ]
+  },
+  "6/6": {
+   "date": "2026-12-19 22:57 UTC",
+   "problemes": []
   }
  },
  "problemes_24h": [
