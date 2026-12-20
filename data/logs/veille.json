@@ -1,12 +1,19 @@
 {
- "date": "2026-12-20 14:46 UTC",
+ "date": "2026-12-20 18:00 UTC",
  "graves": [
   {
    "depot": "dix-mille-escales",
    "robot": "Questions-réponses pour Cotes & Routes (clé API)",
    "depuis": "2026-12-19T17:32:06Z",
-   "echecs": 6,
-   "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/actions/runs/50612976736"
+   "echecs": 8,
+   "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/actions/runs/50658099399"
+  },
+  {
+   "depot": "cotes-et-routes",
+   "robot": "Archiveur : aucune archive depuis plus de 3 h",
+   "depuis": "2026-12-20 13:59",
+   "echecs": 1,
+   "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/actions/workflows/archiveur.yml"
   }
  ]
 }
