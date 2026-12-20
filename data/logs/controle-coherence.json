@@ -1,28 +1,21 @@
 {
  "robot": "coherence",
- "date": "2026-12-20 09:46 UTC",
+ "date": "2026-12-20 15:27 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 544543,
-  "accidents": 12183,
-  "immatriculations": 58010,
-  "corrections_auto": 906
+  "vols": 523061,
+  "accidents": 11314,
+  "immatriculations": 58066,
+  "corrections_auto": 907
  },
  "problemes": [
   {
    "gravite": "moyen",
    "vue": "accidents",
    "ecran": "données",
-   "type": "17 accident(s) en double (même date, même avion, même bilan)",
-   "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "88 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "THY26 LTFM→ 23 h, CFEDV CYYZ→CYYZ 22 h, DAL1788 KLAX→ 24 h, AAR204 KLAX→RKSI 21 h"
+   "type": "2 accident(s) en double (même date, même avion, même bilan)",
+   "detail": "1968-03-27 , 1999-05-01 "
   },
   {
    "gravite": "faible",
@@ -68,9 +61,16 @@
   },
   {
    "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "59 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "DAL38 KLAX→YSSY 21 h,  KLAX→RCTP 23 h, KAL019 KLAX→RKSI 22 h, VOC4062 KLAX→MMMX 21 h"
+  },
+  {
+   "gravite": "faible",
    "vue": "immat",
    "ecran": "données",
-   "type": "906 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
+   "type": "907 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
    "detail": "00-9001, 00-1934, 00-3569, 00-3570, 00-3571, 00-3572, 00-3573, 00-3574, 00-3575, 00-3576, 00-3577, 00-3578, 00-3580, 00-3581, 00-3582, 00-3583, 00-3584, 00-3585, 00-3586, 00-3587, 00-3588, 00-3589, 00"
   }
  ],
@@ -1956,11 +1956,27 @@
     "immatriculations": 58010,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-20 15:27 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 523061,
+    "accidents": 11314,
+    "immatriculations": 58066,
+    "corrections_auto": 907
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-20 09:46 UTC",
+   "date": "2026-12-20 15:27 UTC",
    "problemes": []
   }
  },
