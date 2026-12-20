@@ -1,49 +1,49 @@
 {
  "robot": "explorateur",
- "date": "2026-12-20 00:00 UTC",
- "tranche": "1/6",
+ "date": "2026-12-20 04:47 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "actu",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 151,
+  "clics": 336,
   "liens": 1,
-  "secondes": 1016,
+  "secondes": 1401,
   "total_rubriques_site": 116
  },
  "problemes": [
   {
    "gravite": "moyen",
    "vue": "accueil",
-   "ecran": "téléphone",
+   "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/registres/fr.json"
   },
   {
    "gravite": "moyen",
    "vue": "accueil",
-   "ecran": "téléphone",
+   "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/FH.json"
   }
@@ -540,6 +540,20 @@
     "secondes": 1016,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-20 04:47 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "moyen": 2
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 336,
+    "liens": 1,
+    "secondes": 1401,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -612,6 +626,10 @@
   },
   "6/6": {
    "date": "2026-12-19 22:57 UTC",
+   "problemes": []
+  },
+  "3/6": {
+   "date": "2026-12-20 04:47 UTC",
    "problemes": []
   }
  },
