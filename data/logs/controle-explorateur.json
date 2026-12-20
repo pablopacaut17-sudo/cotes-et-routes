@@ -1,65 +1,108 @@
 {
  "robot": "explorateur",
- "date": "2026-12-20 11:59 UTC",
- "tranche": "6/6",
+ "date": "2026-12-20 15:04 UTC",
+ "tranche": "2/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "recherche",
+  "compteur",
+  "moteurs",
+  "pays",
+  "annuel",
+  "securite",
+  "comprendre",
+  "direct",
+  "classements",
+  "vols",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
-  "rubriques": 40,
-  "clics": 205,
-  "liens": 7,
-  "secondes": 1040,
+  "rubriques": 42,
+  "clics": 302,
+  "liens": 2,
+  "secondes": 1411,
   "total_rubriques_site": 116
  },
  "problemes": [
   {
+   "gravite": "important",
+   "vue": "direct",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "apropos",
+   "ecran": "téléphone",
+   "type": "chargement qui ne finit pas (plus de 20 s)",
+   "detail": ""
+  },
+  {
+   "gravite": "important",
+   "vue": "direct",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/GX.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "accueil",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/FH.json"
   },
   {
    "gravite": "moyen",
@@ -70,29 +113,37 @@
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "accueil",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/FH.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/GX.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/registres/ch.json"
+   "detail": "data/immat/H_.json"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
+  "important": 7,
   "moyen": 8
  },
  "historique": [
@@ -625,6 +676,21 @@
     "secondes": 1040,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-20 15:04 UTC",
+   "tranche": "2/6",
+   "compte": {
+    "important": 7,
+    "moyen": 8
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 302,
+    "liens": 2,
+    "secondes": 1411,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -649,7 +715,7 @@
    "problemes": []
   },
   "2/6": {
-   "date": "2026-12-19 15:11 UTC",
+   "date": "2026-12-20 15:04 UTC",
    "problemes": [
     {
      "gravite": "important",
@@ -663,7 +729,14 @@
      "vue": "methodologie",
      "ecran": "téléphone",
      "type": "texte « NaN » affiché",
-     "detail": "leur retirée Raison Date immat/51.json 5140 immatriculation NaN aviation militaire (hors sujet du si"
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "apropos",
+     "ecran": "téléphone",
+     "type": "chargement qui ne finit pas (plus de 20 s)",
+     "detail": ""
     },
     {
      "gravite": "important",
@@ -677,7 +750,7 @@
      "vue": "methodologie",
      "ecran": "ordinateur",
      "type": "texte « NaN » affiché",
-     "detail": "leur retirée Raison Date immat/51.json 5140 immatriculation NaN aviation militaire (hors sujet du si"
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
     },
     {
      "gravite": "important",
@@ -724,7 +797,14 @@
    "vue": "methodologie",
    "ecran": "téléphone",
    "type": "texte « NaN » affiché",
-   "detail": "leur retirée Raison Date immat/51.json 5140 immatriculation NaN aviation militaire (hors sujet du si"
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "apropos",
+   "ecran": "téléphone",
+   "type": "chargement qui ne finit pas (plus de 20 s)",
+   "detail": ""
   },
   {
    "gravite": "important",
@@ -738,7 +818,7 @@
    "vue": "methodologie",
    "ecran": "ordinateur",
    "type": "texte « NaN » affiché",
-   "detail": "leur retirée Raison Date immat/51.json 5140 immatriculation NaN aviation militaire (hors sujet du si"
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
