@@ -1,52 +1,38 @@
 {
  "robot": "explorateur",
- "date": "2026-12-20 17:13 UTC",
- "tranche": "3/6",
+ "date": "2026-12-20 20:44 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 304,
+  "clics": 95,
   "liens": 1,
-  "secondes": 1284,
+  "secondes": 1555,
   "total_rubriques_site": 116
  },
  "problemes": [
-  {
-   "gravite": "important",
-   "vue": "actu",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "actu",
-   "ecran": "ordinateur",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
   {
    "gravite": "moyen",
    "vue": "accueil",
@@ -65,7 +51,6 @@
  "graves": [],
  "complet": true,
  "compte": {
-  "important": 2,
   "moyen": 2
  },
  "historique": [
@@ -628,6 +613,20 @@
     "secondes": 1284,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-20 20:44 UTC",
+   "tranche": "5/6",
+   "compte": {
+    "moyen": 2
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 95,
+    "liens": 1,
+    "secondes": 1555,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
@@ -644,7 +643,7 @@
    ]
   },
   "5/6": {
-   "date": "2026-12-19 20:31 UTC",
+   "date": "2026-12-20 20:44 UTC",
    "problemes": []
   },
   "1/6": {
