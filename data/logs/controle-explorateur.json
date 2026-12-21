@@ -1,41 +1,51 @@
 {
  "robot": "explorateur",
- "date": "2026-12-21 01:10 UTC",
- "tranche": "1/6",
+ "date": "2026-12-21 07:53 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 135,
+  "clics": 117,
   "liens": 1,
-  "secondes": 1051,
+  "secondes": 1686,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 1
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -648,16 +658,30 @@
     "secondes": 1051,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-21 07:53 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 117,
+    "liens": 1,
+    "secondes": 1686,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
   "4/6": {
-   "date": "2026-12-20 07:06 UTC",
+   "date": "2026-12-21 07:53 UTC",
    "problemes": [
     {
      "gravite": "important",
      "vue": "aeroport",
-     "ecran": "ordinateur",
+     "ecran": "téléphone",
      "type": "erreur JavaScript",
      "detail": "Cannot read properties of null (reading 'closest')"
     }
@@ -753,7 +777,7 @@
   {
    "gravite": "important",
    "vue": "aeroport",
-   "ecran": "ordinateur",
+   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
   },
