@@ -244,13 +244,13 @@
     var c = cie(a), cs = String(a.flight || '').trim(), h = a.alt_baro, gs = a.gs, R = [];
     var num = c.iata && /^[A-Z]{3}\d{1,4}$/.test(cs) ? c.iata + cs.slice(3).replace(/^0+/, '') : '';
     R.push(['Immatriculation', a.r ? E(a.r) : '<span class="note">non transmise</span>']);
-    R.push(['Type et version', E([a.t, a.desc].filter(Boolean).join(' · ') || 'inconnu') + (a._fiche && a._fiche.mod ? '<br><small>version ' + E(a._fiche.mod) + (a._fiche.anr ? ', construit en ' + E(a._fiche.anr) : '') + (a._fiche.msn ? ', n° de série ' + E(a._fiche.msn) : '') + '</small>' : (a.year ? '<br><small>construit en ' + E(a.year) + '</small>' : ''))]);
+    R.push(['Type et version', E([a.t, a.desc].filter(Boolean).join(' · ') || (a._fiche && a._fiche.mod ? '' : 'inconnu')) + (a._fiche && a._fiche.mod ? '<br><small>version ' + E(a._fiche.mod) + (a._fiche.anr ? ', construit en ' + E(a._fiche.anr) : '') + (a._fiche.msn ? ', n° de série ' + E(a._fiche.msn) : '') + '</small>' : (a.year ? '<br><small>construit en ' + E(a.year) + '</small>' : ''))]);
     R.push(['Compagnie', E(c.nom || (a._fiche && a._fiche.op) || '—') + (c.icao ? ' <small>(' + E(c.icao) + (c.iata ? ' / ' + E(c.iata) : '') + ')</small>' : '')]);
     R.push(['Indicatif / vol', cs ? E(cs) + (num ? ' <small>· numéro de vol probable ' + E(num) + '</small>' : '') : '—']);
     R.push(['Départ → arrivée', a._route === undefined ? '<span class="note">recherche…</span>' : a._route ? a._route.ap.map(function (x) { return E((x.location || x.name || '') + ' (' + (x.iata || x.icao || '') + ')'); }).join(' → ') + (a._route.plausible ? '' : ' <small>(à confirmer)</small>') + '<br><small>d’après la base des routes adsb.lol</small>' : '<span class="note">non connus pour ce vol</span>']);
     R.push(['Altitude', h === 'ground' ? 'au sol' : typeof h === 'number' ? nf(h * 0.3048) + ' m (' + nf(h) + ' ft)' + (typeof a.alt_geom === 'number' ? '<br><small>géométrique ' + nf(a.alt_geom * 0.3048) + ' m</small>' : '') : '—']);
     R.push(['Vitesse', typeof gs === 'number' ? nf(gs * 1.852) + ' km/h (' + nf(gs) + ' kt)' : '—']);
-    if (typeof a.track === 'number') { var k = CRFlux.cardinal(a.track); R.push(['Cap', nf(a.track) + '° · ' + k.court + ' (vers le ' + k.long + ')']); } else R.push(['Cap', '—']);
+    if (typeof a.track === 'number') { var k = CRFlux.cardinal(a.track); R.push(['Cap', nf(a.track) + '° · ' + k.court + ' (vers ' + (/^[eo]/.test(k.long) ? 'l’' : 'le ') + k.long + ')']); } else R.push(['Cap', '—']);
     var vz = typeof a.baro_rate === 'number' ? a.baro_rate : a.geom_rate;
     R.push(['Vitesse verticale', typeof vz === 'number' ? (Math.abs(vz) < 100 ? 'en palier' : (vz > 0 ? '↗ monte ' : '↘ descend ')) + (Math.abs(vz) >= 100 ? nf(Math.abs(vz) * 0.00508, 1) + ' m/s (' + nf(Math.abs(vz)) + ' ft/min)' : '') : '—']);
     R.push(['Squawk', a.squawk ? (SQ[a.squawk] && /^7[567]00$/.test(a.squawk) ? '<span class="cd-sq">' + E(a.squawk) + ' · ' + SQ[a.squawk] + '</span>' : E(a.squawk) + (SQ[a.squawk] ? ' <small>(' + SQ[a.squawk] + ')</small>' : '')) : '—']);
