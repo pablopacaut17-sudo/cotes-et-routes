@@ -230,5 +230,5 @@ jobs:
           git add -A data/logs/controle-explorateur.json data/logs/controles/explorateur 
           git diff --cached --quiet && exit 0
           git commit -qm "Robot de contrôle (explorateur) : rapport du passage"
-          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && { python3 outils/controle/rapporter.py /tmp/rapport.json; git add -A data/logs/controle-explorateur.json data/logs/controles/explorateur; git diff --cached --quiet && exit 0; git commit -qm "Robot de contrôle (explorateur) : rapport du passage"; }; sleep $((i * 10)); done
           exit 1
