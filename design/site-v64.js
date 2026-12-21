@@ -204,7 +204,7 @@
           + ligne('Catégorie', E(faa.cat || f.cat || ''))
           + ligne('Pays d’immatriculation', E(f.pays || (faa.mod ? 'États-Unis' : '')))
           + ligne('Compagnie / exploitant actuel', cie ? E(cie) : '')
-          + ligne('Propriétaire (société)', E(faa.pr || f.pr || ''))
+          + ligne('Propriétaire (société)', (function (pr) { var nn = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(inc|llc|ltd|sa|sas|ag|gmbh|co|corp|corporation|company|airlines?|airways|lines)\b|[^a-z0-9]/g, ''); }; return pr && cie && nn(pr) && (nn(cie).indexOf(nn(pr)) >= 0 || nn(pr).indexOf(nn(cie)) >= 0) ? '' : E(pr); })(faa.pr || f.pr || ''))  // 21/12 : pas de doublon quand le propriétaire est l'exploitant
           + ligne('Statut', E(st));
         box.querySelector('.cr-av-idc').innerHTML = '<table class="kv">' + rows + '</table>'
           + (f.ed ? '<p class="note">Base OpenSky, édition ' + E(f.ed) + '.</p>' : '')
