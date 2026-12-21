@@ -1,6 +1,6 @@
 {
  "robot": "explorateur",
- "date": "2026-12-21 18:08 UTC",
+ "date": "2026-12-21 19:26 UTC",
  "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
@@ -27,15 +27,25 @@
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 145,
+  "clics": 187,
   "liens": 1,
-  "secondes": 1623,
+  "secondes": 1455,
   "total_rubriques_site": 116
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript",
+   "detail": "Cannot read properties of null (reading 'closest')"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 1
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -686,12 +696,34 @@
     "secondes": 1623,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-21 19:26 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "important": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 187,
+    "liens": 1,
+    "secondes": 1455,
+    "total_rubriques_site": 116
+   }
   }
  ],
  "par_tranche": {
   "4/6": {
-   "date": "2026-12-21 18:08 UTC",
-   "problemes": []
+   "date": "2026-12-21 19:26 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript",
+     "detail": "Cannot read properties of null (reading 'closest')"
+    }
+   ]
   },
   "5/6": {
    "date": "2026-12-21 08:45 UTC",
@@ -700,39 +732,13 @@
   "1/6": {
    "date": "2026-12-21 01:10 UTC",
    "problemes": []
-  },
-  "3/6": {
-   "date": "2026-12-20 17:13 UTC",
-   "problemes": [
-    {
-     "gravite": "important",
-     "vue": "actu",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript",
-     "detail": "Cannot read properties of null (reading 'closest')"
-    },
-    {
-     "gravite": "important",
-     "vue": "actu",
-     "ecran": "ordinateur",
-     "type": "erreur JavaScript",
-     "detail": "Cannot read properties of null (reading 'closest')"
-    }
-   ]
   }
  },
  "problemes_24h": [
   {
    "gravite": "important",
-   "vue": "actu",
+   "vue": "aeroport",
    "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  },
-  {
-   "gravite": "important",
-   "vue": "actu",
-   "ecran": "ordinateur",
    "type": "erreur JavaScript",
    "detail": "Cannot read properties of null (reading 'closest')"
   }
