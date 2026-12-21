@@ -72,14 +72,25 @@ jobs:
               try: return datetime.datetime.fromisoformat(s.strip().replace("Z", "+00:00")).astimezone(datetime.timezone.utc)
               except Exception: return None
           def lire(src):
-              u = src["flux"]; e = etat["flux"].setdefault(src["nom"], {})
+              # « flux » : une adresse, ou une liste d'adresses officielles du même journal essayées dans l'ordre
+              L = src["flux"] if isinstance(src["flux"], list) else [src["flux"]]
+              e = etat["flux"].setdefault(src["nom"], {})
+              if e.get("adresse") in L: L = [e["adresse"]] + [x for x in L if x != e["adresse"]]
+              res = (None, "aucune adresse")
+              for u in L:
+                  res = lire1(src, u, e)
+                  if res[0] is not None:
+                      e["adresse"] = u; return res
+                  if "429" in res[1] or "robots.txt" in res[1] or "pause" in res[1]: return res
+              return res
+          def lire1(src, u, e):
               if e.get("pause_jusqu_a", "") > now.isoformat():
                   return None, "en pause (429 reçu, on attend)"
               if not robots_ok(u):
                   e.update(statut="interdit par robots.txt", vu=now.isoformat()[:16]); return None, "interdit par robots.txt : non lu"
               h = {"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"}
-              if e.get("etag"): h["If-None-Match"] = e["etag"]
-              if e.get("modif"): h["If-Modified-Since"] = e["modif"]
+              if e.get("etag") and e.get("adresse") == u: h["If-None-Match"] = e["etag"]
+              if e.get("modif") and e.get("adresse") == u: h["If-Modified-Since"] = e["modif"]
               try:
                   r = urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=30)
                   b = r.read(3_000_000)
