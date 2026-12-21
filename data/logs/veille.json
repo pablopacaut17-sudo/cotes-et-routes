@@ -1,12 +1,12 @@
 {
- "date": "2026-12-21 07:16 UTC",
+ "date": "2026-12-21 09:07 UTC",
  "graves": [
   {
    "depot": "dix-mille-escales",
    "robot": "Questions-réponses pour Cotes & Routes (clé API)",
    "depuis": "2026-12-20T05:59:14Z",
-   "echecs": 8,
-   "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/actions/runs/50740331858"
+   "echecs": 9,
+   "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/actions/runs/50754468042"
   },
   {
    "depot": "cotes-et-routes-actualite",
@@ -18,16 +18,9 @@
   {
    "depot": "",
    "robot": "Archive de l’actualité (Cotes & Routes)",
-   "depuis": "2026-12-21T07:16Z",
+   "depuis": "2026-12-21T09:07Z",
    "echecs": 1,
    "lien": "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/index.json"
-  },
-  {
-   "depot": "cotes-et-routes",
-   "robot": "Archiveur : aucune archive depuis plus de 3 h",
-   "depuis": "2026-12-21 03:27",
-   "echecs": 1,
-   "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/actions/workflows/archiveur.yml"
   }
  ]
 }
