@@ -1,0 +1,359 @@
+{
+ "robot": "direct",
+ "date": "2026-12-21 18:16",
+ "controles": {
+  "sources": 10,
+  "radar": 3,
+  "carte": 3
+ },
+ "mesures": {
+  "sources": {
+   "Paris · relais": {
+    "ok": false,
+    "erreur": "The read operation timed out",
+    "secondes": 15.12
+   },
+   "Paris · adsb.lol": {
+    "ok": true,
+    "statut": 200,
+    "cors": "",
+    "avions": 41,
+    "source": "",
+    "secondes": 0.67
+   },
+   "Paris · adsb.fi": {
+    "ok": true,
+    "statut": 200,
+    "cors": "",
+    "avions": 40,
+    "source": "",
+    "secondes": 0.22
+   },
+   "Paris · airplanes.live": {
+    "ok": false,
+    "erreur": "HTTP Error 403: Forbidden",
+    "secondes": 0.33
+   },
+   "Paris · OpenSky": {
+    "ok": true,
+    "statut": 200,
+    "cors": "https://opensky-network.org",
+    "avions": 60,
+    "source": "",
+    "secondes": 0.48
+   },
+   "Nice · relais": {
+    "ok": false,
+    "erreur": "The read operation timed out",
+    "secondes": 15.09
+   },
+   "Nice · adsb.lol": {
+    "ok": true,
+    "statut": 200,
+    "cors": "",
+    "avions": 10,
+    "source": "",
+    "secondes": 0.46
+   },
+   "Nice · adsb.fi": {
+    "ok": true,
+    "statut": 200,
+    "cors": "",
+    "avions": 10,
+    "source": "",
+    "secondes": 0.55
+   },
+   "Nice · airplanes.live": {
+    "ok": false,
+    "erreur": "HTTP Error 403: Forbidden",
+    "secondes": 0.31
+   },
+   "Nice · OpenSky": {
+    "ok": true,
+    "statut": 200,
+    "cors": "https://opensky-network.org",
+    "avions": 16,
+    "source": "",
+    "secondes": 0.56
+   }
+  },
+  "radar": {
+   "téléphone · Paris": {
+    "premier_s": null,
+    "intervalles_s": [
+     0.0,
+     15.0,
+     14.3,
+     15.4
+    ],
+    "avions": 0,
+    "etat": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+    "credit": "Données : aucune (usage personnel).",
+    "diag": [
+     "adsb.lol : erreur 429",
+     "adsb.fi : erreur 403",
+     "airplanes.live : erreur 403",
+     "OpenSky : erreur 522"
+    ]
+   },
+   "téléphone · Nice": {
+    "premier_s": null,
+    "intervalles_s": [
+     0.2
+    ],
+    "avions": 0,
+    "etat": "mise à jour…",
+    "credit": "Données : aucune (usage personnel).",
+    "diag": [
+     "adsb.lol : erreur 429",
+     "adsb.fi : erreur 403",
+     "airplanes.live : erreur 403",
+     "OpenSky : erreur 522"
+    ]
+   },
+   "ordinateur · Paris": {
+    "premier_s": 0.7,
+    "intervalles_s": [],
+    "avions": 37,
+    "etat": "mise à jour…",
+    "credit": "Données : adsb.lol (usage personnel).",
+    "diag": [
+     "adsb.lol : 37"
+    ]
+   }
+  },
+  "carte": {
+   "téléphone · Paris": {
+    "avions": 0,
+    "secondes": 30.2,
+    "tuiles": {
+     "n": 0,
+     "ok": 0,
+     "src": ""
+    },
+    "etat": "",
+    "fiche": ""
+   },
+   "téléphone · Nice": {
+    "avions": 0,
+    "secondes": 30.4,
+    "tuiles": {
+     "n": 6,
+     "ok": 6,
+     "src": "https://c.tile.openstreetmap.org/2/1/1.png"
+    },
+    "etat": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes environ par le robot du site",
+    "fiche": ""
+   },
+   "ordinateur · Paris": {
+    "avions": 0,
+    "secondes": 30.4,
+    "tuiles": {
+     "n": 18,
+     "ok": 18,
+     "src": "https://c.tile.openstreetmap.org/2/1/1.png"
+    },
+    "etat": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes environ par le robot du site",
+    "fiche": ""
+   }
+  },
+  "erreurs": {
+   "téléphone · Paris": [
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 503 ()"
+   ],
+   "téléphone · Nice": [
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Failed to load resource: net::ERR_FAILED"
+   ],
+   "ordinateur · Paris": [
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Failed to load resource: net::ERR_FAILED"
+   ]
+  }
+ },
+ "problemes": [
+  {
+   "gravite": "grave",
+   "vue": "spotting",
+   "type": "aucun avion affiché après 30 s",
+   "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "important",
+   "vue": "spotting",
+   "type": "mises à jour trop espacées (médiane 15.0 s)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "fond de carte absent (aucune tuile chargée)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "spotting",
+   "type": "aucun avion affiché après 30 s",
+   "detail": "mise à jour…",
+   "ecran": "téléphone · Nice"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
+   "ecran": "téléphone · Nice"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+   "ecran": "ordinateur · Paris"
+  }
+ ],
+ "compte": {
+  "grave": 6,
+  "important": 1
+ },
+ "historique": [
+  {
+   "date": "2026-12-21 18:16",
+   "tranche": "",
+   "compte": {
+    "grave": 6,
+    "important": 1
+   },
+   "controles": {
+    "sources": 10,
+    "radar": 3,
+    "carte": 3
+   }
+  }
+ ],
+ "par_tranche": {
+  "unique": {
+   "date": "2026-12-21 18:16",
+   "problemes": [
+    {
+     "gravite": "grave",
+     "vue": "spotting",
+     "type": "aucun avion affiché après 30 s",
+     "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+     "ecran": "téléphone · Paris"
+    },
+    {
+     "gravite": "important",
+     "vue": "spotting",
+     "type": "mises à jour trop espacées (médiane 15.0 s)",
+     "detail": "",
+     "ecran": "téléphone · Paris"
+    },
+    {
+     "gravite": "grave",
+     "vue": "direct",
+     "type": "fond de carte absent (aucune tuile chargée)",
+     "detail": "",
+     "ecran": "téléphone · Paris"
+    },
+    {
+     "gravite": "grave",
+     "vue": "direct",
+     "type": "aucun avion sur la carte après 30 s",
+     "detail": "",
+     "ecran": "téléphone · Paris"
+    },
+    {
+     "gravite": "grave",
+     "vue": "spotting",
+     "type": "aucun avion affiché après 30 s",
+     "detail": "mise à jour…",
+     "ecran": "téléphone · Nice"
+    },
+    {
+     "gravite": "grave",
+     "vue": "direct",
+     "type": "aucun avion sur la carte après 30 s",
+     "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
+     "ecran": "téléphone · Nice"
+    },
+    {
+     "gravite": "grave",
+     "vue": "direct",
+     "type": "aucun avion sur la carte après 30 s",
+     "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+     "ecran": "ordinateur · Paris"
+    }
+   ]
+  }
+ },
+ "problemes_24h": [
+  {
+   "gravite": "grave",
+   "vue": "spotting",
+   "type": "aucun avion affiché après 30 s",
+   "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "important",
+   "vue": "spotting",
+   "type": "mises à jour trop espacées (médiane 15.0 s)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "fond de carte absent (aucune tuile chargée)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "grave",
+   "vue": "spotting",
+   "type": "aucun avion affiché après 30 s",
+   "detail": "mise à jour…",
+   "ecran": "téléphone · Nice"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
+   "ecran": "téléphone · Nice"
+  },
+  {
+   "gravite": "grave",
+   "vue": "direct",
+   "type": "aucun avion sur la carte après 30 s",
+   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+   "ecran": "ordinateur · Paris"
+  }
+ ]
+}
