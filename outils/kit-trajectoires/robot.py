@@ -283,9 +283,17 @@ def main():
             print(j, r); break
         out, tot = resumer(TRAVAIL + "/x", j, fin=fin)
         shutil.rmtree(TRAVAIL, ignore_errors=True)
-        if tot["vols"] < 20000:
-            av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {j} : seulement {tot['vols']} vols, journée mise de côté"])[-20:]
-            print(j, "journée incomplète :", tot); continue
+        # 21/12/2026 : début 2023, ADSB.lol avait moins de récepteurs (≈ 10 000 à 20 000 vols par jour) et certaines journées
+        # publiées sont incomplètes : au lieu de les retélécharger à chaque passage sans fin, on les garde au 2e essai,
+        # marquées « partielle » (mieux qu'un trou), si elles ont au moins 2 000 vols.
+        seuil = 8000 if j < "2024-01-01" else 20000
+        if tot["vols"] < seuil:
+            ess = av.setdefault("essais_faibles", {}); ess[j] = ess.get(j, 0) + 1
+            if ess[j] < 2 or tot["vols"] < 2000:
+                av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {j} : seulement {tot['vols']} vols, journée mise de côté (essai {ess[j]})"])[-20:]
+                print(j, "journée incomplète :", tot); continue
+            tot["partielle"] = True
+            print(j, "journée incomplète gardée (2e essai) :", tot)
         shutil.rmtree(f"jours/{j}", ignore_errors=True)
         for pref, contenu in out.items():
             ecrire_json(f"jours/{j}/{pref}.json.gz", contenu, gz=True)
