@@ -108,14 +108,43 @@
     if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
     b.innerHTML = '<h3 style="margin-top:0">📚 Archives des sources de l’actualité (2000-2026)</h3><p>Articles recensés par année et liens vers les archives en ligne de chaque journal. Les articles se lisent directement chez chaque journal.</p><p><a href="#archives-sources">Ouvrir les archives des sources →</a></p>';
   }
+  // Recherche universelle : titres de l'actualité (flux RSS officiels, 3 derniers mois) dont tous les mots importants correspondent
+  var VIDE = { les: 1, des: 1, une: 1, pour: 1, dans: 1, avec: 1, sur: 1, par: 1, est: 1, the: 1, and: 1, for: 1, quel: 1, quelle: 1, quels: 1, combien: 1, vol: 1, vols: 1, avion: 1, avions: 1, actualite: 1, actu: 1, info: 1, infos: 1, nouvelles: 1, entre: 1, depuis: 1 };
+  var moisActu = null;
+  function actuItems() {
+    return moisActu || (moisActu = J('data/actualite/index.json').then(function (ix) {
+      var ms = Object.keys(ix.months || {}).sort().reverse().slice(0, 3);
+      return Promise.all(ms.map(function (m) { return J('data/actualite/' + m.slice(0, 4) + '/' + m.slice(5, 7) + '.json').then(function (d) { return d.items || []; }).catch(function () { return []; }); }));
+    }).then(function (L) { return [].concat.apply([], L); }).catch(function () { moisActu = null; return []; }));
+  }
+  var jetonA = 0;
+  function rechercheActu() {
+    var g = $('gRes'), q = question(), mots = N(q).split(' ').filter(function (w) { return w.length >= 3 && !VIDE[w] && !/^\d+$/.test(w); });
+    var b = $('cr70n');
+    if (!g || q.length < 4 || !mots.length || RX.test(N(q))) { if (b) b.remove(); return; }
+    var n = ++jetonA;
+    actuItems().then(function (items) {
+      if (n !== jetonA) return;
+      var r = items.filter(function (x) { var t = ' ' + N(x.t + ' ' + (x.r || '') + ' ' + x.s) + ' '; return mots.every(function (w) { return t.indexOf(' ' + w) >= 0; }); })
+        .sort(function (a, c) { return a.d < c.d ? 1 : -1; }).slice(0, 5);
+      b = $('cr70n');
+      if (!r.length) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('div'); b.id = 'cr70n'; b.className = 'cr70card'; styles(); }
+      if (b.previousElementSibling !== g) g.parentNode.insertBefore(b, g.nextSibling);
+      b.innerHTML = '<h3 style="margin-top:0">📰 Dans l’actualité des journaux</h3>' + r.map(function (x) {
+        return '<p style="margin:8px 0"><b>' + E(x.t) + '</b><br><small>' + E(x.s) + ' · ' + E(x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(0, 4)) + '</small>' + (x.r ? '<br>' + E(x.r) : '') +
+          '<br><a href="' + E(sur(x.u)) + '" target="_blank" rel="noopener">Lire l’article sur ' + E(x.s) + ' ↗</a></p>';
+      }).join('') + '<p class="note">Titres tirés des flux RSS officiels des journaux. <a href="#actu">Toute l’actualité →</a></p>';
+    });
+  }
   function demarrer() {
     encart(); routage();
     window.addEventListener('hashchange', routage);
     var sec = document.querySelector('section[data-view="archives-sources"]');
     if (sec) new MutationObserver(function () { if (sec.classList.contains('on') || sec.offsetParent) rendre(); }).observe(sec, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href="#archives-sources"]'); if (a) setTimeout(rendre, 30); });
-    ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 400); }); });
-    var g = $('gRes'); if (g) new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(recherche, 120); }).observe(g, { childList: true });
+    ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(function () { recherche(); rechercheActu(); }, 400); }); });
+    var g = $('gRes'); if (g) new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(function () { recherche(); rechercheActu(); }, 120); }).observe(g, { childList: true });
     window.CRArchivesSources = { rendre: rendre };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
