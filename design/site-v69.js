@@ -39,7 +39,7 @@
   }
   var pL = null, pF = null;
   function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css')); }
-  function flux() { return window.CRFlux ? Promise.resolve() : (pF = pF || charge('spotting/flux.js?v=69')); }
+  function flux() { return window.CRFlux ? Promise.resolve() : (pF = pF || charge('spotting/flux.js?v=70')); }
   var TYPEHEX = null;
   function typesHex() { return TYPEHEX = TYPEHEX || fetch('data/icao24-type.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }
   function lireGz(u) {
@@ -280,13 +280,24 @@
     tab = f.querySelector('table');
     tab.innerHTML = lignes(a).map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
     var hex = a.hex, cur = function () { return S.sel === hex ? (trouver(hex) || a) : null; };
+    // photographie mondiale (OpenSky) : ni immatriculation ni type → annuaire du site (adresse OACI → immatriculation, type)
+    if (!a.t) typesHex().then(function (T) { var x = cur(); if (x && T && T[hex]) { a.t = x.t = T[hex]; remplirFiche(x, true); } });
+    if (!im && window.CRAvion && CRAvion.resoudre) CRAvion.resoudre(hex).then(function (r) {
+      var x = cur(); if (!x || !r || !r.k || r.k.charAt(0) === '#') return;
+      a.r = x.r = r.k; remplirFiche(x, true);
+      var h3 = f.querySelector('.cd-fh h3'); if (h3 && h3.firstChild) h3.firstChild.nodeValue = r.k;
+      var l = f.querySelector('.cd-liens a'); if (l) l.setAttribute('href', '#avion=' + encodeURIComponent(r.k));
+      ficheBase(r.k).then(function (d) { var y = cur(); if (y && d) { a._fiche = y._fiche = d; remplirFiche(y, true); } });
+      photo(r.k).then(function (p) { if (cur() && p) montrerPhoto(p, r.k); });
+    }).catch(function () {});
     route(a).then(function (r) { var x = cur(); if (!x) return; a._route = r; x._route = r; remplirFiche(x, true); });
     ficheBase(im).then(function (d) { var x = cur(); if (!x || !d) return; a._fiche = d; x._fiche = d; remplirFiche(x, true); });
-    photo(im).then(function (p) {
-      if (!cur()) return; var z = f.querySelector('.cd-ph'); if (!z) return;
+    function montrerPhoto(p, im) {
+      var z = f.querySelector('.cd-ph'); if (!z) return;
       z.innerHTML = p ? '<figure><a href="' + E(p.page) + '" target="_blank" rel="noopener"><img src="' + E(p.src) + '" alt="Photo de ' + E(im) + '" loading="lazy"></a><figcaption>Photo de ' + E(im) + ' : ' + E(p.auteur || 'auteur sur Wikimedia Commons') + (p.licence ? ' · ' + E(p.licence) : '') + ' · <a href="' + E(p.page) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>'
         : (im ? '<p class="note">Pas de photo libre de ' + E(im) + ' sur Wikimedia Commons.</p>' : '');
-    });
+    }
+    if (im) photo(im).then(function (p) { if (cur()) montrerPhoto(p, im); });
     trace(a);
   }
   function trace(a) {
@@ -340,7 +351,7 @@
     pu.after(f);
     var mg = sec.querySelector('.cr-mgrid'); if (mg) mg.style.display = 'none';
     var nt = [].filter.call(sec.querySelectorAll('p.note'), function (p) { return /adsb\.lol/.test(p.textContent); })[0];
-    if (nt) nt.innerHTML = 'Positions ADS-B communautaires en direct (relais Cotes & Routes, adsb.lol, adsb.fi, airplanes.live, OpenSky : la plus rapide répond), usage personnel non commercial. Départ et arrivée : base des routes adsb.lol. Fond de carte ' + CREDIT_FOND + '. Photos : Wikimedia Commons (licences libres).';
+    if (nt) nt.innerHTML = 'Positions ADS-B communautaires en direct (relais Cotes & Routes, adsb.lol, adsb.fi, airplanes.live : la plus rapide répond ; en secours, photographie OpenSky du site), usage personnel non commercial. Départ et arrivée : base des routes adsb.lol. Fond de carte ' + CREDIT_FOND + '. Photos : Wikimedia Commons (licences libres).';
     var fi = document.createElement('div'); fi.id = 'cdFiche'; fi.hidden = true; fi.setAttribute('role', 'dialog'); fi.setAttribute('aria-label', 'Fiche de l’avion'); document.body.appendChild(fi);
     if (et) et.textContent = 'La carte se charge à l’ouverture de la rubrique.';
   }
@@ -406,7 +417,7 @@
   }
   window.CRCarte = {
     etat: function () { return { mode: S.mode, avions: S.avions.length, affiches: S.vus.length, sel: S.sel, info: S.info }; },
-    point: function () { var L0 = (S.dansVue || []).filter(function (a) { return a._p && a._p.x > 30 && a._p.y > 30 && a._p.x < S.carte.getContainer().clientWidth - 30 && a._p.y < S.carte.getContainer().clientHeight - 30; }); if (!L0.length) return null; var a = L0[0], r = S.carte.getContainer().getBoundingClientRect(); return { x: r.left + a._p.x, y: r.top + a._p.y, hex: a.hex }; },
+    point: function () { var c = S.carte.getContainer(), w = c.clientWidth, h = c.clientHeight, r = c.getBoundingClientRect(); var L0 = (S.dansVue || []).filter(function (a) { return a._p && r.top + a._p.y > 60 && r.top + a._p.y < window.innerHeight - 90; }); if (!L0.length) return null; L0.sort(function (x, y) { return Math.hypot(x._p.x - w / 2, x._p.y - h / 2) - Math.hypot(y._p.x - w / 2, y._p.y - h / 2); }); var a = L0[0]; return { x: r.left + a._p.x, y: r.top + a._p.y, hex: a.hex }; },
     ouvrir: function (hex) { var a = trouver(hex); if (a) ouvrir(a); return !!a; }
   };
   monter();

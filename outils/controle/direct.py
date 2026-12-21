@@ -153,7 +153,11 @@ with sync_playwright() as p:
             dep = pg.evaluate('()=>document.documentElement.scrollWidth>window.innerWidth+2')
             if dep:
                 pb('moyen', 'direct', 'débordement horizontal', '', cle)
-            vrais = [e for e in errs if not re.search(r'Failed to load resource|net::|ERR_|Event|favicon|CORS|blocked', e)]
+            # « Access to fetch … CORS » : un service extérieur refuse les machines de GitHub (429/403 sans en-tête) : noté, pas un bogue du site
+            refus = [e for e in errs if re.search(r'Access to fetch|CORS', e)]
+            if refus:
+                pb('faible', 'spotting/direct', 'sources refusées depuis la machine du robot', ' | '.join(sorted(set(re.sub(r".*at '(https://[^/]+).*", r'\1', e) for e in refus)))[:200], cle)
+            vrais = [e for e in errs if not re.search(r'Failed to load resource|net::|ERR_|Event|favicon|CORS|blocked|Access to fetch', e)]
             if vrais:
                 pb('important', 'spotting/direct', 'erreurs JavaScript', ' | '.join(vrais[:3]), cle)
             M.setdefault('erreurs', {})[cle] = errs[:8]

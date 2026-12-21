@@ -3,8 +3,9 @@
    - Sources interrogées en course : la dernière source gagnante part tout de suite ; si elle n'a pas répondu en 0,9 s, les
      suivantes partent en parallèle ; la première réponse valable (avec des avions) gagne, les autres sont annulées.
      Au premier appel, toutes partent ensemble (premier affichage rapide).
-   - Politesse envers les services gratuits : une seule requête à la fois par source, jamais plus d'une toutes les 3 s
-     (OpenSky : une toutes les 20 s, car ses crédits anonymes sont comptés) ; délai d'attente de 4 s ; une source en erreur
+   - Politesse envers les services gratuits : une seule requête à la fois par source, jamais plus d'une toutes les 3 s ;
+     (OpenSky n'est pas appelé depuis le navigateur : son API refuse les autres sites ; sa photographie mondiale, prise par le
+     robot du site toutes les 10 min, sert de secours) ; délai d'attente de 4 s ; une source en erreur
      est mise de côté 30 s.
    - Dernières positions gardées (mémoire par avion) et extrapolation par cap et vitesse entre deux mises à jour.
    - Enrichissement par la base fait une seule fois par avion (cache).
@@ -27,9 +28,7 @@
       url: function (la, lo, r) { return 'https://opendata.adsb.fi/api/v3/lat/' + la + '/lon/' + lo + '/dist/' + r; } },
     { id: 'aplive', nom: 'airplanes.live', site: 'https://airplanes.live', min: 3000,
       url: function (la, lo, r) { return 'https://api.airplanes.live/v2/point/' + la + '/' + lo + '/' + r; },
-      chemin: function (c) { return 'https://api.airplanes.live/v2/' + c; } },
-    { id: 'opensky', nom: 'OpenSky', site: 'https://opensky-network.org', min: 20000, dernier: true,
-      url: function (la, lo, r) { var d = nm2deg(la, Math.min(r, 120)); return 'https://opensky-network.org/api/states/all?lamin=' + (la - d.a).toFixed(3) + '&lomin=' + (lo - d.b).toFixed(3) + '&lamax=' + (+la + d.a).toFixed(3) + '&lomax=' + (+lo + d.b).toFixed(3); } }
+      chemin: function (c) { return 'https://api.airplanes.live/v2/' + c; } }
   ];
   var ET = {}; SOURCES.forEach(function (s) { ET[s.id] = { occupe: false, t: 0, ms: 0, ok: 0, err: 0, vide: 0, horsJeu: 0, dernierEtat: '' }; });
   var gagnant = null, enCours = {}, journal = [], DERN = {};
@@ -130,6 +129,18 @@
       // puis : relance des suivantes si rien n'est arrivé en 0,9 s, puis 2,2 s (OpenSky en dernier)
       minuteurs.push(setTimeout(function () { if (!fini) { lancer(); lancer(); } }, 900));
       minuteurs.push(setTimeout(function () { while (!fini && idx < liste.length) lancer(); }, 2200));
+      if (!q.chemin) {
+        minuteurs.push(setTimeout(function () { if (!fini) monde().catch(function () {}); }, 800));
+        minuteurs.push(setTimeout(function () {
+          if (fini) return;
+          monde().then(function (M) {
+            if (fini) return;
+            var L = autour(M.avions, +q.lat, +q.lon, r), age = Math.round((Date.now() / 1e3 - M.t) / 60);
+            fini = true; nettoyer(); lances.forEach(function (x) { if (x.annuler) x.annuler(); });
+            ok(fin({ avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min), en attendant le direct', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true }));
+          }).catch(function () {});
+        }, 1800));
+      }
     });
     enCours[cle] = p;
     var lib = function () { delete enCours[cle]; };
