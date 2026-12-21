@@ -1,5 +1,6 @@
 name: Veille des pannes graves (les deux sites)
 
+# 21/12/2026 : le dépôt cotes-et-routes-actualite (désactivé par GitHub) n'est plus surveillé ; l'actualité vit dans data/actualite/.
 # 01/12/2026 (Pablo : « je ne veux rien avoir à faire, même si je n'ouvre pas mon téléphone ») : toutes les 2 heures,
 # ce robot gratuit vérifie les 5 dépôts et les deux sites. Il écrit data/logs/veille.json ; s'il trouve une panne grave
 # (robot en échec même après la relance automatique, site qui ne répond plus), la tâche Claude « Veille des pannes »
@@ -44,11 +45,11 @@ jobs:
                   return None
 
           depuis = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)] + ['cotes-et-routes-traj-%d-%02d' % (a, m) for a in range(2027, 2031) for m in range(1, 13) if '%d-%02d' % (a, m) <= __import__('datetime').date.today().strftime('%Y-%m')]:
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)] + ['cotes-et-routes-traj-%d-%02d' % (a, m) for a in range(2027, 2031) for m in range(1, 13) if '%d-%02d' % (a, m) <= __import__('datetime').date.today().strftime('%Y-%m')]:
               d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&created=%3E{depuis}', api=True) or {}
               # robots arrêtés : aucun passage depuis plus de 4 h (GitHub a déjà cessé les passages programmés une nuit)
               tous = d.get('workflow_runs', [])
-              if repo in ('cotes-et-routes-actualite', 'cotes-et-routes', 'dix-mille-escales') and (not tous or max(r['created_at'] for r in tous) < (now - datetime.timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M:%SZ')):
+              if repo in ('cotes-et-routes', 'dix-mille-escales') and (not tous or max(r['created_at'] for r in tous) < (now - datetime.timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M:%SZ')):
                   G.append({'depot': repo, 'robot': 'aucun robot n’a tourné depuis plus de 4 h', 'depuis': max((r['created_at'] for r in tous), default=''), 'echecs': 0, 'lien': f'https://github.com/{U}/{repo}/actions'})
               par = {}
               for r in d.get('workflow_runs', []):
@@ -65,7 +66,7 @@ jobs:
           for nom, url in [('Site Dix Mille Escales', f'https://{U}.github.io/dix-mille-escales/'),
 
                            ('Site Cotes & Routes', f'https://{U}.github.io/cotes-et-routes/'),
-                           ('Archive de l’actualité (Cotes & Routes)', f'https://raw.githubusercontent.com/{U}/cotes-et-routes-actualite/main/data/news/index.json')]:
+                           ('Actualité (flux RSS, Cotes & Routes)', f'https://{U}.github.io/cotes-et-routes/data/actualite/index.json')]:
               if not get(url):
                   G.append({'depot': '', 'robot': nom, 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': url})
           # Archive des vols depuis 2023 (un dépôt par année, kit outils/kit-vols-annee) : place dépassée ou rattrapage arrêté

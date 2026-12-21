@@ -572,7 +572,7 @@ main{padding-top:52px}
 <!-- ACTUALITÉ -->
 <section data-view="actu">
   <h2>Actualité de l’aviation</h2>
-  <p class="lead">Les dernières nouvelles des compagnies, constructeurs et aéroports. Sur la version hébergée sur GitHub, un robot relève toutes les six heures les titres publiés par les sites spécialisés (Air Journal, Aerobuzz, Journal de l’Aviation, AeroWeb-fr, Simple Flying, AeroTime, Aviation Week) ; chaque titre renvoie vers l’article d’origine. Rien n’est effacé : l’archive se constitue mois après mois, sur un an et bien au-delà.</p>
+  <p class="lead">Les dernières nouvelles des compagnies, constructeurs et aéroports, à la manière d’un agrégateur : toutes les deux heures, un robot lit les flux RSS officiels publiés par une vingtaine de journaux aéronautiques et ne garde que le titre, la source, la date, le lien et au plus une phrase de résumé donnée par le flux. <b>Les articles se lisent directement chez chaque journal</b> (« Lire l’article sur … »). Aviation civile seulement. <a href="#archives-sources">📚 Archives des sources 2000-2026</a></p>
   <p class="note" id="nwStatus"></p>
   <div class="controls"><select id="nwMonth" aria-label="Mois"></select><input type="search" id="nwQ" placeholder="Filtrer : Airbus, Air France, A321XLR, grève…" aria-label="Filtrer l’actualité"><select id="nwSrc" aria-label="Source"><option value="">Toutes les sources</option></select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nwAll"> Chercher dans toute l’archive</label></div>
   <div id="nwList"></div>
@@ -580,6 +580,13 @@ main{padding-top:52px}
     <h2>À la une début novembre 2026 <small>sélection vérifiée</small></h2>
     <div class="pairs" id="nwSeed"></div>
   </div>
+</section>
+
+<!-- ARCHIVES DES SOURCES (21/12/2026, design/site-v70.js) -->
+<section data-view="archives-sources">
+  <h2>Archives des sources de l’actualité (2000-2026)</h2>
+  <p class="lead"><b>Les articles se lisent directement chez chaque journal.</b> Ce tableau montre seulement combien d’articles avaient été recensés, année par année, et renvoie vers les archives en ligne de chaque journal.</p>
+  <div id="cr70"><p class="note">Chargement…</p></div>
 </section>
 
 <!-- CARTE -->
@@ -4630,19 +4637,19 @@ const dFR=d=>new Date(d.slice(0,10)+"T12:00Z").toLocaleDateString("fr-FR",{weekd
 $("nwSeed").innerHTML=NEWS_SEED.map(n=>`<div class="pair"><b>${dFR(n[0])}</b><span class="cty">${n[2]}</span><p>${n[1]} <a href="${n[3]}" target="_blank" rel="noopener">Lire la source</a></p></div>`).join("");
 let NEWS=null,NIDX=null;const NM={};
 const monthFR=m=>new Date(m+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-function nwLoad(m){return NM[m]?Promise.resolve(NM[m]):fetch(`https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/${m}.json`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NM[m]=d.items;return d.items;});}
+function nwLoad(m){return NM[m]?Promise.resolve(NM[m]):fetch(`data/actualite/${m.slice(0,4)}/${m.slice(5,7)}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NM[m]=d.items;return d.items;});}
 async function renderNews(){if(!NIDX)return;const all=$("nwAll").checked,months=Object.keys(NIDX.months).sort().reverse();
   const want=(all&&$("nwQ").value.trim())?months:[$("nwMonth").value];$("nwList").innerHTML="<p class='note'>Chargement…</p>";
   let items=[];for(const m of want){try{items=items.concat(await nwLoad(m));}catch(e){}}
   NEWS={items};const q=norm($("nwQ").value).trim(),src=$("nwSrc").value;
   const r=items.filter(x=>(!src||x.s===src)&&(!q||norm(x.t+" "+x.s).includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
   const by={};r.slice(0,500).forEach(x=>{(by[x.d.slice(0,10)]=by[x.d.slice(0,10)]||[]).push(x);});
-  $("nwList").innerHTML=(r.length>500?`<p class="note">${fmt(r.length)} articles trouvés ; affichage des 500 plus récents, précisez la recherche.</p>`:`<p class="note">${fmt(r.length)} article${r.length>1?"s":""}.</p>`)+(r.length?Object.keys(by).sort().reverse().map(d=>`<div class="group" style="margin-top:22px"><h3>${dFR(d)}</h3>${by[d].map(x=>`<div class="pair"><b><a href="${safeUrl(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></b><span class="cty">${esc(x.s)} · ${x.d.slice(11,16)} UTC</span></div>`).join("")}</div>`).join(""):"<p>Aucun article ne correspond.</p>");
+  $("nwList").innerHTML=(r.length>500?`<p class="note">${fmt(r.length)} articles trouvés ; affichage des 500 plus récents, précisez la recherche.</p>`:`<p class="note">${fmt(r.length)} article${r.length>1?"s":""}.</p>`)+(r.length?Object.keys(by).sort().reverse().map(d=>`<div class="group" style="margin-top:22px"><h3>${dFR(d)}</h3>${by[d].map(x=>`<div class="pair"><b><a href="${safeUrl(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></b><span class="cty">${esc(x.s)} · ${x.d.slice(11,16)} UTC</span>${x.r?`<p>${esc(x.r)}</p>`:""}<p><a href="${safeUrl(x.u)}" target="_blank" rel="noopener">Lire l’article sur ${esc(x.s)} ↗</a></p></div>`).join("")}</div>`).join(""):"<p>Aucun article ne correspond.</p>");
   IDX=null;}
-if(canFetch){fetch("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/index.json?t="+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NIDX=d;const months=Object.keys(d.months).sort().reverse();if(!months.length)return;
-  $("nwStatus").textContent=`${fmt(d.total)} articles archivés sur ${months.length} mois (depuis ${monthFR(months[months.length-1])}). Dernière mise à jour automatique : ${d.updated.replace("T"," à ").replace("Z"," UTC")}.`;
+if(canFetch){fetch("data/actualite/index.json?t="+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():Promise.reject()).then(d=>{NIDX=d;const months=Object.keys(d.months).sort().reverse();if(!months.length){$("nwStatus").textContent="Le premier relevé des flux RSS officiels arrive dans les deux heures. En attendant, voici une sélection vérifiée.";return;}
+  $("nwStatus").textContent=`${fmt(d.total)} titres gardés depuis le 21 décembre 2026, tirés de ${d.flux||"plusieurs"} flux RSS officiels. Dernière mise à jour automatique : ${d.updated.replace("T"," à ").replace("Z"," UTC")}.`;
   $("nwMonth").innerHTML=months.map(m=>`<option value="${m}">${monthFR(m)} (${fmt(d.months[m])})</option>`).join("");
-  $("nwSrc").innerHTML+=(d.sources||[]).map(s=>`<option>${esc(s)}</option>`).join("");renderNews();}).catch(()=>{$("nwStatus").textContent="Le fil d’actualité automatique s’affichera ici sur la version hébergée sur GitHub, une fois le robot Actualité activé. En attendant, voici une sélection vérifiée.";});}
+  $("nwSrc").innerHTML+=(d.sources||[]).map(s=>`<option>${esc(s)}</option>`).join("");renderNews();}).catch(()=>{$("nwStatus").textContent="Le fil d’actualité (flux RSS officiels des journaux) est momentanément indisponible. En attendant, voici une sélection vérifiée.";});}
 else $("nwStatus").textContent="Le fil d’actualité automatique s’affiche sur la version hébergée sur GitHub. En attendant, voici une sélection vérifiée.";
 $("nwMonth").addEventListener("change",renderNews);$("nwAll").addEventListener("change",renderNews);
 let nwT=null;$("nwQ").addEventListener("input",()=>{clearTimeout(nwT);nwT=setTimeout(renderNews,250);});$("nwSrc").addEventListener("change",renderNews);
@@ -5087,5 +5094,6 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v67.js" defer></script>
 <script src="design/site-v68.js" defer></script>
 <script src="design/site-v69.js?v=3" defer></script>
+<script src="design/site-v70.js" defer></script>
 </body>
 </html>

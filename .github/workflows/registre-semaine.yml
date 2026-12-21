@@ -211,7 +211,7 @@ jobs:
               news = []
               for m in sorted({deb.strftime('%Y-%m'), fin.strftime('%Y-%m')}):
                   try:
-                      news += [x for x in lire(D / 'news' / (m + '.json'), {}).get('items', []) if dans(x.get('d'))]
+                      news += [x for x in lire(D / 'actualite' / m[:4] / (m[5:] + '.json'), {}).get('items', []) if dans(x.get('d'))]
                   except Exception as _e_:
                       print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               news.sort(key=lambda x: x.get('d', ''), reverse=True)

@@ -113,7 +113,7 @@
   function actu() {
     tableau("actu", "v54-arch", "🗞️ L’archive de l’actualité, année par année",
       "Nombre d’articles rangés dans l’archive pour chaque année, nombre de mois couverts et mois le plus fourni.",
-      ["Année", "Articles", "Mois couverts", "Mois le plus fourni"], "Source : robot de l’actualité (dépôt cotes-et-routes-actualite), index recopié chaque heure.", ["news/index.json"],
+      ["Année", "Articles", "Mois couverts", "Mois le plus fourni"], "Source : index de l’ancienne archive d’actualité (totaux seulement, arrêtée le 20/12/2026) ; les articles se lisent chez chaque journal.", ["news/index.json"],
       function (N) {
         var A = {};
         Object.keys(N.months || {}).forEach(function (m) { var a = A[m.slice(0, 4)] = A[m.slice(0, 4)] || { n: 0, m: 0, top: m }; a.n += N.months[m]; a.m++; if (N.months[m] > N.months[a.top]) a.top = m; });

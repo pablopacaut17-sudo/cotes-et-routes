@@ -89,7 +89,7 @@ jobs:
                       PROBLEMES.append(f"Le robot « {w} » a échoué le {r['createdAt'][:16].replace('T', ' ')} UTC.")
                   ETAT["robots"].append(e)
               log(f"robots suivis : {len(vus)}, en échec : {sum(1 for e in ETAT['robots'] if e['resultat'] not in ('success', 'skipped'))}")
-          FICHIERS = [("data/flights/index.json", "Vols observés", 3, lambda j: max((j.get("days") or {"1970-01-01": 0}).keys())), ("data/weather.json", "Météo", 1, None), ("data/news/index.json", "Actualité", 2, None),
+          FICHIERS = [("data/flights/index.json", "Vols observés", 3, lambda j: max((j.get("days") or {"1970-01-01": 0}).keys())), ("data/weather.json", "Météo", 1, None), ("data/actualite/index.json", "Actualité (flux RSS)", 1, None),
                       ("data/airports.json", "Aéroports", 10, None), ("data/routes.json", "Lignes", 10, None), ("data/fleet.json", "Flottes", 10, None), ("data/counter.json", "Compteur", 1, None),
                       ("data/eurocontrol.json", "Eurocontrol", 10, None), ("data/taf.json", "Prévisions TAF", 1, None), ("data/officiel/retards-europe.json", "Retards en Europe", 10, None),
                       ("data/officiel/aeroports-fr.json", "Trafic officiel France", 45, None), ("data/officiel/pays-banque-mondiale.json", "Banque mondiale", 45, None), ("data/officiel/wikidata-plus.json", "Wikidata", 10, None)]

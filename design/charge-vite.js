@@ -19,7 +19,7 @@
   var DONNEE = /(^|\/)data\/|raw\.githubusercontent\.com\/pablopacaut17-sudo\/|pablopacaut17-sudo\.github\.io\/cotes-et-routes-|\/(index-vols|horaires|indicatifs)\//;
   // Fichiers à servir en premier selon la rubrique ouverte (les autres partent 1,2 s plus tard).
   var PRIO = {
-    actu: /cotes-et-routes-actualite|data\/news\//,
+    actu: /data\/actualite\/|data\/news\//,
     ciel: /opensky|trafic\//, direct: /opensky|trafic\//, vols: /flights\//, archives: /index-vols|flights\//,
     reseau: /routes\.json|airports/, compagnies: /routes\.json|wikidata|airports/, aeroports: /airports|wikidata|routes/,
     accidents: /accidents|ntsb/, faq: /data\/faq\//, economie: /eurostat|officiel\/(bourse|carburant)|fx\.json|fuel/,

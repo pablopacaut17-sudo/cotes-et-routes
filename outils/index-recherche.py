@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cotes & Routes : index plein texte léger de la recherche universelle (15/12/2026, demande de Pablo du 14/12).
 Lit les grandes fiches encyclopédiques (data/fiches-wp/fNN.json), les questions-réponses (data/faq/) et les titres
-de l'actualité des deux derniers mois (dépôt cotes-et-routes-actualite) ; écrit data/recherche/mots.json.gz :
+de l'actualité des deux derniers mois (data/actualite/, flux RSS officiels) ; écrit data/recherche/mots.json.gz :
   docs : [[genre, titre, clé]]  (genre : aeroport, compagnie, avion, accident, constructeur, faq)
   mots : {mot normalisé: « écarts en base 36 »}  (mots de 4 lettres et plus, sans accents)
   freq : mots trop courants pour trier (boeing, aeroport…), ignorés
@@ -54,8 +54,11 @@ def main(racine="."):
     m = datetime.date.today().replace(day=1)
     for mois in (m, (m - datetime.timedelta(days=1)).replace(day=1)):
         try:
-            u = f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/{mois:%Y-%m}.json"
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "cotes-et-routes"}), timeout=60) as x:
+            # actualité des flux RSS officiels, rangée dans ce dépôt (data/actualite/AAAA/MM.json, robot actualite-flux.yml)
+            f = os.path.join(racine, f"data/actualite/{mois:%Y}/{mois:%m}.json")
+            if not os.path.exists(f):
+                continue
+            with open(f, encoding="utf-8") as x:
                 for it in json.load(x).get("items", []):
                     for w in mots(it.get("t", "")):
                         if not w.isdigit():

@@ -28,7 +28,7 @@ jobs:
           #!/usr/bin/env python3
           """Cotes & Routes : archivage permanent sur Hugging Face Datasets.
           Chaque jour, dépose dans un jeu de données public Hugging Face toutes les archives du site
-          (vols observés jour par jour, statistiques, actualité, historique, chiffres annuels, flottes, catalogue).
+          (vols observés jour par jour, statistiques, historique, chiffres annuels, flottes, catalogue).
           Les fichiers déjà présents et inchangés ne sont pas renvoyés.
           Secret requis : HF_TOKEN (jeton Hugging Face avec droit d'écriture). Variable facultative : HF_DATASET."""
           import os, sys, json, pathlib, datetime
@@ -49,13 +49,13 @@ jobs:
           # Cotes & Routes – archive aéronautique
 
           Archive permanente de l’encyclopédie Cotes & Routes : vols observés jour par jour (The OpenSky Network),
-          statistiques cumulées, actualité (titres et liens), historique des lignes, chiffres annuels, flottes et catalogue des types.
-          Chaque source conserve sa propre licence (OpenSky Network, OurAirports, OACI, presse) : voir la rubrique Sources du site.
+          statistiques cumulées, historique des lignes, chiffres annuels, flottes et catalogue des types.
+          Chaque source conserve sa propre licence (OpenSky Network, OurAirports, OACI). Aucun contenu de presse (21/12/2026 : l'actualité n'est plus déposée ici) : voir la rubrique Sources du site.
           Mise à jour automatique quotidienne. Dernier dépôt : {datetime.date.today().isoformat()}.
           """, encoding="utf-8")
               api.upload_file(path_or_fileobj=str(readme), path_in_repo="README.md", repo_id=repo, repo_type="dataset")
               api.upload_folder(folder_path="data", path_in_repo="data", repo_id=repo, repo_type="dataset",
-                  allow_patterns=["flights/**", "news/**", "history/**", "annual/**", "opensky.json", "fleet.json", "types-all.json", "routes.json", "airports.json"],
+                  allow_patterns=["flights/**", "history/**", "annual/**", "opensky.json", "fleet.json", "types-all.json", "routes.json", "airports.json"],
                   commit_message=f"Archive du {datetime.date.today().isoformat()}")
               cfg = pathlib.Path("data/archive-config.json")
               cfg.write_text(json.dumps({"hf_dataset": repo, "url": f"https://huggingface.co/datasets/{repo}", "updated": datetime.date.today().isoformat()}), encoding="utf-8")

@@ -1,4 +1,4 @@
-/* Cotes & Routes : recherche par mots-clés dans l'actualité.
+/* Cotes & Routes : recherche par mots-clés dans l'actualité (21/12/2026 : titres des flux RSS officiels, data/actualite/AAAA/MM.json).
    Tous les mots doivent être présents (dans le titre ou le nom du journal), sans tenir compte des accents, majuscules,
    tirets ou apostrophes ; la recherche porte par défaut sur toute l'archive. Les guillemets cherchent une expression exacte,
    un mot précédé de « - » est exclu. Quand la case de recherche est vide, l'affichage habituel de la rubrique reprend. */
@@ -16,7 +16,7 @@
     if (!cache[u]) cache[u] = fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function (e) { delete cache[u]; throw e; });
     return cache[u];
   }
-  function index() { return idx || (idx = getJSON("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/index.json?t=" + Math.floor(Date.now() / 3e5)).catch(function () { idx = null; return { months: {} }; })); }
+  function index() { return idx || (idx = getJSON("data/actualite/index.json?t=" + Math.floor(Date.now() / 3e5)).catch(function () { idx = null; return { months: {} }; })); }
   function analyse(q) {
     var phr = [], inc = [], exc = [];
     q = q.replace(/"([^"]+)"/g, function (_, p) { var n = norm(p); if (n) phr.push(" " + n + " "); return " "; });
@@ -84,7 +84,7 @@
       function lot() {
         if (n !== jeton) return;
         var part = mois.slice(k, k + 3);
-        return Promise.all(part.map(function (m) { return getJSON("https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-actualite/main/data/news/" + m + ".json").then(function (d) { return d.items || []; }).catch(function () { return []; }); }))
+        return Promise.all(part.map(function (m) { return getJSON("data/actualite/" + m.slice(0, 4) + "/" + m.slice(5, 7) + ".json").then(function (d) { return d.items || []; }).catch(function () { return []; }); }))
           .then(function (lots) {
             if (n !== jeton) return;
             lots.forEach(function (l) { l.forEach(function (x) { if (!vus[x.u] && (!src || x.s === src) && correspond(a, x)) { vus[x.u] = 1; res.push(x); } }); });
@@ -107,7 +107,7 @@
       res.slice(0, max).forEach(function (x) {
         var j = x.d.slice(0, 10);
         if (j !== cur) { if (cur) h += "</div>"; h += '<div class="group" style="margin-top:22px"><h3>' + esc(jour(x.d)) + "</h3>"; cur = j; }
-        h += '<div class="pair" data-lk="1"><b><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + surligne(x.t, a) + '</a></b><span class="cty">' + esc(x.s) + " · " + esc(x.d.slice(11, 16)) + " UTC</span></div>";
+        h += '<div class="pair" data-lk="1"><b><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + surligne(x.t, a) + '</a></b><span class="cty">' + esc(x.s) + " · " + esc(x.d.slice(11, 16)) + " UTC</span>" + (x.r ? "<p>" + esc(x.r) + "</p>" : "") + '<p><a href="' + esc(/^https?:\/\//.test(x.u) ? x.u : "#") + '" target="_blank" rel="noopener">Lire l’article sur ' + esc(x.s) + " ↗</a></p></div>";
       });
       if (cur) h += "</div>";
       if (reste > 0 && res.length >= max) h += '<p><button type="button" id="nwPlus">Chercher aussi dans les mois plus anciens</button></p>';
@@ -132,10 +132,7 @@
     var all = $("nwAll"), q = $("nwQ"), lead = document.querySelector('section[data-view="actu"] .lead');
     if (all && !all.dataset.v32) { all.dataset.v32 = "1"; all.checked = true; }
     if (q) q.placeholder = "Mots-clés : Dole Nice, Air France grève, \"A321XLR\"…";
-    if (lead && !lead.dataset.v32) {
-      lead.dataset.v32 = "1";
-      lead.textContent = "Les dernières nouvelles des compagnies, constructeurs et aéroports. Un robot relève toutes les heures les titres de la presse spécialisée française et internationale et, grâce à Google Actualités, ceux de toute la presse francophone, nationale et régionale ; chaque titre renvoie vers l’article d’origine. Rien n’est effacé : l’archive s’allonge mois après mois. Recherche par mots-clés dans toute l’archive.";
-    }
+    // 21/12/2026 : le texte d'introduction (flux RSS officiels, « Lire l'article sur … ») est désormais écrit dans index.html.
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prepare); else prepare();
   window.addEventListener("hashchange", function () { setTimeout(prepare, 50); });

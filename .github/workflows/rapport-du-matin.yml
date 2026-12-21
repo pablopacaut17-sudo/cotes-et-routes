@@ -58,7 +58,7 @@ jobs:
 
           # 1. Exécutions des robots sur 24 h, dépôt par dépôt
           L.append('## Robots (dernières 24 h)')
-          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', 'cotes-et-routes-actualite', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)] + ['cotes-et-routes-traj-%d-%02d' % (a, m) for a in range(2027, 2031) for m in range(1, 13) if '%d-%02d' % (a, m) <= __import__('datetime').date.today().strftime('%Y-%m')]:
+          for repo in ['dix-mille-escales', 'cotes-et-routes', 'cotes-et-routes-vols', U + '.github.io'] + list(('cotes-et-routes-vols-2023', 'cotes-et-routes-vols-2024', 'cotes-et-routes-vols-2025', 'cotes-et-routes-vols-2026')) + ['cotes-et-routes-usa-%d' % i for i in range(1, 7)] + ['cotes-et-routes-trajectoires'] + ['cotes-et-routes-trajectoires-%d' % i for i in range(2, 5)] + (['cotes-et-routes-meteo'] + ['cotes-et-routes-meteo-%d' % i for i in range(2, 9)]) + ['cotes-et-routes-traj-%d-%d' % (a, t) for a in range(2023, 2027) for t in range(1, 5)] + ['cotes-et-routes-traj-%d-%02d' % (a, m) for a in range(2027, 2031) for m in range(1, 13) if '%d-%02d' % (a, m) <= __import__('datetime').date.today().strftime('%Y-%m')]:
               runs, page = [], 1
               while page <= 5:
                   d = get(f'https://api.github.com/repos/{U}/{repo}/actions/runs?per_page=100&page={page}&created=%3E{hier}', api=True) or {}
@@ -206,24 +206,16 @@ jobs:
                   L.append(f"  dernière erreur : {a['erreurs'][-1]}")
               if a.get('derniere_erreur'):
                   L.append(f"  dernière erreur : {a['derniere_erreur']}")
-          # 5. Actualité
-          L.append('\n## Actualité (cotes-et-routes-actualite)')
-          ix = raw('cotes-et-routes-actualite', 'data/news/index.json') or {}
-          if isinstance(ix, dict) and ix.get('months'):
-              ms = ix['months']
-              L.append(f"- {n(sum(ms.values()))} articles archivés, {len(ms)} mois couverts ({min(ms)} → {max(ms)})")
-          rt = raw('cotes-et-routes-actualite', 'data/logs/actualite-rattrapage.txt')
-          if isinstance(rt, str):
-              L.append('- Robot principal : ' + ' '.join(rt.split('\n')[:3])[:400])
-          fini = 0
-          for i in range(13):
-              s = raw('cotes-et-routes-actualite', f'data/logs/actualite-segment-{i}.txt')
-              if isinstance(s, str):
-                  lignes = s.split('\n')
-                  fini += 'terminée' in lignes[1]
-                  bloc = s.count('⏸️')
-                  L.append(f'- Tranche {i} : {lignes[1][:90]}' + (f' ({bloc} freinage(s) de Google)' if bloc else ''))
-          L.append(f'- Tranches terminées : {fini}/13')
+          # 5. Actualité (flux RSS officiels, data/actualite/ ; l'ancien dépôt cotes-et-routes-actualite a été désactivé par GitHub le 21/12/2026)
+          L.append('\n## Actualité (flux RSS officiels)')
+          try:
+              ix = json.load(open('data/actualite/index.json', encoding='utf-8'))
+              L.append(f"- {n(ix.get('total', 0))} titres gardés depuis le 21/12/2026, {ix.get('flux', 0)} flux suivis, mise à jour {ix.get('updated', '?')}")
+              lg = open('data/logs/actualite-flux.txt', encoding='utf-8').read().split('\n')
+              ko = [l for l in lg if l.startswith('✗')]
+              L.append(f"- Flux en panne au dernier passage : {len(ko)}" + (' (' + ' ; '.join(k[2:60] for k in ko[:6]) + ')' if ko else ''))
+          except Exception as e:
+              L.append(f'- Actualité illisible : {e}')
 
           titre = f"Rapport du matin (robot) {now:%d/%m/%Y}"
           tete = ('**Tout fonctionne.**' if not PB else f'**{len(PB)} point(s) à traiter :**\n' + '\n'.join('- ' + p for p in PB))
