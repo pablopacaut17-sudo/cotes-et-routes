@@ -1,28 +1,21 @@
 {
  "robot": "coherence",
- "date": "2026-12-21 11:15 UTC",
+ "date": "2026-12-21 19:41 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 523061,
-  "accidents": 11314,
-  "immatriculations": 58066,
-  "corrections_auto": 906
+  "vols": 516846,
+  "accidents": 12132,
+  "immatriculations": 58118,
+  "corrections_auto": 1053
  },
  "problemes": [
   {
    "gravite": "moyen",
    "vue": "accidents",
    "ecran": "données",
-   "type": "2 accident(s) en double (même date, même avion, même bilan)",
-   "detail": "1968-03-27 , 1999-05-01 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "89 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "VTM434 MMHO→MMHO 23 h, AEA015 LEMD→LEMD 23 h, CSN428 KORD→ 22 h, QTR84C KORD→ 21 h"
+   "type": "16 accident(s) en double (même date, même avion, même bilan)",
+   "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
   },
   {
    "gravite": "faible",
@@ -68,14 +61,989 @@
   },
   {
    "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "86 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "ECNRG LEBL→ 21 h, QTR3H OTHH→OTHH 21 h, DAL80 KSEA→ 24 h, ICE681 KSEA→ 22 h"
+  },
+  {
+   "gravite": "faible",
    "vue": "immat",
    "ecran": "données",
-   "type": "906 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
+   "type": "932 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
    "detail": "00-9001, 00-1934, 00-3569, 00-3570, 00-3571, 00-3572, 00-3573, 00-3574, 00-3575, 00-3576, 00-3577, 00-3578, 00-3580, 00-3581, 00-3582, 00-3583, 00-3584, 00-3585, 00-3586, 00-3587, 00-3588, 00-3589, 00"
   }
  ],
  "nb_problemes": 9,
  "corrections": [
+  {
+   "fichier": "data/airports.json",
+   "cle": "ATT",
+   "champ": "code OACI",
+   "valeur": "4A2",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "AUL",
+   "champ": "code OACI",
+   "valeur": "MH-AUL",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "BYW",
+   "champ": "code OACI",
+   "valeur": "38WA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "CKX",
+   "champ": "code OACI",
+   "valeur": "CKX",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "CWS",
+   "champ": "code OACI",
+   "valeur": "78WA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "DTR",
+   "champ": "code OACI",
+   "valeur": "WN07",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "EJT",
+   "champ": "code OACI",
+   "valeur": "EJT",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "FOA",
+   "champ": "code OACI",
+   "valeur": "EG3G",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "GNU",
+   "champ": "code OACI",
+   "valeur": "GNU",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "JEJ",
+   "champ": "code OACI",
+   "valeur": "MH-JEJ",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KBC",
+   "champ": "code OACI",
+   "valeur": "Z91",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KCQ",
+   "champ": "code OACI",
+   "valeur": "A79",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KEB",
+   "champ": "code OACI",
+   "valeur": "KEB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KEW",
+   "champ": "code OACI",
+   "valeur": "CPV8",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KHX",
+   "champ": "code OACI",
+   "valeur": "UG-0002",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KIF",
+   "champ": "code OACI",
+   "valeur": "CNM5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KIO",
+   "champ": "code OACI",
+   "valeur": "C51",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "KOZ",
+   "champ": "code OACI",
+   "valeur": "4K5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "LBP",
+   "champ": "code OACI",
+   "valeur": "MY-LBP",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "LIK",
+   "champ": "code OACI",
+   "valeur": "MH-LIK",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "LPS",
+   "champ": "code OACI",
+   "valeur": "S31",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "LSG",
+   "champ": "code OACI",
+   "valeur": "CN-0249",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "MIJ",
+   "champ": "code OACI",
+   "valeur": "1Q9",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "MJE",
+   "champ": "code OACI",
+   "valeur": "MH-MJE",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "MNT",
+   "champ": "code OACI",
+   "valeur": "51Z",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "OLH",
+   "champ": "code OACI",
+   "valeur": "OLH",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "ORI",
+   "champ": "code OACI",
+   "valeur": "ORI",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "OTS",
+   "champ": "code OACI",
+   "valeur": "K74S",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "PDB",
+   "champ": "code OACI",
+   "valeur": "4K0",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "PGM",
+   "champ": "code OACI",
+   "valeur": "PGM",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "PQS",
+   "champ": "code OACI",
+   "valeur": "0AK",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "RBZ",
+   "champ": "code OACI",
+   "valeur": "UZ-0124",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "RCE",
+   "champ": "code OACI",
+   "valeur": "WA09",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "RDV",
+   "champ": "code OACI",
+   "valeur": "RDV",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "RNP",
+   "champ": "code OACI",
+   "valeur": "MH-RNP",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "SRL",
+   "champ": "code OACI",
+   "valeur": "SRL",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "SRV",
+   "champ": "code OACI",
+   "valeur": "SRV",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "SSW",
+   "champ": "code OACI",
+   "valeur": "7WA5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "SUR",
+   "champ": "code OACI",
+   "valeur": "CJV7",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "SXP",
+   "champ": "code OACI",
+   "valeur": "SXP",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "TWA",
+   "champ": "code OACI",
+   "valeur": "A63",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "UIT",
+   "champ": "code OACI",
+   "valeur": "N55",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "UJE",
+   "champ": "code OACI",
+   "valeur": "MH-0004",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "UTK",
+   "champ": "code OACI",
+   "valeur": "03N",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WBB",
+   "champ": "code OACI",
+   "valeur": "WBB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WDN",
+   "champ": "code OACI",
+   "valeur": "90WA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WKK",
+   "champ": "code OACI",
+   "valeur": "5A8",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WNN",
+   "champ": "code OACI",
+   "valeur": "CKL3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WTE",
+   "champ": "code OACI",
+   "valeur": "N36",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WTL",
+   "champ": "code OACI",
+   "valeur": "A61",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "WTO",
+   "champ": "code OACI",
+   "valeur": "MH-WTO",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "XBE",
+   "champ": "code OACI",
+   "valeur": "CNE3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "XQU",
+   "champ": "code OACI",
+   "valeur": "CAT4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YAA",
+   "champ": "code OACI",
+   "valeur": "CAJ4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YAX",
+   "champ": "code OACI",
+   "valeur": "CKB6",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YBI",
+   "champ": "code OACI",
+   "valeur": "CCE4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YFX",
+   "champ": "code OACI",
+   "valeur": "CCK4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YHA",
+   "champ": "code OACI",
+   "valeur": "CCP4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YHG",
+   "champ": "code OACI",
+   "valeur": "CCH4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YKU",
+   "champ": "code OACI",
+   "valeur": "CSU2",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YLE",
+   "champ": "code OACI",
+   "valeur": "CEM3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YMP",
+   "champ": "code OACI",
+   "valeur": "CAT5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YNO",
+   "champ": "code OACI",
+   "valeur": "CKQ3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YNP",
+   "champ": "code OACI",
+   "valeur": "CNH2",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YRG",
+   "champ": "code OACI",
+   "valeur": "CCZ2",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YSO",
+   "champ": "code OACI",
+   "valeur": "CCD4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YWM",
+   "champ": "code OACI",
+   "valeur": "CCA6",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "YZZ",
+   "champ": "code OACI",
+   "valeur": "CAD4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "ZGS",
+   "champ": "code OACI",
+   "valeur": "CTT5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "ZLT",
+   "champ": "code OACI",
+   "valeur": "CTU5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports.json",
+   "cle": "ZTB",
+   "champ": "code OACI",
+   "valeur": "CTB6",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "ALZ",
+   "champ": "code OACI",
+   "valeur": "ALZ",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "AOS",
+   "champ": "code OACI",
+   "valeur": "AK81",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "CGA",
+   "champ": "code OACI",
+   "valeur": "CGA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "CZN",
+   "champ": "code OACI",
+   "valeur": "CZN",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "DHG",
+   "champ": "code OACI",
+   "valeur": "DHG",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "EDA",
+   "champ": "code OACI",
+   "valeur": "EDA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "GCW",
+   "champ": "code OACI",
+   "valeur": "K1G4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "HKB",
+   "champ": "code OACI",
+   "valeur": "HKB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "HYL",
+   "champ": "code OACI",
+   "valeur": "HYL",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KAE",
+   "champ": "code OACI",
+   "valeur": "KAE",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KBH",
+   "champ": "code OACI",
+   "valeur": "KBH",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KKB",
+   "champ": "code OACI",
+   "valeur": "KKB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KLL",
+   "champ": "code OACI",
+   "valeur": "9Z8",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KMY",
+   "champ": "code OACI",
+   "valeur": "KMY",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KOY",
+   "champ": "code OACI",
+   "valeur": "KOY",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KPB",
+   "champ": "code OACI",
+   "valeur": "KPB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KPR",
+   "champ": "code OACI",
+   "valeur": "KPR",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KPY",
+   "champ": "code OACI",
+   "valeur": "KPY",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KRV",
+   "champ": "code OACI",
+   "valeur": "KE-6978",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KTB",
+   "champ": "code OACI",
+   "valeur": "KTB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KWP",
+   "champ": "code OACI",
+   "valeur": "KWP",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KXA",
+   "champ": "code OACI",
+   "valeur": "KXA",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "KZB",
+   "champ": "code OACI",
+   "valeur": "KZB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "LGE",
+   "champ": "code OACI",
+   "valeur": "LGE",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "LKE",
+   "champ": "code OACI",
+   "valeur": "W55",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "MUM",
+   "champ": "code OACI",
+   "valeur": "MV-0013",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "NKI",
+   "champ": "code OACI",
+   "valeur": "AK62",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "NSB",
+   "champ": "code OACI",
+   "valeur": "BS-NSB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "OLG",
+   "champ": "code OACI",
+   "valeur": "KE-0208",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "PEC",
+   "champ": "code OACI",
+   "valeur": "PEC",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "PPV",
+   "champ": "code OACI",
+   "valeur": "19P",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "SPB",
+   "champ": "code OACI",
+   "valeur": "VI22",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "SSB",
+   "champ": "code OACI",
+   "valeur": "VI32",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "SYB",
+   "champ": "code OACI",
+   "valeur": "SYB",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "TKE",
+   "champ": "code OACI",
+   "valeur": "TKE",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "UGI",
+   "champ": "code OACI",
+   "valeur": "WSJ",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "UMB",
+   "champ": "code OACI",
+   "valeur": "ZM-0045",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "VIF",
+   "champ": "code OACI",
+   "valeur": "VIF",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "VPG",
+   "champ": "code OACI",
+   "valeur": "KE-0069",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "WFB",
+   "champ": "code OACI",
+   "valeur": "5KE",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "WMK",
+   "champ": "code OACI",
+   "valeur": "84K",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "WPL",
+   "champ": "code OACI",
+   "valeur": "CAQ8",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "WWP",
+   "champ": "code OACI",
+   "valeur": "96Z",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "XZM",
+   "champ": "code OACI",
+   "valeur": "XZM",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "YGG",
+   "champ": "code OACI",
+   "valeur": "CAX6",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "YHH",
+   "champ": "code OACI",
+   "valeur": "CAE3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "YHS",
+   "champ": "code OACI",
+   "valeur": "CAP3",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "YTP",
+   "champ": "code OACI",
+   "valeur": "CAB4",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "YWS",
+   "champ": "code OACI",
+   "valeur": "CAE5",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
+  {
+   "fichier": "data/airports-plus.json",
+   "cle": "ZNA",
+   "champ": "code OACI",
+   "valeur": "CAC8",
+   "raison": "code OACI mal formé (4 lettres attendues)",
+   "date": "2026-12-21"
+  },
   {
    "fichier": "data/immat/00.json",
    "cle": "00-9001",
@@ -707,974 +1675,6 @@
    "valeur": "TEX2 AIO T-6A Texan II",
    "raison": "aviation militaire (hors sujet du site)",
    "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3775",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3776",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3777",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3778",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3779",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3780",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3781",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3782",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3783",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3784",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3785",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3786",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3787",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3788",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3789",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3790",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3791",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3792",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3793",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3794",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3795",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3796",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3797",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3798",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3799",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3800",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3801",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3802",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3803",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3804",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3805",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3806",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3807",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3808",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3809",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3810",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3811",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3812",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-6208",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-6209",
-   "champ": "immatriculation",
-   "valeur": "TEX2 AIO T-6A Texan II",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-1435",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-1436",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-1465",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-1466",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-8152",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-8156",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-8157",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-8158",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3145",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-3146",
-   "champ": "immatriculation",
-   "valeur": "C30J AIO C-130J-30 Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-0730",
-   "champ": "immatriculation",
-   "valeur": "B737 AIO C-40C",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-4613",
-   "champ": "immatriculation",
-   "valeur": "B737 AIO C-40C",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-0932",
-   "champ": "immatriculation",
-   "valeur": "B737 AIO C-40C",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-2024",
-   "champ": "immatriculation",
-   "valeur": "UAV AIO Northrop Grumman RQ-4B-30 Global Hawk",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-0409",
-   "champ": "immatriculation",
-   "valeur": "PC12 AIO PC-XII U-28A",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-0424",
-   "champ": "immatriculation",
-   "valeur": "PC12 AIO PC-XII U-28A",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/05.json",
-   "cle": "05-0573",
-   "champ": "immatriculation",
-   "valeur": "PC12 AIO PC-XII U-28A",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/16.json",
-   "cle": "16-3020",
-   "champ": "immatriculation",
-   "valeur": "D328 AIO Dornier C-146A (Do-328-120)",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/17.json",
-   "cle": "17",
-   "champ": "immatriculation",
-   "valeur": "AS65 FNY Dauphin SA.365 N",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/17.json",
-   "cle": "17401",
-   "champ": "immatriculation",
-   "valeur": "FA50 AFP Falcon 50",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/17.json",
-   "cle": "17402",
-   "champ": "immatriculation",
-   "valeur": "FA50 AFP Falcon 50",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/17.json",
-   "cle": "17403",
-   "champ": "immatriculation",
-   "valeur": "FA50 AFP Falcon 50",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/18.json",
-   "cle": "185",
-   "champ": "immatriculation",
-   "valeur": "FA10 FNY Falcon 10 MER",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "199",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "198",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "197",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "196",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "195",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "194",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/19.json",
-   "cle": "193",
-   "champ": "immatriculation",
-   "valeur": "CN35 FAF CN-235 300M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/1_.json",
-   "cle": "1",
-   "champ": "immatriculation",
-   "valeur": "E2 FNY E-2C Hawkeye",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/22.json",
-   "cle": "2235",
-   "champ": "immatriculation",
-   "valeur": "AS32 FAF Super Puma AS.332 M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/22.json",
-   "cle": "2233",
-   "champ": "immatriculation",
-   "valeur": "AS32 FAF Super Puma AS.332 M",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/22.json",
-   "cle": "22",
-   "champ": "immatriculation",
-   "valeur": "ATLA FNY Atlantique ATL 2",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30",
-   "champ": "immatriculation",
-   "valeur": "FA50 FNY Falcon 50",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+35",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+75",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+30",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+84",
-   "champ": "immatriculation",
-   "valeur": "EUF1 GAF Eurofighter Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+68",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+03",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+06",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+10",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+11",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+12",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+14",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+15",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+20",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+23",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+24",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+25",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+27",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon T",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+28",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+33",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "30+40",
-   "champ": "immatriculation",
-   "valeur": "EUFI GAF Typhoon",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/30.json",
-   "cle": "309",
-   "champ": "immatriculation",
-   "valeur": "C130 IAF C-130E Hercules",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/3_.json",
-   "cle": "3",
-   "champ": "immatriculation",
-   "valeur": "E2 FNY E-2C Hawkeye",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+23",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Panavia Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+33",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+21",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Panavia Tornado ECR",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+70",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+75",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Pananvia Tornado",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+06",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+16",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+29",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+30",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+34",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+58",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+61",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+64",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+65",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+69",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+72",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS(T)",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+78",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+79",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/44.json",
-   "cle": "44+90",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado IDS",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/46.json",
-   "cle": "46+32",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado ECR",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/46.json",
-   "cle": "4636",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado Ecr",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/46.json",
-   "cle": "46+49",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Panavia Tornado",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/46.json",
-   "cle": "46+44",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Tornado ECR",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
-  },
-  {
-   "fichier": "data/immat/46.json",
-   "cle": "46+54",
-   "champ": "immatriculation",
-   "valeur": "TOR GAF Panavia Tornado ECR",
-   "raison": "aviation militaire (hors sujet du site)",
-   "date": "2026-12-21"
   }
  ],
  "graves": [],
@@ -2020,11 +2020,27 @@
     "immatriculations": 58066,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-21 19:41 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 516846,
+    "accidents": 12132,
+    "immatriculations": 58118,
+    "corrections_auto": 1053
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-21 11:15 UTC",
+   "date": "2026-12-21 19:41 UTC",
    "problemes": []
   }
  },
