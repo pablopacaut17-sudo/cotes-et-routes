@@ -21,7 +21,8 @@ Rythmes de l'archiveur : **heure** = une version par heure (vols en vol, urgence
 | Robot | Fréquence | Fichiers écrits (exemples) | Archivé avant ? | Archiveur | Ko/jour estimés |
 |---|---|---|---|---|---|
 | accidents.yml | chaque jour (1 h 37) | accidents/1902.json, accidents/1912.json, accidents/1913.json, accidents/1914.json … (+110) | non (114) | jour (69), mois (37), semaine (8) | 390 |
-| actualite-sync.yml | chaque heure | news/index.json | partiel (1) | mois (1) | 9 |
+| ~~actualite-sync.yml~~ (supprimé le 21/12) | — | news/index.json (figé : totaux 2000-2026) | partiel (1) | mois (1) | 0 |
+| actualite-flux.yml (21/12) | toutes les 2 h | actualite/AAAA/MM.json, actualite/index.json, actualite/etat.json | oui (mois datés, jamais effacés) | jour (thème Actualité) | 15 |
 | aeroports-complement.yml | chaque semaine (1) | airports-plus.json | non (1) | semaine (1) | 6 |
 | annuel.yml | le 3 du mois | annual/2019.json, annual/2020.json, annual/2021.json, annual/2022.json … (+4) | partiel (8) | jour (8) | 3 |
 | archive-trafic.yml | chaque heure | trafic/2026-11-27/12.json.gz, trafic/2026-11-27/13.json.gz, trafic/2026-11-27/14.json.gz, trafic/2026-11-27/15.json.gz … (+161) | partiel (164), non (1) | résumé quotidien + 1 h complète le mercredi (164), jour (1) | 0 |
