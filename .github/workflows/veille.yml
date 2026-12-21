@@ -98,6 +98,21 @@ jobs:
           if not any(get(u) for u in [f'https://{U}.github.io/dix-mille-escales/villes/chalon-sur-saone-fr/donnees.json.gz',
                                       f'https://{U}.github.io/dme-donnees/villes/chalon-sur-saone-fr/donnees.json.gz']):
               G.append({'depot': 'dix-mille-escales', 'robot': 'Fiche d’une petite ville (Chalon-sur-Saône)', 'depuis': now.strftime('%Y-%m-%dT%H:%MZ'), 'echecs': 1, 'lien': ''})
+          # 21/12/2026 (feuille de route de Dix Mille Escales) : pannes graves vues par les robots de contrôle de Dix Mille Escales
+          # (controles/graves.json, branche controles) dans les 8 dernières heures ; alerte si ces robots sont muets depuis 12 h
+          try:
+              gj = json.loads(get(f'https://raw.githubusercontent.com/{U}/dix-mille-escales/controles/controles/graves.json') or b'{}')
+              lim8 = (now - datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ')
+              for nom, r in (gj.get('robots') or {}).items():
+                  gr = r.get('graves') or []
+                  if gr and r.get('date', '') >= lim8:
+                      G.append({'depot': 'dix-mille-escales', 'robot': ('Contrôle ' + nom + ' : ' + str(gr[0].get('categorie', '')) + ' (' + str(gr[0].get('ou', '')) + ')')[:200],
+                                'depuis': r.get('date', ''), 'echecs': len(gr), 'lien': r.get('rapport', '')})
+              if gj and gj.get('date', '') < (now - datetime.timedelta(hours=12)).strftime('%Y-%m-%dT%H:%M:%SZ'):
+                  G.append({'depot': 'dix-mille-escales', 'robot': 'Robots de contrôle : aucun rapport depuis plus de 12 h', 'depuis': gj.get('date', ''), 'echecs': 1,
+                            'lien': f'https://github.com/{U}/dix-mille-escales/blob/controles/controles/README.md'})
+          except Exception as e:
+              print('contrôles de Dix Mille Escales illisibles', e)
           # 15/12/2026 : problèmes graves vus par les robots de contrôle (controle-*.yml : rubrique cassée, page blanche,
           # question importante sans réponse) dans les dernières 26 h → réparés par la tâche Claude « Veille des pannes »
           for f in sorted(pathlib.Path('data/logs').glob('controle-*.json')):
