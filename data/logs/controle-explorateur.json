@@ -1,7 +1,7 @@
 {
  "robot": "explorateur",
- "date": "2026-12-21 19:26 UTC",
- "tranche": "4/6",
+ "date": "2026-12-21 20:17 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
@@ -27,25 +27,15 @@
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 187,
+  "clics": 183,
   "liens": 1,
-  "secondes": 1455,
-  "total_rubriques_site": 116
+  "secondes": 1445,
+  "total_rubriques_site": 117
  },
- "problemes": [
-  {
-   "gravite": "important",
-   "vue": "aeroport",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "important": 1
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -710,6 +700,18 @@
     "secondes": 1455,
     "total_rubriques_site": 116
    }
+  },
+  {
+   "date": "2026-12-21 20:17 UTC",
+   "tranche": "5/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 183,
+    "liens": 1,
+    "secondes": 1445,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -726,7 +728,7 @@
    ]
   },
   "5/6": {
-   "date": "2026-12-21 08:45 UTC",
+   "date": "2026-12-21 20:17 UTC",
    "problemes": []
   },
   "1/6": {
