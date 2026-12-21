@@ -1,6 +1,6 @@
 {
  "robot": "direct",
- "date": "2026-12-21 18:16",
+ "date": "2026-12-21 18:38",
  "controles": {
   "sources": 10,
   "radar": 3,
@@ -11,28 +11,28 @@
    "Paris · relais": {
     "ok": false,
     "erreur": "The read operation timed out",
-    "secondes": 15.12
+    "secondes": 15.06
    },
    "Paris · adsb.lol": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 41,
+    "avions": 40,
     "source": "",
-    "secondes": 0.67
+    "secondes": 0.74
    },
    "Paris · adsb.fi": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 40,
+    "avions": 39,
     "source": "",
-    "secondes": 0.22
+    "secondes": 0.28
    },
    "Paris · airplanes.live": {
     "ok": false,
     "erreur": "HTTP Error 403: Forbidden",
-    "secondes": 0.33
+    "secondes": 0.21
    },
    "Paris · OpenSky": {
     "ok": true,
@@ -40,12 +40,12 @@
     "cors": "https://opensky-network.org",
     "avions": 60,
     "source": "",
-    "secondes": 0.48
+    "secondes": 0.52
    },
    "Nice · relais": {
     "ok": false,
     "erreur": "The read operation timed out",
-    "secondes": 15.09
+    "secondes": 15.04
    },
    "Nice · adsb.lol": {
     "ok": true,
@@ -53,7 +53,7 @@
     "cors": "",
     "avions": 10,
     "source": "",
-    "secondes": 0.46
+    "secondes": 0.56
    },
    "Nice · adsb.fi": {
     "ok": true,
@@ -61,178 +61,463 @@
     "cors": "",
     "avions": 10,
     "source": "",
-    "secondes": 0.55
+    "secondes": 0.27
    },
    "Nice · airplanes.live": {
     "ok": false,
     "erreur": "HTTP Error 403: Forbidden",
-    "secondes": 0.31
+    "secondes": 0.21
    },
    "Nice · OpenSky": {
     "ok": true,
     "statut": 200,
     "cors": "https://opensky-network.org",
-    "avions": 16,
+    "avions": 15,
     "source": "",
-    "secondes": 0.56
+    "secondes": 0.49
    }
   },
   "radar": {
    "téléphone · Paris": {
-    "premier_s": null,
+    "premier_s": 4.51,
     "intervalles_s": [
      0.0,
-     15.0,
-     14.3,
-     15.4
+     0.7,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     9.0
     ],
-    "avions": 0,
-    "etat": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
-    "credit": "Données : aucune (usage personnel).",
-    "diag": [
-     "adsb.lol : erreur 429",
-     "adsb.fi : erreur 403",
-     "airplanes.live : erreur 403",
-     "OpenSky : erreur 522"
-    ]
+    "avions": 60,
+    "etat": "60 avions · 18:39",
+    "credit": "Données : photographie OpenSky du site (il y a 1 min) (réseau ADS-B communautaire, usage personnel non commercial) · rép",
+    "diag": {
+     "gagnant": null,
+     "sources": {
+      "relais Cotes & Routes": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "trop lente (> 4 s)"
+      },
+      "adsb.lol": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "adsb.fi": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "airplanes.live": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "erreur 403"
+      },
+      "OpenSky": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      }
+     },
+     "journal": [
+      {
+       "t": 1797878337108,
+       "source": "photographie OpenSky du site (il y a 0 min)",
+       "ms": 4304,
+       "n": 60
+      },
+      {
+       "t": 1797878337797,
+       "source": "photographie OpenSky du site (il y a 0 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878342801,
+       "source": "photographie OpenSky du site (il y a 0 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878347806,
+       "source": "photographie OpenSky du site (il y a 0 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878352810,
+       "source": "photographie OpenSky du site (il y a 0 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878357815,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 2,
+       "n": 60
+      },
+      {
+       "t": 1797878362819,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 0,
+       "n": 60
+      },
+      {
+       "t": 1797878371824,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 4002,
+       "n": 60
+      }
+     ]
+    }
    },
    "téléphone · Nice": {
-    "premier_s": null,
+    "premier_s": 4.3,
     "intervalles_s": [
-     0.2
+     0.0,
+     0.9,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     9.0
     ],
-    "avions": 0,
-    "etat": "mise à jour…",
-    "credit": "Données : aucune (usage personnel).",
-    "diag": [
-     "adsb.lol : erreur 429",
-     "adsb.fi : erreur 403",
-     "airplanes.live : erreur 403",
-     "OpenSky : erreur 522"
-    ]
+    "avions": 12,
+    "etat": "12 avions · 18:40",
+    "credit": "Données : photographie OpenSky du site (il y a 2 min) (réseau ADS-B communautaire, usage personnel non commercial) · rép",
+    "diag": {
+     "gagnant": null,
+     "sources": {
+      "relais Cotes & Routes": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "trop lente (> 4 s)"
+      },
+      "adsb.lol": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "adsb.fi": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "airplanes.live": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "erreur 403"
+      },
+      "OpenSky": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      }
+     },
+     "journal": [
+      {
+       "t": 1797878391011,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 4076,
+       "n": 12
+      },
+      {
+       "t": 1797878391926,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 1,
+       "n": 12
+      },
+      {
+       "t": 1797878396929,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 1,
+       "n": 12
+      },
+      {
+       "t": 1797878401931,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 1,
+       "n": 12
+      },
+      {
+       "t": 1797878406933,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 0,
+       "n": 12
+      },
+      {
+       "t": 1797878411935,
+       "source": "photographie OpenSky du site (il y a 1 min)",
+       "ms": 0,
+       "n": 12
+      },
+      {
+       "t": 1797878416938,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 12
+      },
+      {
+       "t": 1797878425941,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 4001,
+       "n": 12
+      }
+     ]
+    }
    },
    "ordinateur · Paris": {
-    "premier_s": 0.7,
-    "intervalles_s": [],
-    "avions": 37,
-    "etat": "mise à jour…",
-    "credit": "Données : adsb.lol (usage personnel).",
-    "diag": [
-     "adsb.lol : 37"
-    ]
+    "premier_s": 4.31,
+    "intervalles_s": [
+     0.0,
+     0.9,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     9.0
+    ],
+    "avions": 60,
+    "etat": "60 avions · 18:41",
+    "credit": "Données : photographie OpenSky du site (il y a 3 min) (réseau ADS-B communautaire, usage personnel non commercial) · rép",
+    "diag": {
+     "gagnant": null,
+     "sources": {
+      "relais Cotes & Routes": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "trop lente (> 4 s)"
+      },
+      "adsb.lol": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "adsb.fi": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "airplanes.live": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "erreur 403"
+      },
+      "OpenSky": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      }
+     },
+     "journal": [
+      {
+       "t": 1797878438759,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 4059,
+       "n": 60
+      },
+      {
+       "t": 1797878439691,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878444695,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 0,
+       "n": 60
+      },
+      {
+       "t": 1797878449700,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878454704,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878459708,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878464712,
+       "source": "photographie OpenSky du site (il y a 2 min)",
+       "ms": 1,
+       "n": 60
+      },
+      {
+       "t": 1797878473717,
+       "source": "photographie OpenSky du site (il y a 3 min)",
+       "ms": 4001,
+       "n": 60
+      }
+     ]
+    }
    }
   },
   "carte": {
    "téléphone · Paris": {
-    "avions": 0,
-    "secondes": 30.2,
+    "avions": 55,
+    "secondes": 1.0,
     "tuiles": {
-     "n": 0,
-     "ok": 0,
-     "src": ""
+     "n": 9,
+     "ok": 9,
+     "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "",
-    "fiche": ""
+    "etat": "81 avions affichés (64 en vol) · rayon 63 km · photographie OpenSky du site (il y a 1 min) · toutes les 6 s · 18:39:38",
+    "fiche": "TAR722 Tunisair ✕ Immatriculation non transmise Type et version inconnu Compagnie Tunisair (TAR / TU) Indicatif / vol TAR722 · numéro de vol probable TU722 Départ → arrivée non connus pour ce vol Altitude 160 m (525 ft) Vitesse 238 km/h (129 kt) Cap 254° · OSO (vers le ouest-sud-ouest) Vitesse verticale — Squawk — Pays d’immatriculation Slovaquie Adresse OACI 505ce6 Position 48.725, 2.387 (reçue il y a 57 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue tracée en rose : 4 position(s) enregistrée(s) par le robot du site (toutes les 10 min) de"
    },
    "téléphone · Nice": {
-    "avions": 0,
-    "secondes": 30.4,
+    "avions": 11,
+    "secondes": 0.5,
     "tuiles": {
-     "n": 6,
-     "ok": 6,
-     "src": "https://c.tile.openstreetmap.org/2/1/1.png"
+     "n": 9,
+     "ok": 9,
+     "src": "https://tile.openstreetmap.org/9/266/186.png"
     },
-    "etat": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes environ par le robot du site",
+    "etat": "81 avions affichés (64 en vol) · rayon 69 km · photographie OpenSky du site (il y a 2 min) · toutes les 6 s · 18:40:31",
     "fiche": ""
    },
    "ordinateur · Paris": {
-    "avions": 0,
-    "secondes": 30.4,
+    "avions": 82,
+    "secondes": 1.0,
     "tuiles": {
-     "n": 18,
-     "ok": 18,
-     "src": "https://c.tile.openstreetmap.org/2/1/1.png"
+     "n": 15,
+     "ok": 15,
+     "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes environ par le robot du site",
-    "fiche": ""
+    "etat": "142 avions affichés (124 en vol) · rayon 130 km · photographie OpenSky du site (il y a 3 min) · toutes les 6 s · 18:41:19",
+    "fiche": "NSZ8FI Norwegian Air International ✕ Immatriculation non transmise Type et version inconnu Compagnie Norwegian Air International (NSZ / D8) Indicatif / vol NSZ8FI Départ → arrivée non connus pour ce vol Altitude 3 040 m (9 974 ft) Vitesse 461 km/h (249 kt) Cap 196° · SSO (vers le sud-sud-ouest) Vitesse verticale — Squawk — Pays d’immatriculation Suède Adresse OACI 4aca14 Position 49.260, 3.449 (reçue il y a 159 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue tracée en rose : 4 position(s) enregistrée(s) par le robot du site (toutes les 10 m"
    }
   },
   "erreurs": {
    "téléphone · Paris": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
     "console : Failed to load resource: the server responded with a status of 404 ()",
-    "console : Failed to load resource: the server responded with a status of 503 ()"
+    "console : Failed to load resource: the server responded with a status of 403 ()",
+    "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/48.8500/lon/2.3500/dist/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS ",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github"
    ],
    "téléphone · Nice": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
     "console : Failed to load resource: the server responded with a status of 404 ()",
-    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/43.7000/lon/7.2600/dist/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS ",
     "console : Failed to load resource: net::ERR_FAILED",
-    "console : Failed to load resource: net::ERR_FAILED"
+    "console : Failed to load resource: the server responded with a status of 403 ()",
+    "console : Access to fetch at 'https://api.adsb.lol/v2/point/43.7000/7.2600/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github"
    ],
    "ordinateur · Paris": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
     "console : Failed to load resource: the server responded with a status of 404 ()",
-    "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Failed to load resource: the server responded with a status of 403 ()",
+    "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/48.8500/lon/2.3500/dist/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS ",
     "console : Failed to load resource: net::ERR_FAILED",
-    "console : Failed to load resource: net::ERR_FAILED"
+    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
+    "console : Failed to load resource: net::ERR_FAILED",
+    "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github"
    ]
   }
  },
  "problemes": [
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "spotting",
-   "type": "aucun avion affiché après 30 s",
-   "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+   "type": "premier affichage en 4.5 s (seuil 3.0 s)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
    "ecran": "téléphone · Paris"
   },
   {
    "gravite": "important",
    "vue": "spotting",
-   "type": "mises à jour trop espacées (médiane 15.0 s)",
+   "type": "premier affichage en 4.3 s (seuil 3.0 s)",
    "detail": "",
-   "ecran": "téléphone · Paris"
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "direct",
-   "type": "fond de carte absent (aucune tuile chargée)",
+   "type": "toucher un avion n’ouvre pas de fiche",
    "detail": "",
-   "ecran": "téléphone · Paris"
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "",
-   "ecran": "téléphone · Paris"
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "spotting",
-   "type": "aucun avion affiché après 30 s",
-   "detail": "mise à jour…",
-   "ecran": "téléphone · Nice"
+   "type": "premier affichage en 4.3 s (seuil 3.0 s)",
+   "detail": "",
+   "ecran": "ordinateur · Paris"
   },
   {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
-   "ecran": "téléphone · Nice"
-  },
-  {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=46.850&lomin=-0.685&lamax=50.870&lomax=5.385' from origin 'https://pablopacaut17-sudo.githu",
    "ecran": "ordinateur · Paris"
   }
  ],
  "compte": {
-  "grave": 6,
-  "important": 1
+  "important": 7
  },
  "historique": [
   {
@@ -247,59 +532,71 @@
     "radar": 3,
     "carte": 3
    }
+  },
+  {
+   "date": "2026-12-21 18:38",
+   "tranche": "",
+   "compte": {
+    "important": 7
+   },
+   "controles": {
+    "sources": 10,
+    "radar": 3,
+    "carte": 3
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-21 18:16",
+   "date": "2026-12-21 18:38",
    "problemes": [
     {
-     "gravite": "grave",
+     "gravite": "important",
      "vue": "spotting",
-     "type": "aucun avion affiché après 30 s",
-     "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+     "type": "premier affichage en 4.5 s (seuil 3.0 s)",
+     "detail": "",
+     "ecran": "téléphone · Paris"
+    },
+    {
+     "gravite": "important",
+     "vue": "spotting/direct",
+     "type": "erreurs JavaScript",
+     "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
      "ecran": "téléphone · Paris"
     },
     {
      "gravite": "important",
      "vue": "spotting",
-     "type": "mises à jour trop espacées (médiane 15.0 s)",
+     "type": "premier affichage en 4.3 s (seuil 3.0 s)",
      "detail": "",
-     "ecran": "téléphone · Paris"
+     "ecran": "téléphone · Nice"
     },
     {
-     "gravite": "grave",
+     "gravite": "important",
      "vue": "direct",
-     "type": "fond de carte absent (aucune tuile chargée)",
+     "type": "toucher un avion n’ouvre pas de fiche",
      "detail": "",
-     "ecran": "téléphone · Paris"
+     "ecran": "téléphone · Nice"
     },
     {
-     "gravite": "grave",
-     "vue": "direct",
-     "type": "aucun avion sur la carte après 30 s",
-     "detail": "",
-     "ecran": "téléphone · Paris"
+     "gravite": "important",
+     "vue": "spotting/direct",
+     "type": "erreurs JavaScript",
+     "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
+     "ecran": "téléphone · Nice"
     },
     {
-     "gravite": "grave",
+     "gravite": "important",
      "vue": "spotting",
-     "type": "aucun avion affiché après 30 s",
-     "detail": "mise à jour…",
-     "ecran": "téléphone · Nice"
+     "type": "premier affichage en 4.3 s (seuil 3.0 s)",
+     "detail": "",
+     "ecran": "ordinateur · Paris"
     },
     {
-     "gravite": "grave",
-     "vue": "direct",
-     "type": "aucun avion sur la carte après 30 s",
-     "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
-     "ecran": "téléphone · Nice"
-    },
-    {
-     "gravite": "grave",
-     "vue": "direct",
-     "type": "aucun avion sur la carte après 30 s",
-     "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+     "gravite": "important",
+     "vue": "spotting/direct",
+     "type": "erreurs JavaScript",
+     "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=46.850&lomin=-0.685&lamax=50.870&lomax=5.385' from origin 'https://pablopacaut17-sudo.githu",
      "ecran": "ordinateur · Paris"
     }
    ]
@@ -307,52 +604,52 @@
  },
  "problemes_24h": [
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "spotting",
-   "type": "aucun avion affiché après 30 s",
-   "detail": "0 avions · 18:18 (adsb.lol : erreur 429, adsb.fi : erreur 403, airplanes.live : erreur 403, OpenSky : erreur 522)",
+   "type": "premier affichage en 4.5 s (seuil 3.0 s)",
+   "detail": "",
+   "ecran": "téléphone · Paris"
+  },
+  {
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
    "ecran": "téléphone · Paris"
   },
   {
    "gravite": "important",
    "vue": "spotting",
-   "type": "mises à jour trop espacées (médiane 15.0 s)",
+   "type": "premier affichage en 4.3 s (seuil 3.0 s)",
    "detail": "",
-   "ecran": "téléphone · Paris"
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "direct",
-   "type": "fond de carte absent (aucune tuile chargée)",
+   "type": "toucher un avion n’ouvre pas de fiche",
    "detail": "",
-   "ecran": "téléphone · Paris"
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "",
-   "ecran": "téléphone · Paris"
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=42.980&lomin=6.270&lamax=44.420&lomax=8.250' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=47.721&lomin=0.630&lamax=49.999&lomax=4.070' from origin 'https://pablopacaut17-sudo.github",
+   "ecran": "téléphone · Nice"
   },
   {
-   "gravite": "grave",
+   "gravite": "important",
    "vue": "spotting",
-   "type": "aucun avion affiché après 30 s",
-   "detail": "mise à jour…",
-   "ecran": "téléphone · Nice"
+   "type": "premier affichage en 4.3 s (seuil 3.0 s)",
+   "detail": "",
+   "ecran": "ordinateur · Paris"
   },
   {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 1 min, renouvelée toutes les 10 minutes ",
-   "ecran": "téléphone · Nice"
-  },
-  {
-   "gravite": "grave",
-   "vue": "direct",
-   "type": "aucun avion sur la carte après 30 s",
-   "detail": "11 688 avions dans le monde (10 542 en vol) · photographie OpenSky prise il y a 3 min, renouvelée toutes les 10 minutes ",
+   "gravite": "important",
+   "vue": "spotting/direct",
+   "type": "erreurs JavaScript",
+   "detail": "console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=48.130&lomin=1.263&lamax=49.570&lomax=3.437' from origin 'https://pablopacaut17-sudo.github | console : Access to fetch at 'https://opensky-network.org/api/states/all?lamin=46.850&lomin=-0.685&lamax=50.870&lomax=5.385' from origin 'https://pablopacaut17-sudo.githu",
    "ecran": "ordinateur · Paris"
   }
  ]
