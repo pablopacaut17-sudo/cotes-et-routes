@@ -110,7 +110,7 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
   <label>Distance de passage qui déclenche « passe au-dessus de moi » (km)</label><input id="seuil" type="number" min="1" max="100">
   <label>Horizon d’anticipation (minutes)</label><input id="horizon" type="number" min="1" max="60">
   <label><input id="toutProche" type="checkbox" style="width:auto"> Alerter aussi pour TOUT avion qui passe sous ce seuil</label>
-  <label>Rafraîchissement (secondes, minimum 10)</label><input id="periode" type="number" min="10" max="120">
+  <label>Rafraîchissement (secondes, minimum 3 ; 5 conseillé)</label><input id="periode" type="number" min="3" max="120">
   <h3>Alertes téléphone en poche (robot)</h3>
   <label>Adresse de ton robot Cloudflare</label><input id="robot" type="url" placeholder="laisser vide si pas encore installé">
   <label>Mot de passe du robot</label><input id="robotCle" type="password">
@@ -123,8 +123,10 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
 <div id="fiche"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="donnees.js"></script>
+<script src="flux.js?v=69"></script>
 <script src="moteur.js?v=5"></script>
-<script src="radar.js?v=6"></script>
+<script src="radar.js?v=69"></script>
+<script src="radar-plus.js?v=69"></script>
 <script src="fiches1.js"></script>
 <script src="fiches2.js"></script>
 <script src="fiches3.js"></script>

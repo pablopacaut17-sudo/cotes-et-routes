@@ -108,28 +108,32 @@ with sync_playwright() as p:
                 try:
                     pg.goto(BASE + 'index.html#' + vue, wait_until='load', timeout=60000)
                     pg.wait_for_timeout(1500)
-                    if pg.query_selector('#cdMoi'):
-                        pg.click('#cdMoi')
+                    if pg.query_selector('#dtMoi') and pg.evaluate("!!window.CRCarte"):
+                        pg.click('#dtMoi')
                     t0 = time.time(); n = 0
                     for _ in range(60):
-                        n = pg.evaluate("()=>document.querySelectorAll('#cdCarte .cd-av, #dtCarte .leaflet-marker-icon').length")
+                        n = pg.evaluate("()=>window.CRCarte?CRCarte.etat().affiches:document.querySelectorAll('#dtCarte .leaflet-marker-icon').length")
                         if n: break
                         pg.wait_for_timeout(500)
                     t_av = round(time.time() - t0, 1)
                     pg.wait_for_timeout(2500)
                     tuiles = pg.evaluate("()=>{var t=[].slice.call(document.querySelectorAll('.leaflet-tile'));return {n:t.length,ok:t.filter(function(i){return i.complete&&i.naturalWidth>0}).length,src:(t[0]||{}).src||''}}")
-                    etat = pg.evaluate("()=>{var e=document.getElementById('cdEtat')||document.getElementById('dtEtat');return e?e.innerText:''}")
+                    etat = pg.evaluate("()=>{var e=document.getElementById('dtEtat');return e?e.innerText:''}")
                     fiche = ''
-                    m = pg.query_selector('#cdCarte .cd-av') or pg.query_selector('#dtCarte .leaflet-marker-icon')
-                    if m:
-                        bb = m.bounding_box()
+                    pg.evaluate("()=>{var c=document.getElementById('cdCarte')||document.getElementById('dtCarte');c&&c.scrollIntoView({block:'center'})}")
+                    pg.wait_for_timeout(800)
+                    pt = pg.evaluate("()=>window.CRCarte?CRCarte.point():null")
+                    if not pt:
+                        m = pg.query_selector('#dtCarte .leaflet-marker-icon')
+                        if m:
+                            bb = m.bounding_box(); pt = {'x': bb['x'] + bb['width'] / 2, 'y': bb['y'] + bb['height'] / 2}
+                    if pt:
                         if mobile:
-                            pg.touchscreen.tap(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2)
+                            pg.touchscreen.tap(pt['x'], pt['y'])
                         else:
-                            m.click(force=True)
-                        pg.wait_for_timeout(2500)
+                            pg.mouse.click(pt['x'], pt['y'])
+                        pg.wait_for_timeout(3000)
                         fiche = pg.evaluate("()=>{var f=document.getElementById('cdFiche');if(f&&!f.hidden)return f.innerText;var p=document.querySelector('.leaflet-popup-content');return p?p.innerText:''}")
-                        M['carte'][cle + ' · cible_px'] = [round(bb['width']), round(bb['height'])]
                     pg.screenshot(path=str(CAP / f'carte-{vue}-{ecran}-{lieu}.png'))
                     if fiche:
                         pg.wait_for_timeout(2500)

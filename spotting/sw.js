@@ -1,3 +1,4 @@
+/* Version 69 (21/12/2026) : radar plus rapide (flux.js). */
 /* Service worker minimal : notifications Android + installation sur l'écran d'accueil */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
