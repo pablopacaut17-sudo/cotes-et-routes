@@ -1,6 +1,6 @@
 {
  "robot": "questions",
- "date": "2026-12-21 18:07 UTC",
+ "date": "2026-12-21 19:41 UTC",
  "tranche": "527-597",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "controles": {
@@ -8,14 +8,14 @@
   "posees": 80,
   "bonnes": 79,
   "par_categorie": {
-   "aéroport": "15/16",
-   "avion (modèle)": "13/13",
+   "compagnie": "7/7",
+   "avion (immatriculation)": "21/21",
+   "aéroport": "17/18",
+   "carte / rejeu": "2/2",
+   "avion (modèle)": "12/12",
    "accident": "11/11",
-   "compagnie": "8/8",
-   "avion (immatriculation)": "19/19",
-   "vol du jour": "6/6",
    "météo": "6/6",
-   "archives": "1/1"
+   "vol du jour": "3/3"
   }
  },
  "problemes": [
@@ -29,6 +29,66 @@
   }
  ],
  "questions": [
+  {
+   "q": "flotte Myanmar Airways International",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nMyanmar Airways International\nPhoto : Jakkrit Prasertwit · GFDL 1.2\n\nMyanmar Airways International (MAI - code AITA :"
+  },
+  {
+   "q": "B-58510",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de B-58510\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traj"
+  },
+  {
+   "q": "aéroport de Prague",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Prague-Václav-Havel\nPhoto : Ondřej Franěk, lkpr.info · Attribution\n\nL'aéroport de Prague-Václav-Havel (en tchèque :"
+  },
+  {
+   "q": "radar des avions",
+   "cat": "carte / rejeu",
+   "ok": true,
+   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\n\nLexique\n\nRadar météo\n\nRadar dans le nez qui détecte les précipitations et les orages.\nAéropo"
+  },
+  {
+   "q": "autonomie Boeing 747-200B",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nBoeing 747-200B\nAutonomie\n12 700 km\n\nVoir la fiche complète\n\nAutres versions : 747-100, 747-400, 747-8 Intercontinental, 747-300, 747-8F, 747-400F, 747"
+  },
+  {
+   "q": "avions en vol",
+   "cat": "carte / rejeu",
+   "ok": true,
+   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\n\nRéponse · OpenSky\n\nLes avions en vol en ce moment\n\n10 709 avions en vol suivis au dernier re"
+  },
+  {
+   "q": "accident Dürrenäsch 1963",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nSwissair · 04/09/1963\n\n80 morts · Dürrenäsch, Suisse\n\nCause relevée : vol Swissair 306 : accident aérien survenu en 1963 en Suisse"
+  },
+  {
+   "q": "5N-DNB",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Immatriculation reconnue · annuaire du site\n\n5N-DNB · Boeing 737-3H4\nType\nBoeing 737-3H4 (B733)\nExploitant\nDAN\nAdresse OACI (icao24)\n064231\n\nCi-dessous : la fic"
+  },
+  {
+   "q": "aéroport de Ibiza (Eivissa)",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport d'Ibiza\nPhoto : benztownboy · CC BY 2.0\n\nL'aéroport d'Ibiza (code IATA : IBZ • code OACI : LEIB ; en catalan : Aeropor"
+  },
+  {
+   "q": "accident Katmandou 2024",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nSaurya Airlines · 24/07/2024\n\n19 morts · BOMBARDIER CL600 2B19 (9N-AME) · Katmandou, NP\n\nCause non renseignée dans la base : utili"
+  },
   {
    "q": "UTAA",
    "cat": "aéroport",
@@ -63,7 +123,7 @@
    "q": "Tupolev Tu-154M capacité",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Vols observés · ADSB.lol\n\nAucun vol de TU-154M n’a été capté le 20/12/2026 ni le 19/12/2026 par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, o"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de TU-154M\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traj"
   },
   {
    "q": "Tunisair Express",
@@ -126,12 +186,6 @@
    "debut": "Réponse\n\nEast Midlands Airport EMA\n\nNottingham, Leicestershire, Royaume-Uni\n\nCodes\nEMA · EGNX\nPistes\n1\nAltitude\n93 m\n\nFiche complète de l’aéroport"
   },
   {
-   "q": "vol DAL2917",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol DAL2917\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
-  },
-  {
    "q": "météo Eldoret",
    "cat": "météo",
    "ok": true,
@@ -180,10 +234,16 @@
    "debut": "Grand accident\n\nAir France 447 · 1 juin 2009\n\n228 victimes · Airbus A330-200 · Océan Atlantique, Océan Atlantique\n\nDes sondes de vitesse givrées déconnectent le"
   },
   {
-   "q": "AAL1140",
+   "q": "météo Holguin",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Holguin (HOG)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions ("
+  },
+  {
+   "q": "horaires AFR411",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AAL1140\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
+   "debut": "Vol AFR411 · Air France\n\n02:02 départ de Buenos Aires (EZE) vers Paris (CDG)\n\nvu 23 jours · A359 · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées te"
   },
   {
    "q": "immatriculation B-5956",
@@ -226,12 +286,6 @@
    "cat": "aéroport",
    "ok": true,
    "debut": "Réponse\n\nBordeaux–Mérignac Airport BOD\nCodes\nBOD · LFBD\nPistes\n2\nAltitude\n49 m\n\nFiche complète de l’aéroport\n\n\n Voir aussi dans les textes du site (11)"
-  },
-  {
-   "q": "metar SAME",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Mendoza (MDZ)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions ("
   },
   {
    "q": "flotte Air Creebec",
@@ -288,22 +342,16 @@
    "debut": "Réponse\n\nNewark Liberty International Airport EWR\nCodes\nEWR · KEWR\nPistes\n3\nAltitude\n5 m\n\nFiche complète de l’aéroport\n\n\n Voir aussi dans les textes du site (12"
   },
   {
+   "q": "horaires UAL569",
+   "cat": "vol du jour",
+   "ok": true,
+   "debut": "Vol UAL569 · United Airlines\n\n00:03 départ de Newark (EWR) vers Newark (EWR)\n\nvu 19 jours · B39M · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées te"
+  },
+  {
    "q": "immatriculation 7T-VKE",
    "cat": "avion (immatriculation)",
    "ok": true,
    "debut": "Immatriculation reconnue · annuaire du site\n\n7T-VKE · 737NG 8D6/W\nType\n737NG 8D6/W (B738)\nExploitant\nAir Algérie (DAH)\nAdresse OACI (icao24)\n0a0075\n\nCi-dessous "
-  },
-  {
-   "q": "DLH574",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol DLH574\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
-  },
-  {
-   "q": "metar UAKD",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Zhezkazgan (DZN)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévision"
   },
   {
    "q": "Airbus A350F",
@@ -328,6 +376,18 @@
    "cat": "avion (immatriculation)",
    "ok": true,
    "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de XA-VSH\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "météo aéroport DQM",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Duqm (DQM)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions (MET"
+  },
+  {
+   "q": "météo Faisalabad",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Faisalabad (LYP)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévision"
   },
   {
    "q": "aéroport PHE",
@@ -360,12 +420,6 @@
    "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Mineralnye Vody (MRV)\nTempérature\n−1 °C\nConditions de vol\nVFR\n\nDernier bulletin METAR (21 décembre à 15:00) : MET"
   },
   {
-   "q": "horaires DAL477",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Vol DAL477 · Delta Air Lines\n\n06:33 départ de Los Angeles (LAX) vers Fort Lauderdale (FLL)\n\nvu 22 jours · A21N · dernier le 19/12/2026\n\nRésumé\nVols\nCarte et tra"
-  },
-  {
    "q": "accident Irkoutsk 1997",
    "cat": "accident",
    "ok": true,
@@ -390,64 +444,10 @@
    "debut": "Réponse\n\nCap Haitien International Airport CAP\nCodes\nCAP · MTCH\nPistes\n1\nAltitude\n3 m\n\nFiche complète de l’aéroport"
   },
   {
-   "q": "vols du 15/06/2024",
-   "cat": "archives",
-   "ok": true,
-   "debut": "Date reconnue\n\n15 juin 2024\n\n127 751 vols ont été captés dans le monde ce jour-là par les antennes ADSB.lol (archive du site).\n\nVols du 15/06/2024 : au départ d"
-  },
-  {
-   "q": "vol AFR006",
+   "q": "UAL1829",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AFR006\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nLe"
-  },
-  {
-   "q": "horaires UAE660",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Vol UAE660 · Emirates\n\n06:36 départ de Dubai (DXB) vers Dubai (DXB)\n\nvu 8 jours · B77W · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées techniques\nH"
-  },
-  {
-   "q": "metar EHGG",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Groningen (GRQ)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions"
-  },
-  {
-   "q": "Antonov An-225 Mriya premier vol",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de AN-225\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "flotte RusLine",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nRusLine\nPhoto : Anna Zvereva from Tallinn, Estonia · CC BY-SA 2.0\n\nRusLine (en Russe Авиакомпания «РусЛайн») est une "
-  },
-  {
-   "q": "Boeing 707-320B",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · vérifiée\n\nBoeing\n\nBoeing est le constructeur aéronautique américain fondé en 1916 à Seattle par William Boeing. Son siège a été déplacé à"
-  },
-  {
-   "q": "accident baie de Tokyo 1966",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nAll Nippon Airways · 04/02/1966\n\n133 morts · baie de Tokyo, Japon\n\nCause relevée : vol All Nippon Airways 60\n\nSource : base des ac"
-  },
-  {
-   "q": "accident La Veriente 1997",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nPropriétaire privé · 12/12/1997\n\n10 morts · Fairchild SA-2226-TC (CP-1635) · La Vertiente, BL\n\nCause non renseignée dans la base :"
-  },
-  {
-   "q": "9G Rail",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Réseau de compagnie\n9G Rail (9G)\n48 lignes, 15 aéroports desservis\nCompagnies aériennes\n9G Rail · 9G · 48 · 15\n\n9G RAIL\n\nCette immatriculation n’est ni dans l’a"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL1829\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
   },
   {
    "q": "F-GKXA",
@@ -465,7 +465,7 @@
    "q": "EI-DCL",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Boeing 737-800 · construit en 2004 (22 ans) · Ryanair (RYR)\n\nconstruit 01/01/2004 · 22 ans · MSN 33806\n\n6 612 vols chargés · 1 243 jours de vol · 16/02/2023 pre"
+   "debut": "Boeing 737-800 · construit en 2004 (22 ans) · Ryanair (RYR)\n\nconstruit 01/01/2004 · 22 ans · MSN 33806\n\n6 618 vols chargés · 1 244 jours de vol · 16/02/2023 pre"
   },
   {
    "q": "D-AIMA",
@@ -1000,6 +1000,28 @@
      "archives": "1/1"
     }
    }
+  },
+  {
+   "date": "2026-12-21 19:41 UTC",
+   "tranche": "527-597",
+   "compte": {
+    "moyen": 1
+   },
+   "controles": {
+    "banque": 669,
+    "posees": 80,
+    "bonnes": 79,
+    "par_categorie": {
+     "compagnie": "7/7",
+     "avion (immatriculation)": "21/21",
+     "aéroport": "17/18",
+     "carte / rejeu": "2/2",
+     "avion (modèle)": "12/12",
+     "accident": "11/11",
+     "météo": "6/6",
+     "vol du jour": "3/3"
+    }
+   }
   }
  ],
  "par_tranche": {
@@ -1016,7 +1038,7 @@
    "problemes": []
   },
   "527-597": {
-   "date": "2026-12-21 18:07 UTC",
+   "date": "2026-12-21 19:41 UTC",
    "problemes": []
   }
  },
