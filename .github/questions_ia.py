@@ -181,6 +181,10 @@ class Claude:
                         return None
             except urllib.error.HTTPError as ex:
                 if ex.code in (400, 401, 403, 404):
+                    try:  # message de l'API (ex. crédits épuisés, modèle inconnu) pour savoir quoi faire
+                        print("Erreur API", ex.code, ":", ex.read().decode("utf-8", "replace")[:400])
+                    except Exception:
+                        pass
                     raise
                 time.sleep(20 * (essai + 1))
             except (json.JSONDecodeError, ValueError):
