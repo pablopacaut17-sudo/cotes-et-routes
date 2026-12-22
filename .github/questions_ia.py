@@ -182,9 +182,13 @@ class Claude:
             except urllib.error.HTTPError as ex:
                 if ex.code in (400, 401, 403, 404):
                     try:  # message de l'API (ex. crédits épuisés, modèle inconnu) pour savoir quoi faire
-                        print("Erreur API", ex.code, ":", ex.read().decode("utf-8", "replace")[:400])
+                        msg = ex.read().decode("utf-8", "replace")[:400]
+                        print("Erreur API", ex.code, ":", msg)
                     except Exception:
-                        pass
+                        msg = ""
+                    if "credit balance" in msg:  # crédits API épuisés : arrêt propre, rien n'est cassé, on attend une recharge
+                        print("Crédits API épuisés : pas de nouvelles questions-réponses tant qu'ils ne sont pas rechargés.")
+                        sys.exit(0)
                     raise
                 time.sleep(20 * (essai + 1))
             except (json.JSONDecodeError, ValueError):
