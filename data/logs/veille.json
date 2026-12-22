@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22 01:26 UTC",
+ "date": "2026-12-22 03:17 UTC",
  "graves": [
   {
    "depot": "dix-mille-escales",
@@ -7,6 +7,14 @@
    "depuis": "2026-12-21T06:06:45Z",
    "echecs": 7,
    "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/actions/runs/50943476348"
+  },
+  {
+   "depot": "cotes-et-routes",
+   "robot": "Contrôle direct : spotting — aucun avion affiché après 30 s",
+   "depuis": "2026-12-22 01:39",
+   "echecs": 1,
+   "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/blob/main/data/logs/controle-direct.json",
+   "detail": "0 avions · 01:42 (relais Cotes & Routes : mise de côté, adsb.lol : mise de côté, adsb.fi : mise de côté, airplanes.live : mise de côté)"
   }
  ]
 }
