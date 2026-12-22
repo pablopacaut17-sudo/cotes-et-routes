@@ -1,20 +1,21 @@
 {
  "robot": "questions",
- "date": "2026-12-22 03:24 UTC",
- "tranche": "440-510",
+ "date": "2026-12-22 11:53 UTC",
+ "tranche": "580-650",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "controles": {
   "banque": 670,
   "posees": 80,
   "bonnes": 78,
   "par_categorie": {
-   "accident": "4/5",
-   "compagnie": "9/10",
-   "aéroport": "13/13",
-   "avion (modèle)": "24/24",
-   "vol du jour": "4/4",
-   "avion (immatriculation)": "17/17",
-   "météo": "6/6",
+   "compagnie": "3/5",
+   "avion (modèle)": "13/13",
+   "avion (immatriculation)": "18/18",
+   "aéroport": "21/21",
+   "vol du jour": "8/8",
+   "archives": "2/2",
+   "accident": "8/8",
+   "météo": "4/4",
    "carte / rejeu": "1/1"
   }
  },
@@ -23,439 +24,217 @@
    "gravite": "moyen",
    "vue": "recherche",
    "ecran": "téléphone",
-   "type": "accident : « accident Omsouktchane 2011 » → la réponse ne parle pas de « 11|2011 » ; réponse hors sujet (« L’avion est-il sûr »)",
-   "detail": "Réponse ·  · L’avion est-il sûr ? ·  · En 2025, l’IATA a recensé 51 accidents pour 38,7 millions de vols, soit un accident pour 759 646 vols. Sur 2021-2025, on compte un accident mortel pour 5,6 millions de vols. ·  · So",
-   "q": "accident Omsouktchane 2011"
+   "type": "compagnie : « flotte Lao Skyway » → la réponse ne parle pas de « Lao »",
+   "detail": "Réponse ·  · Quelle compagnie a le plus d’avions ? ·  · United Airlines, avec 1 058 avions dans sa flotte principale au 2 janvier 2026, devant American Airlines (1 013) et Delta Air Lines (989), selon Planespotters. Hors",
+   "q": "flotte Lao Skyway"
   },
   {
    "gravite": "moyen",
    "vue": "recherche",
    "ecran": "téléphone",
-   "type": "compagnie : « flotte Boutique Air » → la réponse ne parle pas de « Boutique »",
+   "type": "compagnie : « flotte Tradewind Aviation » → la réponse ne parle pas de « Tradewind »",
    "detail": "Réponse ·  · Quelle compagnie a le plus d’avions ? ·  · United Airlines, avec 1 058 avions dans sa flotte principale au 2 janvier 2026, devant American Airlines (1 013) et Delta Air Lines (989), selon Planespotters. Hors",
-   "q": "flotte Boutique Air"
+   "q": "flotte Tradewind Aviation"
   }
  ],
  "questions": [
   {
-   "q": "accident Omsouktchane 2011",
-   "cat": "accident",
-   "ok": false,
-   "debut": "Réponse\n\nL’avion est-il sûr ?\n\nEn 2025, l’IATA a recensé 51 accidents pour 38,7 millions de vols, soit un accident pour 759 646 vols. Sur 2021-2025, on compte u"
-  },
-  {
-   "q": "accident aéroport d'Achgabat 1963",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nAeroflot · 05/03/1963\n\n12 morts · aéroport d'Achgabat, Union soviétique\n\nCause relevée : vol Aeroflot 191\n\nSource : base des accid"
-  },
-  {
-   "q": "flotte Boutique Air",
+   "q": "flotte Ariana Afghan Airlines",
    "cat": "compagnie",
-   "ok": false,
-   "debut": "Réponse\n\nQuelle compagnie a le plus d’avions ?\n\nUnited Airlines, avec 1 058 avions dans sa flotte principale au 2 janvier 2026, devant American Airlines (1 013)"
-  },
-  {
-   "q": "accident Coari 2009",
-   "cat": "accident",
    "ok": true,
-   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 07/02/2009\n\n24 morts · EMBRAER EMB110 (PR-SAE) · Coari, Brésil\n\nCause non renseignée dans la base : utilisez "
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nAriana Afghan Airlines\nPhoto : Anna Zvereva from Tallinn, Estonia · CC BY-SA 2.0\n\nAriana Afghan Airlines (Code AITA :"
   },
   {
-   "q": "SACO",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Córdoba\nPhoto : JonnyNord · CC BY-SA 3.0\n\nL'aéroport international Ingénieur Aéronautique Ambrosio Taravella (code "
-  },
-  {
-   "q": "Airbus A330-200F premier vol",
+   "q": "autonomie Lockheed L-1049G Super Constellation",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Réponse\n\nAirbus A330-200F\nPremier vol\n05/11/2009\n\nVoir la fiche complète\n\nAutres versions : A330-200, A330-300, A330-800, A330-900. Précisez la version pour obt"
+   "debut": "Vols observés · ADSB.lol\n\nAucun vol de L-1049G n’a été capté le 20/12/2026 ni le 19/12/2026 par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, o"
   },
   {
-   "q": "horaires EZY2860",
+   "q": "ZS-YAX",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de ZS-YAX\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "pistes OGG",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nKahului International Airport OGG\nNombre de pistes\n2\nPiste 02/20\n2 133 m × 46 m, asphalte\nPiste 05/23\n1 518 m × 46 m, asphalte\n\nFiche complète de l’aér"
+  },
+  {
+   "q": "vol UAL2080",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Vol EZY2860 · easyJet\n\n14:42 départ de Geneva (GVA) vers Birmingham (BHX)\n\nvu 3 jours · A20N · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées techni"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL2080\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
   },
   {
-   "q": "EC-MXV",
+   "q": "pistes OST",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nOstend-Bruges International Airport OST\n\nOostende, Belgique\n\nNombre de pistes\n1\nPiste 08/26\n3 200 m × 45 m, béton\n\nFiche complète de l’aéroport\n\n\n Voir"
+  },
+  {
+   "q": "fiche Bombardier Global 5500",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Constructeur\n\nBombardier (entreprise)\nPhoto : Geogast · CC BY-SA 3.0\n\nBombardier Inc. est une entreprise multinationale canadienne dont l"
+  },
+  {
+   "q": "flotte TUI fly Deutschland",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nTUI fly\nPhoto : Unknown authorUnknown author · Public domain\n\nTUIfly Vermarktungs GmbH est une compagnie aérienne à b"
+  },
+  {
+   "q": "Sud Aviation / Aérospatiale Alouette III",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Constructeur\n\nSud-Aviation\nPhoto : Swissair Photo AG · CC BY-SA 4.0\n\nLa société nationale de constructions aéronautiques Sud-Aviation, co"
+  },
+  {
+   "q": "immatriculation B-32E7",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EC-MXV\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de B-32E7\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
-   "q": "Embraer Praetor 500 premier vol",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nEmbraer Praetor 500\nPremier vol\n2018\n\nVoir la fiche complète\n\nAutres versions : Praetor 600. Précisez la version pour obtenir sa valeur.\n\nFiche encyclo"
-  },
-  {
-   "q": "aéroport KOS",
+   "q": "aéroport LWN",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nKosova Airlines\n\nKosova Airlines est une compagnie aérienne régionale kosovare reliant la capitale du Kosovo Prishtin"
+   "debut": "Réponse\n\nShirak International Airport LWN\n\nGyumri, Arménie\n\nCodes\nLWN · UDSG\nPistes\n1\nAltitude\n1 524 m\n\nFiche complète de l’aéroport"
   },
   {
-   "q": "pistes MID",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nManuel Crescencio Rejón International Airport MID\n\nMérida, Mexique\n\nNombre de pistes\n2\nPiste 10/28\n3 200 m × 46 m, asphalte\nPiste 18/36\n2 300 m × 46 m,"
-  },
-  {
-   "q": "Cessna (Textron Aviation) Citation Latitude",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nCessna Citation\nPhoto : Loreley28 at English Wikipedia · Public domain\n\nCessna Citation est un nom commercial utilisé par le const"
-  },
-  {
-   "q": "aéroport de Francfort",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Francfort-sur-le-Main\nPhoto : Fraport AG · Public domain\n\nL'aéroport de Francfort-sur-le-Main (en allemand : Flugha"
-  },
-  {
-   "q": "Douglas DC-6B premier vol",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de DC-6B\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet"
-  },
-  {
-   "q": "aéroport CTA",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nCatania-Fontanarossa Airport CTA\nCodes\nCTA · LICC\nPistes\n1\nAltitude\n12 m\n\nFiche complète de l’aéroport"
-  },
-  {
-   "q": "horaires DAL2813",
+   "q": "vol AAL331",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Vol DAL2813 · Delta Air Lines\n\n00:02 départ de Atlanta (ATL) vers Charlotte (CLT)\n\nvu 23 jours · B712 · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonné"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AAL331\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
   },
   {
-   "q": "de Havilland Comet 4 premier vol",
-   "cat": "avion (modèle)",
+   "q": "vols du 15/06/2024",
+   "cat": "archives",
    "ok": true,
-   "debut": "Réponse\n\nde Havilland Comet 4\nPremier vol\n27/07/1949 (Comet)\n\nVoir la fiche complète\n\nFiche encyclopédique · Avion\n\nDe Havilland Comet\nPhoto : BEA_De_Havilland_"
+   "debut": "Date reconnue\n\n15 juin 2024\n\n127 751 vols ont été captés dans le monde ce jour-là par les antennes ADSB.lol (archive du site).\n\nVols du 15/06/2024 : au départ d"
   },
   {
-   "q": "immatriculation HS-TJT",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de HS-TJT\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "immatriculation D-AGWF",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Vols observés · ADSB.lol\n\nD-AGWF · Airbus A319 : ses derniers vols\nPhoto de D-AGWF : Konstantin Von Wedelstaedt · GFDL 1.2 · Wikimedia Commons · 12+ photos\nFich"
-  },
-  {
-   "q": "compagnie SATENA",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Compagnie aérienne\n\nSATENA (9R)\n\n130 lignes vers 53 aéroports dans le réseau du site.\n\nLignes de SATENARubrique Compagnies\n\nFiche encyclopédique · Compagnie aér"
-  },
-  {
-   "q": "autonomie Airbus A321",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nAirbus A321neo\nAutonomie\n7 400 km\n\nVoir la fiche complète\n\nFiche encyclopédique · Avion\n\nAirbus A321\nPhoto : Adam Moreira (AEMoreira042281) · CC BY-SA "
-  },
-  {
-   "q": "flotte TAROM",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nTAROM\nPhoto : Aisano · CC BY-SA 3.0\n\nTAROM (Transports aériens roumains, en roumain : Transporturile Aeriene Române) "
-  },
-  {
-   "q": "VQ-BGC",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de VQ-BGC\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "Georgian Airways",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nGeorgian Airways\nPhoto : Sven Teschke, Büdingen · CC BY-SA 3.0\n\nGeorgian Airways (ancien nom complet Airzena Georgian"
-  },
-  {
-   "q": "aéroport AUS",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nAustin Bergstrom International Airport AUS\nCodes\nAUS · KAUS\nPistes\n2\nAltitude\n165 m\n\nFiche complète de l’aéroport"
-  },
-  {
-   "q": "Gulfstream G650ER capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nGulfstream G650ER\nSièges\n13–19 (maximum certifié 19)\n\nVoir la fiche complète\n\n\n Voir aussi dans les textes du site (5)"
-  },
-  {
-   "q": "Hawkair Aviation",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Réseau de compagnie\nHawkair Aviation (BH)\n4 lignes, 3 aéroports desservis\nCompagnies aériennes\nHawkair Aviation · BH · 4 · 3"
-  },
-  {
-   "q": "fiche Tupolev Tu-154M",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de TU-154M\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traj"
-  },
-  {
-   "q": "metar FTTJ",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Ndjamena (NDJ)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions "
-  },
-  {
-   "q": "autonomie Bombardier Global Express",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nBombardier Global Express\nAutonomie\n11 100 km\n\nVoir la fiche complète\n\nAutres versions : Global 7500, Global 8000, Global 6500, Global 5500. Précisez l"
-  },
-  {
-   "q": "fiche HondaJet Elite II",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche technique\n\nHondaJet Elite II\nConstructeur\nHonda Aircraft\nCatégorie\nAvion d’affaires\nLongueur\n12,99 m\nEnvergure\n12,12 m\nHauteur\n4,54 m\nMasse max. au décoll"
-  },
-  {
-   "q": "météo Rhodes",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Rhodes (RHO)\nTempérature\n16 °C\nVent\ndirection variable, 7 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (21 "
-  },
-  {
-   "q": "RA-23472",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de RA-23472\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le tra"
-  },
-  {
-   "q": "Boeing 767-300 capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nBoeing 767\nPhoto : Renato Spilimbergo Carvalho · GFDL 1.2\n\nLe Boeing 767 est un avion de ligne à réaction gros-porteur de taille m"
-  },
-  {
-   "q": "B-1410",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de B-1410\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "aéroport LYP",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nFaisalabad International Airport LYP\nCodes\nLYP · OPFA\nPistes\n2\nAltitude\n180 m\n\nFiche complète de l’aéroport"
-  },
-  {
-   "q": "aéroport NKC",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nNouakchott–Oumtounsy International Airport NKC\nCodes\nNKC · GQNO\nPistes\n2\nAltitude\n3 m\n\nFiche complète de l’aéroport"
-  },
-  {
-   "q": "metar ZURK",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Shigatse (RKZ)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions "
-  },
-  {
-   "q": "météo Wrocław",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Wroclaw (WRO)\nTempérature\n−1 °C\nVent\ndu 330°, 4 km/h\nConditions de vol\nLIFR\n\nDernier bulletin METAR (21 décembre "
-  },
-  {
-   "q": "Gulfstream G800",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche technique\n\nGulfstream G800\nConstructeur\nGulfstream\nCatégorie\nAvion d’affaires\nLongueur\n30,41 m\nEnvergure\n31,39 m\nHauteur\n7,75 m\nMasse max. au décollage\n47"
-  },
-  {
-   "q": "Fokker F27 Friendship 500 capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nFokker F27\nPhoto : christian hanuise · GFDL 1.2\n\nLe Fokker F27 est un avion à turbopropulseurs court courrier de 44 places, dévelo"
-  },
-  {
-   "q": "pistes RGN",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nCygnus Air\n\nCygnus Air (Gestair Cargo) est une compagnie aérienne espagnole basée à Madrid.\n\nSon unique activité est "
-  },
-  {
-   "q": "Ryanair",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nRyanair\nPhoto : Anna Zvereva from Tallinn, Estonia · CC BY-SA 2.0\n\nRyanair (prononcé en anglais : [ˈɹaɪənɛəɹ]) est un"
-  },
-  {
-   "q": "Airbus Beluga ST capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · vérifiée\n\nAirbus\n\nAirbus est le premier constructeur mondial d'avions de ligne en nombre de livraisons. Il est né en 1970 d'un groupement"
-  },
-  {
-   "q": "autonomie Learjet 35A",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nLearjet 35A\nAutonomie\n4 000 km\n\nVoir la fiche complète\n\nAutres versions : Learjet 75 Liberty, Learjet 45XR. Précisez la version pour obtenir sa valeur."
-  },
-  {
-   "q": "ATR 72-200",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de 72-200\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "accident New Delhi 2015",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 22/12/2015\n\n10 morts · BEECH 200 (VT-BSA) · New Delhi, IN\n\nCause non renseignée dans la base : utilisez « Dem"
-  },
-  {
-   "q": "météo Toulouse",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Toulouse (TLS)\nTempérature\n8 °C\nVent\ndu 200°, 13 km/h\nConditions de vol\nMVFR\n\nDernier bulletin METAR (21 décembre"
-  },
-  {
-   "q": "AP-BKW",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de AP-BKW\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "EDDG",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international de Münster/Osnabrück\nPhoto : Dietmar Rabich · CC BY-SA 4.0\n\nL'Aéroport international de Münster/Osnabrüc"
-  },
-  {
-   "q": "easyJet",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nEasyJet\nPhoto : Myself (Adrian Pingstone). · Public domain\n\nEasyJet est une compagnie aérienne à bas prix britannique"
-  },
-  {
-   "q": "accident raïon de Vilegodsky 1960",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nAeroflot · 20/07/1960\n\n23 morts · raïon de Vilegodsky, Union soviétique\n\nCause relevée : vol Aeroflot 613\n\nSource : base des accid"
-  },
-  {
-   "q": "Air France",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nAir France\n\nAir France (code IATA : AF ; code OACI : AFR) est la compagnie aérienne nationale française, fondée le 30"
-  },
-  {
-   "q": "carte des vols en direct",
-   "cat": "carte / rejeu",
-   "ok": true,
-   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\nFiche aéroport\nTout sur un aéroport en une page : trafic, destinations et compagnies, carte d"
-  },
-  {
-   "q": "FlyArystan",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nFlyArystan\nPhoto : YelenaSergiyenko · CC BY-SA 4.0\n\nFlyArystan est une compagnie aérienne à bas prix basée à Almaty, "
-  },
-  {
-   "q": "FAM-2044",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Immatriculation reconnue\n\nFAM-2044\n\nCet appareil est un avion militaire : il est en dehors du périmètre de Cotes & Routes, consacré à l’aviation civile.\n\nRépons"
-  },
-  {
-   "q": "météo Oostende",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Ostend (OST)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions (M"
-  },
-  {
-   "q": "UAL1893",
+   "q": "vol AFR006",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL1893\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AFR006\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nLe"
   },
   {
-   "q": "Coastal Aviation",
+   "q": "Antonov An-225 Mriya premier vol",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de AN-225\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "ATR 42-300 capacité",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de 42-300\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "HKEL",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "HKEL\n\nCette immatriculation n’est ni dans l’annuaire des avions vus en vol, ni dans les registres ouverts (OpenSky, FAA), ni dans l’archive des vols depuis 2023"
+  },
+  {
+   "q": "accident baie de Tokyo 1966",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nAll Nippon Airways · 04/02/1966\n\n133 morts · baie de Tokyo, Japon\n\nCause relevée : vol All Nippon Airways 60\n\nSource : base des ac"
+  },
+  {
+   "q": "vol UAL459",
+   "cat": "vol du jour",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL459\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
+  },
+  {
+   "q": "Iliamna Air Taxi",
    "cat": "compagnie",
    "ok": true,
-   "debut": "Réseau de compagnie\nCoastal Aviation (CQ)\n21 lignes, 10 aéroports desservis\nCompagnies aériennes\nCoastal Aviation · CQ · 21 · 10\n\nDans les textes du site · fich"
+   "debut": "Réseau de compagnie\nIliamna Air Taxi (V8)\n9 lignes, 6 aéroports desservis\nCompagnies aériennes\nIliamna Air Taxi · V8 · 9 · 6"
   },
   {
-   "q": "GMFO",
+   "q": "aéroport de Marseille",
    "cat": "aéroport",
    "ok": true,
-   "debut": "GMFO\n\nCette immatriculation n’est ni dans l’annuaire des avions vus en vol, ni dans les registres ouverts (OpenSky, FAA), ni dans l’archive des vols depuis 2023"
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport Marseille-Provence\nPhoto : nikola_pu · CC BY-SA 3.0\n\nL'aéroport de Marseille-Provence (code IATA : MRS • code OACI : L"
   },
   {
-   "q": "autonomie Boeing 747-400F",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nBoeing 747-400F\nAutonomie\n8 230 km\n\nVoir la fiche complète\n\nAutres versions : 747-100, 747-400, 747-8 Intercontinental, 747-200B, 747-300, 747-8F, 747 "
-  },
-  {
-   "q": "fiche Bell 412EPX",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche technique\n\nBell 412EPX\nConstructeur\nBell\nCatégorie\nHélicoptère\nLongueur\n12,92 m\nDiamètre du rotor\n14,02 m\nHauteur\n4,32 m\nMasse max. au décollage\n5,4 t\nAut"
-  },
-  {
-   "q": "LY-HCW",
+   "q": "immatriculation B-322K",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de LY-HCW\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de B-322K\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
-   "q": "fiche Airbus A340-500",
+   "q": "G-TCDG",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de G-TCDG\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "Douglas DC-3 premier vol",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nAirbus A340\nPhoto : MarcelX42 · CC BY-SA 4.0\n\nL'Airbus A340 est un avion de ligne quadriréacteur long-courrier de grande capacité "
+   "debut": "Réponse\n\nDouglas DC-3\nPremier vol\n17/12/1935\n\nVoir la fiche complète\n\nAutres versions : DC-8-63, DC-10-30, DC-9-30, DC-6B, DC-10-10. Précisez la version pour ob"
   },
   {
-   "q": "fiche Pilatus PC-24",
+   "q": "autonomie Boeing 707-320B",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de PC-24\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet"
+   "debut": "Réponse\n\nBoeing 707-320B\nAutonomie\n9 300 km\n\nVoir la fiche complète\n\nFiche encyclopédique · vérifiée\n\nBoeing\n\nBoeing est le constructeur aéronautique américain "
   },
   {
-   "q": "autonomie Gulfstream G550",
-   "cat": "avion (modèle)",
+   "q": "vol BAW865",
+   "cat": "vol du jour",
    "ok": true,
-   "debut": "Réponse\n\nGulfstream G550\nAutonomie\n12 501 km\n\nVoir la fiche complète\n\n\n Voir aussi dans les textes du site (6)"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol BAW865\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
   },
   {
-   "q": "aéroport LVI",
-   "cat": "aéroport",
+   "q": "horaires KLM1035",
+   "cat": "vol du jour",
    "ok": true,
-   "debut": "Réponse\n\nHarry Mwanga Nkumbula International Airport LVI\n\nLivingstone, Zambie\n\nCodes\nLVI · FLHN\nPistes\n2\nAltitude\n1 006 m\n\nFiche complète de l’aéroport"
+   "debut": "Vol KLM1035 · KLM Royal Dutch Airlines\n\n15:17 départ de Amsterdam (AMS) vers Manchester (MAN)\n\nvu 24 jours · A21N · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et "
   },
   {
-   "q": "pistes CFE",
-   "cat": "aéroport",
+   "q": "EI-DCL",
+   "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nBA CityFlyer\n\nBA CityFlyer est une compagnie aérienne britannique fondée en 2007 à Manchester. Filiale à 100 % de Bri"
+   "debut": "Boeing 737-800 · construit en 2004 (22 ans) · Ryanair (RYR)\n\nconstruit 01/01/2004 · 22 ans · MSN 33806\n\n6 618 vols chargés · 1 244 jours de vol · 16/02/2023 pre"
   },
   {
-   "q": "fiche Boeing 737-100",
+   "q": "Boeing 737-500 capacité",
    "cat": "avion (modèle)",
    "ok": true,
    "debut": "Fiche encyclopédique · vérifiée\n\nBoeing 737\n\nLe Boeing 737 est le moyen-courrier monocouloir de Boeing, produit sans interruption depuis 1967 : premier vol le 9"
   },
   {
-   "q": "RYR8221",
-   "cat": "vol du jour",
+   "q": "OEJN",
+   "cat": "aéroport",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol RYR8221\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
+   "debut": "OEJN\n\nCette immatriculation n’est ni dans l’annuaire des avions vus en vol, ni dans les registres ouverts (OpenSky, FAA), ni dans l’archive des vols depuis 2023"
+  },
+  {
+   "q": "Bombardier Global 6500",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Constructeur\n\nBombardier (entreprise)\nPhoto : Geogast · CC BY-SA 3.0\n\nBombardier Inc. est une entreprise multinationale canadienne dont l"
+  },
+  {
+   "q": "accident Quetzaltenanang 1998",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nPropriétaire privé · 01/11/1998\n\n11 morts · Douglas DC3C (N3FY) · Quetzaltenanang, GT\n\nCause non renseignée dans la base : utilise"
+  },
+  {
+   "q": "météo aéroport MFU",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Mfuwe (MFU)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions (ME"
   },
   {
    "q": "F-GKXA",
@@ -464,16 +243,226 @@
    "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-GKXA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
+   "q": "accident Junnar 1962",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nAlitalia · 07/07/1962\n\n94 morts · Junnar, Inde\n\nCause relevée : Vol Alitalia 771\n\nSource : base des accidents de Cotes & Routes (W"
+  },
+  {
+   "q": "flotte Lao Skyway",
+   "cat": "compagnie",
+   "ok": false,
+   "debut": "Réponse\n\nQuelle compagnie a le plus d’avions ?\n\nUnited Airlines, avec 1 058 avions dans sa flotte principale au 2 janvier 2026, devant American Airlines (1 013)"
+  },
+  {
+   "q": "aéroport CHC",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nChristchurch International Airport CHC\nCodes\nCHC · NZCH\nPistes\n3\nAltitude\n37 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "F-GSTA",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-GSTA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "aéroport de Bruxelles",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Bruxelles-National\nPhoto : Abxbay · CC BY-SA 4.0\n\nL'aéroport de Bruxelles-National, en néerlandais Brussel-Nationaa"
+  },
+  {
+   "q": "aéroport de Lyon",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Lyon-Saint-Exupéry\nPhoto : Aéroport de Lyon-Saint-Exupéry by Vinci Airport · Public domain\n\nL'aéroport de Lyon-Sain"
+  },
+  {
+   "q": "OY-ARY",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de OY-ARY\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "aéroport NSK",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nAlykel International Airport NSK\n\nNorilsk, Russie\n\nCodes\nNSK · UOOO\nPistes\n1\nAltitude\n175 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "YR-FIA",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de YR-FIA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "TNCC",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "TNCC\n\nCette immatriculation n’est ni dans l’annuaire des avions vus en vol, ni dans les registres ouverts (OpenSky, FAA), ni dans l’archive des vols depuis 2023"
+  },
+  {
+   "q": "météo Wellington",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Wellington (WLG)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévision"
+  },
+  {
+   "q": "trajectoire de F-GKXA",
+   "cat": "carte / rejeu",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-GKXA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "aéroport HAN",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nNoi Bai International Airport HAN\n\nHanoi (Soc Son), Viêt Nam\n\nCodes\nHAN · VVNB\nPistes\n2\nAltitude\n12 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "aéroport LGW",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nLondon Gatwick Airport LGW\nCodes\nLGW · EGKK\nPistes\n2\nAltitude\n62 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "vols du 01/11/2023",
+   "cat": "archives",
+   "ok": true,
+   "debut": "Date reconnue\n\n1er novembre 2023\n\n101 473 vols ont été captés dans le monde ce jour-là par les antennes ADSB.lol (archive du site).\n\nVols du 01/11/2023 : au dép"
+  },
+  {
+   "q": "accident mer Noire 2006",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nArmavia · 03/05/2006\n\n113 morts · AIRBUS A320 (EK-32009) · mer Noire, Russie\n\nCause relevée : vol Armavia 967 : accident aérien su"
+  },
+  {
+   "q": "LZ-EAH",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de LZ-EAH\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "LBWN",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Varna\nPhoto : Fraport · Public domain\n\nL'Aéroport de Varna,en bulgare \"bulgare : Летище Варна\", code IATA : VAR • c"
+  },
+  {
+   "q": "accident aéroport international d'Hellinikon 1979",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nSwissair · 08/10/1979\n\n14 morts · aéroport international d'Hellinikon, Grèce\n\nCause relevée : vol Swissair 316 : accident aérien\n\n"
+  },
+  {
+   "q": "aéroport KOJ",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nKagoshima Airport KOJ\nCodes\nKOJ · RJFK\nPistes\n1\nAltitude\n276 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "horaires UAL719",
+   "cat": "vol du jour",
+   "ok": true,
+   "debut": "Vol UAL719 · United Airlines\n\n02:48 départ de Denver (DEN) vers Reno (RNO)\n\nvu 20 jours · B738 · dernier le 20/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées tech"
+  },
+  {
+   "q": "flotte Tradewind Aviation",
+   "cat": "compagnie",
+   "ok": false,
+   "debut": "Réponse\n\nQuelle compagnie a le plus d’avions ?\n\nUnited Airlines, avec 1 058 avions dans sa flotte principale au 2 janvier 2026, devant American Airlines (1 013)"
+  },
+  {
+   "q": "accident Araracuara 2014",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nPropriétaire privé · 06/09/2014\n\n10 morts · PIPER PA-31-350 (HK4755) · Araracuara, CO\n\nCause non renseignée dans la base : utilise"
+  },
+  {
+   "q": "ZYHB",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international de Harbin Taiping\nPhoto : 皓月旗 · CC BY-SA 4.0\n\nL’aéroport international de Harbin Taiping (code IATA : HR"
+  },
+  {
+   "q": "EFTP",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Tampere-Pirkkala\nPhoto : kallerna · CC BY-SA 4.0\n\nL'aéroport de Tampere-Pirkkala (finnois : Tampere-Pirkkalan lento"
+  },
+  {
+   "q": "accident La Havane 1989",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nCubana · 03/09/1989\n\n126 morts · La Havane, Cuba\n\nCause relevée : vol Cubana 9646 : accident aérien survenu en 1989 à Cuba\n\nSource"
+  },
+  {
+   "q": "accident Aceh 2011",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nNusantara Buana Air · 29/09/2011\n\n18 morts · Aviocar CASA C212 (PK-TLF) · Aceh, Indonésie\n\nCause non renseignée dans la base : uti"
+  },
+  {
+   "q": "horaires DAL756",
+   "cat": "vol du jour",
+   "ok": true,
+   "debut": "Vol DAL756 · Delta Air Lines\n\n20:53 départ de Chicago (ORD)\n\nvu 15 jours · B738 · dernier le 16/12/2026\n\nRésumé\nVols\nCarte et trajet\nDonnées techniques\nHistoriq"
+  },
+  {
+   "q": "immatriculation D-AMPG",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Vols observés · ADSB.lol\n\nD-AMPG · Bombardier Global 7500 : ses derniers vols\nUn Bombardier Global 7500 (photo du type, pas forcément D-AMPG) : Matti Blume · CC"
+  },
+  {
+   "q": "autonomie Hawker Siddeley HS 748",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nHawker Siddeley HS 748\nAutonomie\n1 700 km\n\nVoir la fiche complète\n\nFiche encyclopédique · Avion\n\nHawker Siddeley HS.748\nPhoto : Jakob Dahlgaard Kristen"
+  },
+  {
+   "q": "aéroport de Wrocław",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Wrocław-Nicolas-Copernic\nPhoto : Maciej Lulko · CC BY-SA 3.0\n\nL’aéroport Nicolas-Copernic de Wrocław-Strachowice (e"
+  },
+  {
+   "q": "aéroport de Tokyo",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nNarita International Airport NRT\nCodes\nNRT · RJAA\nPistes\n2\nAltitude\n43 m\n\nFiche complète de l’aéroport\n\n\n Voir aussi dans les textes du site (12)"
+  },
+  {
+   "q": "metar PHOG",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Kahului (OGG)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions ("
+  },
+  {
+   "q": "metar KBOS",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Boston (BOS)\nTempérature\n4 °C\nVent\ndu 260°, 20 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (22 décembre à "
+  },
+  {
+   "q": "ZLIC",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Aéroport\nYinchuan Hedong International Airport (INC · ZLIC)\nYinchuan, Ningxia Autonomous Region · Chine · 1 piste, la plus longue 3 600 m"
+  },
+  {
+   "q": "aéroport EBB",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nEntebbe International Airport EBB\nCodes\nEBB · HUEN\nPistes\n2\nAltitude\n1 153 m\n\nFiche complète de l’aéroport"
+  },
+  {
    "q": "F-HPJA",
    "cat": "avion (immatriculation)",
    "ok": true,
    "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-HPJA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "EI-DCL",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Boeing 737-800 · construit en 2004 (22 ans) · Ryanair (RYR)\n\nconstruit 01/01/2004 · 22 ans · MSN 33806\n\n6 618 vols chargés · 1 244 jours de vol · 16/02/2023 pre"
   },
   {
    "q": "D-AIMA",
@@ -506,6 +495,12 @@
    "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-HBXA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
+   "q": "EC-MXV",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EC-MXV\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
    "q": "Airbus A318 premier vol",
    "cat": "avion (modèle)",
    "ok": true,
@@ -516,6 +511,12 @@
    "cat": "avion (modèle)",
    "ok": true,
    "debut": "Fiche encyclopédique · Avion\n\nAirbus A319\nPhoto : Alf van Beem · CC0\n\nL'Airbus A319 est un avion de ligne biréacteur à fuselage étroit, appartenant à la famille"
+  },
+  {
+   "q": "Airbus A320",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Avion\n\nAirbus A320\nPhoto : wiltshirespotter · CC BY-SA 2.0\n\nLa famille Airbus A320 regroupe quatre types d'avions de ligne moyen-courrier"
   }
  ],
  "graves": [],
@@ -1071,13 +1072,32 @@
      "carte / rejeu": "1/1"
     }
    }
+  },
+  {
+   "date": "2026-12-22 11:53 UTC",
+   "tranche": "580-650",
+   "compte": {
+    "moyen": 2
+   },
+   "controles": {
+    "banque": 670,
+    "posees": 80,
+    "bonnes": 78,
+    "par_categorie": {
+     "compagnie": "3/5",
+     "avion (modèle)": "13/13",
+     "avion (immatriculation)": "18/18",
+     "aéroport": "21/21",
+     "vol du jour": "8/8",
+     "archives": "2/2",
+     "accident": "8/8",
+     "météo": "4/4",
+     "carte / rejeu": "1/1"
+    }
+   }
   }
  ],
  "par_tranche": {
-  "247-317": {
-   "date": "2026-12-21 07:38 UTC",
-   "problemes": []
-  },
   "527-597": {
    "date": "2026-12-21 19:41 UTC",
    "problemes": []
@@ -1088,6 +1108,10 @@
   },
   "440-510": {
    "date": "2026-12-22 03:24 UTC",
+   "problemes": []
+  },
+  "580-650": {
+   "date": "2026-12-22 11:53 UTC",
    "problemes": []
   }
  },
