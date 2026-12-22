@@ -1,36 +1,35 @@
 {
  "robot": "explorateur",
- "date": "2026-12-22 02:52 UTC",
- "tranche": "2/6",
+ "date": "2026-12-22 07:24 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "recherche",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "archives-sources",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
  ],
  "controles": {
-  "rubriques": 42,
-  "clics": 128,
+  "rubriques": 40,
+  "clics": 251,
   "liens": 1,
-  "secondes": 1072,
+  "secondes": 1285,
   "total_rubriques_site": 117
  },
  "problemes": [],
@@ -751,20 +750,24 @@
     "secondes": 1072,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-22 07:24 UTC",
+   "tranche": "4/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 251,
+    "liens": 1,
+    "secondes": 1285,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
   "4/6": {
-   "date": "2026-12-21 19:26 UTC",
-   "problemes": [
-    {
-     "gravite": "important",
-     "vue": "aeroport",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript",
-     "detail": "Cannot read properties of null (reading 'closest')"
-    }
-   ]
+   "date": "2026-12-22 07:24 UTC",
+   "problemes": []
   },
   "5/6": {
    "date": "2026-12-21 20:17 UTC",
@@ -779,13 +782,5 @@
    "problemes": []
   }
  },
- "problemes_24h": [
-  {
-   "gravite": "important",
-   "vue": "aeroport",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot read properties of null (reading 'closest')"
-  }
- ]
+ "problemes_24h": []
 }
