@@ -29,149 +29,218 @@ jobs:
           cat > /tmp/flux.py <<'PYEOF'
           import json, re, time, html, pathlib, datetime, email.utils, urllib.request, urllib.error, urllib.robotparser, urllib.parse
           import xml.etree.ElementTree as ET
-          UA = "CotesEtRoutes/1.0 (+https://pablopacaut17-sudo.github.io/cotes-et-routes/ ; titres et liens seulement)"
-          D = pathlib.Path("data/actualite"); D.mkdir(parents=True, exist_ok=True)
-          CAT = json.loads((D / "sources.json").read_text(encoding="utf-8"))["sources"]
-          EP = D / "etat.json"
-          etat = json.loads(EP.read_text(encoding="utf-8")) if EP.exists() else {}
-          etat.setdefault("flux", {}); etat.setdefault("liens", {})
+          UA = 'CotesEtRoutes/1.0 (+https://pablopacaut17-sudo.github.io/cotes-et-routes/ ; titres et liens seulement)'
+          D = pathlib.Path('data/actualite')
+          D.mkdir(parents=True, exist_ok=True)
+          CAT = json.loads((D / 'sources.json').read_text(encoding='utf-8'))['sources']
+          EP = D / 'etat.json'
+          etat = json.loads(EP.read_text(encoding='utf-8')) if EP.exists() else {}
+          etat.setdefault('flux', {})
+          etat.setdefault('liens', {})
           now = datetime.datetime.now(datetime.timezone.utc)
-          J = [f"Dernier passage : {now:%Y-%m-%d %H:%M} UTC"]
-          MIL = re.compile(r"\b(milita\w*|arm[ée]e de l.air|air force|navy|marine nationale|d[ée]fense|defen[cs]e|fighter|chasseurs?|f-35|f-16|f-15|f/a-18|rafale|eurofighter|typhoon fighter|gripen|missiles?|drones?|uav|uas|bombers?|pentagon\w*|nato|otan|warplanes?|combat|soldats?|soldiers?|kc-46|kc-135|a400m|c-130|tanker|hypersoni\w*|ukraine war|guerre)\b", re.I)
-          AVI = re.compile(r"\b(avions?|a[ée]rien\w*|a[ée]roports?|compagnies? a[ée]riennes?|vols?|airlines?|airports?|aircraft|flights?|airbus|boeing|embraer|atr|pilotes?|cabin|cabine|easyjet|ryanair|air france|transavia|klm|lufthansa|corsair|volotea|vueling|a[ée]ronauti\w*|aviation)\b", re.I)
+          J = [f'Dernier passage : {now:%Y-%m-%d %H:%M} UTC']
+          MIL = re.compile('\\b(milita\\w*|arm[ée]e de l.air|air force|navy|marine nationale|d[ée]fense|defen[cs]e|fighter|chasseurs?|f-35|f-16|f-15|f/a-18|rafale|eurofighter|typhoon fighter|gripen|missiles?|drones?|uav|uas|bombers?|pentagon\\w*|nato|otan|warplanes?|combat|soldats?|soldiers?|kc-46|kc-135|a400m|c-130|tanker|hypersoni\\w*|ukraine war|guerre)\\b', re.I)
+          AVI = re.compile('\\b(avions?|a[ée]rien\\w*|a[ée]roports?|compagnies? a[ée]riennes?|vols?|airlines?|airports?|aircraft|flights?|airbus|boeing|embraer|atr|pilotes?|cabin|cabine|easyjet|ryanair|air france|transavia|klm|lufthansa|corsair|volotea|vueling|a[ée]ronauti\\w*|aviation)\\b', re.I)
+
           def robots_ok(u):
-              p = urllib.parse.urlsplit(u); base = f"{p.scheme}://{p.netloc}"
+              p = urllib.parse.urlsplit(u)
+              base = f'{p.scheme}://{p.netloc}'
               rp = urllib.robotparser.RobotFileParser()
               try:
-                  r = urllib.request.urlopen(urllib.request.Request(base + "/robots.txt", headers={"User-Agent": UA}), timeout=20)
-                  rp.parse(r.read().decode("utf-8", "replace").splitlines())
+                  r = urllib.request.urlopen(urllib.request.Request(base + '/robots.txt', headers={'User-Agent': UA}), timeout=20)
+                  rp.parse(r.read().decode('utf-8', 'replace').splitlines())
               except urllib.error.HTTPError as e:
-                  return e.code not in (401, 403)  # 404 : pas de robots.txt, lecture permise
+                  return e.code not in (401, 403)
               except Exception:
                   return True
-              return rp.can_fetch(UA, u) and rp.can_fetch("CotesEtRoutes", u)
+              return rp.can_fetch(UA, u) and rp.can_fetch('CotesEtRoutes', u)
+
           def txt(e, *noms):
               for n in noms:
                   x = e.find(n)
                   if x is not None:
-                      if x.text and x.text.strip(): return x.text.strip()
-                      if x.get("href"): return x.get("href")
-              return ""
+                      if x.text and x.text.strip():
+                          return x.text.strip()
+                      if x.get('href'):
+                          return x.get('href')
+              return ''
+
           def phrase(s):
-              s = re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(s or "")))
-              s = re.sub(r"(The post|L’article|L'article|Cet article) .*$", "", s)
-              s = re.sub(r"\s+", " ", s).strip()
-              if not s: return ""
-              m = re.match(r"(.+?[.!?])(\s|$)", s); s = m.group(1) if m and len(m.group(1)) > 40 else s
-              if len(s) > 200: s = s[:199].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+              s = re.sub('<[^>]+>', ' ', html.unescape(html.unescape(s or '')))
+              s = re.sub("(The post|L’article|L'article|Cet article) .*$", '', s)
+              s = re.sub('\\s+', ' ', s).strip()
+              if not s:
+                  return ''
+              m = re.match('(.+?[.!?])(\\s|$)', s)
+              s = m.group(1) if m and len(m.group(1)) > 40 else s
+              if len(s) > 200:
+                  s = s[:199].rsplit(' ', 1)[0].rstrip(',;:') + '…'
               return s
+
           def date(s):
-              if not s: return None
-              try: return email.utils.parsedate_to_datetime(s).astimezone(datetime.timezone.utc)
-              except Exception: pass
-              try: return datetime.datetime.fromisoformat(s.strip().replace("Z", "+00:00")).astimezone(datetime.timezone.utc)
-              except Exception: return None
+              if not s:
+                  return None
+              try:
+                  return email.utils.parsedate_to_datetime(s).astimezone(datetime.timezone.utc)
+              except Exception:
+                  pass
+              try:
+                  return datetime.datetime.fromisoformat(s.strip().replace('Z', '+00:00')).astimezone(datetime.timezone.utc)
+              except Exception:
+                  return None
+
           def lire(src):
-              # « flux » : une adresse, ou une liste d'adresses officielles du même journal essayées dans l'ordre
-              L = src["flux"] if isinstance(src["flux"], list) else [src["flux"]]
-              e = etat["flux"].setdefault(src["nom"], {})
-              if e.get("adresse") in L: L = [e["adresse"]] + [x for x in L if x != e["adresse"]]
-              res = (None, "aucune adresse")
+              L = src['flux'] if isinstance(src['flux'], list) else [src['flux']]
+              e = etat['flux'].setdefault(src['nom'], {})
+              if e.get('adresse') in L:
+                  L = [e['adresse']] + [x for x in L if x != e['adresse']]
+              res = (None, 'aucune adresse')
               for u in L:
                   res = lire1(src, u, e)
                   if res[0] is not None:
-                      e["adresse"] = u; return res
-                  if "429" in res[1] or "robots.txt" in res[1] or "pause" in res[1]: return res
+                      e['adresse'] = u
+                      return res
+                  if '429' in res[1] or 'robots.txt' in res[1] or 'pause' in res[1]:
+                      return res
               return res
+
           def lire1(src, u, e):
-              if e.get("pause_jusqu_a", "") > now.isoformat():
-                  return None, "en pause (429 reçu, on attend)"
+              if e.get('pause_jusqu_a', '') > now.isoformat():
+                  return (None, 'en pause (429 reçu, on attend)')
               if not robots_ok(u):
-                  e.update(statut="interdit par robots.txt", vu=now.isoformat()[:16]); return None, "interdit par robots.txt : non lu"
-              h = {"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"}
-              if e.get("etag") and e.get("adresse") == u: h["If-None-Match"] = e["etag"]
-              if e.get("modif") and e.get("adresse") == u: h["If-Modified-Since"] = e["modif"]
+                  e.update(statut='interdit par robots.txt', vu=now.isoformat()[:16])
+                  return (None, 'interdit par robots.txt : non lu')
+              h = {'User-Agent': UA, 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5'}
+              if e.get('etag') and e.get('adresse') == u:
+                  h['If-None-Match'] = e['etag']
+              if e.get('modif') and e.get('adresse') == u:
+                  h['If-Modified-Since'] = e['modif']
               try:
                   r = urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=30)
-                  b = r.read(3_000_000)
+                  b = r.read(3000000)
               except urllib.error.HTTPError as x:
-                  if x.code == 304: e.update(statut="ok", vu=now.isoformat()[:16]); return [], "inchangé (304)"
+                  if x.code == 304:
+                      e.update(statut='ok', vu=now.isoformat()[:16])
+                      return ([], 'inchangé (304)')
                   if x.code == 429:
-                      ra = x.headers.get("Retry-After", "")
+                      ra = x.headers.get('Retry-After', '')
                       s = int(ra) if ra.isdigit() else 7200
-                      e["pause_jusqu_a"] = (now + datetime.timedelta(seconds=max(s, 3600))).isoformat()
-                  e.update(statut=f"erreur HTTP {x.code}", vu=now.isoformat()[:16]); return None, f"erreur HTTP {x.code}"
+                      e['pause_jusqu_a'] = (now + datetime.timedelta(seconds=max(s, 3600))).isoformat()
+                  e.update(statut=f'erreur HTTP {x.code}', vu=now.isoformat()[:16])
+                  return (None, f'erreur HTTP {x.code}')
               except Exception as x:
-                  e.update(statut=f"injoignable ({type(x).__name__})", vu=now.isoformat()[:16]); return None, f"injoignable ({type(x).__name__})"
-              e["etag"] = r.headers.get("ETag") or ""; e["modif"] = r.headers.get("Last-Modified") or ""
-              try: root = ET.fromstring(b)
-              except Exception:
-                  try:  # entités HTML (&eacute;…) non déclarées en XML
-                      root = ET.fromstring(re.sub(rb"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)(\w+);", lambda m: html.unescape(m.group(0).decode()).encode(), b))
-                  except Exception:
-                      e.update(statut="flux illisible", vu=now.isoformat()[:16]); return None, "flux illisible"
-              for el in root.iter():
-                  if "}" in el.tag: el.tag = el.tag.split("}", 1)[1]
-              out = []
-              for it in list(root.iter("item")) + list(root.iter("entry")):
-                  t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", txt(it, "title")))).strip()
-                  l = txt(it, "link")
-                  if not l:
-                      x = it.find("link"); l = x.get("href", "") if x is not None else ""
-                  d = date(txt(it, "pubDate", "published", "updated", "date"))
-                  if not t or not l.startswith("http") or not d: continue
-                  r1 = phrase(txt(it, "description", "summary"))
-                  blob = t + " " + r1
-                  if MIL.search(blob): continue
-                  if src.get("filtre") and not AVI.search(blob): continue
-                  out.append({"t": t[:220], "s": src["nom"], "d": d.strftime("%Y-%m-%dT%H:%MZ"), "u": l.strip()[:400], **({"r": r1} if r1 else {})})
-              e.update(statut="ok", vu=now.isoformat()[:16], articles_lus=len(out)); e.pop("pause_jusqu_a", None)
-              return out, f"{len(out)} articles dans le flux"
-          neufs = []; parjour = {}
-          for src in CAT:
-              if not src.get("flux"): continue
-              items, msg = lire(src)
-              J.append(f"{'✓' if items is not None else '✗'} {src['nom']} : {msg}")
-              for x in items or []:
-                  k = (x["s"], x["d"][:10]); parjour[k] = parjour.get(k, 0) + 1
-                  if parjour[k] <= 25 and x["d"] <= (now + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%MZ"):
-                      neufs.append(x)
-              time.sleep(2)
-          # rangement mois par mois (pas de rattrapage au-delà de ce que donnent les flux), sans doublon de lien
-          ajout = 0; parmois = {}
-          for x in neufs: parmois.setdefault(x["d"][:7], []).append(x)
-          for m, L in parmois.items():
-              f = D / m[:4] / f"{m[5:]}.json"; f.parent.mkdir(parents=True, exist_ok=True)
-              old = json.loads(f.read_text(encoding="utf-8"))["items"] if f.exists() else []
-              vus = {o["u"] for o in old}
-              for x in L:
-                  if x["u"] not in vus: old.append(x); vus.add(x["u"]); ajout += 1
-              old.sort(key=lambda o: o["d"], reverse=True)
-              f.write_text(json.dumps({"mois": m, "items": old}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-          # liens vers les archives de chaque journal : vérifiés une fois par semaine
-          for src in CAT:
-              L = etat["liens"].get(src["nom"], {})
-              if L.get("url") == src.get("archives") and L.get("vu", "") > (now - datetime.timedelta(days=7)).isoformat(): continue
-              ok = False
+                  e.update(statut=f'injoignable ({type(x).__name__})', vu=now.isoformat()[:16])
+                  return (None, f'injoignable ({type(x).__name__})')
+              e['etag'] = r.headers.get('ETag') or ''
+              e['modif'] = r.headers.get('Last-Modified') or ''
               try:
-                  r = urllib.request.urlopen(urllib.request.Request(src["archives"], headers={"User-Agent": UA}), timeout=20); ok = r.status < 400; r.read(2048)
-              except Exception: ok = False
-              etat["liens"][src["nom"]] = {"url": src["archives"], "ok": ok, "vu": now.isoformat()[:16]}
-              time.sleep(1)
-          months, srcs, tot = {}, {}, 0
-          for f in sorted(D.glob("[0-9][0-9][0-9][0-9]/[0-9][0-9].json")):
-              it = json.loads(f.read_text(encoding="utf-8"))["items"]; months[f"{f.parent.name}-{f.stem}"] = len(it); tot += len(it)
-              for x in it: srcs[x["s"]] = srcs.get(x["s"], 0) + 1
-          etat["maj"] = now.isoformat()[:16]
-          EP.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf-8")
-          (D / "index.json").write_text(json.dumps({"updated": now.strftime("%Y-%m-%dT%H:%MZ"), "months": months, "total": tot,
-              "sources": sorted(srcs, key=lambda s: -srcs[s]), "par_source": srcs, "flux": sum(1 for s in CAT if s.get("flux")),
-              "regle": "Titres, dates, liens et au plus une phrase de résumé donnée par chaque flux RSS officiel ; le texte des articles se lit chez chaque journal."},
-              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-          J.insert(1, f"{ajout} nouveaux articles ; {tot} gardés depuis le 21/12/2026 ; {sum(1 for s in CAT if s.get('flux'))} flux suivis")
-          J.append(f"Liens d'archives vérifiés : {sum(1 for v in etat['liens'].values() if v.get('ok'))} / {len(etat['liens'])} (les autres renvoient vers l'accueil du journal)")
-          pathlib.Path("data/logs/actualite-flux.txt").write_text("\n".join(J) + "\n", encoding="utf-8")
-          print("\n".join(J))
+                  root = ET.fromstring(b)
+              except Exception:
+                  try:
+                      root = ET.fromstring(re.sub(b'&(?!(?:amp|lt|gt|quot|apos|#\\d+|#x[0-9a-fA-F]+);)(\\w+);', lambda m: html.unescape(m.group(0).decode()).encode(), b))
+                  except Exception:
+                      e.update(statut='flux illisible', vu=now.isoformat()[:16])
+                      return (None, 'flux illisible')
+              for el in root.iter():
+                  try:
+                      if '}' in el.tag:
+                          el.tag = el.tag.split('}', 1)[1]
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              out = []
+              for it in list(root.iter('item')) + list(root.iter('entry')):
+                  try:
+                      t = re.sub('\\s+', ' ', html.unescape(re.sub('<[^>]+>', '', txt(it, 'title')))).strip()
+                      l = txt(it, 'link')
+                      if not l:
+                          x = it.find('link')
+                          l = x.get('href', '') if x is not None else ''
+                      d = date(txt(it, 'pubDate', 'published', 'updated', 'date'))
+                      if not t or not l.startswith('http') or (not d):
+                          continue
+                      r1 = phrase(txt(it, 'description', 'summary'))
+                      blob = t + ' ' + r1
+                      if MIL.search(blob):
+                          continue
+                      if src.get('filtre') and (not AVI.search(blob)):
+                          continue
+                      out.append({'t': t[:220], 's': src['nom'], 'd': d.strftime('%Y-%m-%dT%H:%MZ'), 'u': l.strip()[:400], **({'r': r1} if r1 else {})})
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+              e.update(statut='ok', vu=now.isoformat()[:16], articles_lus=len(out))
+              e.pop('pause_jusqu_a', None)
+              return (out, f'{len(out)} articles dans le flux')
+          neufs = []
+          parjour = {}
+          for src in CAT:
+              try:
+                  if not src.get('flux'):
+                      continue
+                  items, msg = lire(src)
+                  J.append(f"{('✓' if items is not None else '✗')} {src['nom']} : {msg}")
+                  for x in items or []:
+                      k = (x['s'], x['d'][:10])
+                      parjour[k] = parjour.get(k, 0) + 1
+                      if parjour[k] <= 25 and x['d'] <= (now + datetime.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%MZ'):
+                          neufs.append(x)
+                  time.sleep(2)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          ajout = 0
+          parmois = {}
+          for x in neufs:
+              try:
+                  parmois.setdefault(x['d'][:7], []).append(x)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          for m, L in parmois.items():
+              try:
+                  f = D / m[:4] / f'{m[5:]}.json'
+                  f.parent.mkdir(parents=True, exist_ok=True)
+                  old = json.loads(f.read_text(encoding='utf-8'))['items'] if f.exists() else []
+                  vus = {o['u'] for o in old}
+                  for x in L:
+                      if x['u'] not in vus:
+                          old.append(x)
+                          vus.add(x['u'])
+                          ajout += 1
+                  old.sort(key=lambda o: o['d'], reverse=True)
+                  f.write_text(json.dumps({'mois': m, 'items': old}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          for src in CAT:
+              try:
+                  L = etat['liens'].get(src['nom'], {})
+                  if L.get('url') == src.get('archives') and L.get('vu', '') > (now - datetime.timedelta(days=7)).isoformat():
+                      continue
+                  ok = False
+                  try:
+                      r = urllib.request.urlopen(urllib.request.Request(src['archives'], headers={'User-Agent': UA}), timeout=20)
+                      ok = r.status < 400
+                      r.read(2048)
+                  except Exception:
+                      ok = False
+                  etat['liens'][src['nom']] = {'url': src['archives'], 'ok': ok, 'vu': now.isoformat()[:16]}
+                  time.sleep(1)
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          months, srcs, tot = ({}, {}, 0)
+          for f in sorted(D.glob('[0-9][0-9][0-9][0-9]/[0-9][0-9].json')):
+              try:
+                  it = json.loads(f.read_text(encoding='utf-8'))['items']
+                  months[f'{f.parent.name}-{f.stem}'] = len(it)
+                  tot += len(it)
+                  for x in it:
+                      srcs[x['s']] = srcs.get(x['s'], 0) + 1
+              except Exception as _e_:
+                  print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+          etat['maj'] = now.isoformat()[:16]
+          EP.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding='utf-8')
+          (D / 'index.json').write_text(json.dumps({'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'months': months, 'total': tot, 'sources': sorted(srcs, key=lambda s: -srcs[s]), 'par_source': srcs, 'flux': sum((1 for s in CAT if s.get('flux'))), 'regle': 'Titres, dates, liens et au plus une phrase de résumé donnée par chaque flux RSS officiel ; le texte des articles se lit chez chaque journal.'}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+          J.insert(1, f"{ajout} nouveaux articles ; {tot} gardés depuis le 21/12/2026 ; {sum((1 for s in CAT if s.get('flux')))} flux suivis")
+          J.append(f"Liens d'archives vérifiés : {sum((1 for v in etat['liens'].values() if v.get('ok')))} / {len(etat['liens'])} (les autres renvoient vers l'accueil du journal)")
+          pathlib.Path('data/logs/actualite-flux.txt').write_text('\n'.join(J) + '\n', encoding='utf-8')
+          print('\n'.join(J))
           PYEOF
           python3 /tmp/flux.py
       - name: Enregistrer

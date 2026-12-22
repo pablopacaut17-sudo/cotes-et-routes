@@ -39,6 +39,7 @@ jobs:
           python3 outils/controle/rapporter.py /tmp/rapport.json
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add -A data/logs/controle-direct.json data/logs/controles/direct
           git diff --cached --quiet && exit 0
           git commit -qm "Robot de contrôle (radar et carte en direct) : rapport du passage"
