@@ -1,13 +1,13 @@
 {
  "robot": "coherence",
- "date": "2026-12-23 10:58 UTC",
+ "date": "2026-12-23 20:55 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 522711,
+  "vols": 527254,
   "accidents": 12184,
-  "immatriculations": 58179,
-  "corrections_auto": 906
+  "immatriculations": 58235,
+  "corrections_auto": 907
  },
  "problemes": [
   {
@@ -16,13 +16,6 @@
    "ecran": "données",
    "type": "17 accident(s) en double (même date, même avion, même bilan)",
    "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "72 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "LMU710 UUEE→ 24 h, QTR54Y KSEA→ 22 h, ASA246 KSEA→KMCO 22 h, TFIAA KSEA→ 22 h"
   },
   {
    "gravite": "faible",
@@ -68,9 +61,16 @@
   },
   {
    "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "95 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "BBC226 OTHH→ 24 h, ETH433 OTHH→ 22 h, RAM217 OTHH→ 22 h, VOI1853 KSEA→ 23 h"
+  },
+  {
+   "gravite": "faible",
    "vue": "immat",
    "ecran": "données",
-   "type": "906 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
+   "type": "907 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
    "detail": "00-9001, 00-1934, 00-3569, 00-3570, 00-3571, 00-3572, 00-3573, 00-3574, 00-3575, 00-3576, 00-3577, 00-3578, 00-3580, 00-3581, 00-3582, 00-3583, 00-3584, 00-3585, 00-3586, 00-3587, 00-3588, 00-3589, 00"
   }
  ],
@@ -2132,11 +2132,27 @@
     "immatriculations": 58179,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-23 20:55 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 527254,
+    "accidents": 12184,
+    "immatriculations": 58235,
+    "corrections_auto": 907
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-23 10:58 UTC",
+   "date": "2026-12-23 20:55 UTC",
    "problemes": []
   }
  },
