@@ -1,51 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-23 19:42 UTC",
- "tranche": "4/6",
+ "date": "2026-12-23 20:05 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "archives-sources",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 225,
+  "clics": 272,
   "liens": 1,
-  "secondes": 1308,
+  "secondes": 1361,
   "total_rubriques_site": 117
  },
- "problemes": [
-  {
-   "gravite": "moyen",
-   "vue": "economie",
-   "ecran": "téléphone",
-   "type": "débordement horizontal sur téléphone",
-   "detail": "b (728 px), small (728 px), a (728 px)"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "moyen": 1
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -909,11 +899,23 @@
     "secondes": 1308,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-23 20:05 UTC",
+   "tranche": "5/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 272,
+    "liens": 1,
+    "secondes": 1361,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
   "5/6": {
-   "date": "2026-12-22 20:02 UTC",
+   "date": "2026-12-23 20:05 UTC",
    "problemes": []
   },
   "1/6": {
