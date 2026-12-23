@@ -1,41 +1,86 @@
 {
  "robot": "explorateur",
- "date": "2026-12-22 22:57 UTC",
- "tranche": "6/6",
+ "date": "2026-12-23 01:44 UTC",
+ "tranche": "1/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "faq",
-  "avions",
-  "cargo",
-  "trafic",
-  "fournisseurs",
-  "lexique",
-  "compagnie",
-  "partir",
-  "semaine",
-  "anim",
-  "navigation",
-  "controle-aerien",
-  "musees",
-  "technologies",
-  "trajet",
-  "nouveautes",
-  "popularite",
-  "coupdoeil",
-  "contact"
+  "historique",
+  "catalogue",
+  "annuaire",
+  "lignes",
+  "tourisme",
+  "graphiques",
+  "trajets",
+  "immat",
+  "calendrier",
+  "tendances",
+  "typesoaci",
+  "organismes",
+  "ballons",
+  "compagnies-disparues",
+  "aerodromes",
+  "ciel",
+  "cimetieres",
+  "comparer",
+  "mentions"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 86,
-  "liens": 1,
-  "secondes": 1592,
+  "clics": 191,
+  "liens": 7,
+  "secondes": 1106,
   "total_rubriques_site": 117
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/registres/ch.json"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "moyen": 6
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -827,6 +872,20 @@
     "secondes": 1592,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-23 01:44 UTC",
+   "tranche": "1/6",
+   "compte": {
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 191,
+    "liens": 7,
+    "secondes": 1106,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -839,7 +898,7 @@
    "problemes": []
   },
   "1/6": {
-   "date": "2026-12-22 12:58 UTC",
+   "date": "2026-12-23 01:44 UTC",
    "problemes": []
   },
   "2/6": {
