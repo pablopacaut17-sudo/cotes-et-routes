@@ -1,85 +1,50 @@
 {
  "robot": "explorateur",
- "date": "2026-12-23 13:36 UTC",
- "tranche": "1/6",
+ "date": "2026-12-23 19:42 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "archives-sources",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "fichepays",
+  "aviation-loisir",
+  "pionniers",
+  "aeroports-remarquables",
+  "retards",
+  "convertisseur",
+  "mondial",
+  "meetings",
+  "plan"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 195,
-  "liens": 7,
-  "secondes": 1082,
+  "clics": 225,
+  "liens": 1,
+  "secondes": 1308,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "economie",
    "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
+   "type": "débordement horizontal sur téléphone",
+   "detail": "b (728 px), small (728 px), a (728 px)"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "moyen": 6
+  "moyen": 1
  },
  "historique": [
   {
@@ -930,6 +895,20 @@
     "secondes": 1082,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-23 19:42 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "moyen": 1
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 225,
+    "liens": 1,
+    "secondes": 1308,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -976,6 +955,10 @@
   },
   "6/6": {
    "date": "2026-12-22 22:57 UTC",
+   "problemes": []
+  },
+  "4/6": {
+   "date": "2026-12-23 19:42 UTC",
    "problemes": []
   }
  },
