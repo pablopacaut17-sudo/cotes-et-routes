@@ -1,51 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-24 19:40 UTC",
- "tranche": "4/6",
+ "date": "2026-12-24 22:46 UTC",
+ "tranche": "6/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "archives-sources",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
-  "fichepays",
-  "aviation-loisir",
-  "pionniers",
-  "aeroports-remarquables",
-  "retards",
-  "convertisseur",
-  "mondial",
-  "meetings",
-  "plan"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 234,
+  "clics": 142,
   "liens": 1,
-  "secondes": 1302,
+  "secondes": 1355,
   "total_rubriques_site": 117
  },
- "problemes": [
-  {
-   "gravite": "moyen",
-   "vue": "economie",
-   "ecran": "téléphone",
-   "type": "débordement horizontal sur téléphone",
-   "detail": "b (728 px), small (728 px), a (728 px)"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "moyen": 1
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -1028,6 +1018,18 @@
     "secondes": 1302,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-24 22:46 UTC",
+   "tranche": "6/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 142,
+    "liens": 1,
+    "secondes": 1355,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1079,6 +1081,10 @@
      "detail": "www.lespitroux.com"
     }
    ]
+  },
+  "6/6": {
+   "date": "2026-12-24 22:46 UTC",
+   "problemes": []
   }
  },
  "problemes_24h": [
