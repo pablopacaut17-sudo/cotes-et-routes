@@ -1,86 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-24 01:54 UTC",
- "tranche": "1/6",
+ "date": "2026-12-24 08:21 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 193,
-  "liens": 7,
-  "secondes": 1128,
+  "clics": 159,
+  "liens": 1,
+  "secondes": 1540,
   "total_rubriques_site": 117
  },
- "problemes": [
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/registres/ch.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "moyen": 6
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -984,83 +939,33 @@
     "secondes": 1128,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-24 08:21 UTC",
+   "tranche": "5/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 159,
+    "liens": 1,
+    "secondes": 1540,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
   "5/6": {
-   "date": "2026-12-23 20:05 UTC",
+   "date": "2026-12-24 08:21 UTC",
    "problemes": []
   },
   "1/6": {
    "date": "2026-12-24 01:54 UTC",
    "problemes": []
   },
-  "3/6": {
-   "date": "2026-12-23 05:50 UTC",
-   "problemes": [
-    {
-     "gravite": "important",
-     "vue": "methodologie",
-     "ecran": "téléphone",
-     "type": "texte « NaN » affiché",
-     "detail": "r retirée Raison Date immat/03.json 03-3694 immatriculation NaN aviation militaire (hors sujet du si"
-    },
-    {
-     "gravite": "important",
-     "vue": "methodologie",
-     "ecran": "ordinateur",
-     "type": "texte « NaN » affiché",
-     "detail": "r retirée Raison Date immat/03.json 03-3694 immatriculation NaN aviation militaire (hors sujet du si"
-    },
-    {
-     "gravite": "important",
-     "vue": "clubs",
-     "ecran": "ordinateur",
-     "type": "lien cassé (404)",
-     "detail": "www.lespitroux.com"
-    },
-    {
-     "gravite": "important",
-     "vue": "clubs",
-     "ecran": "ordinateur",
-     "type": "fichier appelé par la page mais absent (404)",
-     "detail": "www.lespitroux.com"
-    }
-   ]
-  },
   "4/6": {
    "date": "2026-12-23 19:42 UTC",
    "problemes": []
   }
  },
- "problemes_24h": [
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/03.json 03-3694 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "ordinateur",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/03.json 03-3694 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "lien cassé (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "www.lespitroux.com"
-  }
- ]
+ "problemes_24h": []
 }
