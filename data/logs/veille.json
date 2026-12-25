@@ -1,5 +1,5 @@
 {
- "date": "2026-12-25 06:52 UTC",
+ "date": "2026-12-25 07:40 UTC",
  "graves": [
   {
    "depot": "dix-mille-escales",
@@ -7,6 +7,13 @@
    "depuis": "2026-12-25T02:32:35Z",
    "echecs": 2,
    "lien": "https://github.com/pablopacaut17-sudo/dix-mille-escales/blob/controles/controles/questions/dernier.md"
+  },
+  {
+   "depot": "cotes-et-routes",
+   "robot": "Archiveur : aucune archive depuis plus de 3 h",
+   "depuis": "2026-12-25 04:18",
+   "echecs": 1,
+   "lien": "https://github.com/pablopacaut17-sudo/cotes-et-routes/actions/workflows/archiveur.yml"
   }
  ]
 }
