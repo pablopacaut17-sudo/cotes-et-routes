@@ -1,5 +1,7 @@
 {
- "relances": {},
+ "relances": {
+  "controle-fiches-avions.yml|51817167903": 1
+ },
  "restaurations": {
   "data/immat/L_.json": 1,
   "data/immat/51.json": 1,
@@ -78,6 +80,12 @@
   "data/immat/79.json": 1
  },
  "journal": [
+  {
+   "date": "2026-12-25 17:56",
+   "actions": [
+    "🔁 Relance n° 1 du robot « Contrôle des fiches avion et de l'historique des vols » (échec du 2026-12-25 16:49 UTC)"
+   ]
+  },
   {
    "date": "2026-12-18 21:40",
    "actions": [
@@ -359,5 +367,5 @@
    ]
   }
  ],
- "dernier_passage": "2026-12-25 01:34"
+ "dernier_passage": "2026-12-25 17:56"
 }
