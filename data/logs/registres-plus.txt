@@ -1,18 +1,19 @@
-Dernier passage : 2026-12-19 10:45 UTC
-FAA : 307951 appareils (propriétaires particuliers non affichés)
-✔ Registre des États-Unis (FAA) (4 s)
+Dernier passage : 2026-12-26 11:39 UTC
+FAA : 308025 appareils (propriétaires particuliers non affichés)
+✔ Registre des États-Unis (FAA) (3 s)
 ✘ Registre FR : RuntimeError aucun fichier exploitable
   catalogue opendata.swiss : 0 fichiers
   catalogue opendata.swiss : 1 fichiers
 ✘ Registre CH : RuntimeError aucun fichier exploitable
-  page indisponible https://www.iaa.ie/commercial-aviation/aircraft-registration-2/latest- HTTP Error 403: Forbidden
-✘ Registre IE : RuntimeError aucun fichier exploitable
+  all-registered---september---2025---adjusted.xlsx?sfvrsn=cf3 : 1471 lignes, colonnes ['Registration Mark', 'Aircraft producer', 'Aircraft Model', 'Category', 'Registration date', 'MTOW (KGs)', 'Year of Manufacture', 'Aircraft Serial Number', 'Engine Manufacturer', 'Engine Model', 'No. of Engines', 'Registered Owner']
+  IE : 1470 appareils
+✔ Registre IE (1 s)
   catalogue data.overheid.nl : 1 fichiers
   page indisponible https://www.ilent.nl/onderwerpen/luchtvaartuigregister HTTP Error 404: Not Found
 ✘ Registre NL : RuntimeError aucun fichier exploitable
-  catalogue https://www.data.gv.at/katalog indisponible HTTP Error 404: Not Found
+  catalogue https://www.data.gv.at/katalog indisponible Expecting value: line 1 column 1 (char 0)
 ✘ Registre AT : RuntimeError aucun fichier exploitable
 ✘ Registre NZ : RuntimeError aucun fichier exploitable
-  dados_aeronaves.csv : 35272 lignes, colonnes ['MARCAS', 'PROPRIETARIOS', 'OPERADORES', 'NR_CERT_MATRICULA', 'NR_SERIE', 'CD_TIPO', 'DS_MODELO', 'NM_FABRICANTE', 'CD_CLS', 'NR_PMD', 'CD_TIPO_ICAO', 'NR_TRIPULACAO_MIN']
-  BR : 35151 appareils
-✔ Registre BR (43 s)
+  dados_aeronaves.csv : 35290 lignes, colonnes ['MARCAS', 'PROPRIETARIOS', 'OPERADORES', 'NR_CERT_MATRICULA', 'NR_SERIE', 'CD_TIPO', 'DS_MODELO', 'NM_FABRICANTE', 'CD_CLS', 'NR_PMD', 'CD_TIPO_ICAO', 'NR_TRIPULACAO_MIN']
+  BR : 35169 appareils
+✔ Registre BR (30 s)
