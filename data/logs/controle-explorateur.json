@@ -1,41 +1,100 @@
 {
  "robot": "explorateur",
- "date": "2026-12-25 23:53 UTC",
- "tranche": "6/6",
+ "date": "2026-12-26 01:46 UTC",
+ "tranche": "1/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "faq",
-  "avions",
-  "cargo",
-  "trafic",
-  "fournisseurs",
-  "lexique",
-  "compagnie",
-  "partir",
-  "semaine",
-  "anim",
-  "navigation",
-  "controle-aerien",
-  "musees",
-  "technologies",
-  "trajet",
-  "nouveautes",
-  "popularite",
-  "coupdoeil",
-  "contact"
+  "historique",
+  "catalogue",
+  "annuaire",
+  "lignes",
+  "tourisme",
+  "graphiques",
+  "trajets",
+  "immat",
+  "calendrier",
+  "tendances",
+  "typesoaci",
+  "organismes",
+  "ballons",
+  "compagnies-disparues",
+  "aerodromes",
+  "ciel",
+  "cimetieres",
+  "comparer",
+  "mentions"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 170,
-  "liens": 1,
-  "secondes": 1095,
+  "clics": 209,
+  "liens": 7,
+  "secondes": 1034,
   "total_rubriques_site": 117
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "moyen",
+   "vue": "accueil",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/registres/fr.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "accueil",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/FH.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/DA.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/GX.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "immat",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/H_.json"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "moyen": 8
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -1127,11 +1186,25 @@
     "secondes": 1095,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-26 01:46 UTC",
+   "tranche": "1/6",
+   "compte": {
+    "moyen": 8
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 209,
+    "liens": 7,
+    "secondes": 1034,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
   "1/6": {
-   "date": "2026-12-25 13:34 UTC",
+   "date": "2026-12-26 01:46 UTC",
    "problemes": []
   },
   "4/6": {
