@@ -1,129 +1,57 @@
 {
  "robot": "explorateur",
- "date": "2026-12-26 05:41 UTC",
- "tranche": "3/6",
+ "date": "2026-12-26 11:56 UTC",
+ "tranche": "6/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "compteur",
-  "moteurs",
-  "pays",
-  "annuel",
-  "securite",
-  "comprendre",
-  "direct",
-  "classements",
-  "vols",
-  "vieavion",
-  "methodologie",
-  "passagers",
-  "industrie",
-  "culture",
-  "metar",
-  "bourse",
-  "clubs",
-  "apropos",
-  "horaires"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
-  "rubriques": 42,
-  "clics": 386,
-  "liens": 2,
-  "secondes": 1641,
+  "rubriques": 40,
+  "clics": 126,
+  "liens": 1,
+  "secondes": 1423,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/05.json 05-3790 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "ordinateur",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "lien cassé (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
    "gravite": "moyen",
    "vue": "accueil",
-   "ecran": "téléphone",
+   "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/registres/fr.json"
   },
   {
    "gravite": "moyen",
    "vue": "accueil",
-   "ecran": "téléphone",
+   "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/FH.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/9_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/9_.json"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "important": 4,
-  "moyen": 8
+  "moyen": 2
  },
  "historique": [
   {
@@ -1245,6 +1173,20 @@
     "secondes": 1641,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-26 11:56 UTC",
+   "tranche": "6/6",
+   "compte": {
+    "moyen": 2
+   },
+   "controles": {
+    "rubriques": 40,
+    "clics": 126,
+    "liens": 1,
+    "secondes": 1423,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1290,7 +1232,7 @@
    ]
   },
   "6/6": {
-   "date": "2026-12-25 23:53 UTC",
+   "date": "2026-12-26 11:56 UTC",
    "problemes": []
   }
  },
