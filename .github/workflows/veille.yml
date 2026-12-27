@@ -133,6 +133,12 @@ jobs:
               st = json.loads(get(f'https://raw.githubusercontent.com/{U}/cotes-et-routes/archives/stats.json') or b'{}')
               if st and st.get('maj', '') < (now - datetime.timedelta(hours=3)).strftime('%Y-%m-%d %H:%M'):
                   G.append({'depot': 'cotes-et-routes', 'robot': 'Archiveur : aucune archive depuis plus de 3 h', 'depuis': st.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/cotes-et-routes/actions/workflows/archiveur.yml'})
+                  # 27/12/2026 : GitHub sautait les passages de l'archiveur ET du battement (5 h sans archive, robots pourtant sains) :
+                  # la veille (garantie toutes les 2 h par son relais) relance elle-même l'archiveur et le battement.
+                  import subprocess
+                  for wf in ('archiveur.yml', 'battement.yml'):
+                      r = subprocess.run(['gh', 'api', '-X', 'POST', f'repos/{U}/cotes-et-routes/actions/workflows/{wf}/dispatches', '-f', 'ref=main'], capture_output=True, text=True)
+                      print('relance de', wf, 'ok' if r.returncode == 0 else 'échec ' + r.stderr[:200])
               if st.get('alerte'):
                   G.append({'depot': 'cotes-et-routes', 'robot': 'Archiveur : ' + st['alerte'][:180], 'depuis': st.get('maj', ''), 'echecs': 1, 'lien': f'https://github.com/{U}/cotes-et-routes/tree/archives'})
           except Exception as e:
