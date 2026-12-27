@@ -1,6 +1,6 @@
 {
  "robot": "explorateur",
- "date": "2026-12-27 16:29 UTC",
+ "date": "2026-12-27 16:57 UTC",
  "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
@@ -28,32 +28,32 @@
  ],
  "controles": {
   "rubriques": 42,
-  "clics": 389,
+  "clics": 390,
   "liens": 2,
-  "secondes": 1568,
+  "secondes": 1577,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
    "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
    "vue": "vieavion",
-   "ecran": "ordinateur",
+   "ecran": "téléphone",
    "type": "erreur JavaScript au clic sur « HB-JNA »",
    "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
   },
   {
    "gravite": "important",
    "vue": "vieavion",
-   "ecran": "ordinateur",
+   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
@@ -88,14 +88,14 @@
    "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
+   "detail": "data/immat/GX.json"
   },
   {
    "gravite": "moyen",
    "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/9_.json"
+   "detail": "data/immat/H_.json"
   },
   {
    "gravite": "moyen",
@@ -1399,6 +1399,21 @@
     "secondes": 1568,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-27 16:57 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 6,
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 390,
+    "liens": 2,
+    "secondes": 1577,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1411,28 +1426,28 @@
    "problemes": []
   },
   "3/6": {
-   "date": "2026-12-27 16:29 UTC",
+   "date": "2026-12-27 16:57 UTC",
    "problemes": [
     {
      "gravite": "important",
-     "vue": "methodologie",
-     "ecran": "téléphone",
-     "type": "texte « NaN » affiché",
-     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
-    },
-    {
-     "gravite": "important",
      "vue": "vieavion",
-     "ecran": "ordinateur",
+     "ecran": "téléphone",
      "type": "erreur JavaScript au clic sur « HB-JNA »",
      "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
     },
     {
      "gravite": "important",
      "vue": "vieavion",
-     "ecran": "ordinateur",
+     "ecran": "téléphone",
      "type": "erreur JavaScript",
      "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
+    },
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "téléphone",
+     "type": "texte « NaN » affiché",
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
     },
     {
      "gravite": "important",
@@ -1465,24 +1480,24 @@
  "problemes_24h": [
   {
    "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
-  },
-  {
-   "gravite": "important",
    "vue": "vieavion",
-   "ecran": "ordinateur",
+   "ecran": "téléphone",
    "type": "erreur JavaScript au clic sur « HB-JNA »",
    "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
   },
   {
    "gravite": "important",
    "vue": "vieavion",
-   "ecran": "ordinateur",
+   "ecran": "téléphone",
    "type": "erreur JavaScript",
    "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
