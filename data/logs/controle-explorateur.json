@@ -1,35 +1,35 @@
 {
  "robot": "explorateur",
- "date": "2026-12-27 21:36 UTC",
- "tranche": "5/6",
+ "date": "2026-12-27 23:44 UTC",
+ "tranche": "6/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "carte",
-  "sources",
-  "records",
-  "france",
-  "constructeurs",
-  "histoire",
-  "aeroport",
-  "ponctualite",
-  "registre",
-  "archives",
-  "cmpap",
-  "helicopteres",
-  "avions-legende",
-  "meteo-aero",
-  "airbus",
-  "jeux",
-  "palmares",
-  "carteciel",
-  "etat"
+  "faq",
+  "avions",
+  "cargo",
+  "trafic",
+  "fournisseurs",
+  "lexique",
+  "compagnie",
+  "partir",
+  "semaine",
+  "anim",
+  "navigation",
+  "controle-aerien",
+  "musees",
+  "technologies",
+  "trajet",
+  "nouveautes",
+  "popularite",
+  "coupdoeil",
+  "contact"
  ],
  "controles": {
   "rubriques": 40,
-  "clics": 110,
+  "clics": 115,
   "liens": 1,
-  "secondes": 1685,
+  "secondes": 1388,
   "total_rubriques_site": 117
  },
  "problemes": [],
@@ -1351,6 +1351,18 @@
     "secondes": 1685,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-27 23:44 UTC",
+   "tranche": "6/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 115,
+    "liens": 1,
+    "secondes": 1388,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1410,7 +1422,7 @@
    ]
   },
   "6/6": {
-   "date": "2026-12-26 23:36 UTC",
+   "date": "2026-12-27 23:44 UTC",
    "problemes": []
   },
   "5/6": {
