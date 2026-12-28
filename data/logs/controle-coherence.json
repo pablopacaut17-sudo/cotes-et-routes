@@ -1,10 +1,10 @@
 {
  "robot": "coherence",
- "date": "2026-12-28 01:44 UTC",
+ "date": "2026-12-28 11:51 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 512240,
+  "vols": 505917,
   "accidents": 12182,
   "immatriculations": 58363,
   "corrections_auto": 906
@@ -16,13 +16,6 @@
    "ecran": "données",
    "type": "17 accident(s) en double (même date, même avion, même bilan)",
    "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "86 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "ECNRG LEBL→ 21 h, QTR3H OTHH→OTHH 21 h, DAL80 KSEA→ 24 h, ICE681 KSEA→ 22 h"
   },
   {
    "gravite": "faible",
@@ -65,6 +58,13 @@
    "ecran": "données",
    "type": "51 vols de plus de 21 h (deux vols collés ?)",
    "detail": "QTR890 OTHH→ 21 h,  KLAX→RCTP 22 h, VOC4062 KLAX→MMMX 21 h, AA0013 KDFW→KORD 22 h"
+  },
+  {
+   "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "79 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "QTR22B KDFW→VOBL 22 h, AAL1641 KDFW→KMSN 21 h, HPP69 MROC→KIND 21 h, N501QS KOAK→ 22 h"
   },
   {
    "gravite": "faible",
@@ -2356,11 +2356,27 @@
     "immatriculations": 58363,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-28 11:51 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 505917,
+    "accidents": 12182,
+    "immatriculations": 58363,
+    "corrections_auto": 906
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-28 01:44 UTC",
+   "date": "2026-12-28 11:51 UTC",
    "problemes": []
   }
  },
