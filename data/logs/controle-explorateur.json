@@ -1,84 +1,114 @@
 {
  "robot": "explorateur",
- "date": "2026-12-28 01:42 UTC",
- "tranche": "1/6",
+ "date": "2026-12-28 04:50 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "actu",
+  "compteur",
+  "moteurs",
+  "pays",
+  "annuel",
+  "securite",
+  "comprendre",
+  "direct",
+  "classements",
+  "vols",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
-  "rubriques": 40,
-  "clics": 213,
-  "liens": 7,
-  "secondes": 1037,
+  "rubriques": 42,
+  "clics": 372,
+  "liens": 2,
+  "secondes": 1645,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
+   "detail": "data/immat/H_.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/registres/ch.json"
+   "detail": "data/immat/9_.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/9_.json"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
+  "important": 4,
   "moyen": 6
  },
  "historique": [
@@ -1422,6 +1452,21 @@
     "secondes": 1037,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-28 04:50 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 4,
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 372,
+    "liens": 2,
+    "secondes": 1645,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1434,22 +1479,8 @@
    "problemes": []
   },
   "3/6": {
-   "date": "2026-12-27 16:57 UTC",
+   "date": "2026-12-28 04:50 UTC",
    "problemes": [
-    {
-     "gravite": "important",
-     "vue": "vieavion",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript au clic sur « HB-JNA »",
-     "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
-    },
-    {
-     "gravite": "important",
-     "vue": "vieavion",
-     "ecran": "téléphone",
-     "type": "erreur JavaScript",
-     "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
-    },
     {
      "gravite": "important",
      "vue": "methodologie",
@@ -1490,20 +1521,6 @@
   }
  },
  "problemes_24h": [
-  {
-   "gravite": "important",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript au clic sur « HB-JNA »",
-   "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
-  },
-  {
-   "gravite": "important",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "erreur JavaScript",
-   "detail": "Cannot set properties of undefined (setting '_leaflet_pos')"
-  },
   {
    "gravite": "important",
    "vue": "methodologie",
