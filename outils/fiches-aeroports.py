@@ -365,7 +365,7 @@ def agreger(etat, sortie):
 # ---------------------------------------------------------------- records du jour (chantier « Battre Flightradar »)
 def records(etat, sortie, OU):
     """Records de la dernière journée complète : vols les plus longs, gros porteurs, A380, aéroport le plus fréquenté,
-    types rares (vus au plus 2 jours sur les 60 précédents). Données : NOS archives ADS-B. Gardé jour après jour (archiveur)."""
+    types rares (vus au plus 5 jours sur les 60 précédents). Données : NOS archives ADS-B. Gardé jour après jour (archiveur)."""
     jours = sorted(OU)
     if not jours: return
     j = jours[-1]
@@ -397,7 +397,7 @@ def records(etat, sortie, OU):
             longs.append([km, cs, ncie(cs[:3]), str(g(1) or ''), t, dep, (A.get(dep) or {}).get('ville', ''), arr, (A.get(arr) or {}).get('ville', ''),
                           du])
     longs.sort(key=lambda y: -y[0])
-    # types rares : vus aujourd'hui, au plus 2 jours sur les 60 journées précédentes (résumés de la branche aeroports-jours)
+    # types rares : vus aujourd'hui, au plus 5 jours sur les 60 journées précédentes (résumés de la branche aeroports-jours)
     vus = collections.Counter()
     for f in sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1]:
         try: a = json.loads(gzip.decompress(open(f, 'rb').read()))['a']
@@ -409,7 +409,7 @@ def records(etat, sortie, OU):
     for t, n in tcount.most_common():
         z = TY.get(t)
         if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): continue
-        if vus.get(t, 0) <= 2: rares.append([t, nty(t), n, vus.get(t, 0)])
+        if vus.get(t, 0) <= 5: rares.append([t, nty(t), n, vus.get(t, 0)])
     top_ap = [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), n] for k, n in apc.most_common(10) if k in A]
     doc = {'jour': j, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'),
            'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
