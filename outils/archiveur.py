@@ -52,7 +52,7 @@ LENT = re.compile(r'^data/(fiches-wp/|history/)')  # fiches qui grossissent sans
 PERIODE = {'jour': 0, 'semaine': 7, 'mois': 28}
 PLAFOND_ALERTE = 1500 * 2**20   # 1,5 Go dans la branche : alerte, et tous les fichiers passent au rythme hebdomadaire
 PLAFOND_DUR = 1800 * 2**20      # 1,8 Go : seulement les résumés (le dépôt principal ne doit pas dépasser 3,5 Go)
-EXCLU = re.compile(r'^data/(logs/|aeroports/ap/|flights/\d|trafic/\d|recherche/|fiches-index\.json\.gz$|accidents-index\.json\.gz$|archive-config\.json$)')
+EXCLU = re.compile(r'^data/(logs/|aeroports/ap/|histoire/(ap|cie)/|histoire/wikidata-codes|flights/\d|trafic/\d|recherche/|fiches-index\.json\.gz$|accidents-index\.json\.gz$|archive-config\.json$)')
 
 THEMES = [
     ('aeroports', 'Fiches aéroport et gros porteurs (nos archives)', r'^data/aeroports/'),

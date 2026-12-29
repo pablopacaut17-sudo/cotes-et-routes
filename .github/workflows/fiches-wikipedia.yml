@@ -272,7 +272,15 @@ jobs:
                   par[x[4]] = par.get(x[4], 0) + 1
               except Exception as _e_:
                   print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-          rapport = {'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sujets': len(L_), 'fiches': len(idx), 'par_categorie': par, 'ce_passage': {'ecrites': faites, 'ecartees': ecartees, 'echecs': echecs}}
+          lus = [lire_seau(seau(q)).get(q) or {} for q in L_]
+          jamais, vides, prochaine = sum(1 for x in lus if not x.get('d')), {}, min((x['d'] for x in lus if x.get('d')), default=AUJ)
+          for q, x in zip(L_, lus):
+              if x.get('d') and not x.get('x'):
+                  vides[L_[q]['c']] = vides.get(L_[q]['c'], 0) + 1
+          prochaine = (datetime.date.fromisoformat(prochaine) + datetime.timedelta(days=RELIRE_JOURS)).isoformat()
+          restants = sum(1 for q in L_ if age(q) >= RELIRE_JOURS) - faites - ecartees
+          etat = (f'{max(restants, 0)} sujets restent à lire au prochain passage' if restants > 0 else f'Tous les {len(L_)} sujets sont lus : rien à écrire avant la relecture trimestrielle (à partir du {prochaine}) ou l’arrivée de nouveaux sujets (liste Wikidata relue chaque semaine, dernière : {sujets["maj"]})')
+          rapport = {'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sujets': len(L_), 'fiches': len(idx), 'par_categorie': par, 'ce_passage': {'ecrites': faites, 'ecartees': ecartees, 'echecs': echecs}, 'etat': etat, 'jamais_lus': jamais, 'restants': max(restants, 0), 'prochaine_relecture': prochaine, 'sans_fiche_par_categorie': vides, 'sans_fiche_pourquoi': 'article de moins de 300 caractères (ébauche) ou sujet militaire écarté ; leur histoire courte vient de Wikidata (robot histoire-cies-aeroports.yml)'}
           (L / 'fiches-wikipedia.json').write_text(json.dumps(rapport, ensure_ascii=False, indent=1), encoding='utf-8')
           print(json.dumps(rapport, ensure_ascii=False))
           PYEOF
