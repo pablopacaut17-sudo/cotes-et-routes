@@ -1,116 +1,41 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 05:36 UTC",
- "tranche": "3/6",
+ "date": "2026-12-29 08:50 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "compteur",
-  "moteurs",
-  "pays",
-  "annuel",
-  "securite",
-  "comprendre",
-  "direct",
-  "classements",
-  "vols",
-  "vieavion",
-  "methodologie",
-  "passagers",
-  "industrie",
-  "culture",
-  "metar",
-  "bourse",
-  "clubs",
-  "apropos",
-  "horaires"
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
+  "cmpap",
+  "helicopteres",
+  "avions-legende",
+  "meteo-aero",
+  "airbus",
+  "jeux",
+  "palmares",
+  "carteciel",
+  "etat"
  ],
  "controles": {
-  "rubriques": 42,
-  "clics": 365,
-  "liens": 2,
-  "secondes": 1703,
+  "rubriques": 40,
+  "clics": 238,
+  "liens": 1,
+  "secondes": 1345,
   "total_rubriques_site": 117
  },
- "problemes": [
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "téléphone",
-   "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
-  },
-  {
-   "gravite": "important",
-   "vue": "methodologie",
-   "ecran": "ordinateur",
-   "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "lien cassé (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "important",
-   "vue": "clubs",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "www.lespitroux.com"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/9_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "vieavion",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/9_.json"
-  }
- ],
+ "problemes": [],
  "graves": [],
  "complet": true,
- "compte": {
-  "important": 4,
-  "moyen": 6
- },
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -1575,15 +1500,23 @@
     "secondes": 1703,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-29 08:50 UTC",
+   "tranche": "5/6",
+   "compte": {},
+   "controles": {
+    "rubriques": 40,
+    "clics": 238,
+    "liens": 1,
+    "secondes": 1345,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
   "1/6": {
    "date": "2026-12-29 01:46 UTC",
-   "problemes": []
-  },
-  "4/6": {
-   "date": "2026-12-28 06:04 UTC",
    "problemes": []
   },
   "3/6": {
@@ -1624,7 +1557,7 @@
    "problemes": []
   },
   "5/6": {
-   "date": "2026-12-28 21:54 UTC",
+   "date": "2026-12-29 08:50 UTC",
    "problemes": []
   },
   "2/6": {
