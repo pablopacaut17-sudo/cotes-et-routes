@@ -291,7 +291,9 @@
     var corps = '<table><tr><th>Type</th><th class="n">Mouvements (30 j)</th><th class="n">Part</th></tr>' + F.types.map(function (t) {
       return '<tr><td>' + (t[0] === '?' ? 'type non transmis' : '<b class="code" data-type="' + E(t[0]) + '">' + E(t[0]) + '</b>') + '</td><td class="n">' + nf(t[1]) + '</td><td class="n">' + nf(t[2], 1) + ' %</td></tr>';
     }).join('') + '</table>';
-    return sec('types', '🛩️ Types d’avions les plus vus', F.types[0] ? E(F.types[0][0]) : '', corps);
+    // 29/12 (séance 3) : avions rares vus ici ces 7 derniers jours (types civils vus de 1 à 10 jours sur 60 dans nos archives)
+    if (F.rares7 && F.rares7.length) corps = '<h4 style="margin:4px 0 6px">✨ Avions rares vus ici ces 7 derniers jours</h4><ul style="margin:0 0 12px;padding-left:18px">' + F.rares7.slice(0, 12).map(function (r) { return '<li>' + jsem(r[0]) + ' ' + jourFr(r[0]) + ' : <b>' + E(r[2]) + '</b> <small>(' + E(r[1]) + ')</small> · ' + (r[3] ? r[3] + ' décollage' + (r[3] > 1 ? 's' : '') : '') + (r[3] && r[4] ? ', ' : '') + (r[4] ? r[4] + ' atterrissage' + (r[4] > 1 ? 's' : '') : '') + ' <small>— type vu ' + r[5] + ' j sur 60 dans le monde</small></li>'; }).join('') + '</ul>' + corps;
+    return sec('types', '🛩️ Types d’avions les plus vus' + (F.rares7 && F.rares7.length ? ' · ✨ rares' : ''), F.types[0] ? E(F.types[0][0]) : '', corps, !!(F.rares7 && F.rares7.length));
   }
   function secPistes(AP, F) {
     var P = AP && AP[11] || [];

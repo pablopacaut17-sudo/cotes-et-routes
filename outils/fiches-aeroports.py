@@ -266,6 +266,21 @@ def agreger(etat, sortie):
         for k, x in a.items():
             for t, z in x[5].items(): gp_monde[t][j[:7]] += sum(z.values())
     print('Aéroports suivis :', len(suivis), flush=True)
+    # 29/12 (séance 3) : types rares (vus de 1 à 10 jours sur les 60 derniers) vus dans chaque aéroport ces 7 derniers jours
+    TY = (lj('data/types-all.json', {}).get('types') or {}); vus60 = collections.Counter()
+    for j in J60[:-1] if len(J60) > 1 else J60:
+        ts = set()
+        for x in jours[j].values(): ts.update(x[2].keys())
+        vus60.update(ts)
+    def civil_rare(t):
+        z = TY.get(t)
+        try:
+            if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): return None
+            if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t) or t in MIL_ORIG: return None
+        except Exception: return None
+        n = vus60.get(t, 0)
+        return [GROS.get(t) or re.sub(r'\s+Prestige$', '', z[0][0].title() + ' ' + z[0][1]), n] if 1 <= n <= 10 else None
+    RAR = {t: civil_rare(t) for t in vus60}; RAR = {t: v for t, v in RAR.items() if v}
     for code in suivis:
         info = A[code]
         jser = []
@@ -328,6 +343,12 @@ def agreger(etat, sortie):
                        'mois': {m: round(n / jours_mois[m], 2) for m, n in sorted(gpm[t].items())},
                        'annees': {y: round(n / sum(1 for j in jours if j[:4] == y), 2) for y, n in sorted(gpa[t].items())}})
         g30 = sum(x['n30'] for x in gp)
+        rares7 = []
+        for j in J7:
+            x = jours[j].get(code)
+            for t, v in ((x or [0, 0, {}])[2] or {}).items():
+                if t in RAR: rares7.append([j, t, RAR[t][0], v[0], v[1], RAR[t][1]])
+        rares7.sort(key=lambda y: (y[0], y[1]), reverse=True)
         # heures de pointe (UTC) : moyenne par heure sur les 30 derniers jours qui ont les heures
         HD, HA, nh = [0] * 24, [0] * 24, 0
         for j in J30:
@@ -351,7 +372,7 @@ def agreger(etat, sortie):
                'annees': {y: [v[0], v[1], v[2], v[3]] for y, v in sorted(ans.items())},
                'destinations': dest, 'pays_desservis': pays.most_common(60), 'compagnies': cies, 'types': types,
                'gros_porteurs': gp, 'pistes': {'jours': pj, 'pistes': pistes_l} if pistes_l else None,
-               'usa': usa.get(code), 'heures': heures}
+               'usa': usa.get(code), 'heures': heures, 'rares7': rares7[:30]}
         ecrire(out / 'ap' / f'{code}.json', doc)
         index.append([code, info.get('oaci', ''), info.get('ville', ''), info.get('pays', ''), round(tot30 / n30, 1), round(g30 / n30, 1)])
         if g30:
@@ -441,7 +462,7 @@ def records(etat, sortie, OU):
     def ncie(p):
         z = CIE.get(p); return z[0] if isinstance(z, list) else (z or '')
     def nty(t):
-        z = TY.get(t); return (z[0][0].title() + ' ' + z[0][1]) if z else GROS.get(t, t)
+        z = TY.get(t); return GROS.get(t) or (re.sub(r'\s+Prestige$', '', z[0][0].title() + ' ' + z[0][1]) if z else t)
     longs, gpn, a380, tcount, apc = [], 0, [], collections.Counter(), collections.Counter()
     for v in d.get('vols', []):
         g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
