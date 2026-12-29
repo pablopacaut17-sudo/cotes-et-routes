@@ -181,7 +181,7 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
     CI = collections.defaultdict(lambda: {'m': collections.Counter(), 'a': collections.Counter(), 'h': collections.Counter(), 'l': collections.Counter(),
                                           'g': collections.Counter(), 'flotte': {}, 'n12': 0})
     LI = collections.defaultdict(lambda: {'n12': 0, 'a': collections.Counter(), 'c': collections.Counter(), 't': collections.Counter(), 'km': 0})
-    GP = collections.Counter(); GPa = collections.defaultdict(collections.Counter); HEXCARGO = set(); IMCARGO = set(); MOIS = collections.Counter(); ANS = collections.Counter()
+    GPc = collections.defaultdict(collections.Counter); GP = collections.Counter(); GPa = collections.defaultdict(collections.Counter); HEXCARGO = set(); IMCARGO = set(); MOIS = collections.Counter(); ANS = collections.Counter()
     for j in sorted(jours):
         d = jours[j]; n = 0; m = j[:7]; a = j[:4]; r12 = j >= debut12
         for hexa, reg, t, cs, dep, arr, km, fr in d['vols']:
@@ -194,7 +194,9 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
             if r12 and hexa: HEXCARGO.add(hexa)
             if r12 and reg and AVION_DE_LIGNE.match(t or ''): IMCARGO.add(reg)
             op = pre or (f'immat:{reg}' if reg else '')
-            if fam in GROS: GP[fam] += r12; GPa[a][fam] += 1
+            if fam in GROS:
+                GP[fam] += r12; GPa[a][fam] += 1
+                if r12: GPc[fam][pre or '?'] += 1
             for code, autre, sens in ((dep, arr, 'd'), (arr, dep, 'a')):
                 if not code: continue
                 x = AP[code]; x['j'][j] += 1; x['m'][m] += 1; x['a'][a] += 1; x['c'][pre or '?'] += 1; x['t'][fam] += 1
@@ -285,6 +287,8 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
         'vols_12_mois': sum(parjour[j] for j in jours if j >= debut12), 'periode_12_mois': [debut12, dern],
         'aeroports': [dict(ap_info(c), n=n, fiche=c in liste_ap) for c, n in classement[:50]],
         'nb_aeroports': len(classement), 'fiches_aeroports': liste_ap,
+        'index_aeroports': [[c, ap_info(c)['ville'], ap_info(c)['nom'], ap_info(c)['oaci'], AP[c]['n12']] for c in liste_ap],
+        'gros_porteurs_cies': {f_: [[p_, nom(p_) if p_ != '?' else '?', n_] for p_, n_ in c_.most_common(8)] for f_, c_ in GPc.items()},
         'compagnies': liste_ci, 'decouvertes': decouverts,
         'gros_porteurs': GP.most_common(), 'gros_porteurs_par_an': {a: GPa[a].most_common() for a in sorted(GPa)},
         'flotte_cargo_fiches': flotte_mondiale.most_common(25), 'nb_avions_cargo_fiches': sum(flotte_mondiale.values()),
