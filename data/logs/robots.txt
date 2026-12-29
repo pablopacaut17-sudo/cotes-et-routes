@@ -1,142 +1,125 @@
-Contrôle qualité du 2026-12-28T22:52Z
+Contrôle qualité du 2026-12-29T20:17Z
 
-⚠️ Le robot « Bourse (sociétés européennes et asiatiques) » a échoué le 2026-12-28 14:51 UTC.
-⚠️ Le robot « Mise à jour automatique des aéroports, des lignes et des vols observés » a échoué le 2026-12-28 12:43 UTC.
+⚠️ Le robot « Bourse (sociétés européennes et asiatiques) » a échoué le 2026-12-29 13:58 UTC.
 
-── Actualité (flux RSS officiels des journaux) : success (2026-12-28T19:14)
+── Actualité (flux RSS officiels des journaux) : success (2026-12-29T16:44)
 
-── Annuaire complet (pistes et altitude de tous les aéroports) : success (2026-12-28T14:31)
+── Archivage permanent (Hugging Face) : success (2026-12-29T17:27)
 
-── Archivage permanent (Hugging Face) : success (2026-12-28T20:13)
+── Archive du trafic mondial (heure par heure) : success (2026-12-29T19:04)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-28T21:53)
+── Archiveur (archives de tout, jour par jour) : success (2026-12-29T18:27)
 
-── Archiveur (archives de tout, jour par jour) : success (2026-12-28T21:52)
+── Avions du monde en direct : success (2026-12-29T19:06)
 
-── Avions du monde en direct : success (2026-12-28T21:55)
+── Base mondiale des accidents et incidents : success (2026-12-29T08:48)
 
-── Base mondiale des accidents et incidents : success (2026-12-28T08:48)
+── Battement de cœur (relance des robots oubliés) : success (2026-12-29T19:03)
 
-── Battement de cœur (relance des robots oubliés) : success (2026-12-28T21:52)
+── Bilan du jour : success (2026-12-29T15:00)
 
-── Bilan du jour : success (2026-12-28T16:39)
+── Bourse (sociétés européennes et asiatiques) : cancelled (2026-12-29T13:58)
 
-── Bourse (sociétés européennes et asiatiques) : cancelled (2026-12-28T14:51)
+── Chasseur d'erreurs (contrôle automatique) : success (2026-12-29T19:04)
 
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-28T21:53)
+── Chasseur de liens cassés (répare tout seul) : success (2026-12-29T17:30)
 
-── Chasseur de liens cassés (répare tout seul) : success (2026-12-28T20:17)
+── Compteur de données : success (2026-12-29T19:04)
 
-── Compteur de données : success (2026-12-28T21:53)
+── Consignes de navigabilité FAA par type d'avion (Federal Register, domaine public) : success (2026-12-29T13:58)
 
-── Contrôle des fiches avion et de l'historique des vols : success (2026-12-28T20:17)
+── Contrôle des fiches avion et de l'historique des vols : success (2026-12-29T17:30)
 
-── Données mondiales (Banque mondiale, Airbus, liste noire UE, enquêtes, cartes VAC) : success (2026-12-28T13:29)
+── Fiches aéroport et gros porteurs : success (2026-12-29T20:11)
 
-── Ephemeride et production (Wikidata) : success (2026-12-28T14:17)
+── Fiches complètes des appareils (constructeur, série, moteurs, historique) : success (2026-12-29T12:42)
 
-── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-28T10:24)
+── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-29T10:01)
 
-── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-28T22:20)
+── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-29T17:10)
 
-── Historique complet des vols de chaque avion : success (2026-12-28T21:54)
+── Historique complet des vols de chaque avion : success (2026-12-29T19:05)
 
-── Horaires habituels de chaque vol (par indicatif) : success (2026-12-28T17:14)
+── Horaires habituels de chaque vol (par indicatif) : success (2026-12-29T15:26)
 
-── Immatriculations récentes (avions vus en vol) : success (2026-12-28T19:10)
+── Immatriculations récentes (avions vus en vol) : success (2026-12-29T16:36)
 
-── Index de l'archive des vols (2023 et suivantes) : success (2026-12-28T22:46)
+── Index de l'archive des vols (2023 et suivantes) : success (2026-12-29T17:25)
 
-── Index de la recherche dans les textes : success (2026-12-28T17:52)
+── Index de la recherche dans les textes : success (2026-12-29T15:49)
 
-── Index des accidents pour la recherche : success (2026-12-28T13:34)
+── Index des accidents pour la recherche : success (2026-12-29T12:56)
 
-── Informations Wikidata : success (2026-12-28T12:48)
+── Informations Wikidata : success (2026-12-29T11:59)
 
-── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-28T02:03)
+── Infrastructures aéroportuaires du monde (OurAirports) : success (2026-12-29T12:59)
 
-── Miroir de secours (Hugging Face) : success (2026-12-28T14:33)
+── Lignes les plus fréquentées (top 300) : success (2026-12-29T18:36)
 
-── Mise à jour automatique des aéroports, des lignes et des vols observés : failure (2026-12-28T12:43)
-     ^^^^^^^^^^^^^^^^^^^^^^^
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7200369Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7201040Z     result = func(*args)
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7201338Z              ^^^^^^^^^^^
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7201993Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7202731Z     raise HTTPError(req.full_url, code, msg, hdrs, fp)
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7203235Z urllib.error.HTTPError: HTTP Error 503: Backend.max_conn reached
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.7993310Z ##[error]Process completed with exit code 1.
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8126510Z Post job cleanup.
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8834561Z [command]/usr/bin/git version
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8871864Z git version 2.56.1
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8902955Z Temporarily overriding HOME='/home/runner/work/_temp/abf99b18-e035-4b1c-a12a-ae01c071d4aa' before making global git config changes
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8904011Z Adding repository directory to the temporary git global config as a safe directory
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8906085Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cotes-et-routes/cotes-et-routes
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8939480Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.8970375Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9253278Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9279845Z http.https://github.com/.extraheader
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9289375Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9326701Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9718763Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:50.9753440Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-mise-a-jour	UNKNOWN STEP	2026-12-28T12:43:51.0122829Z Cleaning up orphan processes
+── Miroir de secours (Hugging Face) : success (2026-12-29T13:42)
 
+── Météo des aéroports : success (2026-12-29T17:13)
 
-── Météo des aéroports : success (2026-12-28T22:24)
+── Prévisions météo des aéroports (TAF) : success (2026-12-29T17:11)
 
-── Prévisions météo des aéroports (TAF) : success (2026-12-28T22:21)
+── Questions-réponses (clé API) : success (2026-12-29T15:13)
 
-── Questions-réponses (clé API) : success (2026-12-28T16:57)
+── Rapport du matin (robot, les deux sites) : success (2026-12-29T15:59)
 
-── Rapport du matin (robot, les deux sites) : success (2026-12-28T18:13)
+── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-29T15:58)
 
-── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2026-12-28T18:12)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-29T09:54)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-28T07:47)
+── Registre des avions et résumé de la semaine : success (2026-12-29T15:57)
 
-── Registre des avions et résumé de la semaine : success (2026-12-28T18:10)
+── Relance automatique des robots en échec : success (2026-12-29T13:43)
 
-── Relance automatique des robots en échec : success (2026-12-28T22:43)
+── Retards, roulage, trafic et CO2 en Europe (Eurocontrol) : success (2026-12-29T13:52)
 
-── Robot de contrôle : accessibilité et vitesse : success (2026-12-28T17:11)
+── Robot de contrôle : accessibilité et vitesse : success (2026-12-29T15:23)
 
-── Robot de contrôle : cohérence des données : success (2026-12-28T21:53)
+── Robot de contrôle : application hors ligne : success (2026-12-29T14:50)
 
-── Robot de contrôle : explorateur du site : success (2026-12-28T21:53)
+── Robot de contrôle : cohérence des données : success (2026-12-29T11:44)
 
-── Robot de contrôle : questions-réponses : success (2026-12-28T20:56)
+── Robot de contrôle : explorateur du site : success (2026-12-29T17:54)
 
-── Robot de contrôle : radar spotting et carte en direct : success (2026-12-28T17:57)
+── Robot de contrôle : questions-réponses : success (2026-12-29T12:52)
 
-── Robot mécanicien (entretien des robots) : success (2026-12-28T14:33)
+── Robot de contrôle : radar spotting et carte en direct : success (2026-12-29T20:10)
 
-── Robot médecin (relances et réparations automatiques) : success (2026-12-28T21:54)
+── Robot mécanicien (entretien des robots) : success (2026-12-29T13:42)
 
-── Robot testeur (questions au site en ligne) : success (2026-12-28T18:42)
+── Robot médecin (relances et réparations automatiques) : success (2026-12-29T19:06)
 
-── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2026-12-28T14:07)
+── Robot testeur (questions au site en ligne) : success (2026-12-29T17:47)
 
-── Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien) : success (2026-12-28T17:10)
+── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2026-12-29T13:27)
 
-── Réponses de l'IA à vérifier : success (2026-12-28T15:59)
+── Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien) : success (2026-12-29T15:22)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-28T21:55)
+── Réponses de l'IA à vérifier : success (2026-12-29T14:47)
 
-── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-28T17:57)
+── SIGMET, PIREP et météo spatiale : success (2026-12-29T19:06)
 
-── Testeur du site (chaque nuit) : success (2026-12-28T22:32)
+── Statistiques européennes (Eurostat) : success (2026-12-29T12:56)
 
-── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-28T11:57)
+── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-29T15:52)
 
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-28T21:54)
+── Testeur du site (chaque nuit) : success (2026-12-29T18:40)
 
-── Veille des pannes graves (les deux sites) : success (2026-12-28T20:00)
+── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-29T11:22)
 
-── Vols du monde entier : totaux par ligne : success (2026-12-28T18:09)
+── Urgences, gros porteurs en vol et statut FAA : success (2026-12-29T18:36)
 
-── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-28T21:07)
+── Veille des pannes graves (les deux sites) : success (2026-12-29T17:14)
 
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-28T19:01)
+── Vols cargo d'après nos archives : success (2026-12-29T15:58)
 
-── Équipements des aéroports (OpenStreetMap) : success (2026-12-28T12:05)
+── Vols du monde entier : totaux par ligne : success (2026-12-29T15:56)
+
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-29T18:17)
+
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-29T19:07)
+
+── Équipements des aéroports (OpenStreetMap) : success (2026-12-29T11:27)
