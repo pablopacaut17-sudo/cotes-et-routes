@@ -1,0 +1,47 @@
+name: "Robot de contrôle : application hors ligne"
+# 29/12/2026 (demande de Pablo : « l'application doit marcher hors ligne et se mettre à jour toute seule »).
+# Sur le site en ligne, téléphone 390 px et ordinateur : service worker aux commandes, fichiers de l'application gardés,
+# manifeste, bouton « Garder hors ligne », puis réseau coupé (accueil, page gardée avec « données du … », page déjà vue,
+# page jamais vue, fiche f/) et retour du réseau (pas de faux bandeau « Nouvelle version »).
+# Script : outils/controle/hors_ligne.py ; rapport : outils/controle/rapporter.py.
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: controle-hors-ligne, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Installer le navigateur
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Contrôler
+        run: python3 outils/controle/hors_ligne.py
+      - name: Captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: captures-hors-ligne, path: /tmp/captures, retention-days: 7 }
+      - name: Rapport
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -f /tmp/rapport.json || exit 0
+          python3 outils/controle/rapporter.py /tmp/rapport.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add -A data/logs/controle-hors-ligne.json data/logs/controles/hors-ligne
+          git diff --cached --quiet && exit 0
+          git commit -qm "Robot de contrôle (application hors ligne) : rapport du passage"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep $((i * 10)); done
