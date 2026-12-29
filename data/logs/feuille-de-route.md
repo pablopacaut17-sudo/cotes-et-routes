@@ -1,5 +1,10 @@
 # Feuille de route de Cotes & Routes
 
+> **📦 Cargo d'après nos archives fait le 29/12** (séance « Cargo ») : robot cargo.yml + outils/cargo.py (branche « cargo », data/cargo/), design/site-v72.js (rubrique #cargo, fiches aéroport / compagnie / avion, recherche), « Cargo seulement » sur la carte en direct et le radar spotting (spotting/cargo.js).
+> - [ ] relire chaque semaine les préfixes « découverts » (resume.json → decouvertes) : retirer un faux positif en l'ajoutant à MIXTES dans outils/cargo.py ;
+> - [ ] noms des compagnies découvertes sans nom (code seul) : compléter TOUT_CARGO ;
+> - [ ] âge moyen des flottes quand les registres n'ont pas l'année de construction (Cargolux…) : Wikidata ?
+
 > **📴 Application hors ligne faite le 29/12** (séance « Application hors ligne ») : sw-site.js v3 (liste de base lue automatiquement dans index.html), design/site-v71.js (bouton « 📥 Garder hors ligne », « données du … », bandeau « Nouvelle version — Recharger », storage.persist), hors-ligne.html, spotting/sw.js v71, manifeste vérifié, fiches f/ enregistrées, robot **controle-hors-ligne.yml** (chaque jour, vert le 29/12). Reste pour la séance Finition du 12/01 (vérifier et compléter) :
 > - [ ] relire data/logs/controle-hors-ligne.json (doit rester vert) et essayer sur le téléphone de Pablo : mode avion → accueil, une fiche gardée, une page jamais vue ;
 > - [x] données à nom daté (data/trafic/AAAA-MM-JJ/HH.json.gz, …/AAAA/MM.json) : hors ligne, sw-site.js sert la plus récente version gardée (fait le 29/12) ; si controle-hors-ligne signale encore « date absente », lire hl_garde_manques ;
