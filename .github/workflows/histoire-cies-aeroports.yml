@@ -27,8 +27,8 @@ jobs:
         with: { fetch-depth: 1 }
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - name: Traducteur libre (Argos Translate : ctranslate2 + sentencepiece)
-        run: pip install -q ctranslate2 sentencepiece || echo "Traducteur indisponible : liens vers Wikipédia en anglais seulement"
+      - name: "Traducteur libre (Argos Translate, ctranslate2 + sentencepiece)"
+        run: pip install -q ctranslate2 sentencepiece || echo "Traducteur indisponible, liens vers Wikipedia en anglais seulement"
       - name: Écrire les histoires
         run: python3 outils/histoire.py --budget 4800 $([ "${{ github.event.inputs.relire }}" = "oui" ] && echo --relire)
       - name: Enregistrer
