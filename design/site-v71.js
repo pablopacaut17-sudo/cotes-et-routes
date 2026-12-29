@@ -194,11 +194,21 @@
         });
       }).catch(function () { return -1; });
   }
+  /* 30/12/2026 : les gros fichiers mis de côté par design/charge-vite.js partent d'abord, pour que la page gardée soit complète. */
+  function lourdsLus() {
+    var V = window.CRVite; if (!V || !V.libererLourds) return Promise.resolve();
+    var avait = V.lourdsEnAttente ? V.lourdsEnAttente() : 0; V.libererLourds('garder');
+    if (!avait && !(V.occupe && V.occupe())) return Promise.resolve();
+    return new Promise(function (ok) { var t0 = Date.now(); (function att() { if (!(V.occupe && V.occupe()) || Date.now() - t0 > 20000) return setTimeout(ok, 400); setTimeout(att, 300); })(); });
+  }
   function garder(btn) {
     if (!window.caches) return Promise.resolve(null);
-    var id = identite(); if (!id) return Promise.resolve(null);
-    var urls = urlsDeLaPage(id.type);
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Enregistrement…'; }
+    return lourdsLus().then(function () { return garder2(btn); });
+  }
+  function garder2(btn) {
+    var id = identite(); if (!id) { if (btn) majBouton(btn); return Promise.resolve(null); }
+    var urls = urlsDeLaPage(id.type);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     return caches.open(GARDE).then(function (c) { return Promise.all(urls.map(function (u) { return copier(c, u); })); }).then(function (t) {
       var ok = [], oct = 0; t.forEach(function (n, i) { if (n >= 0) { ok.push(urls[i]); oct += n; } });
@@ -300,7 +310,7 @@
     if (!window.caches) return Promise.resolve('Ce navigateur ne permet pas de garder des pages.');
     var est = navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return {}; }) : Promise.resolve({});
     var per = navigator.storage && navigator.storage.persisted ? navigator.storage.persisted().catch(function () { return false; }) : Promise.resolve(false);
-    return Promise.all([est, per, tailleCache(GARDE), tailleCache('cr-data-v1'), tailleCache('cr-site-v3')]).then(function (r) {
+    return Promise.all([est, per, tailleCache(GARDE), tailleCache('cr-data-v1'), caches.keys().then(function (k) { return tailleCache(k.filter(function (n) { return /^cr-site-v/.test(n); }).sort().pop() || 'cr-site-v4'); })]).then(function (r) {
       var e = r[0] || {}, t = '<b>Place utilisée</b> : ' + (e.usage ? mo(e.usage) : mo(r[2] + r[3] + r[4])) + (e.quota ? ' sur ' + mo(e.quota) + ' disponibles' : '') +
         ' — pages gardées ' + mo(r[2]) + ', pages déjà vues ' + mo(r[3]) + ', application ' + mo(r[4]) + '.';
       t += '<br>' + (r[1] ? '🔒 Protégé : le téléphone ne l’effacera pas tout seul.' : 'ℹ️ Le téléphone peut effacer ces données s’il manque de place.');

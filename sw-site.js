@@ -1,4 +1,7 @@
-/* Cotes & Routes – service worker du site (v3, 29/12/2026, séance « Application hors ligne »).
+/* Cotes & Routes – service worker du site (v4, 30/12/2026, journée « Finition et vitesse » ; v3 du 29/12, « Application hors ligne »).
+   v4 : la liste de base se COMPLÈTE TOUTE SEULE à chaque ouverture en ligne : quand index.html (lu sur le réseau) appelle un
+        fichier design/ ou icones/ que le téléphone n'a pas encore (nouveau site-vNN.js, nouveau ?v=), il est gardé aussitôt,
+        même si ce service worker n'a pas changé. Une application installée n'est donc jamais en retard d'une version.
    - En ligne : TOUJOURS la version la plus récente (réseau d'abord) ; si GitHub ne répond pas, est lent, renvoie une erreur
      ou un fichier de données vide/abîmé, on affiche la dernière bonne version (« jamais de panne visible »).
    - Hors ligne : l'application s'ouvre (accueil, menu, tous les fichiers design/ listés dans index.html), chaque page et
@@ -7,7 +10,7 @@
      design/ et icones/ qu'il appelle (plus besoin de tenir la liste à jour à la main). BASE ci-dessous = minimum de secours.
    - Pages « gardées hors ligne » (bouton de design/site-v71.js) : cache GARDE, mis à jour à chaque passage en ligne.
    - Le radar spotting (spotting/) garde son propre service worker : rien n'est intercepté ici sous /spotting/. */
-const V = 'cr-site-v3', DATA = 'cr-data-v1', EXT = 'cr-ext-v1', GARDE = 'cr-garde-v1', DELAI = 8000;
+const V = 'cr-site-v4', DATA = 'cr-data-v1', EXT = 'cr-ext-v1', GARDE = 'cr-garde-v1', DELAI = 8000;
 const BASE = ['./', 'index.html', 'hors-ligne.html', 'manifest.webmanifest', 'icones/icon-192.png', 'icones/icon-512.png', 'icones/icon-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/favicon.svg', 'design/charge-vite.js', 'design/finition.css', 'design/finition.js', 'design/site-v71.js'];
 const DONNEES_ACCUEIL = ['data/counter.json', 'data/calendrier-histoire.json', 'data/archive-config.json', 'data/faq/verifiees.json', 'data/officiel/wikidata-plus.json'];
 const GROS = 25e6; // au-delà de 25 Mo, un fichier n'est pas recopié dans le téléphone
@@ -62,11 +65,26 @@ async function bonneReponse(req, r) {
 function prevenir(id, msg) { if (!id) return; self.clients.get(id).then(c => c && c.postMessage(msg)).catch(() => {}); }
 const date = r => +(r.headers.get('x-cr-le') || 0) || Date.parse(r.headers.get('last-modified') || r.headers.get('date') || '') || 0;
 
+/* v4 : après chaque index.html frais, garder les fichiers de l'application qui manquent encore (au plus une fois par 5 min). */
+let dernierComplement = 0;
+async function completer(r) {
+  const t = Date.now(); if (t - dernierComplement < 5 * 60e3) return; dernierComplement = t;
+  try {
+    const html = await r.text(), c = await caches.open(V), liste = [...new Set(BASE.concat(listeIndex(html)))];
+    const manque = [];
+    for (const u of liste) if (!(await c.match(u))) manque.push(u);
+    for (let i = 0; i < manque.length; i += 6) await Promise.all(manque.slice(i, i + 6).map(u => fetch(u, { cache: 'no-cache' }).then(async x => { if (x.ok) await c.put(u, await tamponner(x)); }).catch(() => {})));
+  } catch (x) {}
+}
 async function reseauDabord(e, req, cache, repli) {
   const garde = caches.match(req, { ignoreSearch: true }), deja = await garde, id = e.clientId || e.resultingClientId;
   try {
     const r = deja ? await avecDelai(fetch(req), DELAI) : await fetch(req);
-    if (await bonneReponse(req, r)) { e.waitUntil(ranger(cache, req, r.clone())); return r; }
+    if (await bonneReponse(req, r)) {
+      e.waitUntil(ranger(cache, req, r.clone()));
+      if (repli === 'index.html' && /html/.test(r.headers.get('content-type') || '')) e.waitUntil(completer(r.clone()));
+      return r;
+    }
     if (deja) { prevenir(id, { t: 'cache', u: req.url, le: date(deja), cause: 'abime' }); return deja; }
     return r;
   } catch (x) {

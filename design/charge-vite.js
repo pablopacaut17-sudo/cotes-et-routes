@@ -172,7 +172,7 @@
     return new Promise(function (ok, ko) { attente.push({ input: input, init: init, url: url, ok: ok, ko: ko }); });
   };
 
-  window.CRVite = { liberer: liberer, libererLourds: libererLourds, lourdsEnAttente: function () { return lourds.length; }, enAttente: function () { return attente.length; }, libre: function () { return libre; } };
+  window.CRVite = { liberer: liberer, libererLourds: libererLourds, occupe: function () { return enCours; }, lourdsEnAttente: function () { return lourds.length; }, enAttente: function () { return attente.length; }, libre: function () { return libre; } };
 
   // Déclencheurs
   function siAutreVue() { if (!surAccueil()) { liberer("navigation " + vue()); lourdsDeLaVue(); } }
