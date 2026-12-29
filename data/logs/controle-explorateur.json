@@ -1,85 +1,65 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 13:34 UTC",
- "tranche": "1/6",
+ "date": "2026-12-29 15:29 UTC",
+ "tranche": "2/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "recherche",
+  "accidents",
+  "comparateur",
+  "base",
+  "annee2026",
+  "europe",
+  "photos",
+  "robots",
+  "cmpcie",
+  "zone",
+  "lignesobs",
+  "devine",
+  "metiers",
+  "espace",
+  "accidents-marquants",
+  "enquetes",
+  "dangers",
+  "spots",
+  "monespace",
+  "dossier"
  ],
  "controles": {
-  "rubriques": 40,
-  "clics": 196,
-  "liens": 7,
-  "secondes": 1040,
+  "rubriques": 42,
+  "clics": 162,
+  "liens": 1,
+  "secondes": 1372,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
-   "gravite": "moyen",
-   "vue": "immat",
+   "gravite": "important",
+   "vue": "cargo",
    "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
+   "type": "bloc « Les vols cargo dans nos archives » absent",
+   "detail": "#cargo"
   },
   {
-   "gravite": "moyen",
-   "vue": "immat",
+   "gravite": "important",
+   "vue": "cargo",
    "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
+   "type": "fiche cargo d’une compagnie (FedEx) absent",
+   "detail": "#cargo?cie=FDX"
   },
   {
-   "gravite": "moyen",
-   "vue": "immat",
+   "gravite": "important",
+   "vue": "cargo",
    "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/registres/ch.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/DA.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/H_.json"
+   "type": "section Cargo de la fiche aéroport (Leipzig) absent",
+   "detail": "#aeroport=LEJ"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "moyen": 6
+  "important": 3
  },
  "historique": [
   {
@@ -1583,6 +1563,20 @@
     "secondes": 1040,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-29 15:29 UTC",
+   "tranche": "2/6",
+   "compte": {
+    "important": 3
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 162,
+    "liens": 1,
+    "secondes": 1372,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1623,17 +1617,35 @@
     }
    ]
   },
-  "6/6": {
-   "date": "2026-12-28 11:52 UTC",
-   "problemes": []
-  },
   "5/6": {
    "date": "2026-12-29 09:25 UTC",
    "problemes": []
   },
   "2/6": {
-   "date": "2026-12-28 14:51 UTC",
-   "problemes": []
+   "date": "2026-12-29 15:29 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "cargo",
+     "ecran": "téléphone",
+     "type": "bloc « Les vols cargo dans nos archives » absent",
+     "detail": "#cargo"
+    },
+    {
+     "gravite": "important",
+     "vue": "cargo",
+     "ecran": "téléphone",
+     "type": "fiche cargo d’une compagnie (FedEx) absent",
+     "detail": "#cargo?cie=FDX"
+    },
+    {
+     "gravite": "important",
+     "vue": "cargo",
+     "ecran": "téléphone",
+     "type": "section Cargo de la fiche aéroport (Leipzig) absent",
+     "detail": "#aeroport=LEJ"
+    }
+   ]
   }
  },
  "problemes_24h": [
@@ -1664,6 +1676,27 @@
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "cargo",
+   "ecran": "téléphone",
+   "type": "bloc « Les vols cargo dans nos archives » absent",
+   "detail": "#cargo"
+  },
+  {
+   "gravite": "important",
+   "vue": "cargo",
+   "ecran": "téléphone",
+   "type": "fiche cargo d’une compagnie (FedEx) absent",
+   "detail": "#cargo?cie=FDX"
+  },
+  {
+   "gravite": "important",
+   "vue": "cargo",
+   "ecran": "téléphone",
+   "type": "section Cargo de la fiche aéroport (Leipzig) absent",
+   "detail": "#aeroport=LEJ"
   }
  ]
 }
