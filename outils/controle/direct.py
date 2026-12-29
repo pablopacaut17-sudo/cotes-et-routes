@@ -91,7 +91,12 @@ with sync_playwright() as p:
                 M['radar'][cle] = {'premier_s': premier and round(premier, 2), 'intervalles_s': iv, 'avions': nb, 'etat': etat, 'credit': cred[:120], 'diag': diag}
                 print('radar', cle, M['radar'][cle])
                 pg.screenshot(path=str(CAP / f'radar-{ecran}-{lieu}.png'))
-                if premier is None:
+                # 29/12/2026 : la nuit, Nice peut n'avoir vraiment aucun avion (adsb.lol et OpenSky comptaient 0) :
+                # ciel vide confirmé par les sources = simple information, pas une panne grave.
+                ciel_vide = not any(v.get('avions') for k, v in M['sources'].items() if k.startswith(lieu + ' ·') and v.get('ok'))
+                if premier is None and ciel_vide:
+                    pb('moyen', 'spotting', 'aucun avion affiché : ciel vide selon les sources (nuit ?)', etat, cle)
+                elif premier is None:
                     pb('grave', 'spotting', 'aucun avion affiché après 30 s', etat, cle)
                 elif premier > SEUILS['radar_premier_grave_s']:
                     pb('grave', 'spotting', f'premier affichage en {premier:.1f} s', '', cle)
