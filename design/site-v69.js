@@ -135,11 +135,14 @@
   }
 
   /* ---------------- filtres ---------------- */
+  // gros porteurs civils (catégorie de sillage H ou J de l'OACI), même liste qu'outils/fiches-aeroports.py
+  var GROS75 = /^(A388|A359|A35K|A33[2389]|A34[2356]|A306|A30B|A310|A3ST|A337|B74[1-8SRD]|BLCF|B77[23LW89]|B78[89X]|B76[234]|B703|MD11|DC10|DC8[567]|L101|A124|A225|IL62|IL76|IL86|IL96)$/;
   function filtrer() {
     var f = S.f, fc = f.cie.trim().toUpperCase(), ft = f.type.trim().toUpperCase();
     S.vus = S.avions.filter(function (a) {
       if (fc) { var c = cie(a); if (!(c.icao === fc || (c.iata && c.iata === fc) || String(c.nom).toUpperCase().indexOf(fc) >= 0 || String(a.flight || '').toUpperCase().indexOf(fc) === 0)) return false; }
       if (f.cargo && !(window.CRCargo && CRCargo.est(a))) return false;  // 29/12 : « Cargo seulement »
+      if (f.gros && !GROS75.test(String(a.t || '').toUpperCase())) return false;  // 29/12 (séance 2) : « Gros porteurs seulement »
       if (ft && !(String(a.t || '').toUpperCase().indexOf(ft) === 0 || String(a.desc || '').toUpperCase().indexOf(ft) >= 0)) return false;
       if (f.alt) {
         var h = a.alt_baro;
@@ -358,6 +361,7 @@
       + '<input id="cdTy" placeholder="Type : A320, B738…" aria-label="Filtrer par type d’avion" autocomplete="off">'
       + '<select id="cdAlt" aria-label="Filtrer par altitude"><option value="">Toutes altitudes</option><option value="sol">Au sol</option><option value="bas">Sous 3 000 m</option><option value="moyen">3 000 à 7 600 m</option><option value="haut">Au-dessus de 7 600 m</option></select>'
       + '<button type="button" class="cr-btn" id="cdCargo" aria-pressed="false">📦 Cargo seulement</button>'
+      + '<button type="button" class="cr-btn" id="cdGros" aria-pressed="false">🐋 Gros porteurs seulement</button>'
       + '<button type="button" class="cr-btn" id="cdRaz">Effacer les filtres</button>';
     var et = $('dtEtat'); if (et) { w.after(et); }
     var pu = document.createElement('div'); pu.className = 'cd-chips'; pu.id = 'cdPuces'; (et || w).after(pu);
@@ -400,11 +404,12 @@
           function (er) { $('dtEtat').textContent = 'Position refusée ou indisponible (' + er.message + ') : la carte reste autour du centre.'; }, { maximumAge: 300000, timeout: 10000 });
       });
       var fc = $('cdCie'), ft = $('cdTy'), fa = $('cdAlt'), tm;
-      var fcg = $('cdCargo');
-      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value, cargo: fcg && fcg.getAttribute('aria-pressed') === 'true' }; filtrer(); }
+      var fcg = $('cdCargo'), fgr = $('cdGros');
+      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value, cargo: fcg && fcg.getAttribute('aria-pressed') === 'true', gros: fgr && fgr.getAttribute('aria-pressed') === 'true' }; filtrer(); }
+      if (fgr) fgr.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); lire(); };
       if (fcg) fcg.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); if (window.CRCargo) CRCargo.charger().then(lire); else lire(); };
       fc.oninput = ft.oninput = function () { clearTimeout(tm); tm = setTimeout(lire, 250); }; fa.onchange = lire;
-      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; if (fcg) { fcg.setAttribute('aria-pressed', 'false'); fcg.classList.remove('j'); } lire(); };
+      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; [fcg, fgr].forEach(function (b) { if (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('j'); } }); lire(); };
       pu.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cie) fc.value = b.dataset.cie; if (b.dataset.ty) ft.value = b.dataset.ty; lire(); };
       changerMode('zone');
       S.boucle = CRFlux.boucle(function () { return tick(false); }, function () { return S.mode === 'monde' ? 60 : S.mode === 'type' ? 8 : 6; });
