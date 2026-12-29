@@ -268,6 +268,7 @@ main{padding-top:52px}
     <nav aria-label="Rubriques">
       <a href="#actu">Actualité</a>
       <a href="#carte">Carte</a>
+      <a href="#top-lignes">🔝 Lignes les plus fréquentées</a>
       <a href="#graphiques">📊 Graphiques</a>
       <a href="#photos">📷 Photos</a>
       <a href="#comprendre">🎓 Comment vole un avion</a>
@@ -522,6 +523,7 @@ main{padding-top:52px}
     <a href="#partir"><strong>Où partir en direct ?</strong><span>Toutes les destinations sans escale depuis un aéroport, sur une carte, avec des filtres par durée de vol, compagnie et pays.</span></a>
     <a href="#ponctualite"><strong>Ponctualité et retards</strong><span>Les compagnies et aéroports les plus à l’heure, les causes de retard, le trafic européen.</span></a>
     <a href="#pistes"><strong>Pistes en service et spots</strong><span>D’après le vent : pistes utilisées, axes d’approche et meilleurs spots photo selon la lumière.</span></a>
+    <a href="#top-lignes"><strong>🔝 Lignes les plus fréquentées</strong><span>Le top 300 des liaisons aériennes du monde, mis à jour chaque jour : vols par jour, compagnies, types d’avion, passagers, carte.</span></a>
     <a href="#direct"><strong>Trafic en direct</strong><span>Tous les avions en vol autour de vous, ou tous les A380 et 747 du monde en ce moment.</span></a>
     <a href="#robots"><strong>Tableau de bord des robots</strong><span>L’état des robots qui alimentent le site et un autotest.</span></a>
     <a href="#trajets"><strong>Comparateur de trajets</strong><span>Avion, train, voiture ou car : durée, CO₂ et coût entre deux villes.</span></a>
@@ -1872,9 +1874,16 @@ main{padding-top:52px}
   <div id="teRes"><p class="note">Chargement…</p></div>
 </section>
 
+<section data-view="top-lignes">
+  <h2>Lignes les plus fréquentées</h2>
+  <p class="lead">Les 300 lignes aériennes les plus fréquentées du monde (top lignes), d’après nos archives de vols : vols par jour et par semaine, compagnies et types d’avion avec leur part, distance, temps de vol, évolution sur un an et passagers (chiffres réels du BTS pour les États-Unis, estimation ailleurs). Mis à jour chaque jour.</p>
+  <div id="tl73"><p class="note">Chargement…</p></div>
+</section>
+
 <section data-view="lignesobs">
   <h2>Les lignes réellement les plus fréquentées</h2>
   <p class="lead">Le classement des liaisons les plus volées d’après les vols observés, avec la carte des flux.</p>
+  <p class="note">Nouveau : <a href="#top-lignes">le top 300 des lignes les plus fréquentées</a> (compagnies, types d’avion, passagers, 7 jours / 30 jours / année).</p>
   <input type="search" id="loQ" class="cr-mq" placeholder="Filtrer : Paris, Londres, Espagne, LFPG…" aria-label="Filtrer"><div id="loRes"></div>
 </section>
 
@@ -5099,5 +5108,6 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v70.js" defer></script>
 <script src="design/site-v71.js" defer></script>
 <script src="design/site-v72.js?v=2" defer></script>
+<script src="design/site-v73.js" defer></script>
 </body>
 </html>

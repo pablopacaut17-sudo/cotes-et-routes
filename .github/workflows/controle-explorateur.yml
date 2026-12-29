@@ -218,6 +218,27 @@ jobs:
                       b.close()
               except Exception as x:
                   print('Contrôle cargo :', x)
+              # 29/12/2026 (onglet « Lignes les plus fréquentées », design/site-v73.js) : classement, carte, adresse directe, recherche
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch()
+                      for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                          pg.goto(BASE + 'index.html#top-lignes', wait_until='domcontentloaded', timeout=90000)
+                          try:
+                              pg.wait_for_selector('#tl73 .tl73-c', timeout=30000)
+                              n = pg.locator('#tl73 .tl73-c').count(); t = pg.inner_text('#tl73 .tl73-c')
+                              if n < 20 or 'vols/jour' not in t: pb('important', 'top-lignes', ecran, 'classement des lignes incomplet', f'{n} cartes')
+                              if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'top-lignes', ecran, 'la page déborde en largeur', '')
+                              pg.click('#tl73cb'); pg.wait_for_selector('#tl73map path.leaflet-interactive', timeout=30000)
+                          except Exception as x:
+                              pb('important', 'top-lignes', ecran, 'onglet « Lignes les plus fréquentées » ou sa carte absent', str(x)[:120])
+                          vraies = [m for m in ers if not IGNORE.match(m.strip())]
+                          if vraies: pb('important', 'top-lignes', ecran, 'erreur JavaScript (lignes les plus fréquentées)', vraies[0][:200])
+                          pg.close()
+                      b.close()
+              except Exception as x:
+                  print('Contrôle lignes les plus fréquentées :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:

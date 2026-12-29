@@ -43,6 +43,25 @@ SIEGES = {
     'T204': 210, 'IL96': 300, 'AN24': 48, 'AN26': 0, 'AN12': 0, 'IL76': 0, 'MD11': 0, 'A124': 0, 'C208': 9, 'PC12': 9, 'BN2P': 9, 'TRIS': 16,
 }
 
+NOMS_TYPES = {
+    'A318': 'Airbus A318', 'A319': 'Airbus A319', 'A19N': 'Airbus A319neo', 'A320': 'Airbus A320', 'A20N': 'Airbus A320neo', 'A321': 'Airbus A321',
+    'A21N': 'Airbus A321neo', 'A306': 'Airbus A300-600', 'A310': 'Airbus A310', 'A332': 'Airbus A330-200', 'A333': 'Airbus A330-300', 'A338': 'Airbus A330-800neo',
+    'A339': 'Airbus A330-900neo', 'A343': 'Airbus A340-300', 'A346': 'Airbus A340-600', 'A359': 'Airbus A350-900', 'A35K': 'Airbus A350-1000', 'A388': 'Airbus A380',
+    'B712': 'Boeing 717', 'B733': 'Boeing 737-300', 'B734': 'Boeing 737-400', 'B735': 'Boeing 737-500', 'B736': 'Boeing 737-600', 'B737': 'Boeing 737-700',
+    'B738': 'Boeing 737-800', 'B739': 'Boeing 737-900', 'B37M': 'Boeing 737 MAX 7', 'B38M': 'Boeing 737 MAX 8', 'B39M': 'Boeing 737 MAX 9', 'B3XM': 'Boeing 737 MAX 10',
+    'B752': 'Boeing 757-200', 'B753': 'Boeing 757-300', 'B762': 'Boeing 767-200', 'B763': 'Boeing 767-300', 'B764': 'Boeing 767-400', 'B772': 'Boeing 777-200',
+    'B77L': 'Boeing 777-200LR / 777F', 'B773': 'Boeing 777-300', 'B77W': 'Boeing 777-300ER', 'B778': 'Boeing 777-8', 'B779': 'Boeing 777-9', 'B788': 'Boeing 787-8',
+    'B789': 'Boeing 787-9', 'B78X': 'Boeing 787-10', 'B744': 'Boeing 747-400', 'B748': 'Boeing 747-8', 'MD11': 'McDonnell Douglas MD-11', 'MD88': 'McDonnell Douglas MD-88',
+    'MD90': 'McDonnell Douglas MD-90', 'BCS1': 'Airbus A220-100', 'BCS3': 'Airbus A220-300', 'E170': 'Embraer 170', 'E175': 'Embraer 175', 'E75L': 'Embraer 175',
+    'E75S': 'Embraer 175', 'E190': 'Embraer 190', 'E195': 'Embraer 195', 'E290': 'Embraer 190-E2', 'E295': 'Embraer 195-E2', 'E135': 'Embraer ERJ 135',
+    'E145': 'Embraer ERJ 145', 'CRJ2': 'Bombardier CRJ200', 'CRJ7': 'Bombardier CRJ700', 'CRJ9': 'Bombardier CRJ900', 'CRJX': 'Bombardier CRJ1000',
+    'AT43': 'ATR 42-300', 'AT45': 'ATR 42-500', 'AT46': 'ATR 42-600', 'AT72': 'ATR 72', 'AT75': 'ATR 72-500', 'AT76': 'ATR 72-600', 'DH8A': 'Dash 8-100',
+    'DH8C': 'Dash 8-300', 'DH8D': 'Dash 8-400', 'DHC6': 'Twin Otter', 'SF34': 'Saab 340', 'SB20': 'Saab 2000', 'SU95': 'Sukhoi Superjet 100', 'C919': 'COMAC C919',
+    'AJ27': 'COMAC ARJ21 (C909)', 'A148': 'Antonov An-148', 'F100': 'Fokker 100', 'F70': 'Fokker 70', 'RJ85': 'Avro RJ85', 'RJ1H': 'Avro RJ100', 'D328': 'Dornier 328',
+    'J328': 'Dornier 328JET', 'JS41': 'Jetstream 41', 'B190': 'Beechcraft 1900', 'L410': 'Let L-410', 'C208': 'Cessna Caravan', 'PC12': 'Pilatus PC-12', 'MA60': 'Xian MA60',
+    'IL96': 'Iliouchine Il-96', 'T204': 'Tupolev Tu-204', '?': 'type non transmis',
+}
+
 def ortho(a, b):
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
@@ -107,10 +126,18 @@ def compagnies_alx():
     try:
         h = pathlib.Path('index.html').read_text(encoding='utf-8')
         m = re.search(r'const ALX=(\{.*?\});', h)
-        return json.loads(m.group(1)) if m else {}
+        d = json.loads(m.group(1)) if m else {}
     except Exception as e:
-        print('ALX :', e); return {}
+        print('ALX :', e); d = {}
+    for k, v in SUPP.items(): d[k] = v
+    return d
 
+SUPP = {  # compagnies absentes ou mal nommées dans la table ALX
+    'EJU': ['easyJet Europe', 'EC'], 'EZS': ['easyJet Switzerland', 'DS'], 'EZY': ['easyJet', 'U2'], 'ITY': ['ITA Airways', 'AZ'], 'ASV': ['Air Seoul', 'RS'],
+    'VOZ': ['Virgin Australia', 'VA'], 'RYR': ['Ryanair', 'FR'], 'RUK': ['Ryanair UK', 'RK'], 'LDM': ['Lauda Europe', 'OE'], 'MAY': ['Malta Air', 'AL'],
+    'WZZ': ['Wizz Air', 'W6'], 'WMT': ['Wizz Air Malta', 'W4'], 'WUK': ['Wizz Air UK', 'W9'], 'TRA': ['Transavia', 'HV'], 'TVF': ['Transavia France', 'TO'],
+    'VJC': ['VietJet Air', 'VJ'], 'HVN': ['Vietnam Airlines', 'VN'], 'IGO': ['IndiGo', '6E'], 'AXB': ['Air India Express', 'IX'], 'JAL': ['Japan Airlines', 'JL'],
+}
 def aeroports():
     A, O = {}, {}
     try:
@@ -135,6 +162,7 @@ def agreger(etat, sortie):
         except Exception: pass
     if not jours: print('Aucune journée'); return
     A, O = aeroports(); ALX = compagnies_alx()
+    TN = NOMS_TYPES
     bts = lj(os.path.join(sortie, 'bts-t100.json'), {})
     BR = bts.get('routes') or {}
     dern = max(jours); D = datetime.date.fromisoformat(dern); an = D.year
@@ -186,7 +214,7 @@ def agreger(etat, sortie):
                 z = ALX.get(p) or []
                 cies.append([p, z[0] if z else p, z[1] if len(z) > 1 else '', round(100 * v / n, 1)])
             for p, v in s[2].items(): cies_tot[p] += v
-            types = [[t, round(100 * v / n, 1)] for t, v in s[3].most_common(6)]
+            types = [[t, round(100 * v / n, 1), TN.get(t, ''), SIEGES.get(t)] for t, v in s[3].most_common(6)]
             dm = lambda sm, sn: round(sm / sn) if sn >= 3 else None
             evo = None
             if SP.get(k) and njp:
@@ -213,6 +241,14 @@ def agreger(etat, sortie):
         ecrire(out / 'p' / f'{cle}.json', doc)
         if cle == '30j':
             ecrire(out / 'top300.json', doc)
+            # index des 3 000 premières lignes (recherche « CDG NCE » même hors du top 300)
+            idx = []
+            for rang, (k, s) in enumerate(sorted(S.items(), key=lambda y: -(y[1][0] + y[1][1]))[:3000], 1):
+                a, b = k.split('-'); n = s[0] + s[1]; c1 = s[2].most_common(2)
+                idx.append([a, b, info(a).get('ville', ''), info(b).get('ville', ''), n, round(n / nj, 1),
+                            ', '.join((ALX.get(p) or [p])[0] for p, _ in c1), (s[3].most_common(1) or [['?']])[0][0]])
+            ecrire(out / 'p' / 'index-30j.json', {'maj': maj, 'debut': js[0], 'fin': js[-1], 'jours': nj,
+                   'champs': ['a', 'b', 'ville_a', 'ville_b', 'vols', 'vols_par_jour', 'compagnies', 'type'], 'lignes': idx})
             ecrire(out / 'historique' / f'{dern}.json', {'jour': dern, 'periode': [js[0], js[-1]], 'lignes': [[x['a'] + '-' + x['b'], x['n'], x['pax_est']] for x in L]})
         resume['periodes'][cle] = {'titre': titre, 'debut': js[0], 'fin': js[-1], 'jours': nj, 'premiere': (L[0]['a'] + '-' + L[0]['b']) if L else ''}
         print(cle, titre, nj, 'jours ; 1re :', L[0]['a'], L[0]['b'], L[0]['j'], '/j' if L else '')
