@@ -7,6 +7,7 @@
      « 🏙️ Tous les aéroports de Paris → ».
    - Page #ville (liste des villes) et #ville=<nom> (fiche d'une ville).
    - Recherche universelle : « Paris destinations », « aéroports de Londres », « destinations New York ».
+   - Carte en direct (#direct) : bouton « 🌬️ Vents en altitude » (Open-Meteo, gratuit, sans clé : 36 flèches sur la zone visible, 5 niveaux).
    - Page #gros-porteurs : « 📅 Records des jours passés » (branche aeroports-jours/records/) et « 🗺️ Carte des A380 du jour » (records.json → a380_vols, Leaflet + OpenStreetMap chargés à la demande).
    Données : data/aeroports/ap/<IATA>.json (dest_tout), data/villes/ (robot aeroports-fiches.yml → outils/villes.py ; regroupement :
    data/villes/groupes.json corrigé à la main, puis Wikidata P931, CC0). Aucune donnée de Flightradar24. */
@@ -300,6 +301,54 @@
     e.preventDefault(); e.stopPropagation(); jourRec(a.getAttribute('data-a78j'));
   }, true);
 
+  /* ---------- vents en altitude sur la carte en direct (#direct) : Open-Meteo (gratuit, sans clé, usage non commercial) ---------- */
+  var VT = { on: false, n: 250, g: null, t: 0, jet: 0 };
+  try { VT.on = localStorage.getItem('cr_cd_vents') === '1'; VT.n = +localStorage.getItem('cr_cd_vents_n') || 250; } catch (e) {}
+  var NIV = [[700, 'FL100 · 3 000 m'], [500, 'FL180 · 5 500 m'], [300, 'FL300 · 9 000 m'], [250, 'FL340 · 10 400 m'], [200, 'FL390 · 11 800 m']];
+  function vue() { return (location.hash || '#accueil').slice(1).split(/[?&=]/)[0]; }
+  function coulV(v) { return v < 50 ? '#2E9D62' : v < 100 ? '#1B6FD1' : v < 150 ? '#7A5AE0' : v < 200 ? '#F2853A' : '#C2187A'; }
+  function vents() {
+    var carte = window.CRCarte && CRCarte.carte && CRCarte.carte(); if (!carte || !window.L) return;
+    if (VT.g) { try { carte.removeLayer(VT.g); } catch (e) {} VT.g = null; }
+    legV(); if (!VT.on) return;
+    var g = L.layerGroup().addTo(carte); VT.g = g; var k = ++VT.jet;
+    var b = carte.getBounds(), s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast(), LA = [], LO = [], NB = 6;
+    if (e - w > 360) { w = -180; e = 180; }
+    for (var i = 0; i < NB; i++) for (var j = 0; j < NB; j++) {
+      var la = Math.max(-85, Math.min(85, s + (n - s) * (i + .5) / NB)), lo = w + (e - w) * (j + .5) / NB; lo = ((lo + 540) % 360) - 180;
+      LA.push(la.toFixed(2)); LO.push(lo.toFixed(2));
+    }
+    var v = 'wind_speed_' + VT.n + 'hPa,wind_direction_' + VT.n + 'hPa';
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LA.join(',') + '&longitude=' + LO.join(',') + '&hourly=' + v + '&forecast_days=1&timezone=GMT&wind_speed_unit=kmh').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (R) {
+      if (k !== VT.jet || VT.g !== g) return;
+      var h = new Date().getUTCHours(); R = Array.isArray(R) ? R : [R];
+      R.forEach(function (x, i) {
+        var H = x.hourly || {}, sp = (H['wind_speed_' + VT.n + 'hPa'] || [])[h], di = (H['wind_direction_' + VT.n + 'hPa'] || [])[h];
+        if (sp == null || di == null) return;
+        var c = coulV(sp), ic = L.divIcon({ className: 'v78-vent', iconSize: [46, 46], iconAnchor: [23, 23], html: '<div style="transform:rotate(' + ((di + 180) % 360) + 'deg);font:700 26px/46px system-ui;color:' + c + ';text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff">↑</div><div style="position:absolute;left:0;right:0;top:34px;text-align:center;font:700 10px system-ui;color:' + c + ';text-shadow:0 0 2px #fff,0 0 2px #fff">' + Math.round(sp) + '</div>' });
+        L.marker([+LA[i], +LO[i]], { icon: ic, interactive: true, bubblingMouseEvents: false, keyboard: false }).bindPopup('<b>🌬️ Vent à ' + E((NIV.filter(function (z) { return z[0] === VT.n; })[0] || [0, VT.n + ' hPa'])[1]) + '</b><br>' + Math.round(sp) + ' km/h (' + Math.round(sp / 1.852) + ' kt), venant ' + (window.CR75 && CR75.cardinal ? ((/^[eo]/.test(CR75.cardinal(di)) ? 'de l’' : 'du ') + CR75.cardinal(di)) : 'de ' + Math.round(di) + '°') + ' (' + Math.round(di) + '°)<br><small>Prévision Open-Meteo (modèles météo nationaux) pour ' + h + ' h UTC.</small>').addTo(g);
+      });
+    }).catch(function () { legV('⚠️ Vents en altitude indisponibles pour le moment (Open-Meteo ne répond pas).'); });
+  }
+  function legV(msg) {
+    var z = $('cdCarte'), l = $('v78leg'); if (!z) return;
+    if (!VT.on) { if (l) l.remove(); return; }
+    if (!l) { l = document.createElement('div'); l.id = 'v78leg'; l.style.cssText = 'margin:6px 0;font-size:.84rem'; (z.closest('.cd-wrap') || z).after(l); }
+    l.innerHTML = '🌬️ Vents en altitude : <select id="v78niv" aria-label="Altitude des vents" style="min-height:36px;border-radius:8px;font:inherit">' + NIV.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === VT.n ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select> · flèche = sens du vent, chiffre = km/h : ' +
+      [[0, '< 50'], [60, '50–100'], [120, '100–150'], [170, '150–200'], [220, '> 200 (courant-jet)']].map(function (x) { return '<span style="color:' + coulV(x[0]) + ';font-weight:700">●</span> ' + x[1]; }).join(' · ') + '. Prévision <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0) de l’heure en cours, 36 points sur la zone visible.' + (msg ? '<br>' + E(msg) : '');
+    $('v78niv').onchange = function () { VT.n = +this.value; try { localStorage.setItem('cr_cd_vents_n', VT.n); } catch (e) {} vents(); };
+  }
+  function ventsBouton() {
+    if (vue() !== 'direct') return;
+    var f = document.querySelector('.cd-f'); if (!f || $('cdVents')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cr-btn' + (VT.on ? ' j' : ''); b.id = 'cdVents'; b.setAttribute('aria-pressed', VT.on ? 'true' : 'false'); b.textContent = '🌬️ Vents en altitude';
+    var raz = $('cdRaz'); f.insertBefore(b, raz || null);
+    b.onclick = function () { VT.on = !VT.on; b.setAttribute('aria-pressed', VT.on ? 'true' : 'false'); b.classList.toggle('j', VT.on); try { localStorage.setItem('cr_cd_vents', VT.on ? '1' : '0'); } catch (e) {} vents(); };
+    var carte = window.CRCarte && CRCarte.carte && CRCarte.carte();
+    if (carte && !carte._v78) { carte._v78 = 1; carte.on('moveend', function () { if (VT.on) { clearTimeout(VT.t); VT.t = setTimeout(vents, 700); } }); }
+    if (VT.on) setTimeout(vents, 500);
+  }
+
   function demarrer() {
     adresse();
     window.addEventListener('hashchange', function () { if (adresse()) return; setTimeout(page, 40); });
@@ -312,6 +361,7 @@
     var sg = document.querySelector('section[data-view="gros-porteurs"]');
     if (sg) new MutationObserver(function () { if (sg.classList.contains('on')) setTimeout(blocA380, 300); }).observe(sg, { attributes: true, attributeFilter: ['class'] });
     if (sg && sg.classList.contains('on')) setTimeout(blocA380, 300);
+    setInterval(function () { if (!document.hidden) ventsBouton(); }, 2000);
     page(); ficheAp();
   }
   window.CR78 = { page: page, ficheAp: ficheAp };
