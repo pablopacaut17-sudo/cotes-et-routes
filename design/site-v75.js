@@ -288,8 +288,10 @@
       return '<tr><td><b>' + E(p[0]) + '</b></td><td class="n">' + nf(p[1]) + ' m<br><small>' + nf(p[1] / 0.3048) + ' ft</small></td><td class="n">' + nf(p[2]) + ' m</td><td>' + E(p[3] || '—') + '</td><td>' + (p[4] ? 'oui' : 'non') + '</td></tr>';
     }).join('') + '</table><p class="a75-note">OurAirports (domaine public).</p>';
     var u = '';
-    if (F && F.pistes && F.pistes.pistes.length) {
-      var L = F.pistes.pistes, tot = L.reduce(function (a, x) { return a + x[1] + x[2]; }, 0) || 1;
+    var totP = F && F.pistes ? F.pistes.pistes.reduce(function (a, x) { return a + x[1] + x[2]; }, 0) : 0;
+    if (F && F.pistes && totP < 60) u = '<p class="a75-note">Utilisation des pistes : trop peu de vols captés près du sol ces derniers jours (' + totP + ') pour une estimation fiable.</p>';
+    if (F && F.pistes && totP >= 60) {
+      var L = F.pistes.pistes, tot = totP;
       u = '<h4>Utilisation des pistes (estimation)</h4>' + barres('a75gp', L.map(function (x) { return x[0]; }), [{ nom: 'Décollages', v: L.map(function (x) { return x[1]; }) }, { nom: 'Atterrissages', v: L.map(function (x) { return x[2]; }), c: '#F2853A' }]) +
         '<table><tr><th>Sens de piste</th><th class="n">Décollages</th><th class="n">Atterrissages</th><th class="n">Part</th></tr>' + L.map(function (x) { return '<tr><td><b>' + E(x[0]) + '</b></td><td class="n">' + nf(x[1]) + '</td><td class="n">' + nf(x[2]) + '</td><td class="n">' + nf(100 * (x[1] + x[2]) / tot, 1) + ' %</td></tr>'; }).join('') + '</table>' +
         '<p class="a75-note">Estimation sur ' + F.pistes.jours.length + ' jours (' + jourFr(F.pistes.jours[0]) + ' – ' + jourFr(F.pistes.jours[F.pistes.jours.length - 1]) + ') : cap du premier point capté au décollage et du dernier à l’atterrissage, comparé à l’axe des pistes (nos trajectoires). Seuls les vols captés près du sol comptent.</p>';
@@ -402,13 +404,29 @@
   function vue() { return (location.hash || '#accueil').slice(1).split(/[?&]/)[0]; }
   function param(k) { var m = location.hash.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : ''; }
   var FAMS = [['tous', 'Tous'], ['A388', 'A380'], ['A350', 'A350'], ['777', '777'], ['787', '787'], ['747', '747'], ['A330', 'A330'], ['A340', 'A340'], ['767', '767'], ['MD-11', 'MD-11']];
+  function duree(m) { return m == null ? '—' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); }
+  /* records du jour (chantier « Battre Flightradar ») : data/aeroports/records.json, dernière journée complète de nos archives */
+  function htmlRecords(R) {
+    if (!R) return '';
+    var L = R.plus_longs || [];
+    return '<div class="a75-top" id="rec75"><div class="a75-t" role="heading" aria-level="3">🏅 Records du ' + E(jourFr(R.jour)) + ' ' + E(R.jour.slice(0, 4)) + '</div>' +
+      '<div class="a75-k"><div><b>' + nf(R.vols) + '</b><span>vols archivés ce jour-là</span></div><div><b>' + nf(R.gros_porteurs) + '</b><span>vols de gros porteurs</span></div><div><b>' + nf(R.a380) + '</b><span>vols d’A380</span></div><div><b>' + nf(R.types_vus) + '</b><span>types d’avions différents</span></div></div>' +
+      (L.length ? '<h4>Les vols les plus longs</h4><table><tr><th>Vol et ligne</th><th class="n">Distance · durée</th></tr>' + L.slice(0, 6).map(function (x) {
+        return '<tr><td><b>' + E(x[1]) + '</b> <a href="#aeroport=' + E(x[5]) + '">' + E(court(x[6]) || x[5]) + '</a> → <a href="#aeroport=' + E(x[7]) + '">' + E(court(x[8]) || x[7]) + '</a><br><small>' + E(x[2] || '') + (x[4] ? ' · ' + E(x[4]) : '') + (x[3] ? ' · <a href="#avion=' + E(x[3]) + '">' + E(x[3]) + '</a>' : '') + '</small></td><td class="n"><b>' + nf(x[0]) + ' km</b><br><small>' + duree(x[9]) + '</small></td></tr>';
+      }).join('') + '</table>' : '') +
+      (R.aeroports && R.aeroports.length ? '<h4>Les aéroports les plus fréquentés ce jour-là</h4><p>' + R.aeroports.slice(0, 6).map(function (x, i) { return (i + 1) + '. ' + drap(x[2]) + ' <a href="#aeroport=' + E(x[0]) + '">' + E(court(x[1])) + '</a> ' + nf(x[3]); }).join(' · ') + ' mouvements</p>' : '') +
+      (R.types_rares && R.types_rares.length ? '<h4>✨ Avions rares vus ce jour-là</h4><p>' + R.types_rares.slice(0, 10).map(function (x) { return '<b class="code" data-type="' + E(x[0]) + '">' + E(x[0]) + '</b> ' + E(x[1]) + ' (' + nf(x[2]) + ' vol' + (x[2] > 1 ? 's' : '') + ')'; }).join(' · ') + '</p><p class="a75-note">Types vus au plus 2 jours sur les 60 jours précédents de nos archives (avions à réaction et turbopropulseurs moyens et lourds).</p>' : '') +
+      '<p class="a75-note">' + E(R.source) + ' Chaque avion a son historique complet de vols depuis 2023 : <a href="#immat">recherche par immatriculation</a>.</p></div>';
+  }
   function pageGros() {
     var z = $('gp75'); if (!z) return; styles(); z.className = 'gp75 a75';
-    J(B + 'gros-porteurs.json').then(function (G) {
+    Promise.all([J(B + 'gros-porteurs.json'), Jo(B + 'records.json')]).then(function (rr) {
+      var G = rr[0], REC = rr[1];
       var choix = param('t') || 'tous', ap = param('ap');
       var fam = function (t) { return choix === 'tous' || t === choix || G.familles[t] === choix; };
       var types = Object.keys(G.noms).filter(function (t) { return G.par_type[t] && G.par_type[t].length; }).sort(function (a, b) { return (G.par_type[b][0] || [])[3] - (G.par_type[a][0] || [])[3]; });
       var h = '<p>Moyenne des 30 derniers jours de nos archives (' + jourFr(G.periode[0]) + ' – ' + jourFr(G.periode[1]) + ' ' + G.periode[1].slice(0, 4) + ') : environ <b>' + nf(G.total_monde_j30) + '</b> vols de gros porteurs par jour dans le monde (chaque vol compte au départ et à l’arrivée dans les aéroports).</p>' +
+        '<p><a href="#rec75" onclick="var r=document.getElementById(\'rec75\');if(r){event.preventDefault();r.scrollIntoView({behavior:\'smooth\'})}">🏅 Records du jour (vols les plus longs, A380, avions rares) ↓</a></p>' +
         '<div class="a75-seg" id="gp75f">' + FAMS.map(function (f) { return '<button type="button" data-t="' + f[0] + '"' + (f[0] === choix ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>';
       if (choix === 'tous') {
         h += '<h3>🏆 Aéroports qui reçoivent le plus de gros porteurs</h3><table><tr><th>#</th><th>Aéroport</th><th class="n">Gros porteurs / jour</th><th>Principaux modèles (par jour)</th></tr>' + G.aeroports.slice(0, 100).map(function (x, i) {
@@ -431,7 +449,7 @@
       if (MM.length > 1) h += '<h3>📉 Évolution dans le temps (vols par jour dans le monde)</h3>' + courbes('gp75e', MM.map(moisFr), ev.map(function (t) { return { nom: t, v: MM.map(function (m) { return G.monde_mois[t][m]; }) }; })) +
         '<p class="a75-note">Fin des 747 de passagers, baisse puis retour des A380, montée des A350 et 787 : à lire avec prudence, la couverture de nos récepteurs ADS-B augmente au fil des années.</p>';
       h += '<p class="a75-note">' + E(G.note) + ' ' + E(G.source) + ' Mise à jour ' + E(G.maj) + ' UTC.</p>';
-      z.innerHTML = h;
+      z.innerHTML = h + (choix === 'tous' ? htmlRecords(REC) : '');
       $('gp75f').onclick = function (e) { var b = e.target.closest('button'); if (b) location.hash = '#gros-porteurs' + (b.dataset.t === 'tous' ? '' : '?t=' + b.dataset.t); };
     }).catch(function () { z.innerHTML = '<p class="a75-note">Le classement des gros porteurs n’est pas encore calculé (robot « Fiches aéroport et gros porteurs »). Revenez dans quelques minutes.</p>'; });
   }
@@ -444,6 +462,15 @@
   function recherche() {
     var g = $('gRes'), q = question(), n = N(q), b = $('gp75r');
     if (!g || q.length < 3) { if (b) b.remove(); return; }
+    if (/\b(records? du jour|vols? le plus long|plus long vol|avions? rares?|a380 du jour|record du jour)\b/.test(n)) {
+      var kk = ++jet;
+      Jo(B + 'records.json').then(function (R) {
+        if (kk !== jet || !R) return; styles(); var bb = $('gp75r'); if (!bb) { bb = document.createElement('div'); bb.id = 'gp75r'; bb.className = 'a75'; }
+        if (bb.nextElementSibling !== g) g.parentNode.insertBefore(bb, g);
+        bb.innerHTML = htmlRecords(R) + '<p><a href="#gros-porteurs">Gros porteurs et records →</a></p>';
+      });
+      return;
+    }
     var k = ++jet, gros = /\b(gros porteurs?|long courriers?|widebody|wide body|heavy|heavies)\b/.test(n), tq = null;
     Object.keys(TYPES_Q).forEach(function (x) { if ((' ' + n + ' ').indexOf(' ' + x + ' ') >= 0) tq = TYPES_Q[x]; });
     var reste = n.replace(/\b(gros porteurs?|long courriers?|aeroports?|aeroport|avec|le|la|les|plus|de|d|du|des|a|au|aux|en|par|jour|combien|nombre|fiche|vols?|ou|qui|recoit|recoivent)\b/g, ' ');

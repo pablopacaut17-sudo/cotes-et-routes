@@ -362,6 +362,62 @@ def agreger(etat, sortie):
     ecrire(out / 'index.json', {'maj': maj, 'dernier_jour': dern, 'champs': ['iata', 'oaci', 'ville', 'pays', 'mouvements_jour', 'gros_porteurs_jour'], 'aeroports': index})
     print('Fiches :', len(index), '; 1er gros porteurs :', classement[:3])
 
+# ---------------------------------------------------------------- records du jour (chantier « Battre Flightradar »)
+def records(etat, sortie, OU):
+    """Records de la dernière journée complète : vols les plus longs, gros porteurs, A380, aéroport le plus fréquenté,
+    types rares (vus au plus 2 jours sur les 60 précédents). Données : NOS archives ADS-B. Gardé jour après jour (archiveur)."""
+    jours = sorted(OU)
+    if not jours: return
+    j = jours[-1]
+    b = get(f'{U}{OU[j]}/main/jours/{j}.json.gz')
+    if not b: return
+    d = json.loads(gzip.decompress(b)); c = d.get('champs'); ix = [c.index(n) if isinstance(c, list) and n in c else i for i, n in enumerate(CH)]
+    A = aeroports(); CIE = compagnies(); TY = (lj('data/types-all.json', {}).get('types') or {})
+    def ncie(p):
+        z = CIE.get(p); return z[0] if isinstance(z, list) else (z or '')
+    def nty(t):
+        z = TY.get(t); return (z[0][0].title() + ' ' + z[0][1]) if z else GROS.get(t, t)
+    longs, gpn, a380, tcount, apc = [], 0, [], collections.Counter(), collections.Counter()
+    for v in d.get('vols', []):
+        g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
+        cs = str(g(3) or '').strip().upper(); hexa = str(g(0) or '').lower(); t = str(g(2) or '').upper()
+        if militaire(hexa, t, cs): continue
+        dep, arr = str(g(6) or '').upper(), str(g(7) or '').upper()
+        if dep: apc[dep] += 1
+        if arr: apc[arr] += 1
+        if t: tcount[t] += 1
+        if t in GROS: gpn += 1
+        if t == 'A388': a380.append([cs, str(g(1) or ''), dep, arr])
+        pa, pb = A.get(dep) or {}, A.get(arr) or {}
+        if dep and arr and dep != arr and re.match(r'^[A-Z]{3}\d', cs) and pa.get('lat') is not None and pb.get('lat') is not None:
+            km = round(dist_km(pa['lat'], pa['lon'], pb['lat'], pb['lon']))  # distance orthodromique entre les deux aéroports
+            m1, m2 = minutes(str(g(4) or '')), minutes(str(g(5) or ''))
+            du = (m2 - m1) if (m1 is not None and m2 is not None and m2 > m1) else None
+            if km < 5000 or (du is not None and du < km / 1000 * 60): continue  # durée impossible : départ ou arrivée mal reconnus
+            longs.append([km, cs, ncie(cs[:3]), str(g(1) or ''), t, dep, (A.get(dep) or {}).get('ville', ''), arr, (A.get(arr) or {}).get('ville', ''),
+                          du])
+    longs.sort(key=lambda y: -y[0])
+    # types rares : vus aujourd'hui, au plus 2 jours sur les 60 journées précédentes (résumés de la branche aeroports-jours)
+    vus = collections.Counter()
+    for f in sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1]:
+        try: a = json.loads(gzip.decompress(open(f, 'rb').read()))['a']
+        except Exception: continue
+        ts = set()
+        for x in a.values(): ts.update(x[2].keys())
+        vus.update(ts)
+    rares = []
+    for t, n in tcount.most_common():
+        z = TY.get(t)
+        if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): continue
+        if vus.get(t, 0) <= 2: rares.append([t, nty(t), n, vus.get(t, 0)])
+    top_ap = [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), n] for k, n in apc.most_common(10) if k in A]
+    doc = {'jour': j, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'),
+           'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
+           'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:60],
+           'plus_longs': longs[:10], 'aeroports': top_ap, 'types_rares': rares[:15], 'types_vus': len(tcount)}
+    ecrire(pathlib.Path(sortie) / 'records.json', doc)
+    print('Records :', j, longs[:1], len(a380), 'A380', rares[:3])
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--etat', default='/tmp/aj'); ap.add_argument('--sortie', default='data/aeroports')
@@ -369,7 +425,7 @@ def main():
     ap.add_argument('--fichier-jour', default=''); ap.add_argument('--sans-pistes', action='store_true'); ap.add_argument('--sans-usa', action='store_true')
     a = ap.parse_args(); T0 = time.time()
     E = pathlib.Path(a.etat); J = E / 'j'; Pd = E / 'p'; J.mkdir(parents=True, exist_ok=True); Pd.mkdir(parents=True, exist_ok=True)
-    n = 0; reste = 0
+    n = 0; reste = 0; OU = {}
     if a.fichier_jour:
         d = json.loads(gzip.decompress(open(a.fichier_jour, 'rb').read())); j = d.get('jour')
         (J / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(resumer_jour(j, d), separators=(',', ':')).encode(), 6)); n = 1
@@ -381,7 +437,9 @@ def main():
             try: Lj = json.loads(ix).get('jours') or [] if ix else []
             except Exception: Lj = []
             for j in Lj:
-                if re.match(r'^\d{4}-\d\d-\d\d$', j) and j not in faits: a_faire.setdefault(j, depot)
+                if re.match(r'^\d{4}-\d\d-\d\d$', j):
+                    OU.setdefault(j, depot)
+                    if j not in faits: a_faire.setdefault(j, depot)
         # la journée la plus récente est relue à chaque passage (elle a pu être complétée)
         nouveaux = sorted(a_faire, reverse=True)[:a.max]
         print('Journées à lire :', len(nouveaux), flush=True)
@@ -408,6 +466,9 @@ def main():
             if u: uf.write_text(json.dumps(u, separators=(',', ':'))); n += 1
     print('Ajoutées :', n, '; reste :', reste, flush=True)
     agreger(a.etat, a.sortie)
+    if OU:
+        try: records(a.etat, a.sortie, OU)
+        except Exception as e: print('records :', e)
     pathlib.Path('/tmp/aeroports-reste').write_text(str(reste)); pathlib.Path('/tmp/aeroports-ajoutees').write_text(str(n))
 
 if __name__ == '__main__':
