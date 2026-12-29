@@ -2,6 +2,7 @@
 
 > **📴 Application hors ligne faite le 29/12** (séance « Application hors ligne ») : sw-site.js v3 (liste de base lue automatiquement dans index.html), design/site-v71.js (bouton « 📥 Garder hors ligne », « données du … », bandeau « Nouvelle version — Recharger », storage.persist), hors-ligne.html, spotting/sw.js v71, manifeste vérifié, fiches f/ enregistrées, robot **controle-hors-ligne.yml** (chaque jour, vert le 29/12). Reste pour la séance Finition du 12/01 (vérifier et compléter) :
 > - [ ] relire data/logs/controle-hors-ligne.json (doit rester vert) et essayer sur le téléphone de Pablo : mode avion → accueil, une fiche gardée, une page jamais vue ;
+> - [ ] si controle-hors-ligne signale encore « date absente » sur CDG : lire hl_garde_manques (données à nom horaire, ex. data/trafic/AAAA-MM-JJ/HH.json.gz, à rabattre sur la dernière heure gardée) ;
 > - [ ] iPhone / Safari : vérifier l'icône et l'ouverture hors ligne (pas testé sur un vrai appareil, seulement Chromium) ;
 > - [ ] « Garder » d'une fiche aéroport ≈ 15-27 Mo (grosses données partagées : flights/stats, wikidata, routes, airports) : alléger si Pablo trouve ça lourd (découpage par aéroport) ;
 > - [x] fiche TYPE d’avion (#avSheet, rubrique Avions) : bouton « Garder » sous son titre, rouverte depuis la fenêtre des pages gardées (fait le 29/12) ;
