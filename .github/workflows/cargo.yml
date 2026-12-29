@@ -1,0 +1,58 @@
+name: "Vols cargo d'après nos archives"
+# 29/12/2026 (chantier « Cargo », demande de Pablo du 28/12). Reconnaît les vols cargo dans nos archives de vols ADS-B
+# (dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols, LUS par raw.githubusercontent.com, jamais clonés ni modifiés) :
+# préfixe OACI des compagnies tout-cargo (liste ouverte + découverte automatique), versions cargo des fiches d'appareils
+# (branche fiches-avions : 777F, 747-8F, P2F, BCF, SF…), types qui ne volent plus qu'en cargo ; aviation militaire écartée.
+# Journées traitées gardées une à une dans la branche « cargo » (une seule version) ; résultats dans data/cargo/ :
+# repères du direct, résumé (jour / mois / an, classement des aéroports en vols), fiches aéroport et compagnie, top 100 des lignes.
+# Lu par design/site-v72.js et spotting/cargo.js. Programme : outils/cargo.py.
+on:
+  schedule:
+    - cron: "37 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: cargo, cancel-in-progress: false }
+jobs:
+  cargo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Récupérer les journées déjà traitées et les fiches des appareils
+        run: |
+          mkdir -p /tmp/cg /tmp/fa
+          git fetch -q --depth 1 origin cargo && git --work-tree=/tmp/cg checkout FETCH_HEAD -- . && git reset -q || echo "Première construction"
+          git fetch -q --depth 1 origin fiches-avions && git --work-tree=/tmp/fa checkout FETCH_HEAD -- . && git reset -q
+          ls /tmp/cg/j 2>/dev/null | wc -l; ls /tmp/fa/f | wc -l
+      - name: Reconnaître les vols cargo
+        run: python3 outils/cargo.py --etat /tmp/cg --fiches /tmp/fa/f --sortie data/cargo --budget 2700
+      - name: Enregistrer les journées (branche cargo, une seule version)
+        run: |
+          [ "$(cat /tmp/cargo-ajoutees 2>/dev/null || echo 0)" = "0" ] && { echo "Aucune journée nouvelle"; exit 0; }
+          cd /tmp/cg && rm -rf .git && git init -q -b cargo && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Vols cargo : journées traitées"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" cargo
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add -A data/cargo
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Vols cargo d'après nos archives"
+          for essai in 1 2 3 4 5; do
+            if git push -q; then exit 0; fi
+            sleep 15
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
+      - name: Relancer s'il reste des journées
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R=$(cat /tmp/cargo-reste 2>/dev/null || echo 0); A=$(cat /tmp/cargo-ajoutees 2>/dev/null || echo 0)
+          echo "Reste $R journées"
+          [ "$A" != "0" ] && [ "$R" -gt 0 ] && gh workflow run cargo.yml -R ${{ github.repository }} || true
