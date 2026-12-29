@@ -88,8 +88,9 @@ def poser_cr(page, q):
     t75 = page.locator("#gp75r")  # gros porteurs et fiches aéroport (design/site-v75.js, 29/12/2026)
     t76 = page.locator("#c76r")  # statistiques des compagnies (design/site-v76.js, 29/12/2026)
     t77 = page.locator("#h76r")  # histoire des compagnies et des aéroports (design/site-v77.js, 30/12/2026)
+    t78 = page.locator("#vl78r")  # destinations par ville (design/site-v78.js, 30/12/2026)
     return (page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
-            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else "") + ("\n" + t75.text_content() if t75.count() else "") + ("\n" + t77.text_content() if t77.count() else "") + ("\n" + t76.text_content() if t76.count() else ""))
+            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else "") + ("\n" + t75.text_content() if t75.count() else "") + ("\n" + t77.text_content() if t77.count() else "") + ("\n" + t76.text_content() if t76.count() else "") + ("\n" + t78.text_content() if t78.count() else ""))
 
 
 def temoins_trajet(page, n=3):

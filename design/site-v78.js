@@ -1,0 +1,219 @@
+/* Cotes & Routes — site-v78 (30/12/2026, séance « Trafic en direct comme Flightradar » n° 4 : destinations par pays et par ville).
+   Demande de Pablo (30/12) : sur chaque fiche aéroport, destinations intérieures et internationales, rangées par pays (les pays rattachés,
+   Martinique, Guadeloupe, Réunion…, comptés à part et signalés « outre-mer ») ; une fiche « ville » (#ville=paris) qui regroupe tous les
+   aéroports commerciaux d'une même ville (Paris : CDG, ORY, BVA ; Londres : LHR, LGW, STN, LTN, LCY, SEN…), destinations différentes sans
+   double compte, rangées par pays, avec l'aéroport de la ville qui dessert chacune et la part de chaque aéroport.
+   - Fiche aéroport (#a75 de site-v75) : section « 🌍 Destinations par pays » juste après « Aéroports et pays desservis », lien
+     « 🏙️ Tous les aéroports de Paris → ».
+   - Page #ville (liste des villes) et #ville=<nom> (fiche d'une ville).
+   - Recherche universelle : « Paris destinations », « aéroports de Londres », « destinations New York ».
+   Données : data/aeroports/ap/<IATA>.json (dest_tout), data/villes/ (robot aeroports-fiches.yml → outils/villes.py ; regroupement :
+   data/villes/groupes.json corrigé à la main, puis Wikidata P931, CC0). Aucune donnée de Flightradar24. */
+(function () {
+  'use strict';
+  if (window.CR78) return;
+  var $ = function (i) { return document.getElementById(i); };
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nf(x, d) { if (x == null || isNaN(x)) return '—'; return Number(x).toLocaleString('fr-FR', { maximumFractionDigits: d == null ? 0 : d }); }
+  function vj(x) { return nf(x, x < 10 ? 1 : 0); }
+  function N(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var C = {};
+  function J(u) { return C[u] = C[u] || fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function (e) { delete C[u]; throw e; }); }
+  function Jo(u) { return J(u).catch(function () { return null; }); }
+  var DN = null; try { DN = new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) {}
+  function pays(iso) { try { return DN && iso && iso !== '?' ? DN.of(iso) : (iso === '?' ? 'Pays inconnu' : iso); } catch (e) { return iso || ''; } }
+  function drap(iso) { return iso && /^[A-Z]{2}$/.test(iso) ? String.fromCodePoint(127397 + iso.charCodeAt(0), 127397 + iso.charCodeAt(1)) : ''; }
+  function court(v) { return String(v || '').split(/[(,\/]/)[0].trim(); }
+  function duree(m) { return m ? (m >= 60 ? Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2) : m + ' min') : '—'; }
+  var B = 'data/villes/', NOMS = {};
+  /* nom lisible d'un aéroport (« Marseille Provence » plutôt que la commune « Marignane ») d'après data/airports.json (OurAirports) */
+  function noms() { return Jo('data/airports.json').then(function (d) { ((d || {}).airports || []).forEach(function (x) { NOMS[x[0]] = x[2]; }); }); }
+  function nomAp(code, ville) {
+    var n = String(NOMS[code] || '').replace(/\b(International|Intl\.?|Airport|Airfield|Aéroport|Aeroport|Aeroporto|Aeropuerto|Flughafen|Lufthavn|Regional|Municipal|Intercontinental)\b/gi, '').replace(/\s*[-–,]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+    var v = court(ville); if (!n) return [v || code, ''];
+    return [n, v && N(n).indexOf(N(v).split(' ')[0]) < 0 ? v : ''];
+  }
+  function lienAp(code, ville) { var x = nomAp(code, ville); return '<a href="#aeroport=' + E(code) + '">' + E(x[0]) + '</a> <small>' + E(code) + (x[1] ? ' · ' + E(x[1]) : '') + '</small>'; }
+  /* territoires rattachés (comme outils/villes.py) */
+  var SOUV = { FR: 'GP MQ GF RE YT PM BL MF NC PF WF TF', US: 'PR VI GU AS MP UM', GB: 'GI BM KY VG TC AI MS FK SH IO GG JE IM', NL: 'AW CW SX BQ', DK: 'GL FO', NO: 'SJ', AU: 'CX CC NF', NZ: 'CK NU' }, ETAT = {};
+  Object.keys(SOUV).forEach(function (k) { SOUV[k].split(' ').forEach(function (t) { ETAT[t] = k; }); });
+  function etat(p) { return ETAT[p] || p; }
+  function cat(a, b) { if (!a || !b) return 'i'; if (a === b) return 'd'; return etat(a) === etat(b) ? 'o' : 'i'; }
+  function etiqOM(p) { return ETAT[p] ? '<span class="v78-om">outre-mer · ' + E(pays(ETAT[p])) + '</span>' : ''; }
+
+  function styles() {
+    if ($('cr78css')) return;
+    var s = document.createElement('style'); s.id = 'cr78css';
+    s.textContent = '.v78{max-width:100%;min-width:0;box-sizing:border-box}.v78-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.v78-k div{background:var(--bg,#fff);border:1px solid var(--line,#C2CED8);border-radius:12px;padding:8px 10px}.v78-k b{display:block;font-size:1.25rem}.v78-k span{font-size:.84rem;opacity:.85}' +
+      '.v78 details.v78-p{border:1px solid var(--line,#C2CED8);border-radius:12px;margin:6px 0;background:var(--bg,#fff)}.v78 details.v78-p>summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:none;min-height:24px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.v78 details.v78-p>summary::-webkit-details-marker{display:none}' +
+      '.v78 details.v78-p>summary small{font-weight:400;opacity:.8;margin-left:auto}.v78-l{padding:0 12px 10px;margin:0;list-style:none}.v78-l li{padding:6px 0;border-bottom:1px solid var(--line,#C2CED8);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.v78-l li:last-child{border-bottom:0}.v78-l li a{font-weight:600}.v78-l li .v78-n{margin-left:auto;white-space:nowrap}' +
+      '.v78-om{display:inline-block;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:99px;background:#7A5AE0;color:#fff}.v78-ch{display:inline-block;font-size:.78rem;padding:1px 7px;border-radius:99px;border:1px solid var(--line,#C2CED8);margin:1px 2px 1px 0;white-space:nowrap}' +
+      '.v78-bar{height:8px;border-radius:4px;background:#1B6FD1;display:block;min-width:2px}.v78 table{border-collapse:collapse;width:100%;font-size:.9rem}.v78 td,.v78 th{padding:5px 6px;border-bottom:1px solid var(--line,#C2CED8);text-align:left;vertical-align:top}.v78 td.n,.v78 th.n{text-align:right;white-space:nowrap}' +
+      '.v78-note{font-size:.82rem;opacity:.78;margin:6px 0}.v78-b{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid #1B6FD1;font-weight:700;text-decoration:none;margin:4px 6px 4px 0}' +
+      '.v78-q{width:100%;margin:6px 0;padding:9px;border-radius:10px;border:1px solid var(--line,#C2CED8);box-sizing:border-box;font:inherit}.v78-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.v78-grid a{display:block;border:1px solid var(--line,#C2CED8);border-radius:12px;padding:10px;text-decoration:none;color:inherit;background:var(--bg,#fff)}.v78-grid a b{display:block}.v78-grid a small{opacity:.8}' +
+      '.v78-t{overflow-x:auto;max-width:100%}.v78 td small{word-break:break-word}.v78-l li{min-width:0;word-break:break-word}#vl78r{border:2px solid #1B6FD1;border-radius:14px;padding:12px;margin:10px 0;background:var(--surface,#F6F8FA)}@media (max-width:520px){.v78 td,.v78 th{padding:4px;font-size:.84rem}}';
+    document.head.appendChild(s);
+  }
+
+  /* ---------- destinations rangées par pays (commun à la fiche aéroport et à la fiche ville) ---------- */
+  /* L = [[code, ville, pays, vols/jour, cat, par]] ; par = [[aéroport de la ville, vols/jour, durée]] (ville seulement) */
+  function parPays(L, avecPar) {
+    var P = {};
+    L.forEach(function (x) { var p = x[2] || '?'; (P[p] = P[p] || { p: p, n: 0, v: 0, L: [], c: x[4] }); P[p].n++; P[p].v += x[3]; P[p].L.push(x); });
+    var K = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.n - a.n || b.v - a.v; });
+    return K.map(function (g, i) {
+      return '<details class="v78-p" data-q="' + E(N(pays(g.p) + ' ' + g.L.map(function (x) { return x[0] + ' ' + x[1]; }).join(' '))) + '"' + (i === 0 && K.length < 4 ? ' open' : '') + '><summary>' + drap(g.p) + ' ' + E(pays(g.p)) + ' ' + (g.c === 'o' ? etiqOM(g.p) || '<span class="v78-om">outre-mer</span>' : '') +
+        (g.c === 'd' ? '<span class="v78-ch">intérieur</span>' : '') + '<small>' + g.n + ' aéroport' + (g.n > 1 ? 's' : '') + ' · ' + vj(g.v) + ' vols / jour</small></summary><ul class="v78-l">' +
+        g.L.map(function (x) {
+          return '<li><span>' + lienAp(x[0], x[1]) + '</span>' +
+            (avecPar ? '<span>' + x[5].map(function (a) { return '<span class="v78-ch">' + E(a[0]) + ' ' + vj(a[1]) + '</span>'; }).join('') + '</span>' : (x[6] ? '<small>' + duree(x[6]) + '</small>' : '')) +
+            '<span class="v78-n"><b>' + vj(x[3]) + '</b> / jour</span></li>';
+        }).join('') + '</ul></details>';
+    }).join('');
+  }
+  function cartes(n, d, o, i, np) {
+    return '<div class="v78-k"><div><b>' + nf(n) + '</b><span>destinations différentes · ' + nf(np) + ' pays</span></div>' +
+      '<div><b>' + nf(d[0]) + '</b><span>intérieures · ' + vj(d[1]) + ' vols / jour</span></div>' +
+      (o[0] ? '<div><b>' + nf(o[0]) + '</b><span>outre-mer · ' + vj(o[1]) + ' vols / jour</span></div>' : '') +
+      '<div><b>' + nf(i[0]) + '</b><span>internationales · ' + vj(i[1]) + ' vols / jour</span></div></div>';
+  }
+  function filtre(box, inp) {
+    inp.addEventListener('input', function () {
+      var q = N(inp.value);
+      box.querySelectorAll('details.v78-p').forEach(function (d) {
+        var ok = !q || d.dataset.q.indexOf(q) >= 0; d.hidden = !ok; if (q && ok) d.open = true;
+        d.querySelectorAll('li').forEach(function (li) { li.hidden = !!q && N(li.textContent).indexOf(q) < 0 && N(d.querySelector('summary').textContent).indexOf(q) < 0; });
+      });
+    });
+  }
+
+  /* ---------- fiche aéroport ---------- */
+  function ficheAp() {
+    var a = $('a75'); if (!a || !a.dataset.code || a.dataset.v78 === a.dataset.code) return;
+    var dst = $('a75-dest'); if (!dst) return;
+    var code = a.dataset.code; a.dataset.v78 = code;
+    Promise.all([Jo('data/aeroports/ap/' + code + '.json'), Jo(B + 'index.json'), noms()]).then(function (r) {
+      var F = r[0], I = r[1]; if (!a.isConnected || a.dataset.code !== code) return;
+      styles();
+      var top = a.querySelector('.a75-top'), sl = I && I.ap && I.ap[code], V = sl && (I.villes || []).filter(function (x) { return x[0] === sl; })[0];
+      if (V && top && !top.querySelector('.v78-lv')) {
+        var p = document.createElement('p'); p.className = 'v78-lv'; p.style.margin = '8px 0 0';
+        p.innerHTML = '<a class="v78-b" href="#ville=' + E(sl) + '">🏙️ Tous les aéroports de ' + E(court(V[1])) + ' → <small style="font-weight:400;margin-left:6px">' + V[3].join(', ') + ' · ' + nf(V[5]) + ' destinations</small></a>';
+        top.appendChild(p);
+      }
+      if (!F || $('a78-pays')) return;
+      var D = F.dest_tout || F.destinations || [], me = F.pays, L = D.map(function (x) { return [x[0], x[1], x[2], x[5], cat(me, x[2]), null, x[6]]; });
+      var S = { d: [0, 0], o: [0, 0], i: [0, 0] }, np = {};
+      L.forEach(function (x) { S[x[4]][0]++; S[x[4]][1] += x[3]; np[x[2] || '?'] = 1; });
+      var partiel = !F.dest_tout && F.r30 && F.r30.destinations > D.length;
+      var det = document.createElement('details'); det.id = 'a78-pays';
+      det.innerHTML = '<summary>🌍 Destinations par pays <small>' + nf(S.d[0]) + ' intérieures · ' + (S.o[0] ? nf(S.o[0]) + ' outre-mer · ' : '') + nf(S.i[0]) + ' internationales</small></summary><div class="a75-in v78">' +
+        cartes(L.length, S.d, S.o, S.i, Object.keys(np).length) +
+        (partiel ? '<p class="v78-note">⏳ Les ' + nf(D.length) + ' premières destinations seulement (sur ' + nf(F.r30.destinations) + ') : la liste complète arrive au prochain passage du robot.</p>' : '') +
+        '<input type="search" class="v78-q" placeholder="Filtrer : pays, ville, code…" aria-label="Filtrer les destinations par pays">' + parPays(L, false) +
+        '<p class="v78-note">Pays triés par nombre d’aéroports desservis. Vols / jour = décollages + atterrissages vers et depuis chaque destination, moyenne des 30 derniers jours (nos archives ADS-B : un vol mal capté n’est pas compté). « Outre-mer » : territoire rattaché à un autre État (Martinique, Guadeloupe, Réunion, Porto Rico, Groenland…), compté à part.' +
+        (V ? ' <a href="#ville=' + E(sl) + '">Toutes les destinations de ' + E(court(V[1])) + ', tous aéroports confondus →</a>' : '') + '</p></div>';
+      dst.parentNode.insertBefore(det, dst.nextSibling);
+      filtre(det, det.querySelector('.v78-q'));
+      var som = a.querySelector('.a75-som a[data-a75s="dest"]');
+      if (som && !a.querySelector('.a75-som a[href="#a78-pays"]')) {
+        var l = document.createElement('a'); l.href = '#a78-pays'; l.textContent = '🌍 Par pays'; som.parentNode.insertBefore(l, som.nextSibling);
+        if (V) { var l2 = document.createElement('a'); l2.href = '#ville=' + sl; l2.textContent = '🏙️ ' + court(V[1]); l.parentNode.insertBefore(l2, l.nextSibling); }
+      }
+    });
+  }
+  document.addEventListener('click', function (e) { // « Toutes les villes » : l'adresse reste #ville, la page doit quand même changer
+    var a = e.target.closest && e.target.closest('a[href="#ville"]'); if (!a) return;
+    VS = ''; setTimeout(page, 60);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#a78-pays"]'); if (!a) return;
+    e.preventDefault(); var d = $('a78-pays'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }, true);
+
+  /* ---------- page #ville et #ville=<nom> ---------- */
+  var VS = '';
+  function adresse() {
+    var m = /^#ville[=\/?](?:v=)?([a-z0-9-]+)$/i.exec(location.hash || '');
+    if (!m) return false;
+    VS = m[1].toLowerCase();
+    try { history.replaceState(null, '', '#ville'); } catch (e) {}
+    if (typeof window.show === 'function') { try { window.show('ville'); } catch (e) {} }
+    if (location.hash !== '#ville') location.hash = '#ville';
+    setTimeout(page, 30);
+    return true;
+  }
+  function page() {
+    var box = $('vl78'); if (!box) return;
+    var s = document.querySelector('section[data-view="ville"]'); if (s && !s.classList.contains('on')) return;
+    styles(); box.className = 'v78';
+    var k = VS;
+    if (box.dataset.v === k && box.dataset.ok) return;
+    box.dataset.v = k; box.dataset.ok = '';
+    J(B + 'index.json').then(function (I) {
+      if (box.dataset.v !== k) return;
+      if (!k) { box.innerHTML = liste(I); box.dataset.ok = '1'; var q = box.querySelector('.v78-q'); if (q) q.addEventListener('input', function () { var n = N(q.value); box.querySelectorAll('.v78-grid a').forEach(function (a) { a.hidden = !!n && a.dataset.q.indexOf(n) < 0; }); }); return; }
+      var V = (I.villes || []).filter(function (x) { return x[0] === k; })[0];
+      if (!V) { box.innerHTML = '<p>Ville inconnue : « ' + E(k) + ' ». Seules les villes à plusieurs aéroports commerciaux ont une fiche.</p>' + liste(I); box.dataset.ok = '1'; return; }
+      box.innerHTML = '<p class="v78-note">Chargement de ' + E(V[1]) + '…</p>';
+      return Promise.all([J(B + 'v/' + k + '.json'), noms()]).then(function (rr) { var d = rr[0]; if (box.dataset.v !== k) return; box.innerHTML = fiche(d); box.dataset.ok = '1'; filtre(box, box.querySelector('.v78-q')); try { document.title = '🏙️ ' + d.nom + ' : destinations – Cotes & Routes'; } catch (e) {} });
+    }).catch(function () { box.innerHTML = '<p>Les destinations par ville ne sont pas encore calculées (robot « Fiches aéroport » : chaque jour). Réessayez plus tard.</p>'; });
+  }
+  function liste(I) {
+    return '<input type="search" class="v78-q" placeholder="Chercher une ville : Paris, Londres, Tokyo…" aria-label="Chercher une ville"><div class="v78-grid">' + (I.villes || []).map(function (x) {
+      return '<a href="#ville=' + E(x[0]) + '" data-q="' + E(N(x[1] + ' ' + (x[8] || []).join(' ') + ' ' + x[3].join(' ') + ' ' + pays(x[2]))) + '"><b>' + drap(x[2]) + ' ' + E(x[1]) + '</b><small>' + E(x[3].join(' · ')) + '</small><br>' + nf(x[5]) + ' destinations · ' + nf(x[6]) + ' internationales · ' + nf(x[7]) + ' pays</a>';
+    }).join('') + '</div><p class="v78-note">' + E(I.source) + ' Mise à jour ' + E(I.maj) + ' UTC.</p>';
+  }
+  function fiche(d) {
+    var A = d.aeroports, mx = Math.max.apply(null, A.map(function (a) { return a.part; }));
+    var h = '<h3 style="margin:4px 0">' + drap(d.pays) + ' ' + E(d.nom) + ' : tous ses aéroports</h3><p style="margin:0 0 6px">' + A.map(function (a) { return '<a href="#aeroport=' + E(a.code) + '"><b>' + E(a.code) + '</b></a>'; }).join(' · ') + ' — ' + nf(d.par_jour) + ' mouvements par jour au total.</p>' +
+      cartes(d.n_dest, d.interieur, d.outremer, d.international, d.pays_desservis.length);
+    h += '<h4>Part de chaque aéroport</h4><div class="v78-t"><table><tr><th>Aéroport</th><th class="n">Mvts / j</th><th style="width:28%">Part</th><th class="n">Dest.</th><th class="n">Lui seul</th></tr>' + A.map(function (a) {
+      return '<tr><td><a href="#aeroport=' + E(a.code) + '"><b>' + E(a.code) + '</b></a><br><small>' + E(nomAp(a.code, '')[0] || a.nom) + '</small></td><td class="n">' + nf(a.par_jour) + '</td><td><span class="v78-bar" style="width:' + Math.max(1, 100 * a.part / (mx || 1)).toFixed(1) + '%"></span><small>' + nf(a.part, 1) + ' %</small></td><td class="n">' + nf(a.destinations) + '</td><td class="n">' + nf(a.seul) + '</td></tr>';
+    }).join('') + '</table></div><p class="v78-note">Mvts / j : décollages + atterrissages par jour ; Dest. : destinations ; « Lui seul » : destinations desservies par cet aéroport et par aucun autre de la ville.</p>';
+    var L = d.destinations;
+    h += '<h4>Destinations rangées par pays</h4><input type="search" class="v78-q" placeholder="Filtrer : pays, ville, code…" aria-label="Filtrer les destinations">' + parPays(L, true);
+    var top = L.slice(0, 15);
+    h += '<h4>Les 15 destinations les plus desservies</h4><div class="v78-t"><table><tr><th>Destination</th><th class="n">Vols / jour</th><th>Depuis</th></tr>' + top.map(function (x) {
+      return '<tr><td>' + drap(x[2]) + ' ' + lienAp(x[0], x[1]) + '</td><td class="n"><b>' + vj(x[3]) + '</b></td><td>' + x[5].map(function (a) { return '<span class="v78-ch">' + E(a[0]) + ' ' + vj(a[1]) + '</span>'; }).join('') + '</td></tr>';
+    }).join('') + '</table></div>';
+    h += '<p class="v78-note">Destinations DIFFÉRENTES : un aéroport desservi depuis plusieurs aéroports de la ville ne compte qu’une fois ; les vols entre aéroports de la même ville sont écartés. Vols / jour = décollages + atterrissages, moyenne des ' + nf(d.jours) + ' derniers jours. ' + E(d.source) + ' Dernière journée : ' + E(d.dernier_jour) + ' · mise à jour ' + E(d.maj) + ' UTC.</p><p><a href="#ville">Toutes les villes à plusieurs aéroports →</a></p>';
+    return h;
+  }
+
+  /* ---------- recherche universelle ---------- */
+  var RX = /\b(destinations?|aeroports|airports|ville|villes|desservies?|ou aller|depart de)\b/;
+  function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
+  var jet = 0, mt = 0;
+  function recherche() {
+    var g = $('gRes'), q = question(), b = $('vl78r'), n = ' ' + N(q) + ' ';
+    if (!g || q.length < 5 || !RX.test(n)) { if (b) b.remove(); return; }
+    var k = ++jet;
+    J(B + 'index.json').then(function (I) {
+      if (k !== jet) return;
+      var best = null, lg = 0;
+      (I.villes || []).forEach(function (x) { [x[0].replace(/-/g, ' '), N(x[1])].concat(x[8] || []).forEach(function (a) { a = N(a); if (a.length >= 2 && n.indexOf(' ' + a + ' ') >= 0 && a.length > lg) { lg = a.length; best = x; } }); });
+      b = $('vl78r');
+      if (!best) { if (b) b.remove(); return; }
+      styles();
+      if (!b) { b = document.createElement('div'); b.id = 'vl78r'; b.className = 'v78'; }
+      if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
+      b.innerHTML = '<h3 style="margin:0 0 4px">🏙️ ' + drap(best[2]) + ' ' + E(best[1]) + ' : ' + nf(best[5]) + ' destinations</h3><p style="margin:0">' + nf(best[6]) + ' internationales · ' + nf(best[7]) + ' pays · aéroports ' + best[3].map(function (c) { return '<a href="#aeroport=' + E(c) + '">' + E(c) + '</a>'; }).join(', ') + '</p>' +
+        '<p style="margin:6px 0 0"><a class="v78-b" href="#ville=' + E(best[0]) + '">Toutes les destinations de ' + E(court(best[1])) + ' →</a></p>';
+    }).catch(function () {});
+  }
+
+  function demarrer() {
+    adresse();
+    window.addEventListener('hashchange', function () { if (adresse()) return; setTimeout(page, 40); });
+    var s = document.querySelector('section[data-view="ville"]');
+    if (s) new MutationObserver(function () { if (s.classList.contains('on')) page(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
+    var t = 0, ap = $('apRes');
+    if (ap) new MutationObserver(function () { clearTimeout(t); t = setTimeout(ficheAp, 200); }).observe(ap, { childList: true, subtree: true });
+    ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 420); }); });
+    var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#vl78r'))) { clearTimeout(mt); mt = setTimeout(recherche, 170); return; } }).observe(g, { childList: true });
+    page(); ficheAp();
+  }
+  window.CR78 = { page: page, ficheAp: ficheAp };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();

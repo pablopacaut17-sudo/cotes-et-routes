@@ -322,11 +322,14 @@ def agreger(etat, sortie):
                 yoy = {'debut': J30p[0], 'fin': J30p[-1], 'par_jour': round((dp + ap_) / len(J30p), 1),
                        'evo': round(100 * ((tot30 / n30) / ((dp + ap_) / len(J30p)) - 1), 1),
                        'gp_par_jour': round(sum(sum(z.values()) for z in Gp.values()) / len(J30p), 1)}
-        dest = []
+        dest = []; dest_tout = []
         pays = collections.Counter()
         for o, v in sorted(X30.items(), key=lambda y: -(y[1][0] + y[1][1])):
             io = A.get(o) or {}
             if io.get('pays'): pays[io['pays']] += v[0] + v[1]
+            # 30/12 (demande de Pablo : destinations par pays et par ville) : TOUTES les destinations, en plus des 80 premières
+            dest_tout.append([o, io.get('ville', ''), io.get('pays', ''), v[0], v[1], round((v[0] + v[1]) / n30, 2),
+                              round(v[2] / v[3]) if v[3] >= 3 else None])
             if len(dest) < 80:
                 dest.append([o, io.get('ville', ''), io.get('pays', ''), v[0], v[1], round((v[0] + v[1]) / n30, 1),
                              round(v[2] / v[3]) if v[3] >= 3 else None])
@@ -370,7 +373,7 @@ def agreger(etat, sortie):
                'yoy': yoy, 'jours': jser,
                'mois': {m: [v[0], v[1], v[2], v[3]] for m, v in sorted(mois.items())},
                'annees': {y: [v[0], v[1], v[2], v[3]] for y, v in sorted(ans.items())},
-               'destinations': dest, 'pays_desservis': pays.most_common(60), 'compagnies': cies, 'types': types,
+               'destinations': dest, 'dest_tout': dest_tout, 'pays_desservis': pays.most_common(60), 'compagnies': cies, 'types': types,
                'gros_porteurs': gp, 'pistes': {'jours': pj, 'pistes': pistes_l} if pistes_l else None,
                'usa': usa.get(code), 'heures': heures, 'rares7': rares7[:30]}
         ecrire(out / 'ap' / f'{code}.json', doc)
