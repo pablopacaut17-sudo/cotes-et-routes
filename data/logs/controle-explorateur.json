@@ -1,20 +1,20 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 18:23 UTC",
- "tranche": "4/6",
+ "date": "2026-12-29 20:11 UTC",
+ "tranche": "5/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "archives-sources",
-  "quiz",
-  "ailes",
-  "aeroports",
-  "compagnies",
-  "environnement",
-  "economie",
-  "pistes",
-  "meteo",
-  "trajet-vol",
+  "carte",
+  "sources",
+  "records",
+  "france",
+  "constructeurs",
+  "histoire",
+  "aeroport",
+  "ponctualite",
+  "registre",
+  "archives",
   "vieavion",
   "methodologie",
   "passagers",
@@ -28,10 +28,17 @@
  ],
  "controles": {
   "rubriques": 42,
-  "clics": 121,
+  "clics": 65,
   "liens": 2,
-  "secondes": 1826,
-  "total_rubriques_site": 118
+  "secondes": 2107,
+  "total_rubriques_site": 119,
+  "aeroports75": {
+   "DEL téléphone": "🇮🇳 Indira Gandhi International Airport New Delhi, Inde IATA DEL OACI VIDP 🕐 02 h 17 · UTC+5:30 ⛰️ 237 m (778 ft) 🌅 07 h 14 · 🌇 17 h 34 10 mouvements par jour (30 j) · -89,6 % sur un an 0 / 0 décollages / atterrissages (7 j) au moins 2 gros porteurs par jour · 276e du monde 40 aéroports desservis · 23 pays Couverture faible : nos récepteurs ADS-B communautaires captent mal les décollages et atterrissages de ce grand a",
+   "CDG téléphone": "🇫🇷 Charles de Gaulle International Airport Paris, France IATA CDG OACI LFPG 🕐 21 h 47 · UTC+1 ⛰️ 119 m (390 ft) 🌅 08 h 44 · 🌇 17 h 00 1 325 mouvements par jour (30 j) · -1,3 % sur un an 4 508 / 4 459 décollages / atterrissages (7 j) au moins 352 gros porteurs par jour · 8e du monde 322 aéroports desservis · 74 pays Météo maintenant Conditions 🌧️ faible pluie Température 10 °C Vent du sud-ouest (230°), 26 km/h (14 kt)",
+   "DXB téléphone": "🇦🇪 Dubai International Airport Dubai, Émirats arabes unis IATA DXB OACI OMDB 🕐 00 h 47 · UTC+4 ⛰️ 19 m (62 ft) 🌅 07 h 04 · 🌇 17 h 38 769 mouvements par jour (30 j) · -24,5 % sur un an 2 938 / 2 659 décollages / atterrissages (7 j) au moins 392 gros porteurs par jour · 6e du monde 153 aéroports desservis · 67 pays Météo maintenant Conditions ciel dégagé, très bonne visibilité (CAVOK) Température 22 °C Vent de l’est-no",
+   "JFK téléphone": "🇺🇸 John F. Kennedy International Airport New York, États-Unis IATA JFK OACI KJFK 🕐 15 h 47 · UTC-5 ⛰️ 4 m (13 ft) 🌅 07 h 19 · 🌇 16 h 36 1 102 mouvements par jour (30 j) · -3,2 % sur un an 3 669 / 3 661 décollages / atterrissages (7 j) au moins 316 gros porteurs par jour · 10e du monde 232 aéroports desservis · 53 pays Météo maintenant Conditions ⛅ nuages épars Température 7 °C Vent de l’ouest-nord-ouest (290°), 28 km",
+   "CDG ordinateur": "🇫🇷 Charles de Gaulle International Airport Paris, France IATA CDG OACI LFPG 🕐 21 h 47 · UTC+1 ⛰️ 119 m (390 ft) 🌅 08 h 44 · 🌇 17 h 00 1 325 mouvements par jour (30 j) · -1,3 % sur un an 4 508 / 4 459 décollages / atterrissages (7 j) au moins 352 gros porteurs par jour · 8e du monde 322 aéroports desservis · 74 pays Météo maintenant Conditions 🌧️ faible pluie Température 10 °C Vent du sud-ouest (230°), 26 km/h (14 kt)"
+  }
  },
  "problemes": [
   {
@@ -40,6 +47,13 @@
    "ecran": "téléphone",
    "type": "texte « NaN » affiché",
    "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "lien interne vers une rubrique qui n’existe pas",
+   "detail": "#a75-usa"
   },
   {
    "gravite": "important",
@@ -61,12 +75,55 @@
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript (fiche CDG)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript (fiche DXB)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript (fiche CDG)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "gros-porteurs",
+   "ecran": "téléphone",
+   "type": "page #gros-porteurs absente",
+   "detail": "Page.wait_for_selector: Timeout 40000ms exceeded.\nCall log:\n  - waiting for locator(\"#gp75 table\") to be visible\n    76 "
+  },
+  {
+   "gravite": "faible",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "bloc vide",
+   "detail": "#a75dt"
+  },
+  {
+   "gravite": "faible",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "bloc vide",
+   "detail": "#a75dt"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "important": 4
+  "important": 9,
+  "faible": 2
  },
  "historique": [
   {
@@ -1624,6 +1681,28 @@
     "secondes": 1826,
     "total_rubriques_site": 118
    }
+  },
+  {
+   "date": "2026-12-29 20:11 UTC",
+   "tranche": "5/6",
+   "compte": {
+    "important": 9,
+    "faible": 2
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 65,
+    "liens": 2,
+    "secondes": 2107,
+    "total_rubriques_site": 119,
+    "aeroports75": {
+     "DEL téléphone": "🇮🇳 Indira Gandhi International Airport New Delhi, Inde IATA DEL OACI VIDP 🕐 02 h 17 · UTC+5:30 ⛰️ 237 m (778 ft) 🌅 07 h 14 · 🌇 17 h 34 10 mouvements par jour (30 j) · -89,6 % sur un an 0 / 0 décollages / atterrissages (7 j) au moins 2 gros porteurs par jour · 276e du monde 40 aéroports desservis · 23 pays Couverture faible : nos récepteurs ADS-B communautaires captent mal les décollages et atterrissages de ce grand a",
+     "CDG téléphone": "🇫🇷 Charles de Gaulle International Airport Paris, France IATA CDG OACI LFPG 🕐 21 h 47 · UTC+1 ⛰️ 119 m (390 ft) 🌅 08 h 44 · 🌇 17 h 00 1 325 mouvements par jour (30 j) · -1,3 % sur un an 4 508 / 4 459 décollages / atterrissages (7 j) au moins 352 gros porteurs par jour · 8e du monde 322 aéroports desservis · 74 pays Météo maintenant Conditions 🌧️ faible pluie Température 10 °C Vent du sud-ouest (230°), 26 km/h (14 kt)",
+     "DXB téléphone": "🇦🇪 Dubai International Airport Dubai, Émirats arabes unis IATA DXB OACI OMDB 🕐 00 h 47 · UTC+4 ⛰️ 19 m (62 ft) 🌅 07 h 04 · 🌇 17 h 38 769 mouvements par jour (30 j) · -24,5 % sur un an 2 938 / 2 659 décollages / atterrissages (7 j) au moins 392 gros porteurs par jour · 6e du monde 153 aéroports desservis · 67 pays Météo maintenant Conditions ciel dégagé, très bonne visibilité (CAVOK) Température 22 °C Vent de l’est-no",
+     "JFK téléphone": "🇺🇸 John F. Kennedy International Airport New York, États-Unis IATA JFK OACI KJFK 🕐 15 h 47 · UTC-5 ⛰️ 4 m (13 ft) 🌅 07 h 19 · 🌇 16 h 36 1 102 mouvements par jour (30 j) · -3,2 % sur un an 3 669 / 3 661 décollages / atterrissages (7 j) au moins 316 gros porteurs par jour · 10e du monde 232 aéroports desservis · 53 pays Météo maintenant Conditions ⛅ nuages épars Température 7 °C Vent de l’ouest-nord-ouest (290°), 28 km",
+     "CDG ordinateur": "🇫🇷 Charles de Gaulle International Airport Paris, France IATA CDG OACI LFPG 🕐 21 h 47 · UTC+1 ⛰️ 119 m (390 ft) 🌅 08 h 44 · 🌇 17 h 00 1 325 mouvements par jour (30 j) · -1,3 % sur un an 4 508 / 4 459 décollages / atterrissages (7 j) au moins 352 gros porteurs par jour · 8e du monde 322 aéroports desservis · 74 pays Météo maintenant Conditions 🌧️ faible pluie Température 10 °C Vent du sud-ouest (230°), 26 km/h (14 kt)"
+    }
+   }
   }
  ],
  "par_tranche": {
@@ -1636,8 +1715,72 @@
    "problemes": []
   },
   "5/6": {
-   "date": "2026-12-29 09:25 UTC",
-   "problemes": []
+   "date": "2026-12-29 20:11 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "téléphone",
+     "type": "texte « NaN » affiché",
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "ordinateur",
+     "type": "lien interne vers une rubrique qui n’existe pas",
+     "detail": "#a75-usa"
+    },
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "ordinateur",
+     "type": "texte « NaN » affiché",
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "lien cassé (404)",
+     "detail": "www.lespitroux.com"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "fichier appelé par la page mais absent (404)",
+     "detail": "www.lespitroux.com"
+    },
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript (fiche CDG)",
+     "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+    },
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "téléphone",
+     "type": "erreur JavaScript (fiche DXB)",
+     "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+    },
+    {
+     "gravite": "important",
+     "vue": "aeroport",
+     "ecran": "ordinateur",
+     "type": "erreur JavaScript (fiche CDG)",
+     "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+    },
+    {
+     "gravite": "important",
+     "vue": "gros-porteurs",
+     "ecran": "téléphone",
+     "type": "page #gros-porteurs absente",
+     "detail": "Page.wait_for_selector: Timeout 40000ms exceeded.\nCall log:\n  - waiting for locator(\"#gp75 table\") to be visible\n    76 "
+    }
+   ]
   },
   "2/6": {
    "date": "2026-12-29 15:29 UTC",
@@ -1700,6 +1843,69 @@
   }
  },
  "problemes_24h": [
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "lien interne vers une rubrique qui n’existe pas",
+   "detail": "#a75-usa"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript (fiche CDG)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "téléphone",
+   "type": "erreur JavaScript (fiche DXB)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "aeroport",
+   "ecran": "ordinateur",
+   "type": "erreur JavaScript (fiche CDG)",
+   "detail": "Cannot read properties of undefined (reading '_leaflet_pos')"
+  },
+  {
+   "gravite": "important",
+   "vue": "gros-porteurs",
+   "ecran": "téléphone",
+   "type": "page #gros-porteurs absente",
+   "detail": "Page.wait_for_selector: Timeout 40000ms exceeded.\nCall log:\n  - waiting for locator(\"#gp75 table\") to be visible\n    76 "
+  },
   {
    "gravite": "important",
    "vue": "cargo",
