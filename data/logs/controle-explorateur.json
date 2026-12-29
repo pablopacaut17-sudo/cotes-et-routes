@@ -1,84 +1,114 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 01:46 UTC",
- "tranche": "1/6",
+ "date": "2026-12-29 05:36 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "historique",
-  "catalogue",
-  "annuaire",
-  "lignes",
-  "tourisme",
-  "graphiques",
-  "trajets",
-  "immat",
-  "calendrier",
-  "tendances",
-  "typesoaci",
-  "organismes",
-  "ballons",
-  "compagnies-disparues",
-  "aerodromes",
-  "ciel",
-  "cimetieres",
-  "comparer",
-  "mentions"
+  "actu",
+  "compteur",
+  "moteurs",
+  "pays",
+  "annuel",
+  "securite",
+  "comprendre",
+  "direct",
+  "classements",
+  "vols",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
-  "rubriques": 40,
-  "clics": 195,
-  "liens": 7,
-  "secondes": 1074,
+  "rubriques": 42,
+  "clics": 365,
+  "liens": 2,
+  "secondes": 1703,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "téléphone",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "téléphone",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/H_.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
+   "ecran": "téléphone",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/9_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/DA.json"
   },
   {
    "gravite": "moyen",
-   "vue": "immat",
-   "ecran": "ordinateur",
-   "type": "fichier appelé par la page mais absent (404)",
-   "detail": "data/immat/GX.json"
-  },
-  {
-   "gravite": "moyen",
-   "vue": "immat",
+   "vue": "vieavion",
    "ecran": "ordinateur",
    "type": "fichier appelé par la page mais absent (404)",
    "detail": "data/immat/H_.json"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "vieavion",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "data/immat/9_.json"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
+  "important": 4,
   "moyen": 6
  },
  "historique": [
@@ -1530,6 +1560,21 @@
     "secondes": 1074,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-29 05:36 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 4,
+    "moyen": 6
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 365,
+    "liens": 2,
+    "secondes": 1703,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1542,21 +1587,21 @@
    "problemes": []
   },
   "3/6": {
-   "date": "2026-12-28 16:21 UTC",
+   "date": "2026-12-29 05:36 UTC",
    "problemes": [
     {
      "gravite": "important",
      "vue": "methodologie",
      "ecran": "téléphone",
      "type": "texte « NaN » affiché",
-     "detail": "eur retirée Raison Date immat/30.json 30+23 immatriculation NaN aviation militaire (hors sujet du si"
+     "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
     },
     {
      "gravite": "important",
      "vue": "methodologie",
      "ecran": "ordinateur",
      "type": "texte « NaN » affiché",
-     "detail": "eur retirée Raison Date immat/30.json 30+23 immatriculation NaN aviation militaire (hors sujet du si"
+     "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
     },
     {
      "gravite": "important",
@@ -1593,14 +1638,14 @@
    "vue": "methodologie",
    "ecran": "téléphone",
    "type": "texte « NaN » affiché",
-   "detail": "eur retirée Raison Date immat/30.json 30+23 immatriculation NaN aviation militaire (hors sujet du si"
+   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
   },
   {
    "gravite": "important",
    "vue": "methodologie",
    "ecran": "ordinateur",
    "type": "texte « NaN » affiché",
-   "detail": "eur retirée Raison Date immat/30.json 30+23 immatriculation NaN aviation militaire (hors sujet du si"
+   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
   },
   {
    "gravite": "important",
