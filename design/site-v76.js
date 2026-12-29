@@ -9,6 +9,7 @@
    - Recherche universelle : « statistiques Air France », « compagnie AFR », « classement des compagnies ».
    - Carte en direct (#direct) : bouton « 🌦️ Météo des aéroports » : METAR des aéroports en couleur (catégorie de vol) et zones SIGMET
      en cours (data/weather.json et data/officiel/sigmet.json, NOAA, domaine public), réglage gardé sur l'appareil.
+   - Carte en direct : « ⏪ Rejouer les dernières 48 heures » (branche « traces », positions toutes les 10 min, curseur du temps, lecture).
    Données : data/aeroports/cies/ (robot aeroports-fiches.yml, outils/fiches-aeroports.py → stats_compagnies, NOS archives ADS-B depuis 2023).
    Aucune donnée ni photo de Flightradar24, aviation militaire écartée par le robot. */
 (function () {
@@ -272,6 +273,104 @@
     clearInterval(MET.t); MET.t = setInterval(function () { if (MET.on && vue() === 'direct' && !document.hidden) { delete C['data/weather.json']; delete C['data/officiel/sigmet.json']; meteoCouche(); } }, 15 * 60e3);
   }
 
+  /* ---------------- rejeu des dernières 48 heures sur une zone (#direct) ---------------- */
+  var RJ = { carte: null, cv: null, t: 600, jour: '', D: null, jeu: 0, sel: null };
+  var RAWT = 'https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/traces/';
+  function gzj(u) { return fetch(u).then(function (r) { if (!r.ok) return null; if (typeof DecompressionStream === 'undefined') return null; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); }).catch(function () { return null; }); }
+  function hm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ' h ' + ('0' + m % 60).slice(-2); }
+  function rjCharger(jour, etat) {
+    var box = $('c76rjEtat'); RJ.D = null; RJ.jour = jour;
+    var L = (etat && etat.fichiers && etat.fichiers[jour]) || null;
+    if (!L) { L = []; for (var i = 0; i < 256; i++) L.push(('0' + i.toString(16)).slice(-2)); }
+    var D = {}, faits = 0, file = L.slice();
+    function un() {
+      var k = file.shift(); if (k == null) return Promise.resolve();
+      return gzj(RAWT + jour + '/h_' + k + '.json.gz').then(function (d) { if (d) for (var h in d) D[h] = d[h]; faits++; if (box && RJ.jour === jour) box.textContent = 'Chargement des positions… ' + Math.round(100 * faits / L.length) + ' %'; return un(); });
+    }
+    return Promise.all([un(), un(), un(), un(), un(), un()]).then(function () {
+      if (RJ.jour !== jour) return; RJ.D = D; RJ.min = {};
+      for (var h in D) D[h].forEach(function (p) { RJ.min[p[0] - p[0] % 10] = 1; });
+      if (!RJ.min[RJ.t]) { var K = Object.keys(RJ.min).map(Number).sort(function (a, b) { return a - b; }), x = K.filter(function (m) { return m <= RJ.t; }).pop(); if (x == null) x = K[0]; if (x != null) { RJ.t = x; var r = $('c76rjR'); if (r) r.value = x; } }
+      rjDessiner();
+    });
+  }
+  function rjPos(P, t) {
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i]; if (p[1] == null) continue;
+      if (p[0] === t) return [p[1], p[2], p[3], p[4], p[5], 0];
+      var q = P[i + 1];
+      if (p[0] < t && q && q[0] > t && q[0] - p[0] <= 30 && q[1] != null) {
+        var f = (t - p[0]) / (q[0] - p[0]), dl = q[2] - p[2]; if (Math.abs(dl) > 180) return null;
+        var cap = Math.atan2((q[2] - p[2]) * Math.cos(p[1] * Math.PI / 180), q[1] - p[1]);
+        return [p[1] + (q[1] - p[1]) * f, p[2] + dl * f, p[3] != null && q[3] != null ? Math.round(p[3] + (q[3] - p[3]) * f) : p[3], p[4], p[5] || q[5], cap];
+      }
+      if (p[0] > t) return null;
+    }
+    return null;
+  }
+  function rjDessiner() {
+    var c = RJ.carte, cv = RJ.cv; if (!c || !cv) return;
+    var z = c.getContainer(), w = z.clientWidth, h = z.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+    var x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    var lab = $('c76rjT'); if (lab) lab.textContent = jourFr(RJ.jour) + ' · ' + hm(RJ.t) + ' UTC';
+    if (!RJ.D) return;
+    var b = c.getBounds().pad(0.05), n = 0, V = [];
+    for (var hx in RJ.D) {
+      var p = rjPos(RJ.D[hx], RJ.t); if (!p || !b.contains([p[0], p[1]])) continue;
+      var pt = c.latLngToContainerPoint([p[0], p[1]]); V.push([hx, p, pt]); n++;
+      var al = p[2], col = al == null ? '#8C9AA8' : al < 10000 ? '#2E9D62' : al < 25000 ? '#1B6FD1' : '#7A5AE0';
+      x.save(); x.translate(pt.x, pt.y); x.rotate(p[5] || 0); x.fillStyle = RJ.sel === hx ? '#F2853A' : col; x.beginPath(); x.moveTo(0, -6); x.lineTo(4, 5); x.lineTo(0, 3); x.lineTo(-4, 5); x.closePath(); x.fill(); x.restore();
+    }
+    RJ.V = V;
+    var e = $('c76rjEtat'); if (e) e.textContent = !n && RJ.min && !RJ.min[RJ.t] ? 'Pas de positions enregistrées à cette heure-là (le robot du site ne tournait pas) : la lecture saute ces trous.' : n + ' avion' + (n > 1 ? 's' : '') + ' dans la zone à cette heure (positions enregistrées toutes les 10 min par le robot du site, entre deux : position estimée).';
+  }
+  function rjMonter() {
+    var b = $('c76rj'); if (!b) return;
+    styles();
+    b.innerHTML = '<p class="c76-note">Chargement…</p>';
+    J(RAWT + 'etat.json?t=' + Math.floor(Date.now() / 6e5)).then(function (et) {
+      var jours = (et && et.jours) || []; if (!jours.length) throw 0;
+      b.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><select id="c76rjJ" aria-label="Jour du rejeu" style="min-height:44px">' + jours.slice().reverse().map(function (j) { return '<option value="' + E(j) + '">' + E(jourFr(j)) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" id="c76rjP" class="cr-btn" style="min-height:44px">▶️ Lecture</button><b id="c76rjT" style="font-variant-numeric:tabular-nums"></b></div>' +
+        '<input type="range" id="c76rjR" min="0" max="1430" step="10" value="600" aria-label="Heure du rejeu (UTC)" style="width:100%;min-height:32px">' +
+        '<div id="c76rjC" style="height:340px;border-radius:14px;overflow:hidden;position:relative;margin:6px 0"></div><p class="c76-note" id="c76rjEtat"></p><p class="c76-note" id="c76rjI" style="opacity:1"></p>' +
+        '<p class="c76-note">Couleur : <span style="color:#2E9D62">▲</span> sous 3 000 m · <span style="color:#1B6FD1">▲</span> 3 000 à 7 600 m · <span style="color:#7A5AE0">▲</span> au-dessus. Positions ADS-B communautaires (ADSB.lol, OpenSky) enregistrées par le site, aviation militaire écartée. Les jours plus anciens (depuis 2023) se rejouent vol par vol dans « Archives ».</p>';
+      var live = window.CRCarte && CRCarte.carte && CRCarte.carte(), ctr = live ? live.getCenter() : { lat: 48.85, lng: 2.35 }, zm = live ? Math.min(live.getZoom(), 9) : 6;
+      RJ.carte = L.map('c76rjC', { worldCopyJump: true, minZoom: 2, maxZoom: 12, tap: false }).setView([ctr.lat, ctr.lng], zm);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 16, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>' }).addTo(RJ.carte);
+      RJ.cv = document.createElement('canvas'); RJ.cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:450'; RJ.carte.getContainer().appendChild(RJ.cv);
+      RJ.carte.on('move zoom resize', rjDessiner);
+      var now = new Date(), mU = now.getUTCHours() * 60 + now.getUTCMinutes();
+      RJ.t = Math.max(0, Math.floor((mU - 30) / 10) * 10); $('c76rjR').value = RJ.t;
+      $('c76rjR').oninput = function () { RJ.t = +this.value; rjDessiner(); };
+      $('c76rjJ').onchange = function () { rjCharger(this.value, et); };
+      $('c76rjP').onclick = function () {
+        var bt = this; if (RJ.jeu) { clearInterval(RJ.jeu); RJ.jeu = 0; bt.textContent = '▶️ Lecture'; return; }
+        bt.textContent = '⏸ Pause'; RJ.jeu = setInterval(function () { var t = RJ.t; for (var k = 0; k < 144; k++) { t = (t + 10) % 1440; if (!RJ.min || RJ.min[t]) break; } RJ.t = t; $('c76rjR').value = RJ.t; rjDessiner(); }, 700);
+      };
+      RJ.carte.on('click', function (e) {
+        var pt = e.containerPoint, best = null, bd = 400;
+        (RJ.V || []).forEach(function (v) { var d = (v[2].x - pt.x) * (v[2].x - pt.x) + (v[2].y - pt.y) * (v[2].y - pt.y); if (d < bd) { bd = d; best = v; } });
+        var I = $('c76rjI'); RJ.sel = best ? best[0] : null; rjDessiner();
+        if (!I) return;
+        if (!best) { I.textContent = ''; return; }
+        var p = best[1], c = window.CRFicheVol && CRFicheVol.cie ? CRFicheVol.cie({ flight: p[4] || '' }) : {};
+        I.innerHTML = '✈️ <b>' + E(p[4] || best[0].toUpperCase()) + '</b>' + (c && c.nom ? ' · ' + E(c.nom) : '') + (p[2] != null ? ' · ' + nf(p[2] * 0.3048) + ' m (' + nf(p[2]) + ' ft)' : '') + (p[3] != null ? ' · ' + nf(p[3] * 1.852) + ' km/h' : '') + ' · adresse ' + E(best[0].toUpperCase());
+      });
+      setTimeout(function () { RJ.carte.invalidateSize(); rjDessiner(); }, 200);
+      return rjCharger(jours[jours.length - 1], et);
+    }).catch(function () { b.innerHTML = '<p class="c76-note">Le rejeu n’est pas disponible pour le moment (positions enregistrées injoignables).</p>'; });
+  }
+  function rejeuBouton() {
+    if (vue() !== 'direct' || $('c76rjB')) return;
+    var w = document.querySelector('.cd-f'); if (!w || !window.L) return;
+    var d = document.createElement('details'); d.id = 'c76rjB'; d.className = 'c76'; d.style.padding = '0 12px';
+    d.innerHTML = '<summary style="cursor:pointer;padding:12px 0;font-weight:700;min-height:24px">⏪ Rejouer les dernières 48 heures sur la carte</summary><div id="c76rj"></div>';
+    w.after(d);
+    d.addEventListener('toggle', function () { if (d.open && !RJ.carte) rjMonter(); if (!d.open && RJ.jeu) { clearInterval(RJ.jeu); RJ.jeu = 0; var bt = $('c76rjP'); if (bt) bt.textContent = '▶️ Lecture'; } });
+  }
+
   function demarrer() {
     surveillerCie();
     adresse();
@@ -279,8 +378,8 @@
     var s = document.querySelector('section[data-view="gros-porteurs"]');
     if (s) new MutationObserver(function () { if (s.classList.contains('on')) { setTimeout(classement, 600); setTimeout(classement, 2000); } }).observe(s, { attributes: true, attributeFilter: ['class'] });
     setTimeout(classement, 1500);
-    [1500, 4000, 9000].forEach(function (t) { setTimeout(meteoBouton, t); });
-    window.addEventListener('hashchange', function () { setTimeout(meteoBouton, 1500); setTimeout(meteoBouton, 5000); });
+    [1500, 4000, 9000].forEach(function (t) { setTimeout(meteoBouton, t); setTimeout(rejeuBouton, t + 200); });
+    window.addEventListener('hashchange', function () { setTimeout(meteoBouton, 1500); setTimeout(meteoBouton, 5000); setTimeout(rejeuBouton, 1700); setTimeout(rejeuBouton, 5200); });
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 450); }); });
     var g = $('gRes'); if (g) new MutationObserver(function (M) { if (M.some(function (m) { return [].some.call(m.addedNodes, function (a) { return a.id !== 'c76r'; }); })) { clearTimeout(mt); mt = setTimeout(recherche, 180); } }).observe(g, { childList: true });
   }

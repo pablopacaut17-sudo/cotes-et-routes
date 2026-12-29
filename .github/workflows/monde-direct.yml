@@ -173,7 +173,7 @@ jobs:
                   v = old.setdefault(h, [])
                   if not v or v[-1][0] < m: v.append(pt); n += 1
               f.write_bytes(gzip.compress(json.dumps(old, separators=(",", ":")).encode(), 6, mtime=0))
-          (B / "etat.json").write_text(json.dumps({"maj": d.strftime("%Y-%m-%dT%H:%MZ"), "jours": sorted(x.name for x in B.glob("20*"))}))
+          (B / "etat.json").write_text(json.dumps({"maj": d.strftime("%Y-%m-%dT%H:%MZ"), "jours": sorted(x.name for x in B.glob("20*")), "fichiers": {x.name: sorted(f.name[2:4] for f in x.glob("h_*.json.gz")) for x in B.glob("20*")}}))  # 29/12 : liste des fichiers pour le rejeu de zone (design/site-v76.js)
           print("traces :", n, "positions ajoutées", jour, d.strftime("%H:%M"))
           PYEOF
           export GIT_AUTHOR_NAME="robot-cotes-et-routes" GIT_COMMITTER_NAME="robot-cotes-et-routes" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
