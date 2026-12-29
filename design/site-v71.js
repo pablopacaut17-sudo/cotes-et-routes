@@ -99,10 +99,10 @@
       [vue(), '_tout'].forEach(function (v) { var e = etat[v] || (etat[v] = {}); if (m.le && (!e.le || m.le < e.le)) e.le = m.le; e.cause = m.cause; });
       planifier();
     }
-    if (m.t === 'manque' && utile(m.u)) { var w = vue(), f = etat[w] || (etat[w] = {}); f.manque = (f.manque || 0) + 1; planifier(); }
+    if (m.t === 'manque' && utile(m.u)) { var w = vue(), f = etat[w] || (etat[w] = {}); f.manque = (f.manque || 0) + 1; manques.push(w + ' ' + m.u.replace(location.origin, '')); planifier(); }
     if (m.t === 'quand' && attente[m.id]) { attente[m.id](m.le || []); delete attente[m.id]; }
   }
-  var attente = {}, nId = 0;
+  var attente = {}, nId = 0, manques = [];
   function demanderDates(urls) {
     return new Promise(function (ok) {
       var c = aSW && navigator.serviceWorker.controller; if (!c) return ok([]);
@@ -319,5 +319,5 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#crgFen,.crg-l')) return; clearTimeout(tB); tB = setTimeout(boutons, 450); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(demarrer, 900); }); else setTimeout(demarrer, 900);
 
-  window.CRHorsLigne = { ouvrir: ouvrir, garder: garder, liste: lire, oublierTout: oublierTout, verifierMaj: verifierMaj, place: place };
+  window.CRHorsLigne = { ouvrir: ouvrir, garder: garder, liste: lire, oublierTout: oublierTout, verifierMaj: verifierMaj, place: place, manques: manques };
 })();

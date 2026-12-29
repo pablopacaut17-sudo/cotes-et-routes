@@ -96,11 +96,15 @@ with sync_playwright() as pw:
             pb('grave', 'application', 'l’application ne s’ouvre pas sans réseau', json.dumps(acc), ecran)
         aller(p, 'index.html#aeroport=CDG', 8000)
         m['hl_garde'] = [texte(p, '#apRes .l1'), texte(p, 'section.on .crg-hl')]
+        try:
+            m['hl_garde_manques'] = p.evaluate('() => CRHorsLigne.manques.slice(0, 12)')
+        except Exception:
+            m['hl_garde_manques'] = []
         p.screenshot(path=str(CAP / f'hors-ligne-garde-{ecran}.png'))
         if not m['hl_garde'][0]:
             pb('grave', 'aeroport', 'page gardée illisible sans réseau', json.dumps(m['hl_garde'], ensure_ascii=False), ecran)
         elif 'données du' not in m['hl_garde'][1]:
-            pb('moyen', 'aeroport', 'date « données du … » absente hors ligne', m['hl_garde'][1], ecran)
+            pb('moyen', 'aeroport', 'date « données du … » absente hors ligne', m['hl_garde'][1][:60] + ' — manquent : ' + ', '.join(m['hl_garde_manques']), ecran)
         aller(p, 'index.html#meteo', 6000)
         m['hl_vue'] = texte(p, 'section.on .crg-hl')
         aller(p, 'index.html#bourse', 7000)
@@ -124,6 +128,11 @@ with sync_playwright() as pw:
             pb('important', 'application', 'vérification de mise à jour impossible', str(x)[:160], ecran)
         vrais = [x for x in errs if not re.search(r'Failed to load resource|net::|ERR_|^JS Event$|favicon|CORS|blocked|Access to fetch|ERR_INTERNET_DISCONNECTED', x)]
         m['erreurs'] = errs[:10]
+        # « _leaflet_pos » : carte Leaflet quittée pendant une animation (déjà vu par l'explorateur le 27/12, sans lien avec le hors ligne)
+        leaflet = [x for x in vrais if '_leaflet_pos' in x]
+        vrais = [x for x in vrais if '_leaflet_pos' not in x]
+        if leaflet:
+            pb('faible', 'carte', 'erreur Leaflet (carte quittée pendant une animation)', leaflet[0], ecran)
         if vrais:
             pb('important', 'application', 'erreurs JavaScript', ' | '.join(vrais[:3]), ecran)
         ctx.close()
