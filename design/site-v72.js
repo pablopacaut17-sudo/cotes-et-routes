@@ -165,7 +165,7 @@
             + '</table></div><button type="button" class="cr72b" id="cr72tout">Voir les 100 lignes</button>' : '')
           + SRC + '<p class="note">Mis à jour chaque jour par le robot cargo.yml (données du ' + E(r.maj) + ' UTC).</p>';
         var dl = $('cr72dl');
-        dl.innerHTML = r.index_aeroports.slice(0, 400).map(function (a) { return '<option value="' + E(a[0]) + '">' + E(a[1] + ' – ' + a[2]) + '</option>'; }).join('') + r.compagnies.map(function (c) { return '<option value="' + E(c[0]) + '">' + E(c[1]) + '</option>'; }).join('');
+        dl.innerHTML = (r.index_aeroports || []).slice(0, 400).map(function (a) { return '<option value="' + E(a[0]) + '">' + E(a[1] + ' – ' + a[2]) + '</option>'; }).join('') + r.compagnies.map(function (c) { return '<option value="' + E(c[0]) + '">' + E(c[1]) + '</option>'; }).join('');
         var go = function () { var c = trouver(r, $('cr72q').value); if (c) location.hash = '#cargo?' + c[0] + '=' + c[1]; else $('cr72pan').innerHTML = '<p class="note">Rien trouvé dans nos vols cargo pour « ' + E($('cr72q').value) + ' ».</p>'; };
         $('cr72go').onclick = go; $('cr72q').onkeydown = function (e) { if (e.key === 'Enter') go(); };
         var t = $('cr72tout'); if (t) t.onclick = function () { b.querySelectorAll('.cr72-plus').forEach(function (x) { x.hidden = false; }); t.remove(); };
@@ -176,11 +176,11 @@
   function trouver(r, q) {
     var n = N(q).replace(/\b(cargo|cargos|fret|vols?|flotte|aeroport|de|du|la|le|a|en|des)\b/g, ' ').replace(/\s+/g, ' ').trim(), U = n.toUpperCase();
     if (!n) return null;
-    var c = r.compagnies.filter(function (x) { return x[0] === U; })[0] || r.index_aeroports.filter(function (x) { return x[0] === U || x[3] === U; }).map(function (x) { return ['ap', x[0]]; })[0];
+    var c = r.compagnies.filter(function (x) { return x[0] === U; })[0] || (r.index_aeroports || []).filter(function (x) { return x[0] === U || x[3] === U; }).map(function (x) { return ['ap', x[0]]; })[0];
     if (c) return c.length === 2 ? c : ['cie', c[0]];
     c = r.compagnies.filter(function (x) { var m = N(x[1]); return m === n || (' ' + m + ' ').indexOf(' ' + n + ' ') >= 0 || (n.length >= 4 && m.indexOf(n) === 0); })[0];
     if (c) return ['cie', c[0]];
-    var a = r.index_aeroports.filter(function (x) { var v = N(x[1]); return v === n || v.indexOf(n) === 0 || (n.length >= 4 && N(x[2]).indexOf(n) >= 0); })[0];
+    var a = (r.index_aeroports || []).filter(function (x) { var v = N(x[1]); return v === n || v.indexOf(n) === 0 || (n.length >= 4 && N(x[2]).indexOf(n) >= 0); })[0];
     return a ? ['ap', a[0]] : null;
   }
   // adresse directe #cargo?cie=FDX ou #cargo?ap=LGG : le routeur du site ne connaît que #cargo → on garde le paramètre et on revient à #cargo
@@ -216,7 +216,7 @@
           if (ap.querySelector('.cr72-ap')) return;
           var t = (($('apA') || {}).value || '') + ' ' + ap.textContent.slice(0, 600), set = {};
           r.fiches_aeroports.forEach(function (c) { set[c] = 1; });
-          var oaci = {}; r.index_aeroports.forEach(function (x) { if (x[3]) oaci[x[3]] = x[0]; });
+          var oaci = {}; (r.index_aeroports || []).forEach(function (x) { if (x[3]) oaci[x[3]] = x[0]; });
           var m = t.toUpperCase().match(/\b[A-Z0-9]{3,4}\b/g) || [], code = null;
           for (var i = 0; i < m.length && !code; i++) code = set[m[i]] ? m[i] : (oaci[m[i]] || null);
           var d = document.createElement('div'); d.className = 'cr72-ap cr72';
