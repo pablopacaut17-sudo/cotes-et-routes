@@ -71,11 +71,30 @@ async function reseauDabord(e, req, cache, repli) {
     return r;
   } catch (x) {
     if (deja) { prevenir(id, { t: 'cache', u: req.url, le: date(deja), cause: 'reseau' }); return deja; }
+    const proche = await plusRecent(req); if (proche) { prevenir(id, { t: 'cache', u: req.url, le: date(proche), cause: 'reseau' }); return proche; }
     if (repli === 'hors-ligne.html' && req.mode === 'navigate' && !/hors-ligne\.html$/.test(new URL(req.url).pathname)) return Response.redirect(new URL('hors-ligne.html?de=' + encodeURIComponent(req.url), self.registration.scope).href, 302);
     if (repli) { const p = await caches.match(repli, { ignoreSearch: true }); if (p) return p; }
     prevenir(id, { t: 'manque', u: req.url });
     try { return await fetch(req); } catch (y) { return Response.error(); }
   }
+}
+/* Données à nom daté (data/trafic/2026-12-29/14.json.gz, …/2026/12.json) : hors ligne, la plus récente version gardée. */
+async function plusRecent(req) {
+  const u = new URL(req.url); if (!/\/data\//.test(u.pathname)) return null;
+  const echap = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let change = false;
+  const motif = u.pathname.split('/').map(seg => {
+    let m = /^(\d{4}-\d{2}-\d{2})(.*)$/.exec(seg); if (m) { change = true; return '\\d{4}-\\d{2}-\\d{2}' + echap(m[2]); }
+    m = /^(\d{2}|\d{4})(\..+)?$/.exec(seg); if (m) { change = true; return '\\d{' + m[1].length + '}' + echap(m[2] || ''); }
+    return echap(seg);
+  }).join('/');
+  if (!change) return null;
+  const re = new RegExp('^' + motif + '$'); let meilleur = null, cle = '', ou = null;
+  for (const nom of [GARDE, DATA]) {
+    const c = await caches.open(nom);
+    for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (re.test(p) && p > cle) { cle = p; meilleur = k; ou = c; } }
+  }
+  return meilleur ? ou.match(meilleur) : null;
 }
 const cacheDabord = (e, req, cache) => caches.match(req).then(r => r || fetch(req).then(n => { if (n && (n.ok || n.type === 'opaque')) { const c = n.clone(); e.waitUntil(caches.open(cache).then(x => x.put(req, c)).catch(() => {})); } return n; }));
 
