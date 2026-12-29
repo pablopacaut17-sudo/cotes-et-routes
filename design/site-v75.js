@@ -578,6 +578,6 @@
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 420); }); });
     var g = $('gRes'); if (g) new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(recherche, 160); }).observe(g, { childList: true });
   }
-  window.CR75 = { metar: metar, soleil: soleil, rendre: rendre };
+  window.CR75 = { metar: metar, soleil: soleil, rendre: rendre, cardinal: cardinal };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();

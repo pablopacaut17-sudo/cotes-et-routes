@@ -7,6 +7,8 @@
    - Adresse directe #compagnie?c=AFR (aussi AF ou « Air France ») : ouvre la fiche (le site n'avait pas d'adresse directe).
    - Page #gros-porteurs : classement des compagnies (mouvements par jour, gros porteurs par jour) sous les records du jour.
    - Recherche universelle : « statistiques Air France », « compagnie AFR », « classement des compagnies ».
+   - Carte en direct (#direct) : bouton « 🌦️ Météo des aéroports » : METAR des aéroports en couleur (catégorie de vol) et zones SIGMET
+     en cours (data/weather.json et data/officiel/sigmet.json, NOAA, domaine public), réglage gardé sur l'appareil.
    Données : data/aeroports/cies/ (robot aeroports-fiches.yml, outils/fiches-aeroports.py → stats_compagnies, NOS archives ADS-B depuis 2023).
    Aucune donnée ni photo de Flightradar24, aviation militaire écartée par le robot. */
 (function () {
@@ -214,6 +216,62 @@
     }).catch(function () {});
   }
 
+  /* ---------------- météo sur la carte en direct (#direct) : METAR des aéroports en couleur + SIGMET ---------------- */
+  var MET = { on: false, couche: null, t: 0 };
+  try { MET.on = localStorage.getItem('cr_cd_meteo') === '1'; } catch (e) {}
+  var CAT = { VFR: ['#2E9D62', 'bonne visibilité (VFR)'], MVFR: ['#1B6FD1', 'visibilité moyenne (VFR marginal)'], IFR: ['#C2187A', 'mauvaise visibilité (IFR)'], LIFR: ['#7A1FA2', 'très mauvaise (IFR bas)'] };
+  var DANGER = { TS: ['#F2853A', 'orages'], TURB: ['#B58B00', 'turbulences'], ICE: ['#22A7B5', 'givrage'], VA: ['#C2187A', 'cendres volcaniques'], MTW: ['#7A5AE0', 'ondes de montagne'], TC: ['#C2187A', 'cyclone tropical'], DS: ['#8C6A3A', 'tempête de poussière'], SS: ['#8C6A3A', 'tempête de sable'], RDOACT: ['#C2187A', 'nuage radioactif'] };
+  function heure(t) { try { return new Date(t * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'; } catch (e) { return ''; } }
+  function popupMetar(code, nom, w) {
+    var o = window.CR75 && CR75.metar ? CR75.metar(w.raw) : {}, card = window.CR75 && CR75.cardinal, L = [];
+    if (o.cond) L.push((o.ico || '') + ' ' + o.cond);
+    if (o.t != null) L.push('🌡️ ' + o.t + ' °C');
+    if (o.vv != null) L.push('💨 ' + (o.vv === 0 ? 'vent calme' : 'vent ' + (o.vd == null ? 'variable' : (card ? (/^[eo]/.test(card(o.vd)) ? 'de l’' : 'du ') + card(o.vd) : o.vd + '°')) + ', ' + nf(o.vv * 1.852) + ' km/h' + (o.vg ? ' (rafales ' + nf(o.vg * 1.852) + ')' : '')));
+    if (o.vis != null) L.push('👁️ ' + (o.vis >= 9999 ? '10 km ou plus' : nf(o.vis) + ' m'));
+    var c = CAT[w.cat];
+    return '<b>' + E(nom || code) + '</b> <small>' + E(code) + '</small><br>' + (c ? '<span style="color:' + c[0] + ';font-weight:700">● ' + E(c[1]) + '</span><br>' : '') + L.map(E).join('<br>') +
+      '<br><small style="font-family:ui-monospace,monospace;word-break:break-all">' + E(w.raw) + '</small><br><small>METAR de ' + E(heure(w.time)) + ' · <a href="#aeroport=' + E(code) + '">fiche de l’aéroport</a></small>';
+  }
+  function meteoCouche() {
+    var carte = window.CRCarte && CRCarte.carte && CRCarte.carte(); if (!carte || !window.L) return;
+    if (MET.couche) { try { carte.removeLayer(MET.couche); } catch (e) {} MET.couche = null; }
+    legende();
+    if (!MET.on) return;
+    var g = L.layerGroup().addTo(carte); MET.couche = g;
+    Promise.all([Jo('data/weather.json'), Jo('data/airports.json'), Jo('data/officiel/sigmet.json')]).then(function (r) {
+      if (MET.couche !== g) return;
+      var W = (r[0] && r[0].airports) || {}, A = {}, now = Date.now() / 1000;
+      (((r[1] || {}).airports) || []).forEach(function (x) { A[x[0]] = x; });
+      ((r[2] && r[2].messages) || []).forEach(function (m) {
+        if (!m.zone || m.zone.length < 3 || (m.a && m.a < now)) return;
+        var d = DANGER[m.danger] || ['#8C9AA8', m.danger || 'danger'];
+        L.polygon(m.zone, { color: d[0], weight: 2, fillOpacity: 0.12, dashArray: '6 4', interactive: true, bubblingMouseEvents: false })
+          .bindPopup('<b>⚠️ SIGMET : ' + E(d[1]) + '</b>' + (m.qualif ? ' <small>(' + E(m.qualif) + ')</small>' : '') + '<br>' + E(m.fir || '') + '<br>' + (m.bas || m.haut ? 'de ' + (m.bas ? 'FL' + E(Math.round(m.bas / 100)) : 'la surface') + ' à ' + (m.haut ? 'FL' + E(Math.round(m.haut / 100)) : '?') + '<br>' : '') + (m.de ? 'valable de ' + E(heure(m.de)) + ' à ' + E(heure(m.a)) : '') + '<br><small>Avis officiel NOAA aviationweather.gov</small>').addTo(g);
+      });
+      Object.keys(W).forEach(function (k) {
+        var w = W[k].last, a = A[k]; if (!w || !w.raw || !a || a[7] == null || (w.time && now - w.time > 7 * 3600)) return;
+        var c = CAT[w.cat] || ['#8C9AA8', ''];
+        L.circleMarker([a[7], a[8]], { radius: 7, color: '#fff', weight: 1.5, fillColor: c[0], fillOpacity: 0.95, bubblingMouseEvents: false }).bindPopup(popupMetar(k, a[2], w), { maxWidth: 260 }).addTo(g);
+      });
+    });
+  }
+  function legende() {
+    var z = $('cdCarte'); if (!z) return;
+    var l = $('c76leg');
+    if (!MET.on) { if (l) l.remove(); return; }
+    if (!l) { l = document.createElement('p'); l.id = 'c76leg'; l.className = 'c76-note'; l.style.cssText = 'margin:6px 0;opacity:1;font-size:.82rem'; var w = z.closest('.cd-wrap') || z; w.after(l); }
+    l.innerHTML = '🌦️ Météo des aéroports (dernier METAR relevé par le site, moins de 7 h, NOAA) : ' + Object.keys(CAT).map(function (k) { return '<span style="color:' + CAT[k][0] + ';font-weight:700">●</span> ' + E(CAT[k][1]); }).join(' · ') + '. Zones en pointillés : SIGMET en cours (orages, turbulences, givrage, cendres…). Touchez un point ou une zone.';
+  }
+  function meteoBouton() {
+    if (vue() !== 'direct') return;
+    var f = document.querySelector('.cd-f'); if (!f || $('cdMeteo')) { if ($('cdMeteo') && MET.on && !MET.couche) meteoCouche(); return; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cr-btn' + (MET.on ? ' j' : ''); b.id = 'cdMeteo'; b.setAttribute('aria-pressed', MET.on ? 'true' : 'false'); b.textContent = '🌦️ Météo des aéroports';
+    var raz = $('cdRaz'); f.insertBefore(b, raz || null);
+    b.onclick = function () { MET.on = !MET.on; b.setAttribute('aria-pressed', MET.on ? 'true' : 'false'); b.classList.toggle('j', MET.on); try { localStorage.setItem('cr_cd_meteo', MET.on ? '1' : '0'); } catch (e) {} meteoCouche(); };
+    if (MET.on) meteoCouche();
+    clearInterval(MET.t); MET.t = setInterval(function () { if (MET.on && vue() === 'direct' && !document.hidden) { delete C['data/weather.json']; delete C['data/officiel/sigmet.json']; meteoCouche(); } }, 15 * 60e3);
+  }
+
   function demarrer() {
     surveillerCie();
     adresse();
@@ -221,6 +279,8 @@
     var s = document.querySelector('section[data-view="gros-porteurs"]');
     if (s) new MutationObserver(function () { if (s.classList.contains('on')) { setTimeout(classement, 600); setTimeout(classement, 2000); } }).observe(s, { attributes: true, attributeFilter: ['class'] });
     setTimeout(classement, 1500);
+    [1500, 4000, 9000].forEach(function (t) { setTimeout(meteoBouton, t); });
+    window.addEventListener('hashchange', function () { setTimeout(meteoBouton, 1500); setTimeout(meteoBouton, 5000); });
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 450); }); });
     var g = $('gRes'); if (g) new MutationObserver(function (M) { if (M.some(function (m) { return [].some.call(m.addedNodes, function (a) { return a.id !== 'c76r'; }); })) { clearTimeout(mt); mt = setTimeout(recherche, 180); } }).observe(g, { childList: true });
   }
