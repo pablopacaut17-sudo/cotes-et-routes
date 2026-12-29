@@ -1,0 +1,40 @@
+name: "Mesure de vitesse (téléphone, 4G simulée)"
+# 30/12/2026, journée « Finition et vitesse » (demande de Pablo du 28/12). Mesure à la demande sur le SITE EN LIGNE :
+# temps jusqu'à une page utilisable, poids téléchargé au démarrage puis 8 s plus tard, sauts de mise en page, erreurs JS.
+# Script : outils/controle/mesure_vitesse.py ; résultat (avec l'historique des passages) : data/logs/mesure-vitesse.json.
+on:
+  workflow_dispatch:
+    inputs:
+      ecran: { description: "telephone, ordinateur ou les deux (telephone,ordinateur)", default: "telephone,ordinateur" }
+  schedule:
+    - cron: "17 9 * * 3"
+permissions:
+  contents: write
+concurrency: { group: mesure-vitesse, cancel-in-progress: false }
+jobs:
+  mesurer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Installer le navigateur
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Mesurer
+        env:
+          ECRAN: ${{ github.event.inputs.ecran || 'telephone,ordinateur' }}
+        run: python3 outils/controle/mesure_vitesse.py data/logs/mesure-vitesse.json
+      - name: Enregistrer
+        run: |
+          cp data/logs/mesure-vitesse.json /tmp/mv.json
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/logs/mesure-vitesse.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Mesure de vitesse : passage du robot"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q && exit 0; git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && cp /tmp/mv.json data/logs/mesure-vitesse.json && git add data/logs/mesure-vitesse.json && git commit -qm "Mesure de vitesse : passage du robot"; sleep $((i * 10)); done
+          exit 1
