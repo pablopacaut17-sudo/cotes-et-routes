@@ -43,7 +43,7 @@
       '.a75-svg{width:100%;height:auto;display:block;margin:6px 0}.a75-svg text{font-size:10px;fill:currentColor;opacity:.75}.a75-lec{font-size:.85rem;min-height:1.2em;margin:2px 0 8px}.a75-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;margin:4px 0}.a75-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}' +
       '.a75-bar{height:8px;border-radius:4px;background:#1B6FD1;display:block;min-width:2px}.a75-up{color:#2E9D62;font-weight:700}.a75-down{color:#C2187A;font-weight:700}.a75-ph img{max-width:100%;border-radius:12px;display:block}.a75-ph small{display:block;opacity:.75;margin-top:4px}' +
       '.a75-live tr{cursor:pointer}.a75-live tr:hover{background:var(--surface,#F6F8FA)}.a75-fv{margin:10px 0}.a75-tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff}.a75-tag.d{background:#2E9D62}.a75-tag.a{background:#1B6FD1}.a75-tag.s{background:#8C9AA8}' +
-      '.gp75 .a75-seg{margin:10px 0}.gp75 .gp-x{font-size:.82rem;opacity:.8}@media (max-width:520px){.a75 td,.a75 th{padding:4px 4px;font-size:.84rem}.a75-k b{font-size:1.1rem}}';
+      '.gp75{overflow-x:auto;max-width:100%}.gp75 table{min-width:0}.gp75 td small{word-break:break-word}.gp75 .a75-seg{margin:10px 0}.gp75 .gp-x{font-size:.82rem;opacity:.8}@media (max-width:520px){.a75 td,.a75 th{padding:4px 4px;font-size:.84rem}.a75-k b{font-size:1.1rem}}';
     document.head.appendChild(s);
   }
 
@@ -429,11 +429,11 @@
         '<p><a href="#rec75" onclick="var r=document.getElementById(\'rec75\');if(r){event.preventDefault();r.scrollIntoView({behavior:\'smooth\'})}">🏅 Records du jour (vols les plus longs, A380, avions rares) ↓</a></p>' +
         '<div class="a75-seg" id="gp75f">' + FAMS.map(function (f) { return '<button type="button" data-t="' + f[0] + '"' + (f[0] === choix ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>';
       if (choix === 'tous') {
-        h += '<h3>🏆 Aéroports qui reçoivent le plus de gros porteurs</h3><table><tr><th>#</th><th>Aéroport</th><th class="n">Gros porteurs / jour</th><th>Principaux modèles (par jour)</th></tr>' + G.aeroports.slice(0, 100).map(function (x, i) {
-          return '<tr' + (x[0] === ap ? ' style="background:rgba(27,111,209,.12)"' : '') + '><td>' + (i + 1) + '</td><td>' + drap(x[2]) + ' <a href="#aeroport=' + E(x[0]) + '">' + E(court(x[1])) + '</a> <small>' + E(x[0]) + '</small></td><td class="n"><b>' + (x[6] ? 'au moins ' : '') + nf(x[3]) + '</b><br><small>sur ' + nf(x[4]) + ' mouvements</small></td><td><small>' + x[5].slice(0, 5).map(function (t) { return E(t[0]) + ' ' + nf(t[1], t[1] < 10 ? 1 : 0); }).join(' · ') + '</small></td></tr>';
-        }).join('') + '</table>';
-        h += '<h3>Par modèle : l’aéroport qui en reçoit le plus</h3><table><tr><th>Modèle</th><th>1<sup>er</sup> aéroport (par jour)</th><th>Puis</th></tr>' + types.map(function (t) {
-          var L = G.par_type[t]; return '<tr><td><a href="#gros-porteurs?t=' + E(G.familles[t] === 'A380' ? 'A388' : (G.familles[t] || t)) + '"><b>' + E(t) + '</b></a> <small>' + E(G.noms[t]) + '</small></td><td>' + drap(L[0][2]) + ' ' + E(court(L[0][1])) + ' <b>' + nf(L[0][3], 1) + '</b></td><td><small>' + L.slice(1, 4).map(function (x) { return E(court(x[1])) + ' ' + nf(x[3], 1); }).join(' · ') + '</small></td></tr>';
+        h += '<h3>🏆 Aéroports qui reçoivent le plus de gros porteurs</h3><table><tr><th>#</th><th>Aéroport et principaux modèles (par jour)</th><th class="n">Par jour</th></tr>' + G.aeroports.slice(0, 100).map(function (x, i) {
+          return '<tr' + (x[0] === ap ? ' style="background:rgba(27,111,209,.12)"' : '') + '><td>' + (i + 1) + '</td><td>' + drap(x[2]) + ' <a href="#aeroport=' + E(x[0]) + '">' + E(court(x[1])) + '</a> <small>' + E(x[0]) + '</small><br><small>' + x[5].slice(0, 5).map(function (t) { return E(t[0]) + ' ' + nf(t[1], t[1] < 10 ? 1 : 0); }).join(' · ') + '</small></td><td class="n"><b>' + (x[6] ? '≥ ' : '') + nf(x[3]) + '</b><br><small>sur ' + nf(x[4]) + '</small></td></tr>';
+        }).join('') + '</table><p class="a75-note">« ≥ » : au moins (une partie des vols n’a pas de type transmis). « sur » : tous les mouvements de l’aéroport par jour.</p>';
+        h += '<h3>Par modèle : l’aéroport qui en reçoit le plus</h3><table><tr><th>Modèle</th><th>Aéroports (par jour)</th></tr>' + types.map(function (t) {
+          var L = G.par_type[t]; return '<tr><td><a href="#gros-porteurs?t=' + E(G.familles[t] === 'A380' ? 'A388' : (G.familles[t] || t)) + '"><b>' + E(t) + '</b></a><br><small>' + E(G.noms[t]) + '</small></td><td>' + drap(L[0][2]) + ' ' + E(court(L[0][1])) + ' <b>' + nf(L[0][3], 1) + '</b><br><small>' + L.slice(1, 4).map(function (x) { return E(court(x[1])) + ' ' + nf(x[3], 1); }).join(' · ') + '</small></td></tr>';
         }).join('') + '</table>';
       } else {
         var T = types.filter(fam);
