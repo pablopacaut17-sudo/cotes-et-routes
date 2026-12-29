@@ -46,8 +46,9 @@ async function tamponner(r) {
 async function ranger(nom, req, r) {
   try {
     const n = +(r.headers.get('content-length') || 0); if (n > GROS) return;
-    const t = await tamponner(r), c = await caches.open(nom); await c.put(req, t.clone());
-    const g = await caches.open(GARDE); if (nom !== GARDE && await g.match(req, { ignoreSearch: true })) await g.put(req, t);
+    const t = await tamponner(r), g = await caches.open(GARDE);
+    if (await g.match(req, { ignoreSearch: true })) { await g.put(req, t); return; } // page gardée : une seule copie, tenue à jour
+    await (await caches.open(nom)).put(req, t);
   } catch (x) {}
 }
 const avecDelai = (p, ms) => new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error('lent')), ms); p.then(r => { clearTimeout(t); ok(r); }, x => { clearTimeout(t); ko(x); }); });

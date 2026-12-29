@@ -15,7 +15,7 @@
   var GARDE = 'cr-garde-v1', CLE = 'cr-garde-liste', aSW = 'serviceWorker' in navigator && window.isSecureContext;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var mo = function (n) { n = +n || 0; return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' Ko' : (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' Mo'; };
+  var mo = function (n) { n = +n || 0; if (!n) return '0 Mo'; return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' Ko' : (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' Mo'; };
   var quand = function (t) { var d = new Date(t); if (!t || isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); };
   var installee = function () { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
   function lire() { try { return JSON.parse(localStorage.getItem(CLE) || '[]') || []; } catch (e) { return []; } }
@@ -26,20 +26,19 @@
   css.textContent =
     '#cr-av[hidden]{display:none!important}' + /* fiche avion : « Échap » ou ✕ la cachait sans l'effacer (display:flex de site-v64) */
     '.crg-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}' +
-    '.crg-b,.crg-v{min-height:40px;border-radius:12px;padding:8px 14px;font:700 .9rem inherit;font-family:inherit;cursor:pointer;border:1.5px solid #1B6FD1;background:#fff;color:#0E2235}' +
-    '.crg-b.ok{border-color:#2E7D4F;background:#E7F4EC}.crg-v{border-color:rgba(127,140,155,.55);background:transparent;color:inherit;font-weight:600}' +
+    '.crg-b,.crg-v{min-height:40px;border-radius:12px;padding:8px 14px;font:700 .9rem inherit;font-family:inherit;cursor:pointer;border:1.5px solid #1B6FD1;background:var(--surface,#fff);color:var(--ink,#0E2235)}' +
+    '.crg-b.ok{border-color:#2E7D4F;background:color-mix(in srgb,#2E7D4F 14%,var(--surface,#fff))}.crg-v{border-color:rgba(127,140,155,.55);background:transparent;color:inherit;font-weight:600}' +
     '.crg-b[disabled]{opacity:.6;cursor:wait}.crg-n{font-size:.82rem;opacity:.8}' +
     '.crg-hl{margin:10px 0;padding:10px 14px;border-radius:12px;background:#FFF3CD;color:#3B2F04;border:1px solid #E8C65A;font-size:.92rem;line-height:1.45}' +
     '.crg-hl.manque{background:#FDE7E7;color:#5A1616;border-color:#E3A0A0}' +
     '#crMaj{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;display:flex;gap:10px;align-items:center;max-width:calc(100% - 20px);box-sizing:border-box;padding:10px 12px 10px 16px;border-radius:14px;background:#1B2A38;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3);font:600 .95rem system-ui,-apple-system,Arial,sans-serif}' +
     '#crMaj span{white-space:nowrap}#crMaj button{min-height:40px;border:0;border-radius:10px;padding:8px 14px;font:800 .95rem inherit;font-family:inherit;cursor:pointer;background:#FFC72C;color:#111}#crMaj button.x{background:transparent;color:#fff;padding:8px 10px}' +
     '#crgFen{position:fixed;inset:0;z-index:100001;background:rgba(10,20,30,.55);display:flex;align-items:flex-end;justify-content:center}' +
-    '#crgFen>div{background:#fff;color:#0E2235;width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}' +
+    '#crgFen>div{background:var(--surface,#fff);color:var(--ink,#0E2235);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}' +
     '@media(min-width:700px){#crgFen{align-items:center}#crgFen>div{border-radius:18px}}' +
-    '#crgFen h3{margin:0 0 6px;font-size:1.2rem}#crgFen ul{list-style:none;padding:0;margin:10px 0}#crgFen li{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #DCE3E9}' +
-    '#crgFen li span{flex:1;min-width:0}#crgFen li small{display:block;color:#4C6075}#crgFen button{min-height:40px;border-radius:10px;border:1.5px solid #C9D3DB;background:#fff;color:#0E2235;padding:6px 12px;font:700 .88rem inherit;font-family:inherit;cursor:pointer}' +
-    '#crgFen .fin{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#crgFen .rouge{border-color:#C0392B;color:#9B2116}#crgFen .p{font-size:.92rem;color:#33475B;margin:.4em 0}' +
-    'html.nuit #crgFen>div,body.dark #crgFen>div{background:#16232F;color:#EEF3F6}html.nuit #crgFen li small{color:#A9B8C6}html.nuit .crg-b{background:#16232F;color:#EEF3F6}';
+    '#crgFen h3{margin:0 0 6px;font-size:1.2rem}#crgFen ul{list-style:none;padding:0;margin:10px 0}#crgFen li{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#DCE3E9)}' +
+    '#crgFen li span{flex:1;min-width:0}#crgFen li small{display:block;color:var(--muted,#4C6075)}#crgFen button{min-height:40px;border-radius:10px;border:1.5px solid var(--line,#C9D3DB);background:var(--surface,#fff);color:var(--ink,#0E2235);padding:6px 12px;font:700 .88rem inherit;font-family:inherit;cursor:pointer}' +
+    '#crgFen .fin{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#crgFen .rouge{border-color:#C0392B;color:#9B2116}#crgFen .p{font-size:.92rem;color:var(--muted,#33475B);margin:.4em 0}';
   document.head.appendChild(css);
 
   /* ---------- 1. Service worker + 2. Nouvelle version ---------- */
@@ -183,7 +182,10 @@
         if (r.type === 'opaque') return cache.put(u, r).then(function () { return 0; });
         return r.clone().blob().then(function (b) {
           var h = new Headers(r.headers); if (!h.get('x-cr-le') || navigator.onLine) h.set('x-cr-le', String(Date.now())); h.set('x-cr-taille', String(b.size));
-          return cache.put(u, new Response(b, { status: r.status, statusText: r.statusText, headers: h })).then(function () { return b.size; });
+          return cache.put(u, new Response(b, { status: r.status, statusText: r.statusText, headers: h })).then(function () {
+            // une seule copie sur le téléphone : la version gardée remplace celle des « pages déjà vues »
+            return caches.open('cr-data-v1').then(function (d) { return d.delete(u, { ignoreSearch: true }); }).catch(function () {}).then(function () { return b.size; });
+          });
         });
       }).catch(function () { return -1; });
   }
