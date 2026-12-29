@@ -199,6 +199,25 @@ jobs:
                           explorer(pw, ecran, vp, vues, C)
                       except Exception as x:
                           pb('grave', 'accueil', ecran, 'le site ne s’ouvre pas', str(x)[:200])
+              # 29/12/2026 (chantier Cargo) : nos vols cargo — rubrique, fiche compagnie, section cargo de la fiche aéroport
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+                      ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                      for h, sel, attendu, quoi in (('#cargo', '#cr72 .cr72-k', 'vols cargo', 'bloc « Les vols cargo dans nos archives »'),
+                                                    ('#cargo?cie=FDX', '#cr72pan .cr72-k', 'FedEx', 'fiche cargo d’une compagnie (FedEx)'),
+                                                    ('#aeroport=LEJ', '#apRes .cr72-ap', 'Cargo', 'section Cargo de la fiche aéroport (Leipzig)')):
+                          pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
+                          try:
+                              pg.wait_for_selector(sel, timeout=25000); t = pg.inner_text(sel.split(' ')[0])
+                              if attendu not in t: pb('important', 'cargo', 'téléphone', quoi + ' sans le texte attendu', t[:120])
+                          except Exception:
+                              pb('important', 'cargo', 'téléphone', quoi + ' absent', h)
+                      vraies = [m for m in ers if not IGNORE.match(m.strip())]
+                      if vraies: pb('important', 'cargo', 'téléphone', 'erreur JavaScript (cargo)', vraies[0][:200])
+                      b.close()
+              except Exception as x:
+                  print('Contrôle cargo :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:
