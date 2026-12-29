@@ -1,6 +1,6 @@
 {
  "robot": "direct",
- "date": "2026-12-29 13:52",
+ "date": "2026-12-29 15:53",
  "controles": {
   "sources": 10,
   "radar": 3,
@@ -17,164 +17,69 @@
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 46,
+    "avions": 36,
     "source": "",
-    "secondes": 0.62
+    "secondes": 0.41
    },
    "Paris · adsb.fi": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 41,
+    "avions": 32,
     "source": "",
-    "secondes": 0.37
+    "secondes": 0.21
    },
    "Paris · airplanes.live": {
     "ok": false,
     "erreur": "HTTP Error 403: Forbidden",
-    "secondes": 0.27
+    "secondes": 0.23
    },
    "Paris · OpenSky": {
     "ok": true,
     "statut": 200,
     "cors": "https://opensky-network.org",
-    "avions": 77,
+    "avions": 65,
     "source": "",
-    "secondes": 0.89
+    "secondes": 0.44
    },
    "Nice · relais": {
-    "ok": true,
-    "statut": 200,
-    "cors": "https://pablopacaut17-sudo.github.io",
-    "avions": 18,
-    "source": "adsb.lol",
-    "secondes": 0.68
+    "ok": false,
+    "erreur": "The read operation timed out",
+    "secondes": 15.04
    },
    "Nice · adsb.lol": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 18,
+    "avions": 12,
     "source": "",
-    "secondes": 0.44
+    "secondes": 0.31
    },
    "Nice · adsb.fi": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 18,
+    "avions": 12,
     "source": "",
-    "secondes": 0.26
+    "secondes": 0.17
    },
    "Nice · airplanes.live": {
     "ok": false,
     "erreur": "HTTP Error 403: Forbidden",
-    "secondes": 0.25
+    "secondes": 0.16
    },
    "Nice · OpenSky": {
     "ok": true,
     "statut": 200,
     "cors": "https://opensky-network.org",
-    "avions": 23,
+    "avions": 16,
     "source": "",
-    "secondes": 0.45
+    "secondes": 0.33
    }
   },
   "radar": {
    "téléphone · Paris": {
-    "premier_s": 0.85,
-    "intervalles_s": [
-     0.7,
-     4.0,
-     5.6,
-     5.6,
-     5.6,
-     5.2,
-     5.2
-    ],
-    "avions": 50,
-    "etat": "50 avions · 13:53",
-    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,2 s",
-    "diag": {
-     "gagnant": "relais",
-     "sources": {
-      "relais Cotes & Routes": {
-       "ms": 344,
-       "ok": 7,
-       "err": 0,
-       "vide": 0,
-       "etat": "50 avions en 205 ms"
-      },
-      "adsb.lol": {
-       "ms": 0,
-       "ok": 0,
-       "err": 1,
-       "vide": 0,
-       "etat": "bloquée"
-      },
-      "adsb.fi": {
-       "ms": 0,
-       "ok": 0,
-       "err": 1,
-       "vide": 0,
-       "etat": "bloquée"
-      },
-      "airplanes.live": {
-       "ms": 0,
-       "ok": 0,
-       "err": 1,
-       "vide": 0,
-       "etat": "erreur 403"
-      }
-     },
-     "journal": [
-      {
-       "t": 1798552386116,
-       "source": "relais Cotes & Routes",
-       "ms": 696,
-       "n": 48
-      },
-      {
-       "t": 1798552390806,
-       "source": "relais Cotes & Routes",
-       "ms": 396,
-       "n": 49
-      },
-      {
-       "t": 1798552396453,
-       "source": "relais Cotes & Routes",
-       "ms": 643,
-       "n": 49
-      },
-      {
-       "t": 1798552402084,
-       "source": "relais Cotes & Routes",
-       "ms": 628,
-       "n": 50
-      },
-      {
-       "t": 1798552407667,
-       "source": "relais Cotes & Routes",
-       "ms": 580,
-       "n": 50
-      },
-      {
-       "t": 1798552412862,
-       "source": "relais Cotes & Routes",
-       "ms": 192,
-       "n": 50
-      },
-      {
-       "t": 1798552418070,
-       "source": "relais Cotes & Routes",
-       "ms": 205,
-       "n": 50
-      }
-     ]
-    }
-   },
-   "téléphone · Nice": {
-    "premier_s": 1.87,
+    "premier_s": 1.91,
     "intervalles_s": [
      0.0,
      3.2,
@@ -183,20 +88,20 @@
      5.0,
      5.0,
      5.0,
-     5.7
+     6.8
     ],
-    "avions": 18,
-    "etat": "18 avions · 13:54",
-    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,7 s",
+    "avions": 60,
+    "etat": "84 avions · 15:55",
+    "credit": "Données : photographie OpenSky du site (il y a 89 min), en attendant le direct (réseau ADS-B communautaire, usage person",
     "diag": {
-     "gagnant": "relais",
+     "gagnant": null,
      "sources": {
       "relais Cotes & Routes": {
-       "ms": 651,
-       "ok": 1,
-       "err": 1,
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
        "vide": 0,
-       "etat": "18 avions en 651 ms"
+       "etat": "trop lente (> 4 s)"
       },
       "adsb.lol": {
        "ms": 0,
@@ -222,75 +127,75 @@
      },
      "journal": [
       {
-       "t": 1798552436919,
-       "source": "photographie OpenSky du site (il y a 3 min), en attendant le direct",
+       "t": 1798559666741,
+       "source": "photographie OpenSky du site (il y a 89 min), en attendant le direct",
+       "ms": 1803,
+       "n": 84
+      },
+      {
+       "t": 1798559669932,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 1,
+       "n": 84
+      },
+      {
+       "t": 1798559674938,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 1,
+       "n": 84
+      },
+      {
+       "t": 1798559679943,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 1,
+       "n": 84
+      },
+      {
+       "t": 1798559684948,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 1,
+       "n": 84
+      },
+      {
+       "t": 1798559689954,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 1,
+       "n": 84
+      },
+      {
+       "t": 1798559694960,
+       "source": "photographie OpenSky du site (il y a 89 min)",
+       "ms": 0,
+       "n": 84
+      },
+      {
+       "t": 1798559701767,
+       "source": "photographie OpenSky du site (il y a 89 min), en attendant le direct",
        "ms": 1801,
-       "n": 21
-      },
-      {
-       "t": 1798552440106,
-       "source": "photographie OpenSky du site (il y a 3 min)",
-       "ms": 1,
-       "n": 21
-      },
-      {
-       "t": 1798552445108,
-       "source": "photographie OpenSky du site (il y a 3 min)",
-       "ms": 0,
-       "n": 21
-      },
-      {
-       "t": 1798552450110,
-       "source": "photographie OpenSky du site (il y a 3 min)",
-       "ms": 0,
-       "n": 21
-      },
-      {
-       "t": 1798552455112,
-       "source": "photographie OpenSky du site (il y a 4 min)",
-       "ms": 0,
-       "n": 21
-      },
-      {
-       "t": 1798552460115,
-       "source": "photographie OpenSky du site (il y a 4 min)",
-       "ms": 1,
-       "n": 21
-      },
-      {
-       "t": 1798552465116,
-       "source": "photographie OpenSky du site (il y a 4 min)",
-       "ms": 0,
-       "n": 21
-      },
-      {
-       "t": 1798552470769,
-       "source": "relais Cotes & Routes",
-       "ms": 651,
-       "n": 18
+       "n": 84
       }
      ]
     }
    },
-   "ordinateur · Paris": {
-    "premier_s": 0.86,
+   "téléphone · Nice": {
+    "premier_s": 0.67,
     "intervalles_s": [
      0.8,
-     3.8,
+     4.2,
      6.8,
      5.0,
      5.0,
      5.0,
-     5.5
+     5.4
     ],
-    "avions": 50,
-    "etat": "50 avions · 13:55",
-    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,2 s",
+    "avions": 13,
+    "etat": "13 avions · 15:55",
+    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,5 s",
     "diag": {
      "gagnant": "relais",
      "sources": {
       "relais Cotes & Routes": {
-       "ms": 491,
+       "ms": 522,
        "ok": 2,
        "err": 1,
        "vide": 0,
@@ -320,22 +225,90 @@
      },
      "journal": [
       {
-       "t": 1798552486988,
+       "t": 1798559716861,
        "source": "relais Cotes & Routes",
-       "ms": 657,
-       "n": 50
+       "ms": 526,
+       "n": 13
       },
       {
-       "t": 1798552491565,
+       "t": 1798559721846,
        "source": "relais Cotes & Routes",
-       "ms": 245,
-       "n": 50
+       "ms": 519,
+       "n": 13
       },
       {
-       "t": 1798552498369,
-       "source": "photographie OpenSky du site (il y a 4 min), en attendant le direct",
+       "t": 1798559728650,
+       "source": "photographie OpenSky du site (il y a 90 min), en attendant le direct",
        "ms": 1801,
-       "n": 72
+       "n": 15
+      }
+     ]
+    }
+   },
+   "ordinateur · Paris": {
+    "premier_s": 0.67,
+    "intervalles_s": [
+     0.7,
+     4.2,
+     6.8,
+     5.0,
+     5.0,
+     5.0,
+     5.4
+    ],
+    "avions": 46,
+    "etat": "46 avions · 15:56",
+    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,5 s",
+    "diag": {
+     "gagnant": "relais",
+     "sources": {
+      "relais Cotes & Routes": {
+       "ms": 508,
+       "ok": 2,
+       "err": 1,
+       "vide": 0,
+       "etat": "trop lente (> 4 s)"
+      },
+      "adsb.lol": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "adsb.fi": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "bloquée"
+      },
+      "airplanes.live": {
+       "ms": 0,
+       "ok": 0,
+       "err": 2,
+       "vide": 0,
+       "etat": "erreur 403"
+      }
+     },
+     "journal": [
+      {
+       "t": 1798559767325,
+       "source": "relais Cotes & Routes",
+       "ms": 523,
+       "n": 44
+      },
+      {
+       "t": 1798559772279,
+       "source": "relais Cotes & Routes",
+       "ms": 486,
+       "n": 46
+      },
+      {
+       "t": 1798559779085,
+       "source": "photographie OpenSky du site (il y a 91 min), en attendant le direct",
+       "ms": 1801,
+       "n": 84
       }
      ]
     }
@@ -343,37 +316,37 @@
   },
   "carte": {
    "téléphone · Paris": {
-    "avions": 77,
+    "avions": 108,
     "secondes": 0.0,
     "tuiles": {
      "n": 9,
      "ok": 9,
      "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "65 avions affichés (36 en vol) · rayon 63 km · photographie OpenSky du site (il y a 3 min) · toutes les 6 s · 13:53:45",
-    "fiche": "9H-VVJ Ryanair ✕ Photo de 9H-VVJ : Jonathan Payne from Ayr, United Kingdom · CC BY-SA 2.0 · Wikimedia Commons Immatriculation 9H-VVJ Type et version B38M Compagnie Ryanair (RYR / FR) Indicatif / vol RYR3PZ Départ → arrivée recherche… Altitude 10 363 m (34 000 ft) géométrique 10 516 m Vitesse 917 km/h (495 kt) Cap 57° · ENE (vers l’est-nord-est) Vitesse verticale en palier Squawk 3373 Pays d’immatriculation Malte Adresse OACI 4d24cb Position 48.987, 2.699 (reçue il y a 0 s) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue tracée en rose : 2 position(s) enregistrée(s) "
+    "etat": "75 avions affichés (51 en vol) · rayon 63 km · photographie OpenSky du site (il y a 89 min) · toutes les 6 s · 15:55:07",
+    "fiche": "FLYCO1 ✕ Immatriculation non transmise Type et version inconnu Compagnie — Indicatif / vol FLYCO1 Départ → arrivée non connus pour ce vol Altitude au sol Vitesse 6 km/h (3 kt) Cap 30° · NNE (vers le nord-nord-est) Vitesse verticale — Squawk — Pays d’immatriculation France Adresse OACI 38d920 Position 48.734, 2.362 (reçue il y a 5366 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue : pas encore de positions enregistrées pour ce vol (elles s’ajoutent toutes les 10 minutes et pendant que la carte reste ouverte). Positions ADS-B en direct (résea"
    },
    "téléphone · Nice": {
-    "avions": 72,
+    "avions": 108,
     "secondes": 0.0,
     "tuiles": {
      "n": 9,
      "ok": 9,
      "src": "https://tile.openstreetmap.org/9/266/186.png"
     },
-    "etat": "20 avions affichés (16 en vol) · rayon 69 km · photographie OpenSky du site (il y a 4 min) · toutes les 6 s · 13:54:36",
-    "fiche": "EI-HHK ITA Airways ✕ Immatriculation EI-HHK Type et version inconnu Compagnie ITA Airways (ITY / AZ) Indicatif / vol ITY344 · numéro de vol probable AZ344 Départ → arrivée non connus pour ce vol Altitude au sol Vitesse 0 km/h (0 kt) Cap 315° · NO (vers le nord-ouest) Vitesse verticale — Squawk — Pays d’immatriculation Irlande Adresse OACI 4cad55 Position 43.665, 7.214 (reçue il y a 240 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue tracée en rose : 1 position(s) enregistrée(s) par le robot du site (toutes les 10 min) depuis 13:35 + 1 vue(s"
+    "etat": "15 avions affichés (13 en vol) · rayon 69 km · photographie OpenSky du site (il y a 90 min) · toutes les 6 s · 15:55:57",
+    "fiche": "OE-GGM ✕ Immatriculation OE-GGM Type et version inconnu Compagnie — Indicatif / vol OEGGM Départ → arrivée non connus pour ce vol Altitude 0 m (0 ft) Vitesse 210 km/h (113 kt) Cap 45° · NE (vers le nord-est) Vitesse verticale — Squawk — Pays d’immatriculation Autriche Adresse OACI 4404e9 Position 43.647, 7.197 (reçue il y a 5417 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue : pas encore de positions enregistrées pour ce vol (elles s’ajoutent toutes les 10 minutes et pendant que la carte reste ouverte). Positions ADS-B en direct (réseau co"
    },
    "ordinateur · Paris": {
-    "avions": 172,
+    "avions": 195,
     "secondes": 0.0,
     "tuiles": {
      "n": 15,
      "ok": 15,
      "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "99 avions affichés (70 en vol) · rayon 130 km · photographie OpenSky du site (il y a 5 min) · toutes les 6 s · 13:55:26",
-    "fiche": "9H-VVJ Ryanair ✕ Photo de 9H-VVJ : Jonathan Payne from Ayr, United Kingdom · CC BY-SA 2.0 · Wikimedia Commons Immatriculation 9H-VVJ Type et version B38M version Boeing 737 MAX 8-200 Compagnie Ryanair (RYR / FR) Indicatif / vol RYR3PZ Départ → arrivée non connus pour ce vol Altitude 10 363 m (33 999 ft) Vitesse 932 km/h (503 kt) Cap 56° · NE (vers le nord-est) Vitesse verticale — Squawk — Pays d’immatriculation Malte Adresse OACI 4d24cb Position 48.761, 2.143 (reçue il y a 288 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue tracée en rose :"
+    "etat": "110 avions affichés (86 en vol) · rayon 130 km · photographie OpenSky du site (il y a 91 min) · toutes les 6 s · 15:56:47",
+    "fiche": "FLYCO1 ✕ Immatriculation non transmise Type et version inconnu Compagnie — Indicatif / vol FLYCO1 Départ → arrivée non connus pour ce vol Altitude au sol Vitesse 6 km/h (3 kt) Cap 30° · NNE (vers le nord-nord-est) Vitesse verticale — Squawk — Pays d’immatriculation France Adresse OACI 38d920 Position 48.734, 2.362 (reçue il y a 5467 s, photographie mondiale) 📄 Fiche complète de l’avion Voir le trajet Suivre cet avion Trace parcourue : pas encore de positions enregistrées pour ce vol (elles s’ajoutent toutes les 10 minutes et pendant que la carte reste ouverte). Positions ADS-B en direct (résea"
    }
   },
   "erreurs": {
@@ -385,7 +358,7 @@
     "console : Failed to load resource: net::ERR_FAILED",
     "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
     "console : Failed to load resource: net::ERR_FAILED",
-    "console : Failed to load resource: the server responded with a status of 403 ()"
+    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc"
    ],
    "téléphone · Nice": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
@@ -704,11 +677,23 @@
     "radar": 3,
     "carte": 3
    }
+  },
+  {
+   "date": "2026-12-29 15:53",
+   "tranche": "",
+   "compte": {
+    "faible": 3
+   },
+   "controles": {
+    "sources": 10,
+    "radar": 3,
+    "carte": 3
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-29 13:52",
+   "date": "2026-12-29 15:53",
    "problemes": []
   }
  },
