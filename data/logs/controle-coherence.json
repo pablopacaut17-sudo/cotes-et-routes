@@ -1,10 +1,10 @@
 {
  "robot": "coherence",
- "date": "2026-12-29 00:18 UTC",
+ "date": "2026-12-29 09:53 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
-  "vols": 505917,
+  "vols": 505665,
   "accidents": 12181,
   "immatriculations": 58391,
   "corrections_auto": 906
@@ -16,13 +16,6 @@
    "ecran": "données",
    "type": "17 accident(s) en double (même date, même avion, même bilan)",
    "detail": "1968-03-27 , 1990-08-18 , 1995-05-01 , 1996-07-20 "
-  },
-  {
-   "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "66 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "PSGMD SBGR→SBGR 21 h, AFR76M KSEA→ 22 h, KAL047 KSEA→RKSI 21 h, TAP075 LPPT→ 22 h"
   },
   {
    "gravite": "faible",
@@ -65,6 +58,13 @@
    "ecran": "données",
    "type": "79 vols de plus de 21 h (deux vols collés ?)",
    "detail": "QTR22B KDFW→VOBL 22 h, AAL1641 KDFW→KMSN 21 h, HPP69 MROC→KIND 21 h, N501QS KOAK→ 22 h"
+  },
+  {
+   "gravite": "faible",
+   "vue": "vols",
+   "ecran": "données",
+   "type": "74 vols de plus de 21 h (deux vols collés ?)",
+   "detail": "PBD6824 UUEE→UUEE 21 h, LMU710 UUEE→ 24 h, QTR54Y KSEA→ 22 h, DAL2374 KSEA→KLAS 24 h"
   },
   {
    "gravite": "faible",
@@ -2420,11 +2420,27 @@
     "immatriculations": 58391,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-29 09:53 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 505665,
+    "accidents": 12181,
+    "immatriculations": 58391,
+    "corrections_auto": 906
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-29 00:18 UTC",
+   "date": "2026-12-29 09:53 UTC",
    "problemes": []
   }
  },
