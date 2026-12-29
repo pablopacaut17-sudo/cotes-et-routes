@@ -463,10 +463,25 @@ def records(etat, sortie, OU):
         if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t): continue  # ni hélicoptère, ni avion militaire (Hawk, Mi-8, chasseurs…)
         if vus.get(t, 0) <= 5: rares.append([t, nty(t), n, vus.get(t, 0)])
     top_ap = [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), n] for k, n in apc.most_common(10) if k in A]
+    # 29/12 (séance 3) : affluence inhabituelle (mouvements du jour comparés à la moyenne des 30 jours précédents, mêmes résumés)
+    affl = []
+    try:
+        fs = sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))
+        fj = [f for f in fs if os.path.basename(f)[:10] == j]
+        avant = [f for f in fs if os.path.basename(f)[:10] < j][-30:]
+        if fj and len(avant) >= 20:
+            auj = json.loads(gzip.decompress(open(fj[0], 'rb').read()))['a']; moy = collections.Counter()
+            for f in avant:
+                for k, x in json.loads(gzip.decompress(open(f, 'rb').read()))['a'].items(): moy[k] += x[0] + x[1]
+            for k, x in auj.items():
+                n, m = x[0] + x[1], moy[k] / len(avant)
+                if k in A and n >= 80 and m >= 40: affl.append([k, A[k].get('ville', ''), A[k].get('pays', ''), n, round(m, 1), round(100 * (n / m - 1), 1)])
+            affl.sort(key=lambda y: -y[5])
+    except Exception as e: print('affluence :', e)
     doc = {'jour': j, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'),
            'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
-           'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:60],
-           'plus_longs': longs[:10], 'aeroports': top_ap, 'types_rares': rares[:15], 'types_vus': len(tcount)}
+           'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:400],
+           'plus_longs': longs[:10], 'aeroports': top_ap, 'affluence': affl[:8], 'types_rares': rares[:15], 'types_vus': len(tcount)}
     ecrire(pathlib.Path(sortie) / 'records.json', doc)
     print('Records :', j, longs[:1], len(a380), 'A380', rares[:3])
 
