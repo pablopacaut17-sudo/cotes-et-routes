@@ -2,7 +2,7 @@
 
 Pour chaque page : téléphone 390 px, 4G simulée (10 Mbit/s, 100 ms, processeur ralenti ×2), cache vide, service worker bloqué
 (= première visite, le cas le plus lent). Mesures :
-  - utilisable_s : la rubrique affichée est visible et contient au moins 250 caractères de texte (ou sa fiche ouverte) ;
+  - utilisable_s : page analysée (DOMContentLoaded), la rubrique affichée visible et contient au moins 250 caractères de texte (ou sa fiche ouverte) ;
   - demarrage_mo : octets téléchargés (compressés) jusqu'à ce moment ;
   - total_mo     : octets téléchargés 8 s plus tard (ce qui continue à arriver en arrière-plan) ;
   - fichiers, decalage (CLS : saut de mise en page), erreurs JavaScript.
@@ -21,6 +21,7 @@ ECRANS = os.environ.get('ECRAN', 'telephone').split(',')
 BLOQUE = ('googletagmanager', 'google-analytics', 'goatcounter', 'workers.dev', 'plausible')
 
 PRET = r"""(min) => {
+  if (document.readyState === 'loading') return false;
   const s = [...document.querySelectorAll('section[data-view]')].filter(e => e.offsetParent && !e.hidden);
   const f = [...document.querySelectorAll('[role=dialog], .modal, .fiche-ouverte')].filter(e => e.offsetParent && (e.innerText||'').length > min);
   const t = s.map(e => (e.innerText || '').replace(/\s+/g, ' ').length).reduce((a, b) => Math.max(a, b), 0);
