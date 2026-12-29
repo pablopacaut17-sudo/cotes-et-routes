@@ -1,7 +1,7 @@
-/* Version 72 (29/12/2026) : vols cargo (cargo.js). Version 71 : le radar s'ouvre aussi hors connexion (page et scripts gardés, réseau d'abord). */
+/* Version 74 (29/12/2026) : fiche complète d'un avion et noms des compagnies sur la carte (fiche-vol.js, fiche-plus.js). Version 72 (29/12/2026) : vols cargo (cargo.js). Version 71 : le radar s'ouvre aussi hors connexion (page et scripts gardés, réseau d'abord). */
 /* Service worker du radar spotting : notifications Android + installation sur l'écran d'accueil + ouverture hors ligne.
    Les positions des avions (sources externes) ne sont jamais gardées : sans réseau, le radar s'ouvre et le dit. */
-var CACHE = 'spotting-v72';
+var CACHE = 'spotting-v74';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(['./', 'index.html'].map(function (u) { return c.add(u).catch(function () {}); }));

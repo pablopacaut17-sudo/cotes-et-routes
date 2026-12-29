@@ -247,9 +247,10 @@ def agreger(etat, sortie):
             for rang, (k, s) in enumerate(sorted(S.items(), key=lambda y: -(y[1][0] + y[1][1]))[:3000], 1):
                 a, b = k.split('-'); n = s[0] + s[1]; c1 = s[2].most_common(2)
                 idx.append([a, b, info(a).get('ville', ''), info(b).get('ville', ''), n, round(n / nj, 1),
-                            ', '.join((ALX.get(p) or [p])[0] for p, _ in c1), (s[3].most_common(1) or [['?']])[0][0]])
+                            ', '.join((ALX.get(p) or [p])[0] for p, _ in c1), (s[3].most_common(1) or [['?']])[0][0],
+                            round((s[4] + s[6]) / (s[5] + s[7])) if s[5] + s[7] >= 3 else None])  # 29/12 : temps de vol moyen observé (fiche d'un avion en direct)
             ecrire(out / 'p' / 'index-30j.json', {'maj': maj, 'debut': js[0], 'fin': js[-1], 'jours': nj,
-                   'champs': ['a', 'b', 'ville_a', 'ville_b', 'vols', 'vols_par_jour', 'compagnies', 'type'], 'lignes': idx})
+                   'champs': ['a', 'b', 'ville_a', 'ville_b', 'vols', 'vols_par_jour', 'compagnies', 'type', 'min'], 'lignes': idx})
             ecrire(out / 'historique' / f'{dern}.json', {'jour': dern, 'periode': [js[0], js[-1]], 'lignes': [[x['a'] + '-' + x['b'], x['n'], x['pax_est']] for x in L]})
         resume['periodes'][cle] = {'titre': titre, 'debut': js[0], 'fin': js[-1], 'jours': nj, 'premiere': (L[0]['a'] + '-' + L[0]['b']) if L else ''}
         print(cle, titre, nj, 'jours ; 1re :', L[0]['a'], L[0]['b'], L[0]['j'], '/j' if L else '')

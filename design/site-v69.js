@@ -120,6 +120,7 @@
       x.fillStyle = col; x.strokeStyle = cg ? '#C26A00' : '#fff'; x.lineWidth = cg ? 3.2 : 1.4; x.stroke(G); x.fill(G); x.restore();
       if (cg && !S.dense) { x.fillStyle = '#C26A00'; x.fillRect(p.x + 7, p.y - 12, 7, 7); x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(p.x + 7, p.y - 12, 7, 7); }  // repère cargo : petit colis orange
     });
+    if (window.CRFicheVol) CRFicheVol.dessinerEtiquettes(x, dans, { zoom: S.carte.getZoom(), sel: S.sel });  // 29/12 : noms des compagnies (spotting/fiche-vol.js)
     if (S.sel) {
       var s = trouver(S.sel);
       if (s && s._p) { x.strokeStyle = '#FFC72C'; x.lineWidth = 3; x.beginPath(); x.arc(s._p.x, s._p.y, 18, 0, 6.2832); x.stroke(); x.strokeStyle = '#13202B'; x.lineWidth = 1; x.beginPath(); x.arc(s._p.x, s._p.y, 20, 0, 6.2832); x.stroke(); }
@@ -175,7 +176,7 @@
   function majOk(L, info) {
     var now = Date.now();
     L.forEach(function (a) { a.hex = String(a.hex || '').toLowerCase(); if (!a._t) a._t = now - 1000 * (+a.seen_pos || 0); });
-    S.avions = L; S.info = info; S.maj = now; filtrer();
+    S.avions = L; S.info = info; S.maj = now; if (window.CRFicheVol) CRFicheVol.echantillonner(L); filtrer();
     if (S.sel) { var a = trouver(S.sel); if (a) { remplirFiche(a, true); if (S.suivre) S.carte.panTo(CRFlux.extrapoler(a, now, 90), { animate: true }); } }
   }
   function tick(force) {
@@ -265,6 +266,14 @@
   }
   function remplirFiche(a, maj) {
     var f = $('cdFiche'); if (!f) return;
+    // 29/12 : fiche complète rangée comme les sites de suivi (spotting/fiche-vol.js, chargée par index.html)
+    if (window.CRFicheVol) {
+      var hx = a.hex; f.hidden = false;
+      CRFicheVol.remplir(f, a, { maj: !!maj, cur: function () { return S.sel === hx ? (trouver(hx) || a) : null; }, fermer: fermer,
+        suivre: { etat: function () { return S.suivre; }, basculer: function () { S.suivre = !S.suivre; if (S.suivre) S.carte.panTo(CRFlux.extrapoler(trouver(hx) || a, Date.now(), 90)); return S.suivre; } } });
+      if (!maj) trace(a);
+      return;
+    }
     var tab = f.querySelector('table');
     if (maj && tab) { tab.innerHTML = lignes(a).map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join(''); return; }
     var c = cie(a), im = a.r || '', cle = im || a.hex, cs = String(a.flight || '').trim();
@@ -329,7 +338,7 @@
     });
   }
   function ouvrir(a) { S.sel = a.hex; S.suivre = false; remplirFiche(a); redessiner(); }
-  function fermer() { var f = $('cdFiche'); if (f) f.hidden = true; S.sel = null; S.suivre = false; if (S.trace) { S.carte.removeLayer(S.trace); S.trace = null; } redessiner(); }
+  function fermer() { var f = $('cdFiche'); if (f) { f.hidden = true; f._fvHex = null; } S.sel = null; S.suivre = false; if (S.trace) { S.carte.removeLayer(S.trace); S.trace = null; } redessiner(); }
 
   /* ---------------- montage ---------------- */
   function monter() {
@@ -424,7 +433,8 @@
   window.CRCarte = {
     etat: function () { return { mode: S.mode, avions: S.avions.length, affiches: S.vus.length, sel: S.sel, info: S.info }; },
     point: function () { var c = S.carte.getContainer(), w = c.clientWidth, h = c.clientHeight, r = c.getBoundingClientRect(); var L0 = (S.dansVue || []).filter(function (a) { return a._p && r.top + a._p.y > 60 && r.top + a._p.y < window.innerHeight - 90; }); if (!L0.length) return null; L0.sort(function (x, y) { return Math.hypot(x._p.x - w / 2, x._p.y - h / 2) - Math.hypot(y._p.x - w / 2, y._p.y - h / 2); }); var a = L0[0]; return { x: r.left + a._p.x, y: r.top + a._p.y, hex: a.hex }; },
-    ouvrir: function (hex) { var a = trouver(hex); if (a) ouvrir(a); return !!a; }
+    ouvrir: function (hex) { var a = trouver(hex); if (a) ouvrir(a); return !!a; },
+    redessiner: function () { redessiner(); }
   };
   monter();
   var sec = document.querySelector('section[data-view="direct"]');

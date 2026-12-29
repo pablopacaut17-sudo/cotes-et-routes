@@ -153,6 +153,18 @@ with sync_playwright() as p:
                         pb('important', vue, 'toucher un avion n’ouvre pas de fiche', fiche[:80], cle)
                     elif not re.search(r'Altitude', fiche):
                         pb('moyen', vue, 'fiche sans altitude', fiche[:80], cle)
+                    else:
+                        # 29/12 (fiche « comme Flightradar ») : compagnie, départ/arrivée (ou « estimé » / « non connus »),
+                        # avancement du vol et graphique altitude + vitesse
+                        fv = pg.evaluate("()=>{var f=document.getElementById('cdFiche');if(!f||f.hidden)return null;var t=f.innerText;return {cie:!!(f.querySelector('.fv-cie')&&f.querySelector('.fv-cie').textContent.trim()),route:/Départ → arrivée/i.test(t)&&/(parcourus|estimé|non connus|inconnue|depuis)/.test(t),barre:!!f.querySelector('.fv-bar'),graph:!!f.querySelector('.fv-gr svg')||/Pas encore assez de positions/.test(t),etq:!!document.getElementById('cdEtq')}}")
+                        M['carte'][cle]['fiche_vol'] = fv
+                        if not fv:
+                            pb('important', vue, 'fiche complète (fiche-vol.js) absente', '', cle)
+                        else:
+                            if not fv['cie']: pb('moyen', vue, 'fiche sans compagnie', fiche[:80], cle)
+                            if not fv['route']: pb('important', vue, 'fiche sans départ / arrivée (ni « estimé », ni « non connus »)', fiche[:80], cle)
+                            if not fv['graph']: pb('moyen', vue, 'fiche sans graphique altitude + vitesse', '', cle)
+                            if not fv['etq']: pb('moyen', vue, 'bouton « Noms des compagnies » absent', '', cle)
                 except Exception as e:
                     pb('grave', vue, 'la carte ne s’ouvre pas', str(e)[:160], cle)
             dep = pg.evaluate('()=>document.documentElement.scrollWidth>window.innerWidth+2')
