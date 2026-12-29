@@ -220,7 +220,8 @@ def agreger(etat, sortie):
             if SP.get(k) and njp:
                 avant = (SP[k][0] + SP[k][1]) / njp
                 if avant >= 0.5: evo = round(100 * ((n / nj) / avant - 1), 1)
-            elif SP and njp: evo = 'nouvelle'
+                if evo is not None and evo > 300: evo = None  # écart trop fort : aéroport mal reconnu dans les archives d'il y a un an
+            # ligne absente il y a un an : souvent un aéroport non reconnu dans les archives de l'époque → pas de comparaison
             r = {'r': rang, 'a': a, 'b': b, 'va': ia.get('ville', ''), 'vb': ib.get('ville', ''), 'na': ia.get('nom', ''), 'nb': ib.get('nom', ''),
                  'pa': ia.get('pays', ''), 'pb': ib.get('pays', ''), 'ca': ia.get('cont', ''), 'cb': ib.get('cont', ''),
                  'g': [round(ia['lat'], 3), round(ia['lon'], 3), round(ib['lat'], 3), round(ib['lon'], 3)] if km is not None else None,

@@ -72,7 +72,7 @@
   }
   function evo(x) {
     if (x.evo === 'nouvelle') return '<span class="tl73-up">nouvelle (absente il y a un an)</span>';
-    if (x.evo == null) return '<span class="tl73-note">pas de comparaison</span>';
+    if (x.evo == null) return '<span class="tl73-note" title="données d’il y a un an absentes ou incomplètes pour cette ligne">pas de comparaison sur un an</span>';
     return '<span class="' + (x.evo >= 0 ? 'tl73-up">▲ +' : 'tl73-dn">▼ ') + nf(x.evo, 1) + ' %</span> <small>sur un an</small>';
   }
   function lienCie(c) { return '<a data-tl73ci="' + E(c[0]) + '" title="Fiche de la compagnie">' + E(c[1]) + '</a> <small>' + E(c[2] || c[0]) + '</small>'; }
