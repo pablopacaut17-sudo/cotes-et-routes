@@ -1,65 +1,12 @@
 {
  "robot": "hors-ligne",
- "date": "2026-12-29 14:09",
+ "date": "2026-12-29 14:20",
  "controles": {
   "ecrans": 2,
   "scenarios": 7
  },
  "mesures": {
   "telephone": {
-   "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
-   "base": {
-    "total": 95,
-    "manque": [],
-    "caches": [
-     "cr-site-v3",
-     "cr-data-v1",
-     "cr-ext-v1"
-    ]
-   },
-   "garde": [
-    [
-     "aeroport:CDG",
-     83,
-     27417674
-    ]
-   ],
-   "hl_accueil": [
-    "accueil",
-    true,
-    "object"
-   ],
-   "hl_garde": [
-    "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 29 décembre à 14 h 09, gardées sur ce téléphone."
-   ],
-   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 09, gardées sur ce téléphone.",
-   "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
-   "hl_f": [
-    "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
-    "Hors connexion"
-   ],
-   "maj": false,
-   "erreurs": [
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
-   ]
-  },
-  "manifeste": {
-   "id": "./",
-   "start_url": "./#accueil",
-   "scope": "./",
-   "display": "standalone"
-  },
-  "ordinateur": {
    "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
    "base": {
     "total": 95,
@@ -85,9 +32,9 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 29 décembre à 14 h 10, gardées sur ce téléphone."
+    "Hors connexion : données du 29 décembre à 14 h 20, gardées sur ce téléphone."
    ],
-   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 10, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 20, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
@@ -103,14 +50,92 @@
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "JS Cannot read properties of undefined (reading '_leaflet_pos')",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   ]
+  },
+  "manifeste": {
+   "id": "./",
+   "start_url": "./#accueil",
+   "scope": "./",
+   "display": "standalone"
+  },
+  "ordinateur": {
+   "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
+   "base": {
+    "total": 95,
+    "manque": [],
+    "caches": [
+     "cr-site-v3",
+     "cr-data-v1",
+     "cr-ext-v1"
+    ]
+   },
+   "garde": [
+    [
+     "aeroport:CDG",
+     69,
+     23472796
+    ]
+   ],
+   "hl_accueil": [
+    "accueil",
+    true,
+    "object"
+   ],
+   "hl_garde": [
+    "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
+    "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne »."
+   ],
+   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 21, gardées sur ce téléphone.",
+   "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
+   "hl_f": [
+    "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
+    "Hors connexion"
+   ],
+   "maj": false,
+   "erreurs": [
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
    ]
   },
   "fiche_f_sw": true
  },
- "problemes": [],
- "compte": {},
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "application",
+   "type": "erreurs JavaScript",
+   "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+   "ecran": "telephone"
+  },
+  {
+   "gravite": "moyen",
+   "vue": "aeroport",
+   "type": "date « données du … » absente hors ligne",
+   "detail": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
+   "ecran": "ordinateur"
+  },
+  {
+   "gravite": "important",
+   "vue": "application",
+   "type": "erreurs JavaScript",
+   "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+   "ecran": "ordinateur"
+  }
+ ],
+ "compte": {
+  "important": 2,
+  "moyen": 1
+ },
  "historique": [
   {
    "date": "2026-12-29 14:09",
@@ -120,13 +145,55 @@
     "ecrans": 2,
     "scenarios": 7
    }
+  },
+  {
+   "date": "2026-12-29 14:20",
+   "tranche": "",
+   "compte": {
+    "important": 2,
+    "moyen": 1
+   },
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-29 14:09",
-   "problemes": []
+   "date": "2026-12-29 14:20",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "application",
+     "type": "erreurs JavaScript",
+     "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+     "ecran": "telephone"
+    },
+    {
+     "gravite": "important",
+     "vue": "application",
+     "type": "erreurs JavaScript",
+     "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+     "ecran": "ordinateur"
+    }
+   ]
   }
  },
- "problemes_24h": []
+ "problemes_24h": [
+  {
+   "gravite": "important",
+   "vue": "application",
+   "type": "erreurs JavaScript",
+   "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+   "ecran": "telephone"
+  },
+  {
+   "gravite": "important",
+   "vue": "application",
+   "type": "erreurs JavaScript",
+   "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+   "ecran": "ordinateur"
+  }
+ ]
 }
