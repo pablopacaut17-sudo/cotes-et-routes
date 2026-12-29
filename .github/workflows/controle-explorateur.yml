@@ -256,7 +256,7 @@ jobs:
                                   if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'aeroport', ecran, f'fiche {code} : la page déborde en largeur', '')
                               except Exception as x:
                                   pb('important', 'aeroport', ecran, f'fiche aéroport complète {code} absente', str(x)[:120])
-                              vraies = [m for m in ers if not IGNORE.match(m.strip())]
+                              vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]  # carte Leaflet quittée pendant une animation : déjà connu, sans effet
                               if vraies: pb('important', 'aeroport', ecran, f'erreur JavaScript (fiche {code})', vraies[0][:200])
                               pg.close()
                       pg = b.new_page(viewport={'width': 390, 'height': 844}); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))

@@ -211,6 +211,7 @@
       html += sec('photo', '📷 Photo de l’aéroport', 'Wikimedia Commons', '<div id="a75ph" class="a75-ph"><p class="a75-note">Ouvrez pour chercher une photo libre.</p></div>');
       html += sec('limites', 'ℹ️ Ce que cette fiche ne montre pas', '', '<p>Pas d’horaires prévus, de retards ni d’annulations en temps réel : ces données sont payantes chez les fournisseurs (le site n’utilise aucune API payante). Les mouvements viennent de NOS archives de vols ADS-B : un vol sans transpondeur ADS-B ou mal capté près du sol n’est pas compté. Les ponctualités officielles (Eurocontrol, BTS) sont plus bas dans « Encore plus ».</p>' +
         (F ? '<p class="a75-note">' + E(F.source) + ' Dernière journée : ' + E(jourFr(F.dernier_jour)) + ' · mise à jour ' + E(F.maj) + ' UTC.</p>' : ''));
+      html = html.replace(/<a href="#a75-(\w+)" data-a75s="\w+">[^<]*<\/a>/g, function (x, id) { return html.indexOf('id="a75-' + id + '"') >= 0 ? x : ''; });
       box.innerHTML = html;
       if (!$('a75plus')) res.insertBefore(plus, box.nextSibling);
       brancher(box, F, AP, code, la, lo, alt, ville);
@@ -403,7 +404,18 @@
 
   /* ---------------- page #gros-porteurs ---------------- */
   function vue() { return (location.hash || '#accueil').slice(1).split(/[?&]/)[0]; }
-  function param(k) { var m = location.hash.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : ''; }
+  /* adresse directe #gros-porteurs?t=A388 ou ?ap=CDG : le routeur du site ne connaît que #gros-porteurs → paramètre gardé ici */
+  var GPP = { t: '', ap: '' }, GPI = false;
+  function adresseGP() {
+    var m = /^#gros-porteurs[?&\/](.*)$/.exec(location.hash || '');
+    if (!m) { if (location.hash === '#gros-porteurs' && !GPI) GPP = { t: '', ap: '' }; GPI = false; return false; }
+    GPP = { t: '', ap: '' };
+    m[1].split('&').forEach(function (kv) { var q = kv.split('='); if (q[0] === 't' || q[0] === 'ap') GPP[q[0]] = decodeURIComponent(q[1] || ''); });
+    GPI = true;
+    try { history.replaceState(null, '', '#gros-porteurs'); } catch (e) {}
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    return true;
+  }
   var FAMS = [['tous', 'Tous'], ['A388', 'A380'], ['A350', 'A350'], ['777', '777'], ['787', '787'], ['747', '747'], ['A330', 'A330'], ['A340', 'A340'], ['767', '767'], ['MD-11', 'MD-11']];
   function duree(m) { return m == null ? '—' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); }
   /* records du jour (chantier « Battre Flightradar ») : data/aeroports/records.json, dernière journée complète de nos archives */
@@ -423,7 +435,7 @@
     var z = $('gp75'); if (!z) return; styles(); z.className = 'gp75 a75';
     Promise.all([J(B + 'gros-porteurs.json'), Jo(B + 'records.json')]).then(function (rr) {
       var G = rr[0], REC = rr[1];
-      var choix = param('t') || 'tous', ap = param('ap');
+      var choix = GPP.t || 'tous', ap = GPP.ap;
       var fam = function (t) { return choix === 'tous' || t === choix || G.familles[t] === choix; };
       var types = Object.keys(G.noms).filter(function (t) { return G.par_type[t] && G.par_type[t].length; }).sort(function (a, b) { return (G.par_type[b][0] || [])[3] - (G.par_type[a][0] || [])[3]; });
       var h = '<p>Moyenne des 30 derniers jours de nos archives (' + jourFr(G.periode[0]) + ' – ' + jourFr(G.periode[1]) + ' ' + G.periode[1].slice(0, 4) + ') : environ <b>' + nf(G.total_monde_j30) + '</b> vols de gros porteurs par jour dans le monde (chaque vol compte au départ et à l’arrivée dans les aéroports).</p>' +
@@ -451,7 +463,7 @@
         '<p class="a75-note">Fin des 747 de passagers, baisse puis retour des A380, montée des A350 et 787 : à lire avec prudence, la couverture de nos récepteurs ADS-B augmente au fil des années.</p>';
       h += '<p class="a75-note">' + E(G.note) + ' ' + E(G.source) + ' Mise à jour ' + E(G.maj) + ' UTC.</p>';
       z.innerHTML = h + (choix === 'tous' ? htmlRecords(REC) : '');
-      $('gp75f').onclick = function (e) { var b = e.target.closest('button'); if (b) location.hash = '#gros-porteurs' + (b.dataset.t === 'tous' ? '' : '?t=' + b.dataset.t); };
+      $('gp75f').onclick = function (e) { var b = e.target.closest('button'); if (b) { GPP.t = b.dataset.t === 'tous' ? '' : b.dataset.t; pageGros(); } };
     }).catch(function () { z.innerHTML = '<p class="a75-note">Le classement des gros porteurs n’est pas encore calculé (robot « Fiches aéroport et gros porteurs »). Revenez dans quelques minutes.</p>'; });
   }
 
@@ -556,7 +568,8 @@
     surveiller();
     var s = document.querySelector('section[data-view="gros-porteurs"]');
     var sv = function () { if (vue() === 'gros-porteurs') pageGros(); };
-    window.addEventListener('hashchange', function () { setTimeout(sv, 40); setTimeout(bandeBoucle, 1500); });
+    window.addEventListener('hashchange', function () { if (adresseGP()) return; setTimeout(sv, 40); setTimeout(bandeBoucle, 1500); });
+    adresseGP();
     setTimeout(bandeBoucle, 2500);
     if (s) new MutationObserver(function () { if (s.classList.contains('on')) sv(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
     sv();
