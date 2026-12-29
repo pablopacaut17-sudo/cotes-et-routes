@@ -1,42 +1,73 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 17:48 UTC",
- "tranche": "3/6",
+ "date": "2026-12-29 18:23 UTC",
+ "tranche": "4/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "actu",
-  "compteur",
-  "moteurs",
-  "pays",
-  "annuel",
-  "securite",
-  "comprendre",
-  "direct",
-  "classements",
-  "vols",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "archives-sources",
+  "quiz",
+  "ailes",
+  "aeroports",
+  "compagnies",
+  "environnement",
+  "economie",
+  "pistes",
+  "meteo",
+  "trajet-vol",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
   "rubriques": 42,
-  "clics": 272,
-  "liens": 1,
-  "secondes": 1989,
+  "clics": 121,
+  "liens": 2,
+  "secondes": 1826,
   "total_rubriques_site": 118
  },
- "problemes": [],
+ "problemes": [
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
+  }
+ ],
  "graves": [],
  "complet": true,
- "compte": {},
+ "compte": {
+  "important": 4
+ },
  "historique": [
   {
    "date": "2026-12-15 17:47 UTC",
@@ -1579,6 +1610,20 @@
     "secondes": 1989,
     "total_rubriques_site": 118
    }
+  },
+  {
+   "date": "2026-12-29 18:23 UTC",
+   "tranche": "4/6",
+   "compte": {
+    "important": 4
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 121,
+    "liens": 2,
+    "secondes": 1826,
+    "total_rubriques_site": 118
+   }
   }
  ],
  "par_tranche": {
@@ -1619,6 +1664,39 @@
      "detail": "#aeroport=LEJ"
     }
    ]
+  },
+  "4/6": {
+   "date": "2026-12-29 18:23 UTC",
+   "problemes": [
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "téléphone",
+     "type": "texte « NaN » affiché",
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "methodologie",
+     "ecran": "ordinateur",
+     "type": "texte « NaN » affiché",
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "lien cassé (404)",
+     "detail": "www.lespitroux.com"
+    },
+    {
+     "gravite": "important",
+     "vue": "clubs",
+     "ecran": "ordinateur",
+     "type": "fichier appelé par la page mais absent (404)",
+     "detail": "www.lespitroux.com"
+    }
+   ]
   }
  },
  "problemes_24h": [
@@ -1642,6 +1720,34 @@
    "ecran": "téléphone",
    "type": "section Cargo de la fiche aéroport (Leipzig) absent",
    "detail": "#aeroport=LEJ"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "téléphone",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
   }
  ]
 }
