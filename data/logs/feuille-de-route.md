@@ -1,5 +1,13 @@
 # Feuille de route de Cotes & Routes
 
+> **📴 Application hors ligne faite le 29/12** (séance « Application hors ligne ») : sw-site.js v3 (liste de base lue automatiquement dans index.html), design/site-v71.js (bouton « 📥 Garder hors ligne », « données du … », bandeau « Nouvelle version — Recharger », storage.persist), hors-ligne.html, spotting/sw.js v71, manifeste vérifié, fiches f/ enregistrées, robot **controle-hors-ligne.yml** (chaque jour, vert le 29/12). Reste pour la séance Finition du 12/01 (vérifier et compléter) :
+> - [ ] relire data/logs/controle-hors-ligne.json (doit rester vert) et essayer sur le téléphone de Pablo : mode avion → accueil, une fiche gardée, une page jamais vue ;
+> - [ ] iPhone / Safari : vérifier l'icône et l'ouverture hors ligne (pas testé sur un vrai appareil, seulement Chromium) ;
+> - [ ] « Garder » d'une fiche aéroport ≈ 15-27 Mo (grosses données partagées : flights/stats, wikidata, routes, airports) : alléger si Pablo trouve ça lourd (découpage par aéroport) ;
+> - [ ] fiche TYPE d'avion (#avSheet dans la rubrique Avions) : gardée avec la rubrique, pas encore de lien direct pour la rouvrir seule ;
+> - [ ] radar spotting : base Cotes & Routes (data/) non gardée par le service worker du radar (seule la page s'ouvre sans réseau) ;
+> - [ ] un fichier design/ modifié SANS changer de nom ni de ?v= n'affiche pas le bandeau (il arrive quand même à la prochaine ouverture) : toujours publier un nouveau site-vNN.js ou un nouveau ?v=.
+
 > **⚠️ Dépôt actualité désactivé par GitHub le 21/12 : ne rien recréer ; règle permanente : aucun texte d'article ni contenu protégé recopié, uniquement titres + liens + courte phrase des flux RSS ; aucun dépôt ne doit servir à stocker du contenu de tiers.**
 > (21/12, séance « Grand chantier ») Fait : robot actualite-sync.yml supprimé ; plus aucune lecture de cotes-et-routes-actualite (site, veille, rapport du matin, recherche) ; nouvelle actualité par flux RSS officiels (actualite-flux.yml, toutes les 2 h, catalogue data/actualite/sources.json, données data/actualite/AAAA/MM.json) ; page « Archives des sources » (#archives-sources, design/site-v70.js : totaux par année de data/news/index.json, sans aucun titre, liens vers les archives de chaque journal) ; archive.yml ne dépose plus data/news/ sur Hugging Face.
 
