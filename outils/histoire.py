@@ -251,11 +251,22 @@ def date(v):
     return None
 
 
+def depuis(d):
+    return ('le ' if d[0].count('-') == 2 else '') + d[2]
+
+
+def jusque(d):
+    return ('au ' if d[0].count('-') == 2 else 'en ') + d[2]
+
+
 def lab(v):
     return LAB.get(v.get('id', ''), '') if isinstance(v, dict) else ''
 
 
 def nb(n):
+    if n >= 1e6:
+        x = round(n / 1e6, 1)
+        return ('%s million%s' % (('%.1f' % x).replace('.0', '').replace('.', ','), 's' if x >= 2 else ''))
     return '{:,}'.format(int(n)).replace(',', ' ')
 
 
@@ -297,7 +308,7 @@ def histoire(typ, code, e, nom):
             P.append('L’aéroport a été créé %s.' % d0[1])
             F.append((d0[0], d0[2], 'Création'))
         if d1:
-            P.append('Il a ouvert %s.' % d1[1])
+            P.append('%s a ouvert %s.' % ('Il' if P else 'L’aéroport', d1[1]))
             F.append((d1[0], d1[2], 'Ouverture'))
     else:
         d0, _ = premiere(e, 'P571')
@@ -316,7 +327,7 @@ def histoire(typ, code, e, nom):
         l = lab(v)
         if l and N(l) not in ('', N(nom)):
             d = date(ql.get('P580'))
-            P.append('%s porte le nom de %s%s.' % (il if P else sujet, l, (' depuis ' + d[2]) if d else ''))
+            P.append('%s porte le nom de %s%s.' % (il if P else sujet, l, (' depuis ' + depuis(d)) if d else ''))
             if d:
                 F.append((d[0], d[2], 'Prend le nom de ' + l))
             break
@@ -328,7 +339,7 @@ def histoire(typ, code, e, nom):
             if t and fin and N(t) != N(nom) and t not in [a[0] for a in anciens]:
                 anciens.append((t, fin, deb))
     for t, fin, deb in sorted(anciens, key=lambda x: x[1][0])[:4]:
-        P.append('%s s’appelait « %s »%s jusqu’%s.' % (il if P else sujet, t, (' de ' + deb[2]) if deb else '', ('au ' + fin[2]) if fin[0].count('-') == 2 else ('en ' + fin[2])))
+        P.append('%s s’appelait « %s »%s jusqu’%s.' % (il if P else sujet, t, (' depuis ' + depuis(deb)) if deb else '', jusque(fin)))
         F.append((fin[0], fin[2], 'Fin du nom « %s »' % t))
     # prédécesseur / successeur
     pred = [lab(v) for p in ('P1365', 'P155') for v, _, _ in valeurs(e, p)]
@@ -359,10 +370,10 @@ def histoire(typ, code, e, nom):
                 continue
             prop_.append((l, date(ql.get('P580'))))
     if prop_:
-        P.append('%s appartient à %s.' % (il if P else sujet, liste_fr([l + ((' (depuis ' + d[2] + ')') if d else '') for l, d in prop_[:3]])))
+        P.append('%s appartient à %s.' % (il if P else sujet, liste_fr([l + ((' (depuis ' + depuis(d) + ')') if d else '') for l, d in prop_[:3]])))
         for l, d in prop_[:3]:
             if d:
-                F.append((d[0], d[2], 'Rachat / entrée dans ' + l))
+                F.append((d[0], d[2], 'Passe sous le contrôle : ' + l))
     if typ == 'ap':
         ex = [lab(v) for v, ql, _ in valeurs(e, 'P137') if not ql.get('P582')][:3]
         if ex:
@@ -389,10 +400,10 @@ def histoire(typ, code, e, nom):
             if not l:
                 continue
             if fin:
-                P.append('%s a été membre de l’alliance %s%s jusqu’%s.' % (elle, l, (' de ' + deb[2]) if deb else '', ('au ' + fin[2]) if fin[0].count('-') == 2 else 'en ' + fin[2]))
+                P.append('%s a été membre de l’alliance %s%s jusqu’%s.' % (elle, l, (' depuis ' + depuis(deb)) if deb else '', jusque(fin)))
                 F.append((fin[0], fin[2], 'Quitte ' + l))
             else:
-                P.append('%s est membre de l’alliance %s%s.' % (elle, l, (' depuis ' + deb[2]) if deb else ''))
+                P.append('%s est membre de l’alliance %s%s.' % (elle, l, (' depuis ' + depuis(deb)) if deb else ''))
             if deb:
                 F.append((deb[0], deb[2], 'Entre dans ' + l))
         fil = [lab(v) for v, ql, _ in valeurs(e, 'P355') if not ql.get('P582')]
@@ -408,13 +419,14 @@ def histoire(typ, code, e, nom):
     if pax:
         an = max(pax)
         rec = max(pax, key=lambda a: pax[a])
-        txt = 'En %s, %s %s %s passagers' % (an, 'l’aéroport' if typ == 'ap' else nom, 'a accueilli' if typ == 'ap' else 'a transporté', nb(pax[an]))
+        pas = lambda n: nb(n) + (' de passagers' if n >= 1e6 else ' passagers')
+        txt = 'En %s, %s %s %s' % (an, 'l’aéroport' if typ == 'ap' else nom, 'a accueilli' if typ == 'ap' else 'a transporté', pas(pax[an]))
         if rec != an and pax[rec] > pax[an] * 1.02:
             txt += ' (record : %s en %s)' % (nb(pax[rec]), rec)
-            F.append((rec, rec, 'Record : %s passagers' % nb(pax[rec])))
+            F.append((rec, rec, 'Record : %s' % pas(pax[rec])))
         prem = min(pax)
         if prem != an and int(an) - int(prem) >= 5 and pax[prem] > 0:
-            txt += ' ; %s en %s' % (nb(pax[prem]), prem)
+            txt += ' ; il y en avait %s en %s' % (nb(pax[prem]), prem)
         P.append(txt + '.')
     emp = None
     for v, ql, _ in valeurs(e, 'P1128'):
@@ -564,6 +576,7 @@ for typ, c, s in ENTITES:
     nom = s.get('nom') if typ == 'cie' and s.get('nom') else (lab_fr or s.get('nom') or (((e or {}).get('labels') or {}).get('en') or {}).get('value', '') or c)
     if typ == 'ap':
         nom = lab_fr or s['nom']
+        nom = nom[:1].upper() + nom[1:]
     stats[typ]['total'] += 1
     if militaire(typ, c, e, nom if typ == 'cie' else (s['nom'] + ' ' + lab_fr)):
         stats[typ]['militaire'] += 1
