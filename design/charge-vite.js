@@ -8,6 +8,12 @@
      - au premier clic sur un bouton de l'accueil (micro, onglets…), sauf Menu et Mode nuit.
    La rubrique affichée est servie d'abord (fichiers listés dans PRIO), les autres juste après.
    Pendant qu'il reste des lectures en cours, une fine barre « Chargement des données… » s'affiche en haut de l'écran.
+   30/12/2026 (journée « Finition et vitesse ») : les GROS fichiers de données (LOURD, ≈ 15 Mo une fois décompressés : trafic
+   OpenSky du monde, statistiques des vols, Wikidata, routes, Eurostat…) ne partent plus d'office quand on arrive sur une
+   rubrique (lien direct, application) ou qu'on en ouvre une : seulement ceux dont la rubrique a besoin (BESOIN), les autres
+   à la première frappe, au premier clic sur un bouton, quand on fait défiler la page d'un écran, ou en ouvrant une rubrique
+   qui en a besoin, ou quelques secondes après l'affichage (4 s sur téléphone, 1,5 s sur ordinateur ; jamais d'office en mode
+   « économie de données ») : le premier écran arrive d'abord, rien ne manque ensuite. ?vite=0 : tout comme avant.
    Ce fichier doit rester le PREMIER script de index.html. */
 (function () {
   "use strict";
@@ -25,7 +31,70 @@
     accidents: /accidents|ntsb/, faq: /data\/faq\//, economie: /eurostat|officiel\/(bourse|carburant)|fx\.json|fuel/,
     europe: /eurostat|eurocontrol|retards-europe/, meteo: /weather|climate|sigmet|metar/
   };
+  var LOURD = /data\/(opensky|flights\/stats|wikidata|routes|eurostat|icao24-type|osm-airports|news\/index|cities|accidents\/\d{4}|types-all|faq\/\d+|officiel\/retards-europe|eurocontrol|climate|engine-emissions)\.json/;
+  var BESOIN = {
+    direct: /opensky/, ciel: /opensky/, carte: /opensky/, carteciel: /opensky/, trafic: /opensky/,
+    vols: /flights\/stats/, archives: /flights\/stats/, "trajet-vol": /flights\/stats/, horaires: /flights\/stats/,
+    compagnies: /routes|wikidata/, compagnie: /routes|wikidata/, cmpcie: /routes|wikidata/,
+    aeroports: /routes|wikidata|osm-airports/, aeroport: /routes|wikidata|osm-airports/, cmpap: /routes|wikidata|osm-airports/,
+    reseau: /routes/, lignes: /routes/, "top-lignes": /routes/,
+    accidents: /accidents/, securite: /accidents/, "accidents-marquants": /accidents/, faq: /faq\//, actu: /news\//,
+    economie: /eurostat|eurocontrol|retards-europe/, europe: /eurostat|eurocontrol|retards-europe/, passagers: /eurostat/, mondial: /eurostat/,
+    meteo: /climate/, avions: /types-all|icao24-type|wikidata/, catalogue: /types-all|icao24-type|wikidata/, typesoaci: /types-all/,
+    registre: /icao24-type|types-all/, immat: /icao24-type|types-all/
+  };
+  var lourds = [], lourdLibre = false;
+  function besoin(url) { var b = BESOIN[vue()]; return !!(b && b.test(url)); }
+  // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
+  function lourdsDeLaVue() {
+    var garde = [];
+    lourds.forEach(function (o) { if (besoin(o.url)) lancer(o); else garde.push(o); });
+    lourds = garde;
+  }
+  function libererLourds(raison) {
+    if (lourdLibre) return;
+    lourdLibre = true; window.CRVite.lourds = raison;
+    var t = lourds; lourds = [];
+    if (t.length) Promise.all(t.map(lancer)).then(function () { setTimeout(relancer, 700); });
+  }
   var attente = [], libre = false, enCours = 0, barre = null;
+  // 30/12/2026 : l'accueil se réorganise au démarrage (portail « Que cherchez-vous ? » posé au-dessus du grand titre par
+  // site-v62.js) : il reste invisible jusque-là (≈ 0,3 s), avec un squelette en fond, au lieu de sauter de tout son haut.
+  (function () {
+    var st1 = document.createElement("style");
+    var sq = "linear-gradient(rgba(127,140,160,.16),rgba(127,140,160,.16))";
+    st1.textContent = 'html:not(.cr-pret) section[data-view="accueil"].on:not(:has(#v62Portail)){visibility:hidden}' +
+      'html:not(.cr-pret) main.wrap:has(>section[data-view="accueil"].on:not(:has(#v62Portail))){background:' + sq + ' 12px 18px/calc(100% - 24px) 52px no-repeat,' +
+      sq + ' 12px 96px/calc(50% - 18px) 150px no-repeat,' + sq + ' calc(100% - 12px) 96px/calc(50% - 18px) 150px no-repeat,' +
+      sq + ' 12px 258px/calc(50% - 18px) 150px no-repeat,' + sq + ' calc(100% - 12px) 258px/calc(50% - 18px) 150px no-repeat}';
+    (document.head || document.documentElement).appendChild(st1);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { document.documentElement.classList.add("cr-pret"); }, 3000); });
+  })();
+
+  // 30/12/2026 : arrivée directe sur une rubrique (#aeroport=CDG, application, lien partagé) : l'accueil n'est plus affiché
+  // une seconde avant la rubrique (saut de toute la page) ; à la place, un squelette de chargement discret.
+  (function () {
+    var v0 = vue();
+    if (v0 === "accueil") return;
+    var st0 = document.createElement("style");
+    st0.id = "crArrivee";
+    st0.textContent = 'section[data-view="accueil"].on{display:none!important}main.wrap{min-height:110vh}' +
+      'main.wrap::before{content:"";display:block;height:180px;margin:16px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(127,140,160,.10),rgba(127,140,160,.22),rgba(127,140,160,.10));background-size:200% 100%;animation:crSq 1.2s linear infinite}' +
+      '@keyframes crSq{from{background-position:200% 0}to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){main.wrap::before{animation:none}}';
+    (document.head || document.documentElement).appendChild(st0);
+    var fini = false;
+    function retirer() { if (fini) return; fini = true; try { mo.disconnect(); } catch (e) { } if (st0.parentNode) st0.parentNode.removeChild(st0); }
+    var mo = new MutationObserver(function () {
+      var on = document.querySelector('section[data-view].on:not([data-view="accueil"])');
+      if (on) retirer();
+    });
+    mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!document.querySelector('section[data-view="' + v0 + '"]')) retirer(); // fiche par-dessus l'accueil (#avion=…)
+      setTimeout(retirer, 2500);
+    });
+  })();
+
 
   function vue() {
     var h = (location.hash || "").replace(/^#/, "");
@@ -70,8 +139,10 @@
     libre = true;
     window.CRVite.raison = raison;
     var v = vue(), re = PRIO[v];
-    var tout = attente; attente = [];
-    var d = [], r = [];
+    var tout = [], d = [], r = [];
+    attente.forEach(function (o) { if (!lourdLibre && LOURD.test(o.url) && !(re && re.test(o.url)) && !besoin(o.url) && !/^frappe|^clic/.test(raison)) lourds.push(o); else tout.push(o); });
+    attente = [];
+    if (/^frappe|^clic/.test(raison)) libererLourds(raison);
     tout.forEach(function (o) { (re && re.test(o.url) ? d : r).push(o); });
     if (!re) { d = tout; r = []; }
     var p1 = Promise.all(d.map(lancer));
@@ -87,6 +158,7 @@
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
     if (ABSENTS.test(url) && typeof Response === "function") return Promise.resolve(new Response("null", { status: 404, statusText: "Fichier pas encore produit" }));
+    if (!lourdLibre && libre && LOURD.test(url) && !besoin(url)) return new Promise(function (ok, ko) { lourds.push({ input: input, init: init, url: url, ok: ok, ko: ko }); });
     if (libre || !DONNEE.test(url) || ACCUEIL.test(url) || !surAccueil()) {
       if (!libre && DONNEE.test(url) && !ACCUEIL.test(url) && !surAccueil()) liberer("rubrique");
       if (libre && DONNEE.test(url)) {
@@ -100,10 +172,10 @@
     return new Promise(function (ok, ko) { attente.push({ input: input, init: init, url: url, ok: ok, ko: ko }); });
   };
 
-  window.CRVite = { liberer: liberer, enAttente: function () { return attente.length; }, libre: function () { return libre; } };
+  window.CRVite = { liberer: liberer, libererLourds: libererLourds, lourdsEnAttente: function () { return lourds.length; }, enAttente: function () { return attente.length; }, libre: function () { return libre; } };
 
   // Déclencheurs
-  function siAutreVue() { if (!surAccueil()) liberer("navigation " + vue()); }
+  function siAutreVue() { if (!surAccueil()) { liberer("navigation " + vue()); lourdsDeLaVue(); } }
   window.addEventListener("hashchange", siAutreVue);
   window.addEventListener("popstate", siAutreVue);
   ["pushState", "replaceState"].forEach(function (m) {
@@ -112,19 +184,27 @@
     history[m] = function () { var x = o.apply(this, arguments); try { siAutreVue(); } catch (e) { } return x; };
   });
   ["keydown", "input", "submit", "paste"].forEach(function (t) {
-    document.addEventListener(t, function (e) { if (e.isTrusted) liberer("frappe-" + t); }, true);
+    document.addEventListener(t, function (e) { if (e.isTrusted) { liberer("frappe-" + t); libererLourds("frappe-" + t); } }, true);
   });
   document.addEventListener("click", function (e) {
     if (!e.isTrusted) return;
     var b = e.target && e.target.closest && e.target.closest("button,[role=button],select,summary,input");
     if (!b) return;
     if (/^(themeBtn|menuBtn)$/.test(b.id || "") || /mode (nuit|jour)|^menu$/i.test((b.textContent || "").trim())) return;
-    liberer("clic");
+    liberer("clic"); libererLourds("clic");
   }, true);
+  (function () {
+    var c = navigator.connection || {}, tel = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+    if (c.saveData) return;
+    var ms = tel || /(^|-)(2g|3g)$/.test(c.effectiveType || "") ? 4000 : 1500;
+    function plusTard() { setTimeout(function () { if (!surAccueil()) libererLourds("attente"); else window.addEventListener("hashchange", function h() { window.removeEventListener("hashchange", h); setTimeout(function () { libererLourds("attente"); }, ms); }); }, ms); }
+    if (document.readyState === "complete") plusTard(); else window.addEventListener("load", plusTard);
+  })();
+  window.addEventListener("scroll", function () { if (window.scrollY > (window.innerHeight || 700)) { liberer("defilement"); libererLourds("defilement"); } }, { passive: true });
   document.addEventListener("focusin", function (e) {
     if (!e.isTrusted) return;
     var t = e.target;
-    if (t && t.matches && t.matches('input[type=search],input#gq,input#gq2,input#gq3,input[name=q]')) liberer("frappe");
+    if (t && t.matches && t.matches('input[type=search],input#gq,input#gq2,input#gq3,input[name=q]')) { liberer("frappe"); libererLourds("frappe"); }
   }, true);
 
   // Barre de chargement (fine, en haut ; respecte « réduire les animations »)
@@ -133,7 +213,8 @@
     "#crVite.on{height:auto}#crVite span{display:block;height:3px;background:linear-gradient(90deg,transparent,#0a7cff,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:crV 1.1s linear infinite}" +
     "#crVite b{display:inline-block;margin:4px 8px;padding:4px 8px;border-radius:6px;background:rgba(10,30,60,.85);color:#fff;font-weight:600}" +
     "@keyframes crV{from{background-position:-40% 0}to{background-position:140% 0}}" +
-    "@media (prefers-reduced-motion:reduce){#crVite span{animation:none;background:#0a7cff}}";
+    "@media (prefers-reduced-motion:reduce){#crVite span{animation:none;background:#0a7cff}}" +
+    "main.wrap{min-height:100vh}"; // le pied de page n'apparaît jamais une fraction de seconde au milieu de l'écran
   (document.head || document.documentElement).appendChild(st);
   if (!surAccueil()) libre = true; // arrivée directe sur une rubrique : comportement inchangé
 })();
