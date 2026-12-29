@@ -85,8 +85,9 @@ def poser_cr(page, q):
     v30 = page.locator("#v30R")  # réponse des questions-réponses affichée sous la recherche (design/site-v30.js)
     t65 = page.locator("#cru65")  # recherche dans les textes du site (design/site-v65.js, 15/12/2026)
     t73 = page.locator("#tl73r")  # lignes les plus fréquentées (design/site-v73.js, 29/12/2026)
+    t75 = page.locator("#gp75r")  # gros porteurs et fiches aéroport (design/site-v75.js, 29/12/2026)
     return (page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
-            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else ""))
+            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else "") + ("\n" + t75.text_content() if t75.count() else ""))
 
 
 def temoins_trajet(page, n=3):

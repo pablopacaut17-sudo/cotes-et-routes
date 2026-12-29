@@ -361,7 +361,7 @@
     var now = Date.now(), h = '';
     function bloc(p, cote, etiq) {
       if (!p) return '<div class="fv-ap' + cote + '"><b>?</b><span>' + (cote ? 'destination inconnue' : 'provenance inconnue') + '</span><small>pas dans la base des routes</small></div>';
-      return '<div class="fv-ap' + cote + '"><b>' + E(p.code) + '</b><span>' + E(p.ville) + (p.pays ? ' ' + drapeau(p.pays) : '') + '</span><small>' + E(p.oaci) + (p.tz ? ' · ' + E(decalage(p.tz)) + ' · <span style="white-space:nowrap">' + heure(now, p.tz) + ' locale</span>' : '') + '</small>' + (etiq ? '<span class="fv-est">' + etiq + '</span>' : '') + '</div>';
+      return '<div class="fv-ap' + cote + '"><b>' + (/^[A-Z0-9]{3}$/.test(p.code) ? '<a href="' + SITE + '#aeroport=' + E(p.code) + '" title="Fiche complète de l’aéroport" style="color:inherit">' + E(p.code) + '</a>' : E(p.code)) + '</b><span>' + E(p.ville) + (p.pays ? ' ' + drapeau(p.pays) : '') + '</span><small>' + E(p.oaci) + (p.tz ? ' · ' + E(decalage(p.tz)) + ' · <span style="white-space:nowrap">' + heure(now, p.tz) + ' locale</span>' : '') + '</small>' + (etiq ? '<span class="fv-est">' + etiq + '</span>' : '') + '</div>';
     }
     h += '<div class="fv-rt">' + bloc(dep, '', est ? 'estimé' : (R && !R.plausible ? 'à confirmer' : '')) + '<div class="fv-fl" aria-hidden="true">✈</div>' + bloc(arr, ' ar', arrEst ? 'estimé (en approche)' : '') + '</div>';
     var tot = dep && arr && dep.lat != null && arr.lat != null ? ortho(dep.lat, dep.lon, arr.lat, arr.lon) : null;
@@ -393,6 +393,9 @@
     h += '<div class="fv-g">' + G.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
     var src = R ? 'Ligne d’après la base ouverte des routes par indicatif (ADSB.lol, données Virtual Radar Server CC0)' + (R.plausible ? '' : ' : à confirmer, la position ne colle pas tout à fait') + '.' : [dep && est && d.estime ? 'Départ estimé d’après nos archives (' + E(d.estime.comment) + ')' : '', arrEst ? 'arrivée estimée : aéroport le plus proche droit devant, l’avion descend' : ''].filter(Boolean).join(' ; ') + ' : la base ouverte des routes ne connaît pas ce vol.';
     if (dep && arr) h += '<div class="fv-liens" style="margin:8px 0 0"><a class="fv-2" href="' + SITE + '#top-lignes?l=' + encodeURIComponent([dep.code, arr.code].sort().join('-')) + '">📊 Cette ligne dans nos archives</a></div>';
+    // 29/12 (séance 2) : fiches aéroport complètes (météo, mouvements, gros porteurs, pistes, en direct)
+    var fa = [dep, arr].filter(function (p) { return p && /^[A-Z0-9]{3}$/.test(p.code); });
+    if (fa.length) h += '<div class="fv-liens" style="margin:6px 0 0">' + fa.map(function (p) { return '<a class="fv-2" href="' + SITE + '#aeroport=' + E(p.code) + '">🛬 Fiche aéroport ' + E(p.code) + '</a>'; }).join(' ') + '</div>';
     return '<div class="fv-sec fv-route"><h4>Départ → arrivée</h4>' + h + '<p class="fv-note">' + src + '</p></div>';
   }
   function htmlAppareil(a) {

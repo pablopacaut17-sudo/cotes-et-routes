@@ -434,7 +434,8 @@
     etat: function () { return { mode: S.mode, avions: S.avions.length, affiches: S.vus.length, sel: S.sel, info: S.info }; },
     point: function () { var c = S.carte.getContainer(), w = c.clientWidth, h = c.clientHeight, r = c.getBoundingClientRect(); var L0 = (S.dansVue || []).filter(function (a) { return a._p && r.top + a._p.y > 60 && r.top + a._p.y < window.innerHeight - 90; }); if (!L0.length) return null; L0.sort(function (x, y) { return Math.hypot(x._p.x - w / 2, x._p.y - h / 2) - Math.hypot(y._p.x - w / 2, y._p.y - h / 2); }); var a = L0[0]; return { x: r.left + a._p.x, y: r.top + a._p.y, hex: a.hex }; },
     ouvrir: function (hex) { var a = trouver(hex); if (a) ouvrir(a); return !!a; },
-    redessiner: function () { redessiner(); }
+    redessiner: function () { redessiner(); },
+    carte: function () { return S.carte || null; }  // 29/12 (site-v75) : aéroports visibles → fiches aéroport
   };
   monter();
   var sec = document.querySelector('section[data-view="direct"]');

@@ -132,7 +132,7 @@
     var o = metar(w.raw), age = w.time ? Math.round((Date.now() / 1000 - w.time) / 60) : null;
     var L = [['Conditions', o.ico + ' ' + o.cond]];
     if (o.t != null) L.push(['Température', o.t + ' °C']);
-    if (o.vv != null) L.push(['Vent', o.vv === 0 ? 'calme' : (o.vd == null ? 'variable' : 'du ' + cardinal(o.vd) + ' (' + o.vd + '°)') + ', ' + nf(o.vv * 1.852) + ' km/h (' + o.vv + ' kt)' + (o.vg ? ', rafales ' + nf(o.vg * 1.852) + ' km/h' : '')]);
+    if (o.vv != null) L.push(['Vent', o.vv === 0 ? 'calme' : (o.vd == null ? 'variable' : (/^[eo]/.test(cardinal(o.vd)) ? 'de l’' : 'du ') + cardinal(o.vd) + ' (' + o.vd + '°)') + ', ' + nf(o.vv * 1.852) + ' km/h (' + o.vv + ' kt)' + (o.vg ? ', rafales ' + nf(o.vg * 1.852) + ' km/h' : '')]);
     if (o.p) L.push(['Pression', nf(o.p) + ' hPa']);
     if (o.td != null) L.push(['Point de rosée', o.td + ' °C']);
     if (o.hr != null) L.push(['Humidité', o.hr + ' %']);
@@ -438,6 +438,7 @@
 
   /* ---------------- recherche universelle ---------------- */
   var TYPES_Q = { a380: 'A388', 'a 380': 'A388', a350: 'A350', 'a350 1000': 'A35K', 'a350 900': 'A359', '777': '777', b777: '777', '787': '787', b787: '787', dreamliner: '787', '747': '747', b747: '747', jumbo: '747', a330: 'A330', a340: 'A340', '767': '767', md11: 'MD-11', 'md 11': 'MD-11', '777x': '777X', '777 300er': 'B77W', '747 8': 'B748' };
+  var VILLES = { londres: 'london', pekin: 'beijing', moscou: 'moscow', 'le caire': 'cairo', varsovie: 'warsaw', venise: 'venice', rome: 'rome', lisbonne: 'lisbon', 'new york': 'new york', seoul: 'seoul', singapour: 'singapore', francfort: 'frankfurt', munich: 'munich', milan: 'milan', bombay: 'mumbai', 'la nouvelle delhi': 'delhi', 'new delhi': 'delhi', geneve: 'geneva', copenhague: 'copenhagen', vienne: 'vienna', athenes: 'athens', bruxelles: 'brussels', 'le cap': 'cape town', mexico: 'mexico city', doha: 'doha', 'abou dhabi': 'abu dhabi' };
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   var mt = 0, jet = 0;
   function recherche() {
@@ -455,8 +456,12 @@
         var R = reste.toUpperCase();
         if (/^[A-Z0-9]{3}$/.test(R) && DA[R]) ap = R;
         else if (/^[A-Z]{4}$/.test(R)) { for (var c in DA) if (DA[c][0] === R) { ap = c; break; } }
-        if (!ap && reste.length >= 4 && IX) { var h = IX.aeroports.filter(function (x) { return N(court(x[2])) === reste || N(x[2]).indexOf(reste) === 0; })[0]; if (h) ap = h[0]; }
-        if (!ap && reste.length >= 4) { for (var c2 in DA) if (N(court(DA[c2][1])) === reste && DA[c2][6] >= 2) { ap = c2; break; } }
+        if (!ap && reste.length >= 4 && IX) { var rq0 = VILLES[reste] || reste, h = IX.aeroports.filter(function (x) { return N(court(x[2])) === rq0 || N(x[2]).indexOf(rq0) === 0; })[0]; if (h) ap = h[0]; }
+        if (!ap && reste.length >= 4) {
+          var rq = VILLES[reste] || reste, best = -1;
+          for (var c2 in DA) { var v = ' ' + N(DA[c2][1]) + ' '; if (v.indexOf(' ' + rq + ' ') >= 0 && (DA[c2][6] || 0) > best) { best = DA[c2][6] || 0; ap = c2; } }
+          if (IX && ap) { var gros1 = IX.aeroports.filter(function (x) { return (' ' + N(x[2]) + ' ').indexOf(' ' + rq + ' ') >= 0; })[0]; if (gros1) ap = gros1[0]; }
+        }
       }
       // un code seul (DEL, VIDP) tapé en majuscules, ou « aéroport » dans la question ; sinon « Nice » seul garde la recherche habituelle
       if (ap && !gros && !tq && !apQ && !/^[A-Z0-9]{3,4}$/.test(q.trim())) ap = null;
@@ -490,6 +495,22 @@
     });
   }
 
+  /* ---------------- carte en direct : fiches des aéroports visibles ---------------- */
+  var bandeT = 0;
+  function bande() {
+    if (vue() !== 'direct') return;
+    var m = window.CRCarte && CRCarte.carte && CRCarte.carte(), c = $('cdCarte'); if (!m || !c) return;
+    var bar = $('a75cd');
+    if (!bar) { styles(); bar = document.createElement('div'); bar.id = 'a75cd'; bar.className = 'a75-som'; bar.style.margin = '8px 0'; var w = c.closest('.cd-wrap') || c; w.parentNode.insertBefore(bar, w.nextSibling); }
+    Promise.all([Jo(B + 'index.json'), Jo('data/direct/aeroports.json')]).then(function (r) {
+      var IX = r[0], DA = r[1] || {}, b = m.getBounds(), z = m.getZoom(), L = [];
+      (IX ? IX.aeroports : []).forEach(function (x) { var d = DA[x[0]]; if (d && b.contains([d[3], d[4]])) L.push(x); });
+      bar.innerHTML = L.length && z >= 5 ? '<span style="align-self:center;font-size:.86rem">🛬 Fiches des aéroports visibles :</span>' + L.slice(0, z >= 8 ? 8 : 6).map(function (x) { return '<a href="#aeroport=' + E(x[0]) + '">' + E(court(x[2])) + ' ' + E(x[0]) + ' <small style="opacity:.7">&nbsp;' + nf(x[4]) + '/j</small></a>'; }).join('')
+        : '<span style="font-size:.86rem">🛬 Zoomez sur une région pour ouvrir la fiche complète de ses aéroports (météo, mouvements, gros porteurs, pistes).</span>';
+    });
+  }
+  function bandeBoucle() { clearInterval(bandeT); if (vue() === 'direct') { bande(); bandeT = setInterval(bande, 6000); } }
+
   /* ---------------- démarrage ---------------- */
   function surveiller() {
     var res = $('apRes'); if (!res) return;
@@ -507,7 +528,8 @@
     surveiller();
     var s = document.querySelector('section[data-view="gros-porteurs"]');
     var sv = function () { if (vue() === 'gros-porteurs') pageGros(); };
-    window.addEventListener('hashchange', function () { setTimeout(sv, 40); });
+    window.addEventListener('hashchange', function () { setTimeout(sv, 40); setTimeout(bandeBoucle, 1500); });
+    setTimeout(bandeBoucle, 2500);
     if (s) new MutationObserver(function () { if (s.classList.contains('on')) sv(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
     sv();
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 420); }); });
