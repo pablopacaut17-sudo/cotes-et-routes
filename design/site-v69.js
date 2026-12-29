@@ -57,7 +57,7 @@
     '.cd-cv{position:absolute;left:0;top:0;pointer-events:none;z-index:450}',
     '.cd-f{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;align-items:center}',
     '.cd-f input,.cd-f select{min-height:44px;padding:8px 10px;border:1px solid var(--line,#D5DEE5);border-radius:10px;font:inherit;background:var(--surface,#fff);color:inherit;flex:1 1 140px;min-width:0}',
-    '.cd-f button{min-height:44px}',
+    '.cd-f button{min-height:44px}', '.cd-cg{display:inline-block;padding:1px 8px;border-radius:99px;background:#C26A00;color:#fff;font-weight:700;font-size:.85rem}', '#cdCargo[aria-pressed="true"]{background:#C26A00;color:#fff;border-color:#C26A00}',
     '#dtEtat{margin:6px 0;font-size:.92rem}',
     '.cd-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}',
     '.cd-chips button{flex:none;min-height:36px;border-radius:18px;border:1px solid var(--line,#D5DEE5);background:var(--surface,#fff);color:inherit;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer}',
@@ -105,19 +105,20 @@
     var c = S.carte.getContainer(), w = c.clientWidth, h = c.clientHeight, x = S.ctx, now = Date.now(), G = glyphe();
     if (S.cv.style.width !== w + 'px') taille();
     x.clearRect(0, 0, w, h);
-    var L0 = S.vus, dans = [];
+    var L0 = S.vus, dans = [], CG = window.CRCargo && CRCargo.pret() ? CRCargo : null;
     for (var i = 0; i < L0.length; i++) {
       var a = L0[i], ll = CRFlux.extrapoler(a, now, a._monde ? 60 : 90), p = S.carte.latLngToContainerPoint(ll);
       if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) continue;
-      a._p = p; dans.push(a);
+      a._p = p; a._cg = CG ? CG.est(a) : false; dans.push(a);
     }
     S.dense = dans.length > 1800;
     dans.forEach(function (a) {
-      var p = a._p, col = couleur(a);
-      if (S.dense || !G) { x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, a.alt_baro === 'ground' ? 1.6 : 2.4, 0, 6.2832); x.fill(); return; }
+      var p = a._p, col = couleur(a), cg = a._cg;
+      if (S.dense || !G) { x.fillStyle = col; x.beginPath(); if (cg) x.rect(p.x - 2.6, p.y - 2.6, 5.2, 5.2); else x.arc(p.x, p.y, a.alt_baro === 'ground' ? 1.6 : 2.4, 0, 6.2832); x.fill(); return; }
       var t = a.alt_baro === 'ground' ? 16 : 22;
       x.save(); x.translate(p.x, p.y); x.rotate((+a.track || 0) * Math.PI / 180); x.scale(t / 24, t / 24); x.translate(-12, -12);
-      x.fillStyle = col; x.strokeStyle = '#fff'; x.lineWidth = 1.4; x.stroke(G); x.fill(G); x.restore();
+      x.fillStyle = col; x.strokeStyle = cg ? '#C26A00' : '#fff'; x.lineWidth = cg ? 3.2 : 1.4; x.stroke(G); x.fill(G); x.restore();
+      if (cg && !S.dense) { x.fillStyle = '#C26A00'; x.fillRect(p.x + 7, p.y - 12, 7, 7); x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(p.x + 7, p.y - 12, 7, 7); }  // repère cargo : petit colis orange
     });
     if (S.sel) {
       var s = trouver(S.sel);
@@ -137,6 +138,7 @@
     var f = S.f, fc = f.cie.trim().toUpperCase(), ft = f.type.trim().toUpperCase();
     S.vus = S.avions.filter(function (a) {
       if (fc) { var c = cie(a); if (!(c.icao === fc || (c.iata && c.iata === fc) || String(c.nom).toUpperCase().indexOf(fc) >= 0 || String(a.flight || '').toUpperCase().indexOf(fc) === 0)) return false; }
+      if (f.cargo && !(window.CRCargo && CRCargo.est(a))) return false;  // 29/12 : « Cargo seulement »
       if (ft && !(String(a.t || '').toUpperCase().indexOf(ft) === 0 || String(a.desc || '').toUpperCase().indexOf(ft) >= 0)) return false;
       if (f.alt) {
         var h = a.alt_baro;
@@ -243,6 +245,7 @@
   function lignes(a) {
     var c = cie(a), cs = String(a.flight || '').trim(), h = a.alt_baro, gs = a.gs, R = [];
     var num = c.iata && /^[A-Z]{3}\d{1,4}$/.test(cs) ? c.iata + cs.slice(3).replace(/^0+/, '') : '';
+    if (window.CRCargo && CRCargo.est(a)) R.push(['Vol cargo', '<span class="cd-cg">📦 Vol cargo</span>' + (CRCargo.nom(a) ? ' <small>' + E(CRCargo.nom(a)) + '</small>' : '') + ' <a href="#cargo">le cargo dans nos archives</a>']);  // 29/12 chantier Cargo (site-v72)
     R.push(['Immatriculation', a.r ? E(a.r) : '<span class="note">non transmise</span>']);
     R.push(['Type et version', E([a.t, a.desc].filter(Boolean).join(' · ') || (a._fiche && a._fiche.mod ? '' : 'inconnu')) + (a._fiche && a._fiche.mod ? '<br><small>version ' + E(a._fiche.mod) + (a._fiche.anr ? ', construit en ' + E(a._fiche.anr) : '') + (a._fiche.msn ? ', n° de série ' + E(a._fiche.msn) : '') + '</small>' : (a.year ? '<br><small>construit en ' + E(a.year) + '</small>' : ''))]);
     R.push(['Compagnie', E(c.nom || (a._fiche && a._fiche.op) || '—') + (c.icao ? ' <small>(' + E(c.icao) + (c.iata ? ' / ' + E(c.iata) : '') + ')</small>' : '')]);
@@ -345,6 +348,7 @@
     f.innerHTML = '<input id="cdCie" list="cdCies" placeholder="Compagnie : AFR, easyJet…" aria-label="Filtrer par compagnie" autocomplete="off"><datalist id="cdCies"></datalist>'
       + '<input id="cdTy" placeholder="Type : A320, B738…" aria-label="Filtrer par type d’avion" autocomplete="off">'
       + '<select id="cdAlt" aria-label="Filtrer par altitude"><option value="">Toutes altitudes</option><option value="sol">Au sol</option><option value="bas">Sous 3 000 m</option><option value="moyen">3 000 à 7 600 m</option><option value="haut">Au-dessus de 7 600 m</option></select>'
+      + '<button type="button" class="cr-btn" id="cdCargo" aria-pressed="false">📦 Cargo seulement</button>'
       + '<button type="button" class="cr-btn" id="cdRaz">Effacer les filtres</button>';
     var et = $('dtEtat'); if (et) { w.after(et); }
     var pu = document.createElement('div'); pu.className = 'cd-chips'; pu.id = 'cdPuces'; (et || w).after(pu);
@@ -387,9 +391,11 @@
           function (er) { $('dtEtat').textContent = 'Position refusée ou indisponible (' + er.message + ') : la carte reste autour du centre.'; }, { maximumAge: 300000, timeout: 10000 });
       });
       var fc = $('cdCie'), ft = $('cdTy'), fa = $('cdAlt'), tm;
-      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value }; filtrer(); }
+      var fcg = $('cdCargo');
+      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value, cargo: fcg && fcg.getAttribute('aria-pressed') === 'true' }; filtrer(); }
+      if (fcg) fcg.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); if (window.CRCargo) CRCargo.charger().then(lire); else lire(); };
       fc.oninput = ft.oninput = function () { clearTimeout(tm); tm = setTimeout(lire, 250); }; fa.onchange = lire;
-      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; lire(); };
+      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; if (fcg) { fcg.setAttribute('aria-pressed', 'false'); fcg.classList.remove('j'); } lire(); };
       pu.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cie) fc.value = b.dataset.cie; if (b.dataset.ty) ft.value = b.dataset.ty; lire(); };
       changerMode('zone');
       S.boucle = CRFlux.boucle(function () { return tick(false); }, function () { return S.mode === 'monde' ? 60 : S.mode === 'type' ? 8 : 6; });

@@ -6,7 +6,7 @@
   var M = {}, liste = [], minu = null, carte = null;
   var PATH = 'M12 2c.8 0 1.2.9 1.2 2v5.2l8 4.6v2l-8-2.4v4.8l2.2 1.6v1.5L12 20.5l-3.4.8v-1.5l2.2-1.6v-4.8l-8 2.4v-2l8-4.6V4c0-1.1.4-2 1.2-2z';
   function icone(o) {
-    return L.divIcon({ className: 'pl' + (o.i.interessant ? ' pi' : ''), iconSize: [44, 44], iconAnchor: [22, 22],
+    return L.divIcon({ className: 'pl' + (o.i.interessant ? ' pi' : '') + (o._cg ? ' pc' : ''), iconSize: [44, 44], iconAnchor: [22, 22],
       html: '<svg viewBox="0 0 24 24" width="28" height="28" style="transform:rotate(' + (o.a.track || 0) + 'deg)"><path d="' + PATH + '"/></svg>' });
   }
   function ouvrir(hex) {
@@ -18,11 +18,15 @@
     var now = Date.now();
     Object.keys(M).forEach(function (h) { var m = M[h]; m.mk.setLatLng(CRFlux.extrapoler(m.a, now, 90)); });
   }
-  window.SPOT_DESSINER = function (v, g, S) {
+  var dern = null;
+  window.SPOT_REDESSINER = function () { if (dern) window.SPOT_DESSINER(dern[0], dern[1], dern[2]); };
+  window.SPOT_DESSINER = function (v, g, S0) {
+    dern = [v, g, S0];
+    var C = window.SPOT_CARGO, S = S0.filter(function (o) { o._cg = !!(C && C.est(o.a)); return !(C && C.seul() && !o._cg); });  // 29/12 : vols cargo (spotting/cargo.js)
     carte = v; liste = S; var vus = {};
     S.forEach(function (o) {
       var h = o.a.hex; vus[h] = 1;
-      var m = M[h], cleI = (o.i.interessant ? 1 : 0) + ':' + Math.round((o.a.track || 0) / 5);
+      var m = M[h], cleI = (o.i.interessant ? 1 : 0) + (o._cg ? 'c' : '') + ':' + Math.round((o.a.track || 0) / 5);
       if (!m) {
         m = M[h] = { mk: L.marker(CRFlux.extrapoler(o.a, Date.now(), 90), { icon: icone(o), keyboard: false }).addTo(g), cle: cleI };
         m.mk.on('click', function () { ouvrir(h); });
