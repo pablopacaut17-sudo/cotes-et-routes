@@ -5,7 +5,7 @@ name: "Histoire des compagnies et des aéroports"
 # sinon introduction de Wikipédia en anglais (CC BY-SA 4.0) traduite par Argos Translate (logiciel libre, exécuté ici, gratuit).
 # Programme : outils/histoire.py. Sorties : data/histoire/ (ap/<IATA>.json, cie/<OACI>.json, index.json), journal data/logs/histoire.json.
 # Archives (règle de Pablo) : chaque version complète est gardée dans la branche « histoire-versions » (AAAA-MM-JJ.json.gz).
-# Affichage : design/site-v76.js (section « 📜 Histoire » de la fiche aéroport et de la fiche compagnie, recherche « histoire … »).
+# Affichage : design/site-v77.js (section « 📜 Histoire » de la fiche aéroport et de la fiche compagnie, recherche « histoire … »).
 on:
   schedule:
     - cron: "23 4 * * 1"

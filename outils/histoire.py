@@ -69,12 +69,14 @@ def N(s):
 # ---------------------------------------------------------------- l'univers du site
 AP = {}
 for x in json.loads(pathlib.Path('data/airports.json').read_text(encoding='utf-8'))['airports']:
-    AP[x[0]] = {'oaci': x[1], 'nom': x[2], 'ville': x[3], 'pays': x[4], 'enwp': urllib.parse.unquote(x[13] or '').replace('_', ' ') if len(x) > 13 else ''}
+    AP[x[0]] = {'oaci': x[1], 'nom': x[2], 'ville': x[3], 'pays': x[4], 'taille': x[10], 'enwp': urllib.parse.unquote(x[13] or '').replace('_', ' ') if len(x) > 13 else ''}
 CIE = {}
+OPS = {}
 for k, v in json.loads(pathlib.Path('data/direct/compagnies.json').read_text(encoding='utf-8')).items():
     CIE[k] = {'nom': v[0], 'iata': v[1], 'pays': v[2]}
 try:
-    for k in json.loads(pathlib.Path('data/fleet.json').read_text(encoding='utf-8')).get('operators', {}):
+    OPS = json.loads(pathlib.Path('data/fleet.json').read_text(encoding='utf-8')).get('operators', {})
+    for k in OPS:
         if re.fullmatch(r'[A-Z]{3}', k) and k not in CIE:
             CIE[k] = {'nom': '', 'iata': '', 'pays': ''}
 except Exception as e:
@@ -151,6 +153,22 @@ else:
             for b in r['results']['bindings']:
                 trouve[typ].setdefault(b['c']['value'], []).append({'q': b['i']['value'].rsplit('/', 1)[-1], 'n': int(b['n']['value']), 'l': b.get('l', {}).get('value', ''), 'o': b.get('o', {}).get('value', ''), 'k': [x.rsplit('/', 1)[-1] for x in b.get('ks', {}).get('value', '').split('|') if x]})
             time.sleep(1)
+    # compagnies sans code OACI dans Wikidata : essai par le code IATA (P229), nom vérifié plus bas
+    par_iata = {}
+    for c, v in CIE.items():
+        if c not in trouve['cie'] and re.fullmatch(r'[A-Z0-9]{2}', v.get('iata') or '') and v.get('nom'):
+            par_iata.setdefault(v['iata'], []).append(c)
+    L2 = sorted(par_iata)
+    for i in range(0, len(L2), 250):
+        lot = L2[i:i + 250]
+        req = ('SELECT ?i ?c ?n ?l WHERE { VALUES ?c { %s } ?i wdt:P229 ?c ; wikibase:sitelinks ?n . MINUS { ?i wdt:P230 [] } '
+               'OPTIONAL { ?i rdfs:label ?l FILTER(LANG(?l) = "en") } }') % ' '.join('"%s"' % c for c in lot)
+        r = get('https://query.wikidata.org/sparql', urllib.parse.urlencode({'query': req, 'format': 'json'}).encode())
+        for b in (r or {}).get('results', {}).get('bindings', []):
+            for c in par_iata.get(b['c']['value'], []):
+                if difflib.SequenceMatcher(None, N(b.get('l', {}).get('value', '')), N(CIE[c]['nom'])).ratio() >= .7:
+                    trouve['cie'].setdefault(c, []).append({'q': b['i']['value'].rsplit('/', 1)[-1], 'n': int(b['n']['value']), 'l': b.get('l', {}).get('value', ''), 'o': '', 'k': []})
+        time.sleep(1)
     # choix de l'élément quand plusieurs partagent le code
     choix = {'ap': {}, 'cie': {}}
     for c, L in trouve['ap'].items():
@@ -259,6 +277,10 @@ def jusque(d):
     return ('au ' if d[0].count('-') == 2 else 'en ') + d[2]
 
 
+def de(l):
+    return ('d’' if re.match(r'[AEIOUYÉÈÊÀÂÎÔHaeiouyéèêh]', l or '') and not re.match(r'(?i)ha[ck]|hu[bt]', l) else 'de ') + l
+
+
 def lab(v):
     return LAB.get(v.get('id', ''), '') if isinstance(v, dict) else ''
 
@@ -292,6 +314,7 @@ def quantite(v):
 
 
 IATA_DE_Q = {e['q']: c for c, e in codes['ap'].items()}
+VILLE = {c: AP[c]['ville'] for c in AP}
 
 
 def histoire(typ, code, e, nom):
@@ -323,11 +346,12 @@ def histoire(typ, code, e, nom):
             P.append('Ses premiers vols datent %s.' % d1[1].replace('le ', 'du ').replace('en ', 'de '))
             F.append((d1[0], d1[2], 'Premiers vols'))
     # nom
+    servis = {N(lab(v)) for v, _, _ in valeurs(e, 'P931')}
     for v, ql, _ in valeurs(e, 'P138'):
         l = lab(v)
-        if l and N(l) not in ('', N(nom)):
+        if l and N(l) not in ('', N(nom)) and N(l) not in servis and N(l) not in N(VILLE.get(code, '')):
             d = date(ql.get('P580'))
-            P.append('%s porte le nom de %s%s.' % (il if P else sujet, l, (' depuis ' + depuis(d)) if d else ''))
+            P.append('%s porte le nom %s%s.' % (il if P else sujet, de(l), (' depuis ' + depuis(d)) if d else ''))
             if d:
                 F.append((d[0], d[2], 'Prend le nom de ' + l))
             break
@@ -360,7 +384,7 @@ def histoire(typ, code, e, nom):
         d = date(ql.get('P585') or ql.get('P580'))
         if l and d and not MIL_NOM.search(N(l)):
             F.append((d[0], d[2], l[:1].upper() + l[1:]))
-            P.append('%s : %s.' % (d[2][:1].upper() + d[2][1:], l))
+            P.append('Événement marquant %s : %s.' % (d[1], l))
     # propriétaires
     prop_ = []
     for p in ('P749', 'P127'):
@@ -375,7 +399,7 @@ def histoire(typ, code, e, nom):
             if d:
                 F.append((d[0], d[2], 'Passe sous le contrôle : ' + l))
     if typ == 'ap':
-        ex = [lab(v) for v, ql, _ in valeurs(e, 'P137') if not ql.get('P582')][:3]
+        ex = [x for x in (lab(v) for v, ql, _ in valeurs(e, 'P137') if not ql.get('P582')) if x and x not in [o[0] for o in prop_]][:3]
         if ex:
             P.append('%s est exploité par %s.' % (il, liste_fr(ex)))
         sv = [lab(v) for v, _, _ in valeurs(e, 'P931')][:3]
@@ -424,9 +448,6 @@ def histoire(typ, code, e, nom):
         if rec != an and pax[rec] > pax[an] * 1.02:
             txt += ' (record : %s en %s)' % (nb(pax[rec]), rec)
             F.append((rec, rec, 'Record : %s' % pas(pax[rec])))
-        prem = min(pax)
-        if prem != an and int(an) - int(prem) >= 5 and pax[prem] > 0:
-            txt += ' ; il y en avait %s en %s' % (nb(pax[prem]), prem)
         P.append(txt + '.')
     emp = None
     for v, ql, _ in valeurs(e, 'P1128'):
@@ -669,7 +690,8 @@ for (typ, c), d in fiches.items():
     # le texte anglais n'est pas affiché : gardé seulement pour savoir quand retraduire
     (OUT / typ / (c + '.json')).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     an = (d['frise'][0][0][:4] if d.get('frise') else '')
-    index[typ][c] = [d['nom'], d.get('ville') or d.get('iata') or '', an, 1 if d.get('fiche') else 0, 1 if a_hist else 0]
+    poids = (AP.get(c, {}).get('taille') or 0) if typ == 'ap' else (OPS.get(c) or 0)
+    index[typ][c] = [d['nom'], d.get('ville') or d.get('iata') or '', an, 1 if d.get('fiche') else 0, 1 if a_hist else 0, poids]
 for typ in ('ap', 'cie'):
     gardes = {c for (t, c) in fiches if t == typ}
     for p in (OUT / typ).glob('*.json'):
