@@ -1,6 +1,6 @@
 {
  "robot": "hors-ligne",
- "date": "2026-12-29 14:29",
+ "date": "2026-12-29 14:51",
  "controles": {
   "ecrans": 2,
   "scenarios": 7
@@ -32,10 +32,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 29 décembre à 14 h 30, gardées sur ce téléphone."
+    "Hors connexion : données du 29 décembre à 14 h 51, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 30, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 51, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
@@ -87,10 +87,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 29 décembre à 14 h 31, gardées sur ce téléphone."
+    "Hors connexion : données du 29 décembre à 14 h 52, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 31, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 29 décembre à 14 h 52, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
@@ -105,7 +105,7 @@
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
    ]
@@ -144,11 +144,20 @@
     "ecrans": 2,
     "scenarios": 7
    }
+  },
+  {
+   "date": "2026-12-29 14:51",
+   "tranche": "",
+   "compte": {},
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-29 14:29",
+   "date": "2026-12-29 14:51",
    "problemes": []
   }
  },
