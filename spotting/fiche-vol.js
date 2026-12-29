@@ -198,8 +198,20 @@
           }
           return o;
         });
-      }));
+      })).then(function (L) {
+        // heures de vol et aéroports année par année (branche « vie-avions », robot vie-avions.yml)
+        return gz(RAW + 'vie-avions/v/' + pref(im) + '.json.gz').then(function (D) { L.detail = (D && D[im]) || null; return L; }, function () { return L; });
+      });
     }).catch(function () { return null; });
+  }
+  function htmlVieDetail(x) {
+    if (!x || !x.a) return '';
+    var A = Object.keys(x.a).sort().reverse(), ap = function (c) { return '<a href="' + SITE + '#aeroport=' + encodeURIComponent(c) + '">' + E(c) + '</a>'; };
+    var h = '<table class="fv-vols" style="table-layout:auto"><tr><td><b>Année</b></td><td><b>Vols</b></td><td style="text-align:right"><b>Heures de vol</b></td></tr>' + A.map(function (an) {
+      var y = x.a[an]; return '<tr><td>' + E(an) + '</td><td>' + y[0].toLocaleString('fr-FR') + '<br><span class="fv-note">' + (y[3] || []).slice(0, 3).map(function (z) { return E(z[0]); }).join(', ') + '</span></td><td style="text-align:right">' + Math.round(y[1] / 60).toLocaleString('fr-FR') + ' h</td></tr>';
+    }).join('') + '</table>';
+    if (x.top && x.top.length) h += '<p style="margin:8px 0 2px"><b>' + (x.ap || x.top.length).toLocaleString('fr-FR') + ' aéroport' + ((x.ap || 0) > 1 ? 's' : '') + ' visité' + ((x.ap || 0) > 1 ? 's' : '') + '</b> : ' + x.top.slice(0, 10).map(function (z) { return ap(z[0]) + ' <span class="fv-note">' + z[1] + '</span>'; }).join(' · ') + (x.ap > 10 ? '…' : '') + '</p>';
+    return h + '<p class="fv-note">Heures de vol : durée entre la première et la dernière position captées de chaque vol (un peu moins que les heures officielles).</p>';
   }
   function htmlVie(im, V) {
     if (!V) return '';
@@ -210,7 +222,7 @@
     K.forEach(function (k, i) { var v = M[k] || 0, hh = Math.round(H * v / 31); if (v) h += '<rect x="' + (i * bw + 0.4).toFixed(1) + '" y="' + (H - hh) + '" width="' + Math.max(1, bw - 0.8).toFixed(1) + '" height="' + hh + '" fill="#1B6FD1"><title>' + k + ' : ' + v + ' jour(s)</title></rect>'; if (k.slice(5) === '01' || i === 0) h += '<text x="' + (i * bw).toFixed(1) + '" y="' + (H + 10) + '" font-size="8" fill="currentColor" opacity=".7">' + k.slice(0, 4) + '</text>'; });
     h += '</svg>';
     var P = prem.split('-');
-    return '<div class="fv-vie"><p><b>Vu en vol ' + tot.toLocaleString('fr-FR') + ' jours</b> depuis le ' + (+P[2]) + '/' + P[1] + '/' + P[0] + ' : ' + V.filter(function (y) { return y.jours; }).map(function (y) { return y.an + ' : ' + y.jours + ' j'; }).join(' · ') + '</p>' + h + '<p class="fv-note">Jours de vol par mois (index de nos archives ADS-B ; un avion mal capté peut manquer certains jours).</p></div>';
+    return '<div class="fv-vie"><p><b>Vu en vol ' + tot.toLocaleString('fr-FR') + ' jours</b> depuis le ' + (+P[2]) + '/' + P[1] + '/' + P[0] + ' : ' + V.filter(function (y) { return y.jours; }).map(function (y) { return y.an + ' : ' + y.jours + ' j'; }).join(' · ') + '</p>' + h + '<p class="fv-note">Jours de vol par mois (index de nos archives ADS-B ; un avion mal capté peut manquer certains jours).</p>' + htmlVieDetail(V.detail) + '</div>';
   }
   var LIGNES = null;
   function lignes() {
@@ -516,7 +528,7 @@
     // 0. immatriculation et derniers vols (servent aussi à estimer le départ)
     var pIm = a.r ? Promise.resolve(a.r) : d.im !== undefined ? Promise.resolve(d.im) : resoudreImmat(hex).catch(function () { return ''; });
     d.pVols = d.pVols || pIm.then(function (im) { return derniersVols(im, 8); }).then(function (V) { d.vols = V; return V; });
-    if (!d.pVie) d.pVie = pIm.then(function (im) { return vie(im); }).then(function (V) { d.vie = V; re('v'); }, function () { d.vie = null; });
+    if (!d.pVie) d.pVie = pIm.then(function (im) { return vie(im); }).then(function (V) { d.vie = V; re('v'); }, function (e) { d.vie = null; re('v'); if (g.console) console.warn('vie', e); });
     // 1. aéroports + ligne + estimation
     var cs = String(a.flight || '').trim();
     Promise.all([aeroports(), chargerCies()]).then(function (r) { d.apt = r[0]; entete(); re('r'); re('v'); });

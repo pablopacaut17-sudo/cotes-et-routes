@@ -1,0 +1,42 @@
+name: "Vie de chaque avion, année par année"
+# 29/12/2026 (séance 3 « Trafic en direct comme Flightradar », chantier « Battre Flightradar » demandé par Pablo le 25/12) :
+# heures de vol, nombre de vols, jours de vol et aéroports visités de chaque avion, année par année depuis 2023, d'après
+# l'historique déjà rangé avion par avion (branches « historique-avions » et « historique-avions-courant », ADSB.lol ODbL 1.0).
+# Sortie : branche « vie-avions » (une seule version, réécrite) : v/<préfixe>.json.gz + etat.json. Programme : outils/vie-avions.py.
+# Affichage : spotting/fiche-vol.js (fiche d'un avion sur la carte en direct et le radar spotting).
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: vie-avions, cancel-in-progress: false }
+jobs:
+  vie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Vérifier la taille du dépôt
+        run: |
+          T=$(gh api repos/${{ github.repository }} -q .size || echo 0); echo "Taille du dépôt : $T Ko"
+          if [ "$T" -gt 3200000 ]; then echo "Dépôt au-delà de 3,2 Go : rien n'est écrit (voir la feuille de route)"; echo "STOP=1" >> "$GITHUB_ENV"; fi
+      - name: Récupérer l'historique des vols de chaque avion
+        if: env.STOP != '1'
+        run: |
+          mkdir -p /tmp/ha /tmp/hc
+          git fetch -q --depth 1 origin historique-avions && git --work-tree=/tmp/ha checkout FETCH_HEAD -- . && git reset -q
+          git fetch -q --depth 1 origin historique-avions-courant && git --work-tree=/tmp/hc checkout FETCH_HEAD -- . && git reset -q
+          du -sh /tmp/ha /tmp/hc
+      - name: Résumer la vie de chaque avion
+        if: env.STOP != '1'
+        run: python3 outils/vie-avions.py --ha /tmp/ha --hc /tmp/hc --sortie /tmp/vie && du -sh /tmp/vie
+      - name: Enregistrer (branche vie-avions, une seule version)
+        if: env.STOP != '1'
+        run: |
+          cd /tmp/vie && git init -q -b vie-avions && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Vie de chaque avion, année par année"
+          for i in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vie-avions && exit 0; sleep 20; done; exit 1
