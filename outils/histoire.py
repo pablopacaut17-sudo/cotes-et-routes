@@ -141,17 +141,19 @@ else:
     trouve = {'ap': {}, 'cie': {}}
     ok = True
     for typ, prop, liste in (('ap', 'P238', sorted(AP)), ('cie', 'P230', sorted(CIE))):
-        for i in range(0, len(liste), 250):
-            lot = liste[i:i + 250]
-            req = ('SELECT ?i ?c ?n ?l ?o (GROUP_CONCAT(DISTINCT ?k; separator="|") AS ?ks) WHERE { VALUES ?c { %s } ?i wdt:%s ?c ; wikibase:sitelinks ?n . '
-                   'OPTIONAL { ?i rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?i wdt:P239 ?o } OPTIONAL { ?i wdt:P31 ?k } } GROUP BY ?i ?c ?n ?l ?o') % (' '.join('"%s"' % c for c in lot), prop)
+        for i in range(0, len(liste), 150):
+            lot = liste[i:i + 150]
+            req = ('SELECT ?i ?c ?n ?l ?o (GROUP_CONCAT(DISTINCT ?k; separator="|") AS ?ks) (GROUP_CONCAT(DISTINCT ?al; separator="|") AS ?als) (GROUP_CONCAT(DISTINCT ?ia; separator="|") AS ?ias) WHERE { VALUES ?c { %s } ?i wdt:%s ?c ; wikibase:sitelinks ?n . '
+                   'OPTIONAL { ?i rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?i wdt:P239 ?o } OPTIONAL { ?i wdt:P31 ?k } '
+                   + ('OPTIONAL { ?i wdt:P229 ?ia } OPTIONAL { ?i skos:altLabel ?al FILTER(LANG(?al) IN ("en", "fr")) } ' if typ == 'cie' else '')
+                   + '} GROUP BY ?i ?c ?n ?l ?o') % (' '.join('"%s"' % c for c in lot), prop)
             r = get('https://query.wikidata.org/sparql', urllib.parse.urlencode({'query': req, 'format': 'json'}).encode())
             if not r:
                 ok = False
                 note('⚠️ Wikidata ne répond pas pour un lot de', typ, i)
                 continue
             for b in r['results']['bindings']:
-                trouve[typ].setdefault(b['c']['value'], []).append({'q': b['i']['value'].rsplit('/', 1)[-1], 'n': int(b['n']['value']), 'l': b.get('l', {}).get('value', ''), 'o': b.get('o', {}).get('value', ''), 'k': [x.rsplit('/', 1)[-1] for x in b.get('ks', {}).get('value', '').split('|') if x]})
+                trouve[typ].setdefault(b['c']['value'], []).append({'q': b['i']['value'].rsplit('/', 1)[-1], 'n': int(b['n']['value']), 'l': b.get('l', {}).get('value', ''), 'o': b.get('o', {}).get('value', ''), 'k': [x.rsplit('/', 1)[-1] for x in b.get('ks', {}).get('value', '').split('|') if x], 'al': [x for x in b.get('als', {}).get('value', '').split('|') if x][:12], 'ia': [x for x in b.get('ias', {}).get('value', '').split('|') if x]})
             time.sleep(1)
     # compagnies sans code OACI dans Wikidata : essai par le code IATA (P229), nom vérifié plus bas
     par_iata = {}
@@ -174,12 +176,19 @@ else:
     for c, L in trouve['ap'].items():
         L.sort(key=lambda e: (e['o'] == AP[c]['oaci'], difflib.SequenceMatcher(None, N(e['l']), N(AP[c]['nom'])).ratio() > .5, e['n']), reverse=True)
         choix['ap'][c] = L[0]
+    def sim(e, nom):
+        m = 0
+        for x in [e['l']] + e.get('al', []):
+            x = N(x)
+            if x and nom:
+                m = max(m, difflib.SequenceMatcher(None, x, nom).ratio(), .9 if (len(x) >= 4 and (x in nom or nom in x)) else 0)
+        return m
     for c, L in trouve['cie'].items():
-        nom = N(CIE[c]['nom'])
-        L.sort(key=lambda e: ((difflib.SequenceMatcher(None, N(e['l']), nom).ratio() if nom else 0) * 100 + min(e['n'], 60)), reverse=True)
+        nom, ia = N(CIE[c]['nom']), CIE[c].get('iata') or ''
+        L.sort(key=lambda e: (bool(ia and ia in e.get('ia', [])), (sim(e, nom) if nom else 0) * 100 + min(e['n'], 60)), reverse=True)
         best = L[0]
-        if nom and difflib.SequenceMatcher(None, N(best['l']), nom).ratio() < .45 and not (nom in N(best['l']) or N(best['l']) in nom):
-            continue  # même code OACI mais une autre compagnie : on ne se trompe pas d'histoire
+        if nom and sim(best, nom) < .45 and not (ia and ia in best.get('ia', [])):
+            continue  # même code OACI mais une autre compagnie (ni le nom ni le code IATA ne concordent) : on ne se trompe pas d'histoire
         choix['cie'][c] = best
     codes = {'maj': AUJ if ok else codes.get('maj', ''), 'ap': choix['ap'], 'cie': choix['cie']}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -401,10 +410,10 @@ def histoire(typ, code, e, nom):
     if typ == 'ap':
         ex = [x for x in (lab(v) for v, ql, _ in valeurs(e, 'P137') if not ql.get('P582')) if x and x not in [o[0] for o in prop_]][:3]
         if ex:
-            P.append('%s est exploité par %s.' % (il, liste_fr(ex)))
+            P.append('%s est exploité par %s.' % (il if P else sujet, liste_fr(ex)))
         sv = [lab(v) for v, _, _ in valeurs(e, 'P931')][:3]
         if sv:
-            P.append('%s dessert %s.' % (il, liste_fr(sv)))
+            P.append('%s dessert %s.' % (il if P else sujet, liste_fr(sv)))
     else:
         hq = [lab(v) for v, ql, _ in valeurs(e, 'P159') if not ql.get('P582')][:2]
         if hq:
