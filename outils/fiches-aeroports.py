@@ -452,12 +452,12 @@ def stats_compagnies(jours, out, A, ncie, J30, J30p, maj):
     print('Compagnies :', len(idx), idx[:3])
 
 # ---------------------------------------------------------------- records du jour (chantier « Battre Flightradar »)
-def records(etat, sortie, OU):
+def records(etat, sortie, OU, jour=None):
     """Records de la dernière journée complète : vols les plus longs, gros porteurs, A380, aéroport le plus fréquenté,
     types rares (vus au plus 5 jours sur les 60 précédents). Données : NOS archives ADS-B. Gardé jour après jour (archiveur)."""
     jours = sorted(OU)
     if not jours: return
-    j = jours[-1]
+    j = jour or jours[-1]  # 30/12 : un jour passé peut être recalculé (archives des records, branche aeroports-jours/records/)
     b = get(f'{U}{OU[j]}/main/jours/{j}.json.gz')
     if not b: return
     d = json.loads(gzip.decompress(b)); c = d.get('champs'); ix = [c.index(n) if isinstance(c, list) and n in c else i for i, n in enumerate(CH)]
@@ -488,7 +488,7 @@ def records(etat, sortie, OU):
     longs.sort(key=lambda y: -y[0])
     # types rares : vus aujourd'hui, au plus 5 jours sur les 60 journées précédentes (résumés de la branche aeroports-jours)
     vus = collections.Counter()
-    for f in sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1]:
+    for f in [f for f in sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz'))) if os.path.basename(f)[:10] < j][-60:]:
         try: a = json.loads(gzip.decompress(open(f, 'rb').read()))['a']
         except Exception: continue
         ts = set()
@@ -529,8 +529,24 @@ def records(etat, sortie, OU):
            'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
            'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:400],
            'plus_longs': longs[:10], 'aeroports': top_ap, 'affluence': affl[:8], 'peu_vus': peu_vus, 'peu_vus_jours': min(60, len(sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1])), 'types_rares': rares[:15], 'types_vus': len(tcount)}
-    ecrire(pathlib.Path(sortie) / 'records.json', doc)
+    if not jour: ecrire(pathlib.Path(sortie) / 'records.json', doc)
+    archiver_records(etat, doc)
     print('Records :', j, longs[:1], len(a380), 'A380', rares[:3])
+    return True
+
+def archiver_records(etat, doc):
+    """30/12/2026 (règle de Pablo : archives de tout) : records de chaque jour gardés dans la branche aeroports-jours
+    (records/AAAA-MM-JJ.json) + records/index.json (résumé jour par jour, lu par design/site-v78.js)."""
+    R = pathlib.Path(etat) / 'records'; R.mkdir(parents=True, exist_ok=True)
+    (R / f"{doc['jour']}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(',', ':')))
+    I = []
+    for f in sorted(R.glob('20*.json')):
+        try: d = json.loads(f.read_text())
+        except Exception: continue
+        pl = (d.get('plus_longs') or [None])[0]
+        I.append([d['jour'], d.get('vols'), d.get('gros_porteurs'), d.get('a380'), pl[1] if pl else '', pl[0] if pl else None, pl[5] if pl else '', pl[7] if pl else '',
+                  (d.get('aeroports') or [[None]])[0][0], len(d.get('types_rares') or [])])
+    (R / 'index.json').write_text(json.dumps({'maj': doc['maj'], 'champs': ['jour', 'vols', 'gros_porteurs', 'a380', 'plus_long_indicatif', 'plus_long_km', 'de', 'vers', 'aeroport_1', 'types_rares'], 'jours': I}, ensure_ascii=False, separators=(',', ':')))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -588,6 +604,14 @@ def main():
     if OU:
         try: records(a.etat, a.sortie, OU)
         except Exception as e: print('records :', e)
+        # 30/12 : archives des records, 60 derniers jours recalculés peu à peu (au plus 30 par passage)
+        faits_r = {p.name[:10] for p in (E / 'records').glob('20*.json')} if (E / 'records').exists() else set()
+        resumes = {p.name[:10] for p in J.glob('*.json.gz')}
+        for jj in [x for x in sorted(OU)[-61:-1] if x not in faits_r and x in resumes][::-1][:30]:
+            if time.time() - T0 > a.budget * 0.95: break
+            try:
+                if records(a.etat, a.sortie, OU, jour=jj): n += 1
+            except Exception as e: print('records', jj, ':', e)
     pathlib.Path('/tmp/aeroports-reste').write_text(str(reste)); pathlib.Path('/tmp/aeroports-ajoutees').write_text(str(n))
 
 if __name__ == '__main__':

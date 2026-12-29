@@ -7,7 +7,7 @@
      « 🏙️ Tous les aéroports de Paris → ».
    - Page #ville (liste des villes) et #ville=<nom> (fiche d'une ville).
    - Recherche universelle : « Paris destinations », « aéroports de Londres », « destinations New York ».
-   - Page #gros-porteurs : « 🗺️ Carte des A380 du jour » (records.json → a380_vols, Leaflet + OpenStreetMap chargés à la demande).
+   - Page #gros-porteurs : « 📅 Records des jours passés » (branche aeroports-jours/records/) et « 🗺️ Carte des A380 du jour » (records.json → a380_vols, Leaflet + OpenStreetMap chargés à la demande).
    Données : data/aeroports/ap/<IATA>.json (dest_tout), data/villes/ (robot aeroports-fiches.yml → outils/villes.py ; regroupement :
    data/villes/groupes.json corrigé à la main, puis Wikidata P931, CC0). Aucune donnée de Flightradar24. */
 (function () {
@@ -232,6 +232,7 @@
     d.innerHTML = '<h3 style="margin:22px 0 4px">🗺️ Carte des A380 du jour</h3><p class="v78-note" style="opacity:1">Tous les vols d’Airbus A380 de la dernière journée complète de nos archives : trajets entre les deux aéroports reconnus et aéroports touchés.</p><button type="button" class="v78-b" id="a78a380b" style="background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700">Afficher la carte des A380</button><div id="a78a380m"></div>';
     gp.parentNode.insertBefore(d, gp.nextSibling);
     $('a78a380b').onclick = function () { this.remove(); carteA380(); };
+    blocArchives();
   }
   function carteA380() {
     var mz = $('a78a380m'); if (!mz) return;
@@ -261,6 +262,43 @@
       setTimeout(function () { try { MAP.invalidateSize(); } catch (e) {} }, 200);
     }).catch(function (e) { if (window.console) console.warn('carte des A380', e); mz.innerHTML = '<p class="v78-note">La carte n’a pas pu être chargée (réseau).</p>'; });
   }
+
+  /* ---------- archives des records (un jour passé) : page #gros-porteurs ---------- */
+  var RAW = 'https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/aeroports-jours/records/';
+  function blocArchives() {
+    var ap = $('a78a380'); if (!ap || $('a78rec')) return;
+    var d = document.createElement('div'); d.id = 'a78rec'; d.className = 'v78';
+    d.innerHTML = '<h3 style="margin:22px 0 4px">📅 Records des jours passés</h3><div id="a78recl"><p class="v78-note">Chargement…</p></div><div id="a78recj"></div>';
+    ap.parentNode.insertBefore(d, ap.nextSibling);
+    J(RAW + 'index.json').then(function (I) {
+      var L = (I.jours || []).slice().reverse();
+      if (!L.length) throw 0;
+      $('a78recl').innerHTML = '<div class="v78-t"><table><tr><th>Jour</th><th class="n">Vols</th><th class="n">Gros porteurs</th><th class="n">A380</th><th>Vol le plus long</th></tr>' + L.map(function (x) {
+        return '<tr><td><a href="#gros-porteurs" data-a78j="' + E(x[0]) + '">' + E(x[0].slice(8, 10) + '/' + x[0].slice(5, 7) + '/' + x[0].slice(0, 4)) + '</a></td><td class="n">' + nf(x[1]) + '</td><td class="n">' + nf(x[2]) + '</td><td class="n">' + nf(x[3]) + '</td><td>' + (x[4] ? E(x[4]) + ' <small>' + E(x[6]) + ' → ' + E(x[7]) + ' · ' + nf(x[5]) + ' km</small>' : '—') + '</td></tr>';
+      }).join('') + '</table></div><p class="v78-note">Touchez un jour pour tous ses records. Archives gardées jour après jour (branche « aeroports-jours » du dépôt, dossier records/). Vols = vols civils de nos archives ADS-B ce jour-là.</p>';
+    }).catch(function () { $('a78recl').innerHTML = '<p class="v78-note">Les archives des records se remplissent à chaque passage du robot « Fiches aéroport » (60 derniers jours).</p>'; });
+  }
+  function jourRec(j) {
+    var box = $('a78recj'); if (!box) return;
+    box.innerHTML = '<p class="v78-note">Chargement du ' + E(j) + '…</p>';
+    J(RAW + j + '.json').then(function (R) {
+      var C = {}; (R.a380_vols || []).forEach(function (v) { var p = String(v[0] || '').slice(0, 3); if (/^[A-Z]{3}$/.test(p)) C[p] = (C[p] || 0) + 1; });
+      var K = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; });
+      box.innerHTML = '<div style="border:1px solid var(--line,#C2CED8);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface,#F6F8FA)"><h4 style="margin:0 0 6px">🏅 Records du ' + E(j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4)) + '</h4>' +
+        '<div class="v78-k"><div><b>' + nf(R.vols) + '</b><span>vols civils</span></div><div><b>' + nf(R.gros_porteurs) + '</b><span>vols de gros porteurs</span></div><div><b>' + nf(R.a380) + '</b><span>vols d’A380</span></div><div><b>' + nf(R.types_vus) + '</b><span>types d’avions</span></div></div>' +
+        '<h4>✈️ Vols les plus longs</h4><ol>' + (R.plus_longs || []).slice(0, 5).map(function (x) { return '<li><b>' + E(x[1]) + '</b> ' + E(court(x[2])) + ' · ' + E(x[4]) + ' : <a href="#aeroport=' + E(x[5]) + '">' + E(court(x[6]) || x[5]) + '</a> → <a href="#aeroport=' + E(x[7]) + '">' + E(court(x[8]) || x[7]) + '</a> · ' + nf(x[0]) + ' km' + (x[9] ? ' · ' + duree(x[9]) : '') + '</li>'; }).join('') + '</ol>' +
+        '<h4>🛫 Aéroports les plus fréquentés</h4><ol>' + (R.aeroports || []).slice(0, 5).map(function (x) { return '<li><a href="#aeroport=' + E(x[0]) + '">' + E(court(x[1]) || x[0]) + '</a> ' + drap(x[2]) + ' : ' + nf(x[3]) + ' mouvements</li>'; }).join('') + '</ol>' +
+        ((R.affluence || []).length ? '<h4>📈 Affluence inhabituelle</h4><p>' + R.affluence.slice(0, 5).map(function (x) { return '<a href="#aeroport=' + E(x[0]) + '">' + E(court(x[1]) || x[0]) + '</a> +' + nf(x[5]) + ' %'; }).join(' · ') + '</p>' : '') +
+        (K.length ? '<h4>🐋 A380 par compagnie</h4><p>' + K.slice(0, 10).map(function (p) { var n = ''; try { n = (window.CRFicheVol && CRFicheVol.cie({ flight: p + '1' }).nom) || ''; } catch (e) {} return E(court(n) || p) + ' ' + C[p]; }).join(' · ') + '</p>' : '') +
+        ((R.types_rares || []).length ? '<h4>✨ Avions rares vus</h4><p>' + R.types_rares.slice(0, 10).map(function (x) { return '<b>' + E(x[1]) + '</b> <small>(' + E(x[0]) + ', ' + x[2] + ' vol' + (x[2] > 1 ? 's' : '') + ')</small>'; }).join(' · ') + '</p>' : '') +
+        '<p class="v78-note">' + E(R.source) + '</p></div>';
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function () { box.innerHTML = '<p class="v78-note">Ce jour n’est pas (encore) dans les archives.</p>'; });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-a78j]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation(); jourRec(a.getAttribute('data-a78j'));
+  }, true);
 
   function demarrer() {
     adresse();
