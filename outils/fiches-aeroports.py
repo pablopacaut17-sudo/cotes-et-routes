@@ -46,6 +46,7 @@ FAMILLE = {'A388': 'A380', 'A359': 'A350', 'A35K': 'A350', 'A332': 'A330', 'A333
            'B741': '747', 'B742': '747', 'B743': '747', 'B744': '747', 'B748': '747', 'B74S': '747', 'B74R': '747', 'B74D': '747', 'BLCF': '747',
            'B772': '777', 'B773': '777', 'B77L': '777', 'B77W': '777', 'B778': '777X', 'B779': '777X', 'B788': '787', 'B789': '787', 'B78X': '787',
            'B762': '767', 'B763': '767', 'B764': '767', 'MD11': 'MD-11', 'DC10': 'DC-10'}
+MILT = re.compile(r'^(C17|C5M?|C130|C30J|C160|C295|CN35|A400|K35R|K35E|KC10|KC46|MRTT|A3TT|E3TF|E3CF|E6|E8|P3|P8|F15|F16|F18|F22|F35|FA18|EUFI|RFAL|MIR2|M2KD|TOR|HAWK|T38|B1|B2|B52|U2|H47|CH47|H53|H60|UH60|NH90|EH10|TIGR|MI24|MI8|IL76|IL78|AN12|AN26|TU95|TU22|SU24|SU27|SU30|SU34|SU35|MG29|MG31|J10|JF17|GRIF|ALPJ|PC21|TEX2|T6|G2CA|L39|L159|M346|MB39|T45|T50|KT1|HURJ|SR71|E2|C2|V22|BE9T)$')  # types militaires (même liste que design/site-v9.js)
 CH = ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee', 'altitude_max_ft', 'distance_km']
 
 def minutes(h):
@@ -409,6 +410,7 @@ def records(etat, sortie, OU):
     for t, n in tcount.most_common():
         z = TY.get(t)
         if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): continue
+        if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t): continue  # ni hélicoptère, ni avion militaire (Hawk, Mi-8, chasseurs…)
         if vus.get(t, 0) <= 5: rares.append([t, nty(t), n, vus.get(t, 0)])
     top_ap = [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), n] for k, n in apc.most_common(10) if k in A]
     doc = {'jour': j, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'),
