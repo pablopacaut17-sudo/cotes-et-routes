@@ -1,65 +1,72 @@
 {
  "robot": "explorateur",
- "date": "2026-12-29 15:29 UTC",
- "tranche": "2/6",
+ "date": "2026-12-29 16:05 UTC",
+ "tranche": "3/6",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "vues": [
   "accueil",
-  "recherche",
-  "accidents",
-  "comparateur",
-  "base",
-  "annee2026",
-  "europe",
-  "photos",
-  "robots",
-  "cmpcie",
-  "zone",
-  "lignesobs",
-  "devine",
-  "metiers",
-  "espace",
-  "accidents-marquants",
-  "enquetes",
-  "dangers",
-  "spots",
-  "monespace",
-  "dossier"
+  "actu",
+  "compteur",
+  "moteurs",
+  "pays",
+  "annuel",
+  "securite",
+  "comprendre",
+  "direct",
+  "classements",
+  "vols",
+  "vieavion",
+  "methodologie",
+  "passagers",
+  "industrie",
+  "culture",
+  "metar",
+  "bourse",
+  "clubs",
+  "apropos",
+  "horaires"
  ],
  "controles": {
   "rubriques": 42,
-  "clics": 162,
-  "liens": 1,
-  "secondes": 1372,
+  "clics": 274,
+  "liens": 2,
+  "secondes": 2129,
   "total_rubriques_site": 117
  },
  "problemes": [
   {
    "gravite": "important",
-   "vue": "cargo",
+   "vue": "methodologie",
    "ecran": "téléphone",
-   "type": "bloc « Les vols cargo dans nos archives » absent",
-   "detail": "#cargo"
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
-   "vue": "cargo",
-   "ecran": "téléphone",
-   "type": "fiche cargo d’une compagnie (FedEx) absent",
-   "detail": "#cargo?cie=FDX"
+   "vue": "methodologie",
+   "ecran": "ordinateur",
+   "type": "texte « NaN » affiché",
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
-   "vue": "cargo",
-   "ecran": "téléphone",
-   "type": "section Cargo de la fiche aéroport (Leipzig) absent",
-   "detail": "#aeroport=LEJ"
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "lien cassé (404)",
+   "detail": "www.lespitroux.com"
+  },
+  {
+   "gravite": "important",
+   "vue": "clubs",
+   "ecran": "ordinateur",
+   "type": "fichier appelé par la page mais absent (404)",
+   "detail": "www.lespitroux.com"
   }
  ],
  "graves": [],
  "complet": true,
  "compte": {
-  "important": 3
+  "important": 4
  },
  "historique": [
   {
@@ -1577,6 +1584,20 @@
     "secondes": 1372,
     "total_rubriques_site": 117
    }
+  },
+  {
+   "date": "2026-12-29 16:05 UTC",
+   "tranche": "3/6",
+   "compte": {
+    "important": 4
+   },
+   "controles": {
+    "rubriques": 42,
+    "clics": 274,
+    "liens": 2,
+    "secondes": 2129,
+    "total_rubriques_site": 117
+   }
   }
  ],
  "par_tranche": {
@@ -1585,21 +1606,21 @@
    "problemes": []
   },
   "3/6": {
-   "date": "2026-12-29 05:36 UTC",
+   "date": "2026-12-29 16:05 UTC",
    "problemes": [
     {
      "gravite": "important",
      "vue": "methodologie",
      "ecran": "téléphone",
      "type": "texte « NaN » affiché",
-     "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
     },
     {
      "gravite": "important",
      "vue": "methodologie",
      "ecran": "ordinateur",
      "type": "texte « NaN » affiché",
-     "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+     "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
     },
     {
      "gravite": "important",
@@ -1654,14 +1675,14 @@
    "vue": "methodologie",
    "ecran": "téléphone",
    "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
    "vue": "methodologie",
    "ecran": "ordinateur",
    "type": "texte « NaN » affiché",
-   "detail": "Valeur retirée Raison Date airports-plus.json ALZ code OACI NaN code OACI mal formé (4 lettres atten"
+   "detail": "r retirée Raison Date immat/00.json 00-1934 immatriculation NaN aviation militaire (hors sujet du si"
   },
   {
    "gravite": "important",
