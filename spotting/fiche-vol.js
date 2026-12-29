@@ -124,7 +124,7 @@
     for (var k in A) { var v = A[k]; if (Math.abs(v[3] - la) > 0.6 || Math.abs(v[4] - lo) > 0.9) continue; var x = ortho(la, lo, v[3], v[4]) - (v[6] || 0) * 2; if (x < d) { d = x; m = k; } }
     return m;
   }
-  var ROUTES = {};
+  var ROUTES = {}, ROUTE_ERR = 0;
   function route(a) {
     var cs = String(a.flight || '').trim(); if (!/^[A-Z]{2,3}\d/.test(cs)) return Promise.resolve(null);
     if (ROUTES[cs]) return ROUTES[cs];
@@ -135,7 +135,7 @@
         var x = Array.isArray(j) ? j[0] : null; if (!x || !x._airports || x._airports.length < 2 || x.airport_codes === 'unknown') return null;
         return { ap: x._airports.map(function (p) { return { iata: p.iata || '', icao: p.icao || '', nom: p.name || '', ville: p.location || '', pays: p.countryiso2 || '', lat: +p.lat, lon: +p.lon }; }), plausible: x.plausible !== false && x.plausible !== 0, source: 'adsb' };
       })
-      .catch(function () { delete ROUTES[cs]; return null; });
+      .catch(function () { delete ROUTES[cs]; ROUTE_ERR = Date.now(); return null; });
   }
   var FA = RAW + 'fiches-avions/f/', HA = RAW + 'historique-avions/', HC = RAW + 'historique-avions-courant/';
   function pref(k) { return (k.slice(0, 3).replace(/[^A-Z0-9]/g, '_') + '___').slice(0, 3); }
@@ -357,7 +357,7 @@
     }
     if (!dep && arr) dep = null;
     if (!dep && !arr && d.route === undefined) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p class="fv-note">Recherche de la ligne de ce vol…</p></div>';
-    if (!dep && !arr) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p>Départ et arrivée non connus pour ce vol.</p><p class="fv-note">Ni la base ouverte des routes (ADSB.lol / Virtual Radar Server) ni nos archives ne permettent de les retrouver : vol privé, indicatif non commercial ou positions encore trop rares.</p></div>';
+    if (!dep && !arr) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p>Départ et arrivée non connus pour ce vol.</p><p class="fv-note">' + (Date.now() - ROUTE_ERR < 60000 ? 'La base ouverte des routes (ADSB.lol / Virtual Radar Server) ne répond pas pour le moment, et nos archives ne suffisent pas à les estimer. Nouvel essai à la prochaine ouverture de la fiche.' : 'Ni la base ouverte des routes (ADSB.lol / Virtual Radar Server) ni nos archives ne permettent de les retrouver : indicatif absent de la base (vol privé, charter, numéro récent) ou positions encore trop rares.') + '</p></div>';
     var now = Date.now(), h = '';
     function bloc(p, cote, etiq) {
       if (!p) return '<div class="fv-ap' + cote + '"><b>?</b><span>' + (cote ? 'destination inconnue' : 'provenance inconnue') + '</span><small>pas dans la base des routes</small></div>';
