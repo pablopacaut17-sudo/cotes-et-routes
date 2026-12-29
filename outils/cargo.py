@@ -181,7 +181,7 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
     CI = collections.defaultdict(lambda: {'m': collections.Counter(), 'a': collections.Counter(), 'h': collections.Counter(), 'l': collections.Counter(),
                                           'g': collections.Counter(), 'flotte': {}, 'n12': 0})
     LI = collections.defaultdict(lambda: {'n12': 0, 'a': collections.Counter(), 'c': collections.Counter(), 't': collections.Counter(), 'km': 0})
-    GP = collections.Counter(); GPa = collections.defaultdict(collections.Counter); HEXCARGO = set(); MOIS = collections.Counter(); ANS = collections.Counter()
+    GP = collections.Counter(); GPa = collections.defaultdict(collections.Counter); HEXCARGO = set(); IMCARGO = set(); MOIS = collections.Counter(); ANS = collections.Counter()
     for j in sorted(jours):
         d = jours[j]; n = 0; m = j[:7]; a = j[:4]; r12 = j >= debut12
         for hexa, reg, t, cs, dep, arr, km, fr in d['vols']:
@@ -192,6 +192,7 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
             mod = (f[1] if f and f[0] else '') or ''
             fam = famille(t, mod, bool(fr)) if t else '?'
             if r12 and hexa: HEXCARGO.add(hexa)
+            if r12 and reg and AVION_DE_LIGNE.match(t or ''): IMCARGO.add(reg)
             op = pre or (f'immat:{reg}' if reg else '')
             if fam in GROS: GP[fam] += r12; GPa[a][fam] += 1
             for code, autre, sens in ((dep, arr, 'd'), (arr, dep, 'a')):
@@ -272,7 +273,9 @@ def agreger(etat, REG, HEX, noms, aps, sortie):
     # repères pour le direct
     for k, x in HEX.items():
         if x[4]: HEXCARGO.add(k)
-    ecrire(out / 'reperes.json', {'maj': maj, 'prefixes': CARGO, 'mixtes': MIXTES, 'types': sorted(TYPES_CARGO), 'hex': sorted(HEXCARGO),
+    for k, x in REG.items():
+        if x[3]: IMCARGO.add(k)
+    ecrire(out / 'reperes.json', {'maj': maj, 'prefixes': CARGO, 'mixtes': MIXTES, 'types': sorted(TYPES_CARGO), 'hex': sorted(HEXCARGO), 'immat': sorted(IMCARGO),
            'note': 'Préfixes OACI des compagnies tout-cargo (liste ouverte + découverte automatique) et adresses OACI des avions-cargos (fiches des appareils, vols cargo des 12 derniers mois).'})
     # résumé
     flotte_mondiale = collections.Counter(famille(x[0], x[1]) for x in REG.values() if x[3])
