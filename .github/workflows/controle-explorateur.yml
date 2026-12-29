@@ -271,6 +271,36 @@ jobs:
                       b.close()
               except Exception as x:
                   print('Contrôle fiches aéroport :', x)
+              # 30/12/2026 (histoire de chaque compagnie et de chaque aéroport, design/site-v77.js) : section « 📜 Histoire » + recherche
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch(); C['histoire77'] = {}
+                      for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          for h, sel in (('#compagnie?c=AFR', '#h76cie'), ('#compagnie?c=IGO', '#h76cie'), ('#compagnie?c=BZH', '#h76cie'), ('#aeroport=CDG', '#h76ap'), ('#aeroport=DEL', '#h76ap'), ('#aeroport=AUR', '#h76ap')):
+                              pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                              pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
+                              try:
+                                  pg.wait_for_selector(sel + ' .h76-in p', state='attached', timeout=40000)
+                                  t = ' '.join(pg.text_content(sel).split()); C['histoire77'][h + ' ' + ecran] = t[:300]
+                                  if 'Histoire' not in t or len(t) < 60: pb('important', 'histoire', ecran, f'section Histoire vide ({h})', t[:120])
+                                  if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'histoire', ecran, f'{h} : la page déborde en largeur', '')
+                              except Exception as x:
+                                  pb('important', 'histoire', ecran, f'section « 📜 Histoire » absente ({h})', str(x)[:120])
+                              vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]
+                              if vraies: pb('important', 'histoire', ecran, f'erreur JavaScript ({h})', vraies[0][:200])
+                              pg.close()
+                      pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(BASE + 'index.html#accueil', wait_until='domcontentloaded', timeout=90000); pg.wait_for_timeout(4000)
+                      for q, attendu in (('histoire Air France', '1933'), ('histoire aéroport de Delhi', 'Indira')):
+                          try:
+                              champ = next(i for i in ('#gq3', '#gq2', '#gq') if pg.locator(i).count() and pg.is_visible(i))
+                              pg.fill(champ, q); pg.press(champ, 'Enter'); pg.wait_for_selector('#h76r h3', timeout=20000)
+                              t = ' '.join(pg.text_content('#h76r').split()); C['histoire77'][q] = t[:300]
+                              if attendu not in t: pb('moyen', 'histoire', 'téléphone', f'recherche « {q} » sans « {attendu} »', t[:120])
+                          except Exception as x:
+                              pb('important', 'histoire', 'téléphone', f'recherche « {q} » sans encadré Histoire', str(x)[:120])
+                      b.close()
+              except Exception as x:
+                  print('Contrôle histoire :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:
