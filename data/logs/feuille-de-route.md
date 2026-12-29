@@ -16,7 +16,8 @@
 > - [ ] Vents en altitude sur la carte (Open-Meteo gratuit, à vérifier) ; METAR plus frais (meteo.yml tourne toutes les 3 h mais prend du retard : bulletins de 17 h encore affichés à 22 h le 29/12).
 > - [x] 29/12 (séance 3) : carte en direct : filtres **pays d'immatriculation** (liste des pays présents avec leur nombre) et **vitesse**, filtres **gardés d'une visite à l'autre** (site-v69 ?v=7).
 > - [ ] Filtres encore à faire : âge de l'avion, ligne (départ/arrivée), « avions rares ».
-> - [ ] Fiche aéroport : vols « observés » du jour en tableau type tableau d'affichage (arrivées / départs des dernières heures, d'après les archives de la journée en cours) ; heures de pointe (mouvements par heure) ; comparaison avec un autre aéroport (#cmpap existe).
+> - [x] 29/12 (séance 3) : fiche aéroport : **heures de pointe** en heure locale (décollages / atterrissages par heure, moyenne des 30 derniers jours ; robot : heures ajoutées aux résumés quotidiens, les 30 dernières journées relues une fois), dans la section Mouvements.
+> - [ ] Fiche aéroport : vols « observés » du jour en tableau type tableau d'affichage (arrivées / départs des dernières heures, d'après les archives de la journée en cours) ; comparaison avec un autre aéroport (#cmpap existe).
 > - [ ] Poids : data/aeroports/ ≈ 12 Mo réécrits chaque jour (exclu de l'archiveur, historique gardé dans la branche aeroports-jours) ; si menage.yml s'alarme, ne garder que les 600 premiers aéroports ou arrondir les séries.
 
 > **✈️ Trafic en direct comme Flightradar — séance 1 faite le 29/12 (carte et fiche d'un avion) ; séance 2 faite le 29/12 (fiche aéroport, gros porteurs : voir « Battre Flightradar » ci-dessus)** : spotting/fiche-vol.js (window.CRFicheVol, partagé carte #direct + radar spotting), design/site-v74.js, spotting/fiche-plus.js, data/direct/ (outils/fiche-vol-donnees.py).

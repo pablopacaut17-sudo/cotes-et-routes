@@ -60,7 +60,7 @@ def resumer_jour(j, d):
     A = {}
     def ap(code):
         x = A.get(code)
-        if x is None: x = A[code] = [0, 0, {}, collections.Counter(), {}, {}, 0]
+        if x is None: x = A[code] = [0, 0, {}, collections.Counter(), {}, {}, 0, [0] * 24, [0] * 24]
         return x
     for v in d.get('vols', []):
         g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
@@ -75,6 +75,8 @@ def resumer_jour(j, d):
         for sens, code, autre in ((0, dep, arr), (1, arr, dep)):
             if not code: continue
             x = ap(code); x[sens] += 1
+            mh = m1 if sens == 0 else m2  # heure UTC du décollage (première position) ou de l'atterrissage (dernière)
+            if mh is not None and 0 <= mh < 1440 and (mh > 0 if sens == 0 else mh < 1439): x[7 + sens][mh // 60] += 1
             tt = x[2].setdefault(t or '?', [0, 0]); tt[sens] += 1
             if not t: x[6] += 1
             if pref: x[3][pref] += 1
@@ -88,8 +90,8 @@ def resumer_jour(j, d):
         if not re.match(r'^[A-Z0-9]{3}$', k): continue
         tot = x[0] + x[1]
         dest = x[4] if tot >= 4 else {a: b for a, b in x[4].items()}
-        out[k] = [x[0], x[1], x[2], dict(x[3].most_common(25)), dest, x[5], x[6]]
-    return {'jour': j, 'n': len(d.get('vols', [])), 'a': out}
+        out[k] = [x[0], x[1], x[2], dict(x[3].most_common(25)), dest, x[5], x[6], x[7], x[8]]
+    return {'jour': j, 'n': len(d.get('vols', [])), 'a': out, 'h': 1}
 
 def lire_jour(j, depot):
     b = get(f'{U}{depot}/main/jours/{j}.json.gz')
@@ -322,6 +324,14 @@ def agreger(etat, sortie):
                        'mois': {m: round(n / jours_mois[m], 2) for m, n in sorted(gpm[t].items())},
                        'annees': {y: round(n / sum(1 for j in jours if j[:4] == y), 2) for y, n in sorted(gpa[t].items())}})
         g30 = sum(x['n30'] for x in gp)
+        # heures de pointe (UTC) : moyenne par heure sur les 30 derniers jours qui ont les heures
+        HD, HA, nh = [0] * 24, [0] * 24, 0
+        for j in J30:
+            x = jours[j].get(code)
+            if x and len(x) > 8:
+                nh += 1
+                for i in range(24): HD[i] += x[7][i]; HA[i] += x[8][i]
+        heures = {'jours': nh, 'dep': [round(v / nh, 1) for v in HD], 'arr': [round(v / nh, 1) for v in HA]} if nh >= 3 else None
         # pistes (7 derniers jours de trajectoires)
         P = collections.defaultdict(lambda: [0, 0]); pj = sorted(pistes)[-7:]
         for j in pj:
@@ -337,7 +347,7 @@ def agreger(etat, sortie):
                'annees': {y: [v[0], v[1], v[2], v[3]] for y, v in sorted(ans.items())},
                'destinations': dest, 'pays_desservis': pays.most_common(60), 'compagnies': cies, 'types': types,
                'gros_porteurs': gp, 'pistes': {'jours': pj, 'pistes': pistes_l} if pistes_l else None,
-               'usa': usa.get(code)}
+               'usa': usa.get(code), 'heures': heures}
         ecrire(out / 'ap' / f'{code}.json', doc)
         index.append([code, info.get('oaci', ''), info.get('ville', ''), info.get('pays', ''), round(tot30 / n30, 1), round(g30 / n30, 1)])
         if g30:
@@ -498,6 +508,11 @@ def main():
         (J / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(resumer_jour(j, d), separators=(',', ':')).encode(), 6)); n = 1
     else:
         faits = {p.name[:10] for p in J.glob('*.json.gz')}
+        # 29/12 (séance 3) : les 30 dernières journées sont relues une fois pour y ajouter les heures (heures de pointe)
+        for f in sorted(J.glob('*.json.gz'))[-30:]:
+            try:
+                if 'h' not in json.loads(gzip.decompress(f.read_bytes())): faits.discard(f.name[:10])
+            except Exception: faits.discard(f.name[:10])
         a_faire = {}
         for depot in [f'cotes-et-routes-vols-{y}' for y in range(2023, datetime.date.today().year + 1)] + ['cotes-et-routes-vols']:
             ix = get(U + depot + '/main/index.json')

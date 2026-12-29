@@ -199,7 +199,7 @@
       if (F && AP && AP[10] >= 2 && F.r30.par_jour < 80) html += '<p class="a75-note" style="opacity:1;border-left:4px solid #F2853A;padding:6px 10px;background:var(--bg,#fff);border-radius:8px">⚠️ Couverture faible : nos récepteurs ADS-B communautaires captent mal les décollages et atterrissages de ce grand aéroport' + (iso === 'IN' ? ' (c’est le cas de Delhi et d’une grande partie de l’Inde : les avions sont vus en vol, rarement près du sol)' : '') + '. Les chiffres de mouvements, de gros porteurs et de destinations ci-dessous sont donc très incomplets (minimums observés).</p>';
       html += '<h4 style="margin:10px 0 0">Météo maintenant</h4>' + htmlMeteo(W, tz) + '</div>';
       html += '<nav class="a75-som" aria-label="Sections de la fiche">' + SOMMAIRE.map(function (s) { return '<a href="#a75-' + s[0] + '" data-a75s="' + s[0] + '">' + s[1] + '</a>'; }).join('') + '</nav>';
-      html += F ? secMouvements(F) : sec('mvt', '📈 Mouvements', '', '<p>Cet aéroport n’apparaît pas (encore) dans nos archives de vols : nos récepteurs ADS-B communautaires captent trop peu de décollages et d’atterrissages ici' + (code === 'DEL' || iso === 'IN' ? ' (c’est le cas de Delhi et d’une grande partie de l’Inde : les avions sont vus en vol, rarement près du sol)' : '') + '. Les autres sections restent valables.</p>', true);
+      html += F ? secMouvements(F, tz) : sec('mvt', '📈 Mouvements', '', '<p>Cet aéroport n’apparaît pas (encore) dans nos archives de vols : nos récepteurs ADS-B communautaires captent trop peu de décollages et d’atterrissages ici' + (code === 'DEL' || iso === 'IN' ? ' (c’est le cas de Delhi et d’une grande partie de l’Inde : les avions sont vus en vol, rarement près du sol)' : '') + '. Les autres sections restent valables.</p>', true);
       html += sec('direct', '🛫 En direct : décollages et approches observés', 'positions ADS-B', '<p class="a75-note">Ouvrez cette section pour voir les avions qui décollent, approchent ou roulent en ce moment autour de ' + E(court(ville) || code) + '.</p><div id="a75live"></div>');
       html += F ? secGros(F, GP, code) : '';
       html += F ? secDest(F) : '';
@@ -218,7 +218,7 @@
     });
   }
 
-  function secMouvements(F) {
+  function secMouvements(F, tz) {
     var js = F.jours.slice(-30), j7 = F.jours.slice(-7);
     var t7 = '<table><tr><th>Jour</th><th class="n">Décollages</th><th class="n">Atterrissages</th><th class="n">Total</th><th class="n">Gros porteurs</th></tr>' +
       j7.slice().reverse().map(function (x) { return '<tr><td>' + jsem(x[0]) + ' ' + jourFr(x[0]) + '</td><td class="n">' + nf(x[1]) + '</td><td class="n">' + nf(x[2]) + '</td><td class="n"><b>' + nf(x[1] + x[2]) + '</b></td><td class="n">' + nf(x[3]) + '</td></tr>'; }).join('') +
@@ -233,6 +233,16 @@
       '<div data-a75v="m" hidden>' + courbes('a75gm', M.map(moisFr), [{ nom: 'Mouvements par jour', v: M.map(function (m) { var x = F.mois[m]; return x[3] ? Math.round((x[0] + x[1]) / x[3]) : null; }) }, { nom: 'Gros porteurs par jour', v: M.map(function (m) { var x = F.mois[m]; return x[3] ? Math.round(x[2] / x[3]) : null; }), c: '#7A5AE0' }]) +
       '<table><tr><th>Mois</th><th class="n">Décollages</th><th class="n">Atterrissages</th><th class="n">Par jour</th><th class="n">Jours archivés</th></tr>' + M.slice().reverse().map(function (m) { var x = F.mois[m]; return '<tr><td>' + moisFr(m) + '</td><td class="n">' + nf(x[0]) + '</td><td class="n">' + nf(x[1]) + '</td><td class="n"><b>' + nf((x[0] + x[1]) / x[3]) + '</b></td><td class="n">' + x[3] + '</td></tr>'; }).join('') + '</table></div>' +
       '<div data-a75v="a" hidden><table><tr><th>Année</th><th class="n">Décollages</th><th class="n">Atterrissages</th><th class="n">Par jour</th><th class="n">Gros porteurs / jour</th><th class="n">Jours</th></tr>' + A.slice().reverse().map(function (a) { var x = F.annees[a]; return '<tr><td>' + a + '</td><td class="n">' + nf(x[0]) + '</td><td class="n">' + nf(x[1]) + '</td><td class="n"><b>' + nf((x[0] + x[1]) / x[3]) + '</b></td><td class="n">' + nf(x[2] / x[3]) + '</td><td class="n">' + x[3] + '</td></tr>'; }).join('') + '</table><p class="a75-note">Moyennes sur les jours présents dans nos archives (certains jours manquent).</p></div>' + yo;
+    // 29/12 (séance 3) : heures de pointe, en heure locale (moyenne des derniers jours qui ont les heures)
+    if (F.heures && F.heures.jours >= 3) {
+      var dz = decal(tz || ''), mm = /UTC([+-])(\d+)(?::(\d+))?/.exec(dz), off = mm ? (mm[1] === '-' ? -1 : 1) * Math.round(+mm[2] + (+mm[3] || 0) / 60) : 0;
+      var H = [], Dp = [], Ar = [];
+      for (var h = 0; h < 24; h++) { var u = ((h - off) % 24 + 24) % 24; H.push(h + ' h'); Dp.push(F.heures.dep[u] || 0); Ar.push(F.heures.arr[u] || 0); }
+      var tot = Dp.map(function (v, i) { return v + Ar[i]; }), pic = tot.indexOf(Math.max.apply(null, tot)), creux = [];
+      corps += '<h4 style="margin:16px 0 4px">🕐 Heures de pointe <small style="font-weight:400">(heure locale' + (tz ? ', ' + E(dz) : ', UTC') + ')</small></h4>' +
+        barres('a75gh', H, [{ nom: 'Décollages', v: Dp }, { nom: 'Atterrissages', v: Ar, c: '#F2853A' }]) +
+        '<p>Heure la plus chargée : <b>' + pic + ' h – ' + (pic + 1) + ' h</b> (' + nf(tot[pic], 0) + ' mouvements en moyenne). Moyenne de ' + nf(F.heures.jours) + ' jour(s) : heure de la première position captée au décollage et de la dernière à l’atterrissage.</p>';
+    }
     return sec('mvt', '📈 Mouvements : décollages et atterrissages', nf(F.r30.par_jour) + ' par jour', corps, true);
   }
   function secGros(F, GP, code) {
