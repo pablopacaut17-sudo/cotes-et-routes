@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""Fiche aéroport complète et gros porteurs d'après NOS archives (demande de Pablo du 25/12/2026, séance du 29/12).
+
+Lit (sans jamais y écrire, jamais clonés) :
+  * les journées de vols ADSB.lol (ODbL 1.0) des dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols ;
+  * les totaux annuels BTS (domaine public) des dépôts cotes-et-routes-usa-1 … -5 (lignes/AAAA.json, depuis 1987) ;
+  * les trajectoires fines des 4 dépôts tournants cotes-et-routes-trajectoires(-2,-3,-4) (7 derniers jours) pour
+    estimer l'utilisation des pistes (cap du premier point au décollage et du dernier point à l'atterrissage).
+Aviation militaire et drones écartés (règles d'outils/cargo.py).
+
+État gardé jour après jour dans la branche « aeroports-jours » (une seule version, réécrite) :
+  j/AAAA-MM-JJ.json.gz = {jour, n, a: {IATA: [départs, arrivées, {type: [dép, arr]}, {compagnie: mouvements},
+                          {autre aéroport: [vers, depuis, minutes, vols mesurés]}, {gros porteur: {compagnie: mouvements}}, sans_type]}}
+  p/AAAA-MM-JJ.json.gz = pistes estimées du jour {IATA: {piste: [décollages, atterrissages]}}
+  usa.json             = totaux BTS par aéroport et par an
+Sorties (branche main) dans data/aeroports/ :
+  ap/<IATA>.json           fiche d'un aéroport (mouvements, lignes, pays, compagnies, types, gros porteurs, pistes, BTS)
+  gros-porteurs.json       classement mondial des aéroports et par modèle, évolution mois par mois
+  index.json               liste des aéroports suivis (recherche universelle)
+  historique/AAAA-MM-JJ.json   classement gros porteurs du jour (archivé jour après jour)
+Usage : python3 outils/fiches-aeroports.py --etat /tmp/aj --sortie data/aeroports [--budget 2700]
+"""
+import argparse, collections, concurrent.futures as cf, datetime, glob, gzip, json, math, os, pathlib, re, sys, time
+
+ICI = pathlib.Path(__file__).resolve().parent
+import importlib.util
+_s = importlib.util.spec_from_file_location('cargo', ICI / 'cargo.py'); cargo = importlib.util.module_from_spec(_s); _s.loader.exec_module(cargo)
+militaire, get, lj, ecrire, U = cargo.militaire, cargo.get, cargo.lj, cargo.ecrire, cargo.U
+
+# Tous les gros porteurs civils (catégorie de turbulence de sillage « H » ou « J » du document OACI 8643, data/types-all.json),
+# aviation militaire exclue (KC-135, C-17, C-5, E-3, B-52, A400M…).
+GROS = {
+    'A388': 'Airbus A380', 'A359': 'Airbus A350-900', 'A35K': 'Airbus A350-1000', 'A332': 'Airbus A330-200', 'A333': 'Airbus A330-300',
+    'A338': 'Airbus A330-800neo', 'A339': 'Airbus A330-900neo', 'A342': 'Airbus A340-200', 'A343': 'Airbus A340-300', 'A345': 'Airbus A340-500',
+    'A346': 'Airbus A340-600', 'A306': 'Airbus A300-600', 'A30B': 'Airbus A300B', 'A310': 'Airbus A310', 'A3ST': 'Airbus Beluga',
+    'A337': 'Airbus BelugaXL', 'B741': 'Boeing 747-100', 'B742': 'Boeing 747-200', 'B743': 'Boeing 747-300', 'B744': 'Boeing 747-400',
+    'B748': 'Boeing 747-8', 'B74S': 'Boeing 747SP', 'B74R': 'Boeing 747SR', 'B74D': 'Boeing 747-400D', 'BLCF': 'Boeing 747 Dreamlifter',
+    'B772': 'Boeing 777-200', 'B773': 'Boeing 777-300', 'B77L': 'Boeing 777-200LR / 777F', 'B77W': 'Boeing 777-300ER', 'B778': 'Boeing 777-8',
+    'B779': 'Boeing 777-9', 'B788': 'Boeing 787-8', 'B789': 'Boeing 787-9', 'B78X': 'Boeing 787-10', 'B762': 'Boeing 767-200',
+    'B763': 'Boeing 767-300', 'B764': 'Boeing 767-400', 'B703': 'Boeing 707', 'MD11': 'McDonnell Douglas MD-11', 'DC10': 'McDonnell Douglas DC-10 / MD-10',
+    'DC85': 'Douglas DC-8-50', 'DC86': 'Douglas DC-8-60', 'DC87': 'Douglas DC-8-70', 'L101': 'Lockheed TriStar', 'A124': 'Antonov An-124',
+    'A225': 'Antonov An-225', 'IL62': 'Iliouchine Il-62', 'IL76': 'Iliouchine Il-76', 'IL86': 'Iliouchine Il-86', 'IL96': 'Iliouchine Il-96',
+}
+FAMILLE = {'A388': 'A380', 'A359': 'A350', 'A35K': 'A350', 'A332': 'A330', 'A333': 'A330', 'A338': 'A330neo', 'A339': 'A330neo',
+           'A342': 'A340', 'A343': 'A340', 'A345': 'A340', 'A346': 'A340', 'A306': 'A300 / A310', 'A30B': 'A300 / A310', 'A310': 'A300 / A310',
+           'B741': '747', 'B742': '747', 'B743': '747', 'B744': '747', 'B748': '747', 'B74S': '747', 'B74R': '747', 'B74D': '747', 'BLCF': '747',
+           'B772': '777', 'B773': '777', 'B77L': '777', 'B77W': '777', 'B778': '777X', 'B779': '777X', 'B788': '787', 'B789': '787', 'B78X': '787',
+           'B762': '767', 'B763': '767', 'B764': '767', 'MD11': 'MD-11', 'DC10': 'DC-10'}
+CH = ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee', 'altitude_max_ft', 'distance_km']
+
+def minutes(h):
+    try: return int(h[:2]) * 60 + int(h[3:5])
+    except Exception: return None
+
+# ---------------------------------------------------------------- une journée de vols
+def resumer_jour(j, d):
+    c = d.get('champs'); ix = [c.index(n) if isinstance(c, list) and n in c else i for i, n in enumerate(CH)]
+    A = {}
+    def ap(code):
+        x = A.get(code)
+        if x is None: x = A[code] = [0, 0, {}, collections.Counter(), {}, {}, 0]
+        return x
+    for v in d.get('vols', []):
+        g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
+        dep = str(g(6) or '').upper(); arr = str(g(7) or '').upper()
+        if not dep and not arr: continue
+        if dep == arr: continue  # tour de piste, vol local : pas un mouvement de ligne
+        cs = str(g(3) or '').strip().upper(); hexa = str(g(0) or '').lower(); t = str(g(2) or '').upper()
+        if militaire(hexa, t, cs): continue
+        pref = cs[:3] if re.match(r'^[A-Z]{3}\d', cs) else ''
+        m1, m2 = minutes(str(g(4) or '')), minutes(str(g(5) or ''))
+        du = m2 - m1 if (m1 is not None and m2 is not None and m1 > 0 and m2 < 1435 and dep and arr) else None
+        for sens, code, autre in ((0, dep, arr), (1, arr, dep)):
+            if not code: continue
+            x = ap(code); x[sens] += 1
+            tt = x[2].setdefault(t or '?', [0, 0]); tt[sens] += 1
+            if not t: x[6] += 1
+            if pref: x[3][pref] += 1
+            if autre:
+                y = x[4].setdefault(autre, [0, 0, 0, 0]); y[sens] += 1
+                if du is not None and 15 <= du <= 1200: y[2] += du; y[3] += 1
+            if t in GROS:
+                z = x[5].setdefault(t, {}); k = pref or '—'; z[k] = z.get(k, 0) + 1
+    out = {}
+    for k, x in A.items():
+        if not re.match(r'^[A-Z0-9]{3}$', k): continue
+        tot = x[0] + x[1]
+        dest = x[4] if tot >= 4 else {a: b for a, b in x[4].items()}
+        out[k] = [x[0], x[1], x[2], dict(x[3].most_common(25)), dest, x[5], x[6]]
+    return {'jour': j, 'n': len(d.get('vols', [])), 'a': out}
+
+def lire_jour(j, depot):
+    b = get(f'{U}{depot}/main/jours/{j}.json.gz')
+    if not b: return j, None
+    try: d = json.loads(gzip.decompress(b))
+    except Exception: return j, None
+    return j, resumer_jour(j, d)
+
+# ---------------------------------------------------------------- pistes (trajectoires fines)
+def cap(la1, lo1, la2, lo2):
+    f1, f2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)
+    y = math.sin(dl) * math.cos(f2); x = math.cos(f1) * math.sin(f2) - math.sin(f1) * math.cos(f2) * math.cos(dl)
+    return (math.degrees(math.atan2(y, x)) + 360) % 360
+
+def dist_km(la1, lo1, la2, lo2):
+    p = math.pi / 180
+    h = math.sin((la2 - la1) * p / 2) ** 2 + math.cos(la1 * p) * math.cos(la2 * p) * math.sin((lo2 - lo1) * p / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+PISTES, GRILLE = {}, collections.defaultdict(list)
+def charger_pistes():
+    D = lj('data/airports.json', {})
+    for x in D.get('airports', []):
+        if x[7] is None or not x[11]: continue
+        L = []
+        for p in x[11]:
+            try:
+                ident, lg, _, rev, _, la1, lo1, la2, lo2 = p[:9]
+                if la1 is None or la2 is None or (lg or 0) < 800 or rev in ('herbe', 'eau'): continue
+                a, b = (ident.split('/') + [''])[:2]
+                h = cap(la1, lo1, la2, lo2)
+                L.append((a, h, la1, lo1, la2, lo2)); L.append((b or a, (h + 180) % 360, la2, lo2, la1, lo1))
+            except Exception: continue
+        if L:
+            PISTES[x[0]] = (x[7], x[8], x[9] or 0, L)
+            GRILLE[(round(x[7]), round(x[8]))].append(x[0])
+
+def proche(la, lo):
+    best = None
+    for dla in (-1, 0, 1):
+        for dlo in (-1, 0, 1):
+            for c in GRILLE.get((round(la) + dla, round(lo) + dlo), []):
+                p = PISTES[c]; dd = dist_km(la, lo, p[0], p[1])
+                if dd < 9 and (best is None or dd < best[1]): best = (c, dd)
+    return best
+
+def piste(code, la, lo, trk):
+    """Piste dont l'axe a le bon cap (± 25°) et passe le plus près du point."""
+    best = None
+    for (nom, h, la1, lo1, la2, lo2) in PISTES[code][3]:
+        e = abs((trk - h + 540) % 360 - 180)
+        if e > 25: continue
+        # distance du point à l'axe de la piste (approximation plane)
+        kx = math.cos(math.radians(la1)) * 111.32
+        ax, ay, bx, by, px, py = lo1 * kx, la1 * 110.57, lo2 * kx, la2 * 110.57, lo * kx, la * 110.57
+        vx, vy = bx - ax, by - ay; n = math.hypot(vx, vy) or 1
+        dperp = abs((px - ax) * vy - (py - ay) * vx) / n
+        sc = dperp + e * 0.05
+        if best is None or sc < best[1]: best = (nom, sc)
+    return best[0] if best else None
+
+def lire_traj_jour(j):
+    """Pistes estimées d'une journée (dépôt tournant ; 6e valeur des points = cap réel)."""
+    jd = (datetime.date.fromisoformat(j) - datetime.date(1970, 1, 1)).days % 4
+    depot = ['cotes-et-routes-trajectoires', 'cotes-et-routes-trajectoires-2', 'cotes-et-routes-trajectoires-3', 'cotes-et-routes-trajectoires-4'][jd]
+    R = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0])); lus = 0
+    def un(pre):
+        b = get(f'{U}{depot}/main/jours/{j}/{pre}.json.gz', essais=2, t=60)
+        if not b: return None
+        try: return json.loads(gzip.decompress(b))
+        except Exception: return None
+    pres = [f'{i:02x}' for i in range(256)]
+    with cf.ThreadPoolExecutor(16) as ex:
+        for d in ex.map(un, pres):
+            if not d: continue
+            lus += 1
+            for hexa, av in d.items():
+                t = str(av.get('t') or '').upper()
+                for vol in av.get('v') or []:
+                    try: cs, pts = vol[0], vol[1]
+                    except Exception: continue
+                    if not pts or militaire(hexa, t, str(cs or '')): continue
+                    for sens, pt in ((0, pts[0]), (1, pts[-1])):
+                        if len(pt) < 6 or pt[5] is None or pt[3] is None: continue
+                        pr = proche(pt[1], pt[2])
+                        if not pr: continue
+                        elev = PISTES[pr[0]][2] / 0.3048
+                        if pt[3] - elev > 2500 or (pt[4] or 0) < 60: continue
+                        nom = piste(pr[0], pt[1], pt[2], pt[5])
+                        if nom: R[pr[0]][nom][sens] += 1
+    if lus < 128: return j, None
+    return j, {k: dict(v) for k, v in R.items()}
+
+# ---------------------------------------------------------------- États-Unis (BTS, depuis 1987)
+def lire_usa():
+    out = {}
+    for y in range(1987, datetime.date.today().year + 1):
+        depot = 'cotes-et-routes-usa-' + ('1' if y <= 1995 else '2' if y <= 2003 else '3' if y <= 2011 else '4' if y <= 2018 else '5')
+        b = get(f'{U}{depot}/main/lignes/{y}.json', essais=2, t=90)
+        if not b: continue
+        try: d = json.loads(b)
+        except Exception: continue
+        arr = collections.Counter()
+        for k, v in (d.get('lignes') or {}).items():
+            try: arr[k.split('-')[1]] += v[0]
+            except Exception: pass
+        nm = len(d.get('mois_faits') or [])
+        for a, v in (d.get('aeroports') or {}).items():
+            # [départs, arrivées, % à l'heure (≤ 15 min), annulés, retard moyen (min), mois publiés]
+            out.setdefault(a, {})[str(y)] = [v[0], arr.get(a, 0), round(100 * v[5] / v[2], 1) if v[2] else None, v[3],
+                                            round(v[1] / v[2], 1) if v[2] else None, nm]
+        print('  BTS', y, len(d.get('aeroports') or {}), 'aéroports', flush=True)
+    return out
+
+# ---------------------------------------------------------------- agrégation
+def aeroports():
+    A, O = {}, {}
+    D = lj('data/airports.json', {})
+    for x in D.get('airports', []):
+        A[x[0]] = {'oaci': x[1], 'nom': x[2], 'ville': x[3], 'pays': x[4], 'cont': x[5], 'lat': x[7], 'lon': x[8]}
+    R = lj('data/routes.json', {}).get('airports') or {}
+    for k, v in R.items():
+        if k not in A and isinstance(v, list) and len(v) >= 5:
+            A[k] = {'oaci': '', 'nom': v[0], 'ville': v[1], 'pays': v[2], 'cont': '', 'lat': v[3], 'lon': v[4]}
+    return A
+
+def compagnies():
+    d = lj('data/direct/compagnies.json', {})
+    return d.get('c') or d.get('compagnies') or d
+
+def agreger(etat, sortie):
+    jours = {}
+    for f in sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz'))):
+        try: jours[os.path.basename(f)[:10]] = json.loads(gzip.decompress(open(f, 'rb').read()))['a']
+        except Exception: pass
+    if not jours: print('Aucune journée'); return
+    pistes = {}
+    for f in sorted(glob.glob(os.path.join(etat, 'p', '*.json.gz'))):
+        try: pistes[os.path.basename(f)[:10]] = json.loads(gzip.decompress(open(f, 'rb').read()))
+        except Exception: pass
+    usa = lj(os.path.join(etat, 'usa.json'), {})
+    A = aeroports(); CIE = compagnies()
+    def ncie(p):
+        z = CIE.get(p)
+        if isinstance(z, list): return z[0]
+        if isinstance(z, dict): return z.get('n') or z.get('nom') or p
+        return z or p
+    iso = lambda x: x.isoformat()
+    dern = max(jours); D = datetime.date.fromisoformat(dern)
+    J7 = [j for j in jours if j >= iso(D - datetime.timedelta(days=6))]
+    J30 = [j for j in jours if j >= iso(D - datetime.timedelta(days=29))]
+    J30p = [j for j in jours if iso(D - datetime.timedelta(days=29 + 364)) <= j <= iso(D - datetime.timedelta(days=364))]
+    J60 = sorted(j for j in jours if j >= iso(D - datetime.timedelta(days=59)))
+    maj = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
+    SRC = ('Archives Cotes & Routes des vols ADS-B (ADSB.lol, ODbL 1.0) : vols observés (départ ou arrivée reconnus), aviation militaire écartée. '
+           'Ce ne sont pas les horaires officiels : un vol sans ADS-B ou mal capté n’est pas compté.')
+    out = pathlib.Path(sortie); (out / 'ap').mkdir(parents=True, exist_ok=True); (out / 'historique').mkdir(parents=True, exist_ok=True)
+    # mouvements par aéroport et par jour
+    codes = collections.Counter()
+    for j in J30:
+        for k, x in jours[j].items(): codes[k] += x[0] + x[1]
+    suivis = [k for k, n in codes.items() if n / max(1, len(J30)) >= 2 and k in A]
+    gp_monde = collections.defaultdict(lambda: collections.Counter())    # type -> mois -> vols
+    jours_mois = collections.Counter(j[:7] for j in jours)
+    classement = []; index = []; par_type = collections.defaultdict(list)
+    par_type_an = collections.defaultdict(lambda: collections.defaultdict(list))
+    for j, a in jours.items():
+        for k, x in a.items():
+            for t, z in x[5].items(): gp_monde[t][j[:7]] += sum(z.values())
+    print('Aéroports suivis :', len(suivis), flush=True)
+    for code in suivis:
+        info = A[code]
+        jser = []
+        for j in J60:
+            x = jours[j].get(code)
+            jser.append([j, x[0], x[1], sum(sum(z.values()) for z in x[5].values())] if x else [j, 0, 0, 0])
+        mois = collections.defaultdict(lambda: [0, 0, 0, 0]); ans = collections.defaultdict(lambda: [0, 0, 0, 0])
+        gpm = collections.defaultdict(lambda: collections.Counter()); gpa = collections.defaultdict(lambda: collections.Counter())
+        for j, a in jours.items():
+            x = a.get(code)
+            if not x: continue
+            g = sum(sum(z.values()) for z in x[5].values())
+            for S, kk in ((mois, j[:7]), (ans, j[:4])):
+                S[kk][0] += x[0]; S[kk][1] += x[1]; S[kk][2] += g; S[kk][3] += 1
+            for t, z in x[5].items():
+                gpm[t][j[:7]] += sum(z.values()); gpa[t][j[:4]] += sum(z.values())
+        def somme(js):
+            dep = arr = sans = 0; T = collections.Counter(); C = collections.Counter(); X = {}; G = collections.defaultdict(collections.Counter)
+            for j in js:
+                x = jours[j].get(code)
+                if not x: continue
+                dep += x[0]; arr += x[1]; sans += x[6]
+                for t, v in x[2].items(): T[t] += v[0] + v[1]
+                C.update(x[3])
+                for o, v in x[4].items():
+                    y = X.setdefault(o, [0, 0, 0, 0])
+                    for i in range(4): y[i] += v[i]
+                for t, z in x[5].items(): G[t].update(z)
+            return dep, arr, sans, T, C, X, G
+        d7, a7, s7, T7, C7, X7, G7 = somme(J7)
+        d30, a30, s30, T30, C30, X30, G30 = somme(J30)
+        n7, n30 = max(1, len(J7)), max(1, len(J30))
+        tot30 = d30 + a30
+        # comparaison d'une année sur l'autre (mêmes 30 jours il y a un an)
+        yoy = None
+        if len(J30p) >= 15:
+            dp, ap_, _, _, _, _, Gp = somme(J30p)
+            if dp + ap_ > 0:
+                yoy = {'debut': J30p[0], 'fin': J30p[-1], 'par_jour': round((dp + ap_) / len(J30p), 1),
+                       'evo': round(100 * ((tot30 / n30) / ((dp + ap_) / len(J30p)) - 1), 1),
+                       'gp_par_jour': round(sum(sum(z.values()) for z in Gp.values()) / len(J30p), 1)}
+        dest = []
+        pays = collections.Counter()
+        for o, v in sorted(X30.items(), key=lambda y: -(y[1][0] + y[1][1])):
+            io = A.get(o) or {}
+            if io.get('pays'): pays[io['pays']] += v[0] + v[1]
+            if len(dest) < 80:
+                dest.append([o, io.get('ville', ''), io.get('pays', ''), v[0], v[1], round((v[0] + v[1]) / n30, 1),
+                             round(v[2] / v[3]) if v[3] >= 3 else None])
+        cies = [[p, ncie(p), n, round(100 * n / max(1, tot30), 1)] for p, n in C30.most_common(25)]
+        types = [[t, n, round(100 * n / max(1, tot30), 1)] for t, n in T30.most_common(25)]
+        gp = []
+        for t in sorted(set(G30) | set(G7) | set(gpa), key=lambda t: -sum(G30.get(t, {}).values())):
+            n30t = sum(G30.get(t, {}).values()); n7t = sum(G7.get(t, {}).values())
+            an_cour = gpa[t].get(dern[:4], 0); nj_an = sum(1 for j in jours if j[:4] == dern[:4])
+            if not (n30t or n7t or sum(gpa[t].values())): continue
+            gp.append({'t': t, 'nom': GROS.get(t, t), 'fam': FAMILLE.get(t, ''), 'j7': round(n7t / n7, 2), 'j30': round(n30t / n30, 2),
+                       'n30': n30t, 'an': round(an_cour / max(1, nj_an), 2),
+                       'cies': [[p, ncie(p) if p != '—' else 'indicatif sans compagnie', n] for p, n in G30.get(t, collections.Counter()).most_common(6)],
+                       'mois': {m: round(n / jours_mois[m], 2) for m, n in sorted(gpm[t].items())},
+                       'annees': {y: round(n / sum(1 for j in jours if j[:4] == y), 2) for y, n in sorted(gpa[t].items())}})
+        g30 = sum(x['n30'] for x in gp)
+        # pistes (7 derniers jours de trajectoires)
+        P = collections.defaultdict(lambda: [0, 0]); pj = sorted(pistes)[-7:]
+        for j in pj:
+            for nom, v in (pistes[j].get(code) or {}).items(): P[nom][0] += v[0]; P[nom][1] += v[1]
+        pistes_l = sorted([[k, v[0], v[1]] for k, v in P.items()], key=lambda y: -(y[1] + y[2]))
+        doc = {'maj': maj, 'source': SRC, 'code': code, 'oaci': info.get('oaci', ''), 'nom': info.get('nom', ''), 'ville': info.get('ville', ''),
+               'pays': info.get('pays', ''), 'dernier_jour': dern, 'premier_jour': min(jours),
+               'r7': {'jours': len(J7), 'dep': d7, 'arr': a7, 'par_jour': round((d7 + a7) / n7, 1), 'gp_par_jour': round(sum(sum(z.values()) for z in G7.values()) / n7, 1), 'sans_type': s7},
+               'r30': {'jours': len(J30), 'dep': d30, 'arr': a30, 'par_jour': round(tot30 / n30, 1), 'gp_par_jour': round(g30 / n30, 1), 'sans_type': s30,
+                       'destinations': len(X30), 'pays': len(pays)},
+               'yoy': yoy, 'jours': jser,
+               'mois': {m: [v[0], v[1], v[2], v[3]] for m, v in sorted(mois.items())},
+               'annees': {y: [v[0], v[1], v[2], v[3]] for y, v in sorted(ans.items())},
+               'destinations': dest, 'pays_desservis': pays.most_common(60), 'compagnies': cies, 'types': types,
+               'gros_porteurs': gp, 'pistes': {'jours': pj, 'pistes': pistes_l} if pistes_l else None,
+               'usa': usa.get(code)}
+        ecrire(out / 'ap' / f'{code}.json', doc)
+        index.append([code, info.get('oaci', ''), info.get('ville', ''), info.get('pays', ''), round(tot30 / n30, 1), round(g30 / n30, 1)])
+        if g30:
+            classement.append([code, info.get('ville', ''), info.get('pays', ''), round(g30 / n30, 1), round(tot30 / n30, 1),
+                               [[x['t'], x['j30']] for x in gp if x['j30']][:8], round(s30 / n30, 1)])
+        for x in gp:
+            if x['j30']: par_type[x['t']].append([code, info.get('ville', ''), info.get('pays', ''), x['j30'], x['j7']])
+            for y, v in x['annees'].items(): par_type_an[x['t']][y].append([code, info.get('ville', ''), v])
+    classement.sort(key=lambda y: -y[3])
+    # mois du monde : vols de gros porteurs par jour (moyenne), par type
+    mois_m = sorted(jours_mois)
+    monde = {t: {m: round(gp_monde[t].get(m, 0) / jours_mois[m], 1) for m in mois_m} for t in GROS if sum(gp_monde[t].values())}
+    doc = {'maj': maj, 'source': SRC, 'dernier_jour': dern, 'periode': [J30[0], J30[-1]], 'jours': len(J30), 'noms': GROS, 'familles': FAMILLE,
+           'note': ('Mouvements (décollages + atterrissages) par jour, moyenne des 30 derniers jours. Gros porteurs = catégorie de sillage « H » ou « J » '
+                    'de l’OACI (doc. 8643), aviation militaire exclue. « Au moins » : une partie des vols n’a pas de type transmis.'),
+           'aeroports': classement[:300],
+           'par_type': {t: sorted(L, key=lambda y: -y[3])[:40] for t, L in par_type.items()},
+           'par_type_annees': {t: {y: sorted(L, key=lambda z: -z[2])[:10] for y, L in Y.items()} for t, Y in par_type_an.items()},
+           'monde_mois': monde,
+           'total_monde_j30': round(sum(c[3] for c in classement) / 2, 1)}
+    ecrire(out / 'gros-porteurs.json', doc)
+    ecrire(out / 'historique' / f'{dern}.json', {'jour': dern, 'aeroports': [[c[0], c[3], c[5]] for c in classement[:100]]})
+    index.sort(key=lambda y: -y[4])
+    ecrire(out / 'index.json', {'maj': maj, 'dernier_jour': dern, 'champs': ['iata', 'oaci', 'ville', 'pays', 'mouvements_jour', 'gros_porteurs_jour'], 'aeroports': index})
+    print('Fiches :', len(index), '; 1er gros porteurs :', classement[:3])
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--etat', default='/tmp/aj'); ap.add_argument('--sortie', default='data/aeroports')
+    ap.add_argument('--budget', type=int, default=2700); ap.add_argument('--max', type=int, default=100000)
+    ap.add_argument('--fichier-jour', default=''); ap.add_argument('--sans-pistes', action='store_true'); ap.add_argument('--sans-usa', action='store_true')
+    a = ap.parse_args(); T0 = time.time()
+    E = pathlib.Path(a.etat); J = E / 'j'; Pd = E / 'p'; J.mkdir(parents=True, exist_ok=True); Pd.mkdir(parents=True, exist_ok=True)
+    n = 0; reste = 0
+    if a.fichier_jour:
+        d = json.loads(gzip.decompress(open(a.fichier_jour, 'rb').read())); j = d.get('jour')
+        (J / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(resumer_jour(j, d), separators=(',', ':')).encode(), 6)); n = 1
+    else:
+        faits = {p.name[:10] for p in J.glob('*.json.gz')}
+        a_faire = {}
+        for depot in [f'cotes-et-routes-vols-{y}' for y in range(2023, datetime.date.today().year + 1)] + ['cotes-et-routes-vols']:
+            ix = get(U + depot + '/main/index.json')
+            try: Lj = json.loads(ix).get('jours') or [] if ix else []
+            except Exception: Lj = []
+            for j in Lj:
+                if re.match(r'^\d{4}-\d\d-\d\d$', j) and j not in faits: a_faire.setdefault(j, depot)
+        # la journée la plus récente est relue à chaque passage (elle a pu être complétée)
+        nouveaux = sorted(a_faire, reverse=True)[:a.max]
+        print('Journées à lire :', len(nouveaux), flush=True)
+        with cf.ThreadPoolExecutor(6) as ex:
+            for i in range(0, len(nouveaux), 12):
+                if time.time() - T0 > a.budget * 0.7: break
+                for j, d in ex.map(lambda j: lire_jour(j, a_faire[j]), nouveaux[i:i + 12]):
+                    if not d or d['n'] < 1000: continue
+                    (J / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(d, separators=(',', ':')).encode(), 6)); n += 1
+                print(' ', i + 12, '/', len(nouveaux), round(time.time() - T0), 's', flush=True)
+        reste = len([j for j in a_faire if not (J / f'{j}.json.gz').exists()])
+        if not a.sans_pistes:
+            charger_pistes(); print('Aéroports avec pistes :', len(PISTES), flush=True)
+            dj = sorted(p.name[:10] for p in J.glob('*.json.gz'))[-8:]
+            for j in dj:
+                if (Pd / f'{j}.json.gz').exists() or time.time() - T0 > a.budget * 0.9: continue
+                _, r = lire_traj_jour(j)
+                if r: (Pd / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(r, separators=(',', ':')).encode(), 6)); n += 1
+                print('  pistes', j, 'ok' if r else 'absent', round(time.time() - T0), 's', flush=True)
+            for f in sorted(Pd.glob('*.json.gz'))[:-14]: f.unlink()
+        uf = E / 'usa.json'
+        if not a.sans_usa:  # 40 petits fichiers BTS relus à chaque passage
+            u = lire_usa()
+            if u: uf.write_text(json.dumps(u, separators=(',', ':'))); n += 1
+    print('Ajoutées :', n, '; reste :', reste, flush=True)
+    agreger(a.etat, a.sortie)
+    pathlib.Path('/tmp/aeroports-reste').write_text(str(reste)); pathlib.Path('/tmp/aeroports-ajoutees').write_text(str(n))
+
+if __name__ == '__main__':
+    main()

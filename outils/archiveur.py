@@ -52,9 +52,10 @@ LENT = re.compile(r'^data/(fiches-wp/|history/)')  # fiches qui grossissent sans
 PERIODE = {'jour': 0, 'semaine': 7, 'mois': 28}
 PLAFOND_ALERTE = 1500 * 2**20   # 1,5 Go dans la branche : alerte, et tous les fichiers passent au rythme hebdomadaire
 PLAFOND_DUR = 1800 * 2**20      # 1,8 Go : seulement les résumés (le dépôt principal ne doit pas dépasser 3,5 Go)
-EXCLU = re.compile(r'^data/(logs/|flights/\d|trafic/\d|recherche/|fiches-index\.json\.gz$|accidents-index\.json\.gz$|archive-config\.json$)')
+EXCLU = re.compile(r'^data/(logs/|aeroports/ap/|flights/\d|trafic/\d|recherche/|fiches-index\.json\.gz$|accidents-index\.json\.gz$|archive-config\.json$)')
 
 THEMES = [
+    ('aeroports', 'Fiches aéroport et gros porteurs (nos archives)', r'^data/aeroports/'),
     ('direct', 'Vols en direct, urgences et statut FAA', r'^data/officiel/(en-vol|urgences|faa-statut)\.json$'),
     ('meteo', 'Météo, prévisions et phénomènes dangereux', r'^data/(weather|taf|climate)\.json$|^data/officiel/(sigmet|pirep|meteo-spatiale|meteo[^/]*)\.json$'),
     ('economie', 'Bourse, prix et économie', r'^data/officiel/(bourse[^/]*|carburant|prix-billets|emploi|vacances|economie[^/]*|co2[^/]*)\.json$|^data/(fx|fuel|co2cert|eurostat)\.json$'),
@@ -68,6 +69,8 @@ THEMES = [
     ('encyclopedie', 'Encyclopédie, fiches et rubriques', r'.'),
 ]
 TITRES = {
+    'data/aeroports/gros-porteurs.json': 'Gros porteurs : classement mondial des aéroports et par modèle',
+    'data/aeroports/index.json': 'Aéroports suivis : mouvements et gros porteurs par jour',
     'data/officiel/en-vol.json': 'Avions en vol dans le monde (positions, nombre)',
     'data/officiel/urgences.json': 'Urgences en vol (codes 7700, 7600, 7500)',
     'data/officiel/faa-statut.json': 'Statut des aéroports américains (FAA : retards, arrêts au sol)',

@@ -1,0 +1,57 @@
+name: "Fiches aéroport et gros porteurs"
+# 29/12/2026 (demande de Pablo du 25/12 : « autant d'informations que Flightradar sur chaque aéroport » et « les aéroports avec le plus
+# de gros porteurs, le nombre par modèle »). Lit nos archives SANS les cloner (raw.githubusercontent.com) : vols ADS-B depuis 2023
+# (cotes-et-routes-vols-AAAA, cotes-et-routes-vols), totaux BTS depuis 1987 (cotes-et-routes-usa-1…5, lignes/AAAA.json),
+# trajectoires fines des 7 derniers jours (dépôts tournants cotes-et-routes-trajectoires*) pour estimer les pistes utilisées.
+# Journées résumées gardées une à une dans la branche « aeroports-jours » (une seule version, archive jour après jour).
+# Sorties : data/aeroports/ (ap/<IATA>.json, gros-porteurs.json, index.json, historique/AAAA-MM-JJ.json). Programme : outils/fiches-aeroports.py.
+# Affichage : design/site-v75.js (fiche aéroport #aeroport=XXX, page #gros-porteurs, recherche universelle).
+on:
+  schedule:
+    - cron: "47 11 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: aeroports-fiches, cancel-in-progress: false }
+jobs:
+  fiches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Récupérer les journées déjà résumées
+        run: |
+          mkdir -p /tmp/aj
+          git fetch -q --depth 1 origin aeroports-jours && git --work-tree=/tmp/aj checkout FETCH_HEAD -- . && git reset -q || echo "Première construction"
+          ls /tmp/aj/j 2>/dev/null | wc -l
+      - name: Résumer les journées, les pistes et les totaux BTS
+        run: python3 outils/fiches-aeroports.py --etat /tmp/aj --sortie data/aeroports --budget 3000
+      - name: Enregistrer les journées (branche aeroports-jours, une seule version)
+        run: |
+          [ "$(cat /tmp/aeroports-ajoutees 2>/dev/null || echo 0)" = "0" ] && { echo "Aucune journée nouvelle"; exit 0; }
+          cd /tmp/aj && rm -rf .git && git init -q -b aeroports-jours && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Aéroports : journées résumées"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" aeroports-jours
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add -A data/aeroports
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Fiches aéroport et gros porteurs"
+          for essai in 1 2 3 4 5; do
+            if git push -q; then exit 0; fi
+            sleep 15
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
+      - name: Relancer s'il reste des journées
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R=$(cat /tmp/aeroports-reste 2>/dev/null || echo 0); A=$(cat /tmp/aeroports-ajoutees 2>/dev/null || echo 0)
+          echo "Reste $R journées"
+          [ "$A" != "0" ] && [ "$R" -gt 0 ] && gh workflow run aeroports-fiches.yml -R ${{ github.repository }} || true
