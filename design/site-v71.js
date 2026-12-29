@@ -171,6 +171,11 @@
       var h3 = s && s.querySelector('h3'), tc = h3 ? h3.textContent.trim() : ci;
       if (ci) return { id: 'compagnie:' + ci.toUpperCase(), type: 'compagnie', k: ci, titre: 'Compagnie : ' + (tc || ci).slice(0, 80), hash: '#compagnie' };
     }
+    if (v === 'avions') {
+      var sel = null; try { sel = typeof avSel !== 'undefined' ? avSel : null; } catch (e) {}
+      var h3t = $('#avSheet .sheet h3');
+      if (sel != null && h3t) return { id: 'type:' + sel, type: 'typeavion', k: sel, titre: 'Fiche ' + h3t.textContent.trim().slice(0, 70), hash: '#avions' };
+    }
     if (v === 'accueil') return null;
     return { id: 'rubrique:' + v, type: 'rubrique', k: v, titre: nom.slice(0, 80), hash: '#' + v };
   }
@@ -217,6 +222,7 @@
   function ouvrirPage(x) {
     fermerFen();
     if (x.type === 'compagnie' && window.CR_PAGES) { try { CR_PAGES.compagnie(x.k); return; } catch (e) {} }
+    if (x.type === 'typeavion') { try { go('avions'); setTimeout(function () { openSheet(x.k); var a = $('#avSheet'); if (a) a.scrollIntoView({ behavior: 'smooth' }); }, 150); return; } catch (e) {} }
     if (location.hash === x.hash) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x.hash;
   }
   function majBouton(b) {
@@ -246,7 +252,9 @@
     var s = $('section[data-view="' + v + '"]'); if (!s) return;
     var l = s.querySelector('.crg-l');
     if (!l) { l = ligne(); var band = s.querySelector(':scope > .v26-band'), h2 = s.querySelector('h2'); if (band) band.appendChild(l); else if (h2) h2.insertAdjacentElement('afterend', l); else s.insertBefore(l, s.firstChild); }
-    var b = l.querySelector('.crg-b'); if (!b.disabled) majBouton(b);
+    var h3s = v === 'avions' && $('#avSheet .sheet h3');
+    if (h3s && !$('#avSheet .crg-l')) h3s.insertAdjacentElement('afterend', ligne());
+    s.querySelectorAll('.crg-b').forEach(function (b) { if (!b.disabled) majBouton(b); });
   }
   function accueil() {
     var s = $('section[data-view="accueil"]'); if (!s) return;
@@ -308,7 +316,7 @@
     var av = $('#cr-av'); if (av) obs.observe(av, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     setInterval(function () { var a = $('#cr-av'); if (a && !a.dataset.crg) { a.dataset.crg = 1; obs.observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); } }, 1500);
   }
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"],nav a,.v62-ret')) setTimeout(boutons, 450); }, true);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#crgFen,.crg-l')) return; clearTimeout(tB); tB = setTimeout(boutons, 450); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(demarrer, 900); }); else setTimeout(demarrer, 900);
 
   window.CRHorsLigne = { ouvrir: ouvrir, garder: garder, liste: lire, oublierTout: oublierTout, verifierMaj: verifierMaj, place: place };

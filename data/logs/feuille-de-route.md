@@ -4,7 +4,7 @@
 > - [ ] relire data/logs/controle-hors-ligne.json (doit rester vert) et essayer sur le téléphone de Pablo : mode avion → accueil, une fiche gardée, une page jamais vue ;
 > - [ ] iPhone / Safari : vérifier l'icône et l'ouverture hors ligne (pas testé sur un vrai appareil, seulement Chromium) ;
 > - [ ] « Garder » d'une fiche aéroport ≈ 15-27 Mo (grosses données partagées : flights/stats, wikidata, routes, airports) : alléger si Pablo trouve ça lourd (découpage par aéroport) ;
-> - [ ] fiche TYPE d'avion (#avSheet dans la rubrique Avions) : gardée avec la rubrique, pas encore de lien direct pour la rouvrir seule ;
+> - [x] fiche TYPE d’avion (#avSheet, rubrique Avions) : bouton « Garder » sous son titre, rouverte depuis la fenêtre des pages gardées (fait le 29/12) ;
 > - [ ] radar spotting : base Cotes & Routes (data/) non gardée par le service worker du radar (seule la page s'ouvre sans réseau) ;
 > - [ ] un fichier design/ modifié SANS changer de nom ni de ?v= n'affiche pas le bandeau (il arrive quand même à la prochaine ouverture) : toujours publier un nouveau site-vNN.js ou un nouveau ?v=.
 
