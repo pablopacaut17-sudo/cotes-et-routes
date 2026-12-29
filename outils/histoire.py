@@ -417,7 +417,7 @@ def histoire(typ, code, e, nom):
     else:
         hq = [lab(v) for v, ql, _ in valeurs(e, 'P159') if not ql.get('P582')][:2]
         if hq:
-            P.append('Son siège est à %s.' % liste_fr(hq))
+            P.append('Son siège est %s.' % liste_fr([('à l’' + h) if re.match(r'a[ée]roport', h) else ('à ' + h) for h in hq]).replace(' et à ', ' et '))
         hubs = []
         for v, ql, _ in valeurs(e, 'P113'):
             if ql.get('P582'):
