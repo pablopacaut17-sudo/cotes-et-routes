@@ -239,6 +239,38 @@ jobs:
                       b.close()
               except Exception as x:
                   print('Contrôle lignes les plus fréquentées :', x)
+              # 29/12/2026 (séance 2 « Flightradar » : fiche aéroport complète et gros porteurs, design/site-v75.js) : DEL, CDG, DXB, JFK, #gros-porteurs
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch(); C['aeroports75'] = {}
+                      for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          for code in (('DEL', 'CDG', 'DXB', 'JFK') if ecran == 'téléphone' else ('CDG',)):
+                              pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                              pg.goto(BASE + 'index.html#aeroport=' + code, wait_until='domcontentloaded', timeout=90000)
+                              try:
+                                  pg.wait_for_selector('#a75 .a75-top', timeout=40000); pg.wait_for_timeout(1500)
+                                  t = pg.inner_text('#a75'); C['aeroports75'][code + ' ' + ecran] = ' '.join(t.split())[:420]
+                                  if 'IATA' not in t or 'OACI' not in t: pb('important', 'aeroport', ecran, f'fiche {code} : résumé incomplet (codes)', t[:120])
+                                  if code != 'DEL' and not pg.locator('#a75-gp').count(): pb('important', 'aeroport', ecran, f'fiche {code} : section Gros porteurs absente', '')
+                                  if code != 'DEL' and not pg.locator('#a75-mvt svg').count(): pb('important', 'aeroport', ecran, f'fiche {code} : graphique des mouvements absent', '')
+                                  if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'aeroport', ecran, f'fiche {code} : la page déborde en largeur', '')
+                              except Exception as x:
+                                  pb('important', 'aeroport', ecran, f'fiche aéroport complète {code} absente', str(x)[:120])
+                              vraies = [m for m in ers if not IGNORE.match(m.strip())]
+                              if vraies: pb('important', 'aeroport', ecran, f'erreur JavaScript (fiche {code})', vraies[0][:200])
+                              pg.close()
+                      pg = b.new_page(viewport={'width': 390, 'height': 844}); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                      pg.goto(BASE + 'index.html#gros-porteurs?t=A388', wait_until='domcontentloaded', timeout=90000)
+                      try:
+                          pg.wait_for_selector('#gp75 table', timeout=40000); t = pg.inner_text('#gp75'); C['aeroports75']['gros-porteurs A380'] = ' '.join(t.split())[:420]
+                          if 'Dubai' not in t and 'Dubaï' not in t: pb('important', 'gros-porteurs', 'téléphone', 'classement A380 sans Dubaï', t[:120])
+                      except Exception as x:
+                          pb('important', 'gros-porteurs', 'téléphone', 'page #gros-porteurs absente', str(x)[:120])
+                      vraies = [m for m in ers if not IGNORE.match(m.strip())]
+                      if vraies: pb('important', 'gros-porteurs', 'téléphone', 'erreur JavaScript (gros porteurs)', vraies[0][:200])
+                      b.close()
+              except Exception as x:
+                  print('Contrôle fiches aéroport :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:
