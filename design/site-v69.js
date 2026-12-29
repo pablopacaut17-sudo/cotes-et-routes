@@ -144,6 +144,7 @@
       if (f.cargo && !(window.CRCargo && CRCargo.est(a))) return false;  // 29/12 : « Cargo seulement »
       if (f.gros && !GROS75.test(String(a.t || '').toUpperCase())) return false;  // 29/12 (séance 2) : « Gros porteurs seulement »
       if (ft && !(String(a.t || '').toUpperCase().indexOf(ft) === 0 || String(a.desc || '').toUpperCase().indexOf(ft) >= 0)) return false;
+      if (f.rare && !(window.CRFicheVol && CRFicheVol.rare && CRFicheVol.rare(a))) return false;  // 29/12 (séance 3) : avions rares
       if (f.pays && CRFlux.pays(a) !== f.pays) return false;  // 29/12 (séance 3) : pays d'immatriculation
       if (f.vit) { var v = +a.gs; if (!(v > 0)) return false; if (f.vit === 'lent' && v >= 200) return false; if (f.vit === 'moyen' && (v < 200 || v >= 400)) return false; if (f.vit === 'rapide' && v < 400) return false; }
       if (f.alt) {
@@ -168,7 +169,8 @@
     var T = {}, C = {};
     S.vus.forEach(function (a) { if (a.t) T[a.t] = (T[a.t] || 0) + 1; var c = cie(a); if (c.icao) C[c.icao] = (C[c.icao] || 0) + 1; });
     var top = function (o, k) { return Object.keys(o).sort(function (x, y) { return o[y] - o[x]; }).slice(0, k); };
-    var html = top(C, 6).map(function (c) { var x = null; try { x = ALX[c]; } catch (e) {} return '<button type="button" data-cie="' + E(c) + '">✈ ' + E(x ? x[0] : c) + ' <b>' + C[c] + '</b></button>'; }).join('')
+    var RR = window.CRFicheVol && CRFicheVol.rare ? S.avions.filter(function (a) { return CRFicheVol.rare(a); }) : [];
+    var html = (RR.length ? '<button type="button" data-rare="1" title="Types vus au plus 10 jours sur 60 dans nos archives">✨ À voir : ' + RR.slice(0, 3).map(function (a) { return E((CRFicheVol.rare(a)[0] || a.t).replace(/^\S+ /, '')); }).join(', ') + (RR.length > 3 ? '…' : '') + ' <b>' + RR.length + '</b></button>' : '') + top(C, 6).map(function (c) { var x = null; try { x = ALX[c]; } catch (e) {} return '<button type="button" data-cie="' + E(c) + '">✈ ' + E(x ? x[0] : c) + ' <b>' + C[c] + '</b></button>'; }).join('')
       + top(T, 6).map(function (t) { return '<button type="button" data-ty="' + E(t) + '">' + E(t) + ' <b>' + T[t] + '</b></button>'; }).join('');
     if (b._h !== html) { b._h = html; b.innerHTML = html; }
     var sp = $('cdPays'); if (sp) { var P = {}; S.avions.forEach(function (a) { var p = CRFlux.pays(a); if (p) P[p] = (P[p] || 0) + 1; }); if (S.f.pays && !P[S.f.pays]) P[S.f.pays] = 0; var op = '<option value="">Pays : tous</option>' + Object.keys(P).sort(function (x, y) { return P[y] - P[x] || x.localeCompare(y, 'fr'); }).map(function (p) { return '<option value="' + E(p) + '"' + (p === S.f.pays ? ' selected' : '') + '>' + E(p) + ' (' + P[p] + ')</option>'; }).join(''); if (sp._h !== op) { sp._h = op; sp.innerHTML = op; } }
@@ -367,6 +369,7 @@
       + '<select id="cdVit" aria-label="Filtrer par vitesse"><option value="">Toutes vitesses</option><option value="lent">Lents (moins de 370 km/h)</option><option value="moyen">370 à 740 km/h</option><option value="rapide">Rapides (plus de 740 km/h)</option></select>'
       + '<button type="button" class="cr-btn" id="cdCargo" aria-pressed="false">📦 Cargo seulement</button>'
       + '<button type="button" class="cr-btn" id="cdGros" aria-pressed="false">🐋 Gros porteurs seulement</button>'
+      + '<button type="button" class="cr-btn" id="cdRare" aria-pressed="false">✨ Avions rares seulement</button>'
       + '<button type="button" class="cr-btn" id="cdRaz">Effacer les filtres</button>';
     var et = $('dtEtat'); if (et) { w.after(et); }
     var pu = document.createElement('div'); pu.className = 'cd-chips'; pu.id = 'cdPuces'; (et || w).after(pu);
@@ -409,16 +412,17 @@
           function (er) { $('dtEtat').textContent = 'Position refusée ou indisponible (' + er.message + ') : la carte reste autour du centre.'; }, { maximumAge: 300000, timeout: 10000 });
       });
       var fc = $('cdCie'), ft = $('cdTy'), fa = $('cdAlt'), tm;
-      var fcg = $('cdCargo'), fgr = $('cdGros');
+      var fcg = $('cdCargo'), fgr = $('cdGros'), frr = $('cdRare');
       var fp = $('cdPays'), fv = $('cdVit');
-      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value, pays: fp ? fp.value : '', vit: fv ? fv.value : '', cargo: fcg && fcg.getAttribute('aria-pressed') === 'true', gros: fgr && fgr.getAttribute('aria-pressed') === 'true' }; try { localStorage.setItem('cr_cd_filtres', JSON.stringify(S.f)); } catch (e) {} filtrer(); }
+      function lire() { S.f = { cie: fc.value, type: ft.value, alt: fa.value, pays: fp ? fp.value : '', vit: fv ? fv.value : '', cargo: fcg && fcg.getAttribute('aria-pressed') === 'true', gros: fgr && fgr.getAttribute('aria-pressed') === 'true', rare: frr && frr.getAttribute('aria-pressed') === 'true' }; try { localStorage.setItem('cr_cd_filtres', JSON.stringify(S.f)); } catch (e) {} filtrer(); }
       // 29/12 (séance 3) : filtres gardés d'une visite à l'autre (sur cet appareil)
-      (function () { var g = null; try { g = JSON.parse(localStorage.getItem('cr_cd_filtres')); } catch (e) {} if (!g || typeof g !== 'object') return; fc.value = g.cie || ''; ft.value = g.type || ''; fa.value = g.alt || ''; if (fv) fv.value = g.vit || ''; if (fp && g.pays) { fp.innerHTML = '<option value="">Pays : tous</option><option value="' + E(g.pays) + '" selected>' + E(g.pays) + '</option>'; fp.value = g.pays; } [[fcg, g.cargo], [fgr, g.gros]].forEach(function (x) { if (x[0] && x[1]) { x[0].setAttribute('aria-pressed', 'true'); x[0].classList.add('j'); } }); S.f = { cie: fc.value, type: ft.value, alt: fa.value, pays: g.pays || '', vit: g.vit || '', cargo: !!g.cargo, gros: !!g.gros }; if (g.cargo && window.CRCargo) CRCargo.charger().then(filtrer); })();
+      (function () { var g = null; try { g = JSON.parse(localStorage.getItem('cr_cd_filtres')); } catch (e) {} if (!g || typeof g !== 'object') return; fc.value = g.cie || ''; ft.value = g.type || ''; fa.value = g.alt || ''; if (fv) fv.value = g.vit || ''; if (fp && g.pays) { fp.innerHTML = '<option value="">Pays : tous</option><option value="' + E(g.pays) + '" selected>' + E(g.pays) + '</option>'; fp.value = g.pays; } [[fcg, g.cargo], [fgr, g.gros], [frr, g.rare]].forEach(function (x) { if (x[0] && x[1]) { x[0].setAttribute('aria-pressed', 'true'); x[0].classList.add('j'); } }); S.f = { cie: fc.value, type: ft.value, alt: fa.value, pays: g.pays || '', vit: g.vit || '', cargo: !!g.cargo, gros: !!g.gros, rare: !!g.rare }; if (g.cargo && window.CRCargo) CRCargo.charger().then(filtrer); })();
+      if (frr) frr.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); if (window.CRFicheVol && CRFicheVol.chargerRares) CRFicheVol.chargerRares().then(lire); else lire(); };
       if (fgr) fgr.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); lire(); };
       if (fcg) fcg.onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.classList.toggle('j', on); if (window.CRCargo) CRCargo.charger().then(lire); else lire(); };
       fc.oninput = ft.oninput = function () { clearTimeout(tm); tm = setTimeout(lire, 250); }; fa.onchange = lire; if (fp) fp.onchange = lire; if (fv) fv.onchange = lire;
-      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; if (fp) fp.value = ''; if (fv) fv.value = ''; [fcg, fgr].forEach(function (b) { if (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('j'); } }); lire(); };
-      pu.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cie) fc.value = b.dataset.cie; if (b.dataset.ty) ft.value = b.dataset.ty; lire(); };
+      $('cdRaz').onclick = function () { fc.value = ft.value = fa.value = ''; if (fp) fp.value = ''; if (fv) fv.value = ''; [fcg, fgr, frr].forEach(function (b) { if (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('j'); } }); lire(); };
+      pu.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.rare && frr) { frr.click(); return; } if (b.dataset.cie) fc.value = b.dataset.cie; if (b.dataset.ty) ft.value = b.dataset.ty; lire(); };
       changerMode('zone');
       S.boucle = CRFlux.boucle(function () { return tick(false); }, function () { return S.mode === 'monde' ? 60 : S.mode === 'type' ? 8 : 6; });
       setInterval(function () { if (VIS() && !document.hidden && !S.dense) dessiner(); }, 1000);

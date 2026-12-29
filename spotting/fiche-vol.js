@@ -175,6 +175,11 @@
       return lire(0).then(function (o) { return o.slice(0, n); });
     }).catch(function () { return []; });
   }
+  /* 29/12 (séance 3) : avions rares = types civils (réaction ou turbopropulseurs) vus de 1 à 10 jours sur les 60 derniers de nos archives
+     (data/aeroports/records.json → peu_vus, robot aeroports-fiches.yml ; types d'origine militaire exclus) */
+  var RARES = null, RARES_J = 0, pRares = null;
+  function chargerRares() { return pRares = pRares || json(BASE + 'data/aeroports/records.json').then(function (r) { RARES = (r && r.peu_vus) || {}; RARES_J = (r && r.peu_vus_jours) || 60; return RARES; }); }
+  function rare(a) { var t = String((a && a.t) || '').toUpperCase(); return RARES && t && RARES[t] ? RARES[t] : null; }
   /* 29/12 (séance 3, « Battre Flightradar ») : la vie de l'appareil sur plusieurs années, d'après l'index des jours de vol
      (branche « index-vols », robot index-vols-annees.yml : un bit par jour et par avion, ≈ 100 Ko par préfixe et par an) */
   var VIE = {};
@@ -443,6 +448,7 @@
       ['Âge', age != null ? age + ' an' + (age > 1 ? 's' : '') + '<small>' + (pv && /^\d{4}-\d\d-\d\d/.test(pv) ? 'premier vol le ' + pv.slice(8, 10) + '/' + pv.slice(5, 7) + '/' + pv.slice(0, 4) + ' (Wikidata)' : 'construit en ' + E(an)) + '</small>' : '<span class="fv-note">non connu</span>'],
       ['Exploitant', E(cie(a).nom || f.op || a.ownOp || '—')]
     ];
+    var rr = rare(a); if (rr) G.unshift(['✨ Avion rare', 'type vu seulement ' + rr[1] + ' jour' + (rr[1] > 1 ? 's' : '') + ' sur les ' + (RARES_J || 60) + ' derniers<small>dans nos archives ADS-B</small>']);
     return '<div class="fv-sec"><h4>Appareil</h4><div class="fv-ph"></div><div class="fv-g">' + G.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>';
   }
   function htmlPosition(a) {
@@ -574,6 +580,7 @@
     var gz0 = box.querySelector('.fv-zg'); if (gz0 && !gz0._b) { gz0._b = 1; brancherGraphique(gz0, pointsGraph(a), ''); }
   }
 
-  g.CRFicheVol = { cie: cie, court: court, chargerCies: chargerCies, etiquettesActives: etiquettesActives, basculer: basculer, dessinerEtiquettes: dessinerEtiquettes,
+  chargerRares();
+  g.CRFicheVol = { rare: rare, chargerRares: chargerRares, cie: cie, court: court, chargerCies: chargerCies, etiquettesActives: etiquettesActives, basculer: basculer, dessinerEtiquettes: dessinerEtiquettes,
     remplir: remplir, echantillonner: echantillonner, ortho: ortho, decalage: decalage, styles: styles, donnees: D, photo: photo, route: route, derniersVols: derniersVols };
 })(typeof self !== 'undefined' ? self : this);

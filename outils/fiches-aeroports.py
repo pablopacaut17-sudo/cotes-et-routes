@@ -48,6 +48,10 @@ FAMILLE = {'A388': 'A380', 'A359': 'A350', 'A35K': 'A350', 'A332': 'A330', 'A333
            'B772': '777', 'B773': '777', 'B77L': '777', 'B77W': '777', 'B778': '777X', 'B779': '777X', 'B788': '787', 'B789': '787', 'B78X': '787',
            'B762': '767', 'B763': '767', 'B764': '767', 'MD11': 'MD-11', 'DC10': 'DC-10'}
 MILT = re.compile(r'^(C17|C5M?|C130|C30J|C160|C295|CN35|A400|K35R|K35E|KC10|KC46|MRTT|A3TT|E3TF|E3CF|E6|E8|P3|P8|F15|F16|F18|F22|F35|FA18|EUFI|RFAL|MIR2|M2KD|TOR|HAWK|T38|B1|B2|B52|U2|H47|CH47|H53|H60|UH60|NH90|EH10|TIGR|MI24|MI8|IL76|IL78|AN12|AN26|TU95|TU22|SU24|SU27|SU30|SU34|SU35|MG29|MG31|J10|JF17|GRIF|ALPJ|PC21|TEX2|T6|G2CA|L39|L159|M346|MB39|T45|T50|KT1|HURJ|SR71|E2|C2|V22|BE9T)$')  # types militaires (même liste que design/site-v9.js)
+# 29/12 (séance 3) : types d'origine militaire souvent immatriculés civils (avions historiques, plastrons) : jamais montrés comme « rares »
+MIL_ORIG = set('F104 F86 F100 SSAB T33 HUNT KFIR WB57 LCA AMX G222 AT3 CKUO MG15 MG17 MG19 MG21 MG23 MG25 MG29 L29 L39 A4 F4 F5 A37 T2 A7 JAGR '
+               'HARR CANB VAMP METR J35 J37 J39 DRAK VIGG LIGT BUC MIR4 MRF1 ETAR SUPE G91 FOUG MS76 SU7 SU17 SU22 SU25 YK28 IL28 TU16 TU95 TU22 '
+               'T160 S3 E2 AN72 AN74 C27J C160 A10 OV10 T37 T28 PC7 PC9 TUCA SF26 JPRO STRI IL38 BE12 A50 MYA4 F14 F111'.split())
 CH = ['icao24', 'immatriculation', 'type', 'indicatif', 'debut_utc', 'fin_utc', 'depart', 'arrivee', 'altitude_max_ft', 'distance_km']
 
 def minutes(h):
@@ -470,9 +474,18 @@ def records(etat, sortie, OU):
     for t, n in tcount.most_common():
         z = TY.get(t)
         if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): continue
-        if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t): continue  # ni hélicoptère, ni avion militaire (Hawk, Mi-8, chasseurs…)
+        if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t) or t in MIL_ORIG: continue  # ni hélicoptère, ni avion militaire (Hawk, Mi-8, chasseurs…)
         if vus.get(t, 0) <= 5: rares.append([t, nty(t), n, vus.get(t, 0)])
     top_ap = [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), n] for k, n in apc.most_common(10) if k in A]
+    # 29/12 (séance 3) : tous les types rares (avions à réaction ou turbopropulseurs civils vus de 1 à 10 jours sur 60),
+    # pour repérer en direct un avion rare sur la carte et dans le radar spotting
+    peu_vus = {}
+    for t, z in TY.items():
+        try:
+            if not z or not any(y[3] in ('M', 'H', 'J') for y in z) or z[0][5] not in ('Jet', 'Turboprop/Tu'): continue
+            if not str(z[0][2])[:1] in ('L', 'A') or MILT.match(t) or t in MIL_ORIG: continue
+        except Exception: continue
+        if 1 <= vus.get(t, 0) <= 10: peu_vus[t] = [nty(t), vus[t]]  # au moins un jour : déjà vu dans nos archives civiles (militaires écartés)
     # 29/12 (séance 3) : affluence inhabituelle (mouvements du jour comparés à la moyenne des 30 jours précédents, mêmes résumés)
     affl = []
     try:
@@ -491,7 +504,7 @@ def records(etat, sortie, OU):
     doc = {'jour': j, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'),
            'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
            'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:400],
-           'plus_longs': longs[:10], 'aeroports': top_ap, 'affluence': affl[:8], 'types_rares': rares[:15], 'types_vus': len(tcount)}
+           'plus_longs': longs[:10], 'aeroports': top_ap, 'affluence': affl[:8], 'peu_vus': peu_vus, 'peu_vus_jours': min(60, len(sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1])), 'types_rares': rares[:15], 'types_vus': len(tcount)}
     ecrire(pathlib.Path(sortie) / 'records.json', doc)
     print('Records :', j, longs[:1], len(a380), 'A380', rares[:3])
 
