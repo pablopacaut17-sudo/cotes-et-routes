@@ -234,6 +234,7 @@
 
   /* ---------- rubriques : bouton « Voir à une date passée » ---------- */
   var RUB = {
+    'gros-porteurs': ['data/aeroports/gros-porteurs.json', 'data/aeroports/records.json'],  // 29/12 (site-v75)
     direct: ['data/officiel/en-vol.json', 'data/officiel/urgences.json', 'data/officiel/faa-statut.json'],
     carteciel: ['data/officiel/en-vol.json'],
     dangers: ['data/officiel/sigmet.json', 'data/officiel/pirep.json', 'data/officiel/meteo-spatiale.json'],
