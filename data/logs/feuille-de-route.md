@@ -2,7 +2,11 @@
 
 > **🔝 Lignes les plus fréquentées faites le 29/12** : robot lignes-top300.yml (outils/top-lignes.py, outils/bts-t100.py, branche « lignes-jours », data/lignes/), design/site-v73.js (onglet #top-lignes, recherche).
 > - [ ] compléter les noms des compagnies affichées en code seul (SUPP dans outils/top-lignes.py) ;
-> - [ ] relier la fiche aéroport et la fiche compagnie à leurs lignes du top 300 (data/lignes/p/index-30j.json) ;
+> - [ ] **À relier par les séances « Flightradar / Battre Flightradar » du 11/01** (ne rien recalculer : tout est dans data/lignes/) :
+>   - fiche aéroport (#aeroport=XXX) : section « Ses lignes les plus fréquentées » = lignes de data/lignes/p/index-30j.json où a ou b = le code (rang mondial, vols/jour, compagnies, type), avec le lien #top-lignes?l=A-B ; détails (parts compagnies/types, passagers BTS ou estimation, chaque sens) dans data/lignes/top300.json ;
+>   - fiche compagnie (#compagnie, champ ciA) : « Ses lignes du top 300 » = lignes de top300.json dont cies contient son code OACI, avec sa part (%) ; l'onglet a déjà le filtre compagnie et le lien data-tl73ci vers la fiche ;
+>   - gros porteurs / types d'avion : filtre « type » de l'onglet (types[] = [code, part %, nom, sièges]) ; garder la table SIEGES d'outils/top-lignes.py comme seule référence des sièges typiques ;
+>   - ne pas dupliquer : le robot lignes-top300.yml (branche lignes-jours) et bts-t100.json (passagers réels des lignes des États-Unis) restent la source ; ajouter un champ plutôt qu'un nouveau robot.
 > - [ ] passagers réels d'autres sources ouvertes (Eurostat avia_par pour l'Europe, ANAC Brésil) à la place de l'estimation.
 
 > **📦 Cargo d'après nos archives fait le 29/12** (séance « Cargo ») : robot cargo.yml + outils/cargo.py (branche « cargo », data/cargo/), design/site-v72.js (rubrique #cargo, fiches aéroport / compagnie / avion, recherche), « Cargo seulement » sur la carte en direct et le radar spotting (spotting/cargo.js).
