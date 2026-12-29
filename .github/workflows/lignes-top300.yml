@@ -1,0 +1,67 @@
+name: "Lignes les plus fréquentées (top 300)"
+# 29/12/2026 (demande de Pablo du 28/12 : « les 300 lignes les plus fréquentées, types d'avion, compagnies, passagers »).
+# Lit nos archives de vols ADS-B (dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols, LUS par raw.githubusercontent.com,
+# jamais clonés ni modifiés). Journées résumées gardées une à une dans la branche « lignes-jours » (une seule version).
+# Passagers : BTS T-100 (domaine public) pour les lignes des États-Unis, estimation sièges × 80 % ailleurs.
+# Sorties : data/lignes/ (top300.json, p/7j|30j|annee|annee-prec.json, historique/AAAA-MM-JJ.json, bts-t100.json).
+# Lu par design/site-v73.js (onglet #top-lignes). Programmes : outils/top-lignes.py, outils/bts-t100.py.
+on:
+  schedule:
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+    inputs:
+      bts: { description: "Relire le BTS même si le fichier est récent", required: false, default: "non" }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: lignes-top300, cancel-in-progress: false }
+jobs:
+  lignes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Récupérer les journées déjà résumées
+        run: |
+          mkdir -p /tmp/lj
+          git fetch -q --depth 1 origin lignes-jours && git --work-tree=/tmp/lj checkout FETCH_HEAD -- . && git reset -q || echo "Première construction"
+          ls /tmp/lj/j 2>/dev/null | wc -l
+      - name: Passagers réels des lignes des États-Unis (BTS T-100, une fois par semaine)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          F=data/lignes/bts-t100.json
+          if [ ! -f $F ] || [ "${{ inputs.bts }}" = "oui" ] || [ $(( $(date +%s) - $(git log -1 --format=%ct -- $F 2>/dev/null || echo 0) )) -gt 604800 ]; then
+            python3 outils/bts-t100.py $F || true
+          else echo "Fichier BTS récent : gardé"; fi
+          cat /tmp/bts-journal.txt 2>/dev/null || true
+      - name: Résumer les journées et classer les lignes
+        run: python3 outils/top-lignes.py --etat /tmp/lj --sortie data/lignes --budget 2900
+      - name: Enregistrer les journées (branche lignes-jours, une seule version)
+        run: |
+          [ "$(cat /tmp/lignes-ajoutees 2>/dev/null || echo 0)" = "0" ] && { echo "Aucune journée nouvelle"; exit 0; }
+          cd /tmp/lj && rm -rf .git && git init -q -b lignes-jours && git add -A
+          git -c user.name="robot-cotes-et-routes" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Lignes : journées résumées"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lignes-jours
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add -A data/lignes
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Lignes les plus fréquentées (top 300)"
+          for essai in 1 2 3 4 5; do
+            if git push -q; then exit 0; fi
+            sleep 15
+            git pull -q --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
+      - name: Relancer s'il reste des journées
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R=$(cat /tmp/lignes-reste 2>/dev/null || echo 0); A=$(cat /tmp/lignes-ajoutees 2>/dev/null || echo 0)
+          echo "Reste $R journées"
+          [ "$A" != "0" ] && [ "$R" -gt 0 ] && gh workflow run lignes-top300.yml -R ${{ github.repository }} || true
