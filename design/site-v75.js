@@ -190,8 +190,8 @@
         (tz ? '<span>🕐 ' + E(hl(now, tz)) + ' · ' + E(decal(tz)) + '</span>' : '') + (alt != null ? '<span>⛰️ ' + nf(alt) + ' m (' + nf(alt / 0.3048) + ' ft)</span>' : '') +
         (Array.isArray(so) ? '<span>🌅 ' + E(hl(so[0], tz)) + ' · 🌇 ' + E(hl(so[1], tz)) + '</span>' : so ? '<span>' + (so === 'jour' ? '☀️ jour polaire' : '🌑 nuit polaire') + '</span>' : '') + '</div>';
       if (F) {
-        var r30 = F.r30, r7 = F.r7, evo = F.yoy && F.yoy.evo, rang = GP ? GP.aeroports.findIndex(function (x) { return x[0] === code; }) : -1;
-        html += '<div class="a75-k"><div><b>' + nf(r30.par_jour, 0) + '</b><span>mouvements par jour (30 j)' + (evo != null ? ' · <span class="' + (evo >= 0 ? 'a75-up' : 'a75-down') + '">' + (evo > 0 ? '+' : '') + nf(evo, 1) + ' % sur un an</span>' : '') + '</span></div>' +
+        var r30 = F.r30, r7 = F.r7, evo = F.yoy && F.yoy.evo, evoX = evo != null && (Math.abs(evo) > 60 || r30.par_jour < 80), evoE = evoX ? evo : null; if (evoX) evo = null; var rang = GP ? GP.aeroports.findIndex(function (x) { return x[0] === code; }) : -1;
+        html += '<div class="a75-k"><div><b>' + nf(r30.par_jour, 0) + '</b><span>mouvements par jour (30 j)' + (evo != null ? ' · <span class="' + (evo >= 0 ? 'a75-up' : 'a75-down') + '">' + (evo > 0 ? '+' : '') + nf(evo, 1) + ' % sur un an</span>' : evoE != null ? ' · comparaison sur un an non significative (couverture)' : '') + '</span></div>' +
           '<div><b>' + nf(r7.dep) + ' / ' + nf(r7.arr) + '</b><span>décollages / atterrissages (7 j)</span></div>' +
           '<div><b>' + (r30.sans_type ? 'au moins ' : '') + nf(r30.gp_par_jour, 0) + '</b><span>gros porteurs par jour' + (rang >= 0 ? ' · ' + (rang + 1) + '<sup>e</sup> du monde' : '') + '</span></div>' +
           '<div><b>' + nf(r30.destinations) + '</b><span>aéroports desservis · ' + nf(r30.pays) + ' pays</span></div></div>';

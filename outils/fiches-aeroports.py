@@ -18,6 +18,7 @@ Sorties (branche main) dans data/aeroports/ :
   gros-porteurs.json       classement mondial des aéroports et par modèle, évolution mois par mois
   index.json               liste des aéroports suivis (recherche universelle)
   historique/AAAA-MM-JJ.json   classement gros porteurs du jour (archivé jour après jour)
+  cies/<OACI>.json, cies/index.json   statistiques de chaque compagnie (mouvements, évolution, aéroports, gros porteurs)
 Usage : python3 outils/fiches-aeroports.py --etat /tmp/aj --sortie data/aeroports [--budget 2700]
 """
 import argparse, collections, concurrent.futures as cf, datetime, glob, gzip, json, math, os, pathlib, re, sys, time
@@ -362,6 +363,55 @@ def agreger(etat, sortie):
     index.sort(key=lambda y: -y[4])
     ecrire(out / 'index.json', {'maj': maj, 'dernier_jour': dern, 'champs': ['iata', 'oaci', 'ville', 'pays', 'mouvements_jour', 'gros_porteurs_jour'], 'aeroports': index})
     print('Fiches :', len(index), '; 1er gros porteurs :', classement[:3])
+    try: stats_compagnies(jours, out, A, ncie, J30, J30p, maj)
+    except Exception as e: print('compagnies :', e)
+
+# ---------------------------------------------------------------- statistiques des compagnies (chantier « Battre Flightradar », 29/12)
+def stats_compagnies(jours, out, A, ncie, J30, J30p, maj):
+    """Une fiche par compagnie (préfixe OACI de l'indicatif) d'après les résumés quotidiens des aéroports : mouvements observés
+    (décollages + atterrissages reconnus) par jour, évolution mois par mois et sur un an, aéroports principaux, pays, gros porteurs
+    par modèle. « Au moins » : chaque aéroport ne garde que ses 25 premières compagnies du jour."""
+    s30, s30p = set(J30), set(J30p)
+    M = collections.defaultdict(lambda: [0, 0, collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()])
+    jm = collections.Counter(j[:7] for j in jours); ja = collections.Counter(j[:4] for j in jours)
+    for j, a in jours.items():
+        r30, rp = j in s30, j in s30p
+        for code, x in a.items():
+            for p, n in (x[3] or {}).items():
+                c = M[p]; c[4][j[:7]] += n; c[5][j[:4]] += n
+                if r30: c[0] += n; c[2][code] += n
+                elif rp: c[1] += n
+            if r30:
+                for t, z in (x[5] or {}).items():
+                    for p, n in z.items():
+                        if p != '—': M[p][3][t] += n
+    n30, np_ = max(1, len(J30)), max(1, len(J30p))
+    L = sorted(((p, c) for p, c in M.items() if c[0] / n30 >= 4 and re.match(r'^[A-Z]{3}$', p)), key=lambda y: -y[1][0])
+    (out / 'cies').mkdir(parents=True, exist_ok=True)
+    for f in (out / 'cies').glob('*.json'):
+        if f.stem != 'index' and f.stem not in {p for p, _ in L}: f.unlink()
+    idx = []
+    for rang, (p, c) in enumerate(L, 1):
+        evo = round(100 * ((c[0] / n30) / (c[1] / np_) - 1), 1) if len(J30p) >= 15 and c[1] / np_ >= 2 else None
+        pays = collections.Counter()
+        for k, n in c[2].items():
+            io = A.get(k) or {}
+            if io.get('pays'): pays[io['pays']] += n
+        gp = sorted(c[3].items(), key=lambda y: -y[1])
+        doc = {'maj': maj, 'code': p, 'nom': ncie(p), 'rang': rang, 'sur': len(L), 'periode': [J30[0], J30[-1]],
+               'r30': {'par_jour': round(c[0] / n30, 1), 'aeroports': len(c[2]), 'pays': len(pays), 'gp_par_jour': round(sum(c[3].values()) / n30, 1)},
+               'yoy': {'par_jour': round(c[1] / np_, 1), 'evo': evo, 'debut': J30p[0], 'fin': J30p[-1]} if evo is not None else None,
+               'aeroports': [[k, (A.get(k) or {}).get('ville', ''), (A.get(k) or {}).get('pays', ''), round(n / n30, 1)] for k, n in c[2].most_common(25)],
+               'pays': [[k, round(n / n30, 1)] for k, n in pays.most_common(30)],
+               'gros_porteurs': [[t, GROS.get(t, t), round(n / n30, 2)] for t, n in gp],
+               'mois': {m: round(n / jm[m], 1) for m, n in sorted(c[4].items())},
+               'annees': {y: round(n / ja[y], 1) for y, n in sorted(c[5].items())},
+               'source': 'Archives Cotes & Routes des vols ADS-B (ADSB.lol, ODbL 1.0) : mouvements observés (décollages + atterrissages reconnus, un vol compte '
+                         'donc deux fois quand ses deux aéroports sont reconnus), d’après l’indicatif. Ce ne sont ni les horaires ni la flotte officiels.'}
+        ecrire(out / 'cies' / f'{p}.json', doc)
+        idx.append([p, doc['nom'], doc['r30']['par_jour'], evo, doc['r30']['gp_par_jour'], len(c[2])])
+    ecrire(out / 'cies' / 'index.json', {'maj': maj, 'periode': [J30[0], J30[-1]], 'champs': ['oaci', 'nom', 'mouvements_jour', 'evo_an', 'gros_porteurs_jour', 'aeroports'], 'compagnies': idx})
+    print('Compagnies :', len(idx), idx[:3])
 
 # ---------------------------------------------------------------- records du jour (chantier « Battre Flightradar »)
 def records(etat, sortie, OU):

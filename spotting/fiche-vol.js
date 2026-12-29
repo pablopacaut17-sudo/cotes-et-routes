@@ -175,6 +175,38 @@
       return lire(0).then(function (o) { return o.slice(0, n); });
     }).catch(function () { return []; });
   }
+  /* 29/12 (séance 3, « Battre Flightradar ») : la vie de l'appareil sur plusieurs années, d'après l'index des jours de vol
+     (branche « index-vols », robot index-vols-annees.yml : un bit par jour et par avion, ≈ 100 Ko par préfixe et par an) */
+  var VIE = {};
+  function vie(im) {
+    if (!im) return Promise.resolve(null);
+    return VIE[im] = VIE[im] || json(RAW + 'index-vols/index.json').then(function (ix) {
+      var ans = Object.keys((ix && ix.annees) || {}).sort();
+      return Promise.all(ans.map(function (an) {
+        return json(RAW + 'index-vols/' + an + '/a/' + pref(im) + '.json').then(function (d) {
+          var b64 = d && d[im], o = { an: an, jours: 0, mois: {}, premier: '', dernier: '', sur: ix.annees[an].jours || 0 }; if (!b64) return o;
+          var b; try { b = atob(b64); } catch (e) { return o; }
+          var t0 = Date.UTC(+an, 0, 1);
+          for (var i = 0; i < b.length * 8; i++) if (b.charCodeAt(i >> 3) >> (i & 7) & 1) {
+            var j = new Date(t0 + i * 864e5).toISOString().slice(0, 10); if (j.slice(0, 4) !== an) break;
+            o.jours++; o.mois[j.slice(0, 7)] = (o.mois[j.slice(0, 7)] || 0) + 1; if (!o.premier) o.premier = j; o.dernier = j;
+          }
+          return o;
+        });
+      }));
+    }).catch(function () { return null; });
+  }
+  function htmlVie(im, V) {
+    if (!V) return '';
+    var tot = 0, prem = '', M = {}; V.forEach(function (y) { tot += y.jours; if (y.premier && !prem) prem = y.premier; for (var k in y.mois) M[k] = y.mois[k]; });
+    if (!tot) return '<p class="fv-note">Pas encore de jour de vol de ' + E(im) + ' dans l’index de nos archives (depuis février 2023).</p>';
+    var K = []; V.forEach(function (y) { for (var m = 1; m <= 12; m++) { var k = y.an + '-' + ('0' + m).slice(-2); if (y.an === '2023' && m < 2) continue; K.push(k); } });
+    var W = 300, H = 56, bw = W / K.length, h = '<svg viewBox="0 0 ' + W + ' ' + (H + 12) + '" style="width:100%;height:auto;display:block" role="img" aria-label="Jours de vol par mois depuis 2023">';
+    K.forEach(function (k, i) { var v = M[k] || 0, hh = Math.round(H * v / 31); if (v) h += '<rect x="' + (i * bw + 0.4).toFixed(1) + '" y="' + (H - hh) + '" width="' + Math.max(1, bw - 0.8).toFixed(1) + '" height="' + hh + '" fill="#1B6FD1"><title>' + k + ' : ' + v + ' jour(s)</title></rect>'; if (k.slice(5) === '01' || i === 0) h += '<text x="' + (i * bw).toFixed(1) + '" y="' + (H + 10) + '" font-size="8" fill="currentColor" opacity=".7">' + k.slice(0, 4) + '</text>'; });
+    h += '</svg>';
+    var P = prem.split('-');
+    return '<div class="fv-vie"><p><b>Vu en vol ' + tot.toLocaleString('fr-FR') + ' jours</b> depuis le ' + (+P[2]) + '/' + P[1] + '/' + P[0] + ' : ' + V.filter(function (y) { return y.jours; }).map(function (y) { return y.an + ' : ' + y.jours + ' j'; }).join(' · ') + '</p>' + h + '<p class="fv-note">Jours de vol par mois (index de nos archives ADS-B ; un avion mal capté peut manquer certains jours).</p></div>';
+  }
   var LIGNES = null;
   function lignes() {
     return LIGNES = LIGNES || Promise.all([json(BASE + 'data/lignes/top300.json'), json(BASE + 'data/lignes/p/index-30j.json')]).then(function (r) {
@@ -439,7 +471,8 @@
       var dv = function (c) { return c ? '<b>' + E(c) + '</b>' + (A[c] ? ' <span class="fv-note">' + E(ville(A[c][1])) + '</span>' : '') : '?'; };
       return '<tr><td>' + E(v.j.slice(8, 10) + '/' + v.j.slice(5, 7)) + '<br><span class="fv-note">' + ('0' + Math.floor(v.h / 60)).slice(-2) + ':' + ('0' + v.h % 60).slice(-2) + ' UTC</span></td><td>' + dv(v.de) + ' → ' + dv(v.a) + '</td><td>' + E(v.cs || '') + '<br><span class="fv-note">' + duree(v.d) + '</span></td></tr>';
     }).join('') + '</table>';
-    return '<div class="fv-sec fv-vl"><h4>Derniers vols de l’appareil</h4>' + corps + lien + '<p class="fv-note">Historique complet (toutes les années depuis 2023) : archives ADS-B de Cotes & Routes (ADSB.lol, ODbL 1.0).</p></div>';
+    var vie = im ? '<h4 style="margin-top:12px">📅 Sa vie dans nos archives depuis 2023</h4><div class="fv-viez">' + (d.vie !== undefined ? htmlVie(im, d.vie) : '<p class="fv-note">Lecture de l’index des jours de vol…</p>') + '</div>' : '';
+    return '<div class="fv-sec fv-vl"><h4>Derniers vols de l’appareil</h4>' + corps + vie + lien + '<p class="fv-note">Historique complet (toutes les années depuis 2023) : archives ADS-B de Cotes & Routes (ADSB.lol, ODbL 1.0).</p></div>';
   }
   function htmlGraph(a) {
     var d = etat(a.hex), P = pointsGraph(a), tz = '';
@@ -477,6 +510,7 @@
     // 0. immatriculation et derniers vols (servent aussi à estimer le départ)
     var pIm = a.r ? Promise.resolve(a.r) : d.im !== undefined ? Promise.resolve(d.im) : resoudreImmat(hex).catch(function () { return ''; });
     d.pVols = d.pVols || pIm.then(function (im) { return derniersVols(im, 8); }).then(function (V) { d.vols = V; return V; });
+    if (!d.pVie) d.pVie = pIm.then(function (im) { return vie(im); }).then(function (V) { d.vie = V; re('v'); }, function () { d.vie = null; });
     // 1. aéroports + ligne + estimation
     var cs = String(a.flight || '').trim();
     Promise.all([aeroports(), chargerCies()]).then(function (r) { d.apt = r[0]; entete(); re('r'); re('v'); });
