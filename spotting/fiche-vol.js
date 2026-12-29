@@ -373,13 +373,15 @@
   }
   function htmlAppareil(a) {
     var d = etat(a.hex), f = d.fiche || {}, im = a.r || d.im || '', paysN = (g.CRFlux && CRFlux.pays ? CRFlux.pays(a) : '') || '', iso = isoPays(paysN);
-    var an = f.anr || a.year || '', age = an && /^\d{4}/.test(String(an)) ? new Date().getFullYear() - +String(an).slice(0, 4) : null;
+    var pv = f.wd && f.wd.pv ? String(f.wd.pv) : '', an = f.anr || (pv ? pv.slice(0, 4) : '') || a.year || '';
+    var age = an && /^\d{4}/.test(String(an)) ? new Date().getFullYear() - +String(an).slice(0, 4) : null;
+    if (pv && /^\d{4}-\d\d-\d\d/.test(pv)) age = Math.floor((Date.now() - Date.parse(pv.slice(0, 10))) / (365.25 * 864e5));
     var G = [
-      ['Type', E([a.desc || f.nt || '', f.mod ? 'version ' + f.mod : ''].filter(Boolean).join(' · ') || a.t || 'inconnu') + (a.t ? ' <small style="display:inline">(' + E(a.t) + ')</small>' : '')],
+      ['Type', E([a.desc || f.nt || (f.fab ? f.fab + ' ' + (a.t || f.t || '') : ''), f.mod ? 'version ' + f.mod : ''].filter(Boolean).join(' · ') || a.t || 'inconnu') + (a.t ? ' <small style="display:inline">(' + E(a.t) + ')</small>' : '')],
       ['Immatriculation', im ? E(im) : '<span class="fv-note">non transmise</span>'],
       ['Pays d’immatriculation', paysN ? (drapeau(iso) ? drapeau(iso) + ' ' : '') + E(paysN) : '—'],
       ['Numéro de série', f.msn ? E(f.msn) : '<span class="fv-note">non connu</span>'],
-      ['Âge', age != null ? age + ' an' + (age > 1 ? 's' : '') + '<small>construit en ' + E(an) + '</small>' : '<span class="fv-note">non connu</span>'],
+      ['Âge', age != null ? age + ' an' + (age > 1 ? 's' : '') + '<small>' + (pv && /^\d{4}-\d\d-\d\d/.test(pv) ? 'premier vol le ' + pv.slice(8, 10) + '/' + pv.slice(5, 7) + '/' + pv.slice(0, 4) + ' (Wikidata)' : 'construit en ' + E(an)) + '</small>' : '<span class="fv-note">non connu</span>'],
       ['Exploitant', E(cie(a).nom || f.op || a.ownOp || '—')]
     ];
     return '<div class="fv-sec"><h4>Appareil</h4><div class="fv-ph"></div><div class="fv-g">' + G.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>';

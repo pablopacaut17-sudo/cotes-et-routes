@@ -1,5 +1,9 @@
 # Feuille de route de Cotes & Routes
 
+> **✈️ Trafic en direct comme Flightradar — séance 1 faite le 29/12 (carte et fiche d'un avion)** : spotting/fiche-vol.js (window.CRFicheVol, partagé carte #direct + radar spotting), design/site-v74.js, spotting/fiche-plus.js, data/direct/ (outils/fiche-vol-donnees.py).
+> - [ ] **SÉANCE 2 : FICHE AÉROPORT** (#aeroport=XXX), en réutilisant CRFicheVol (cie(), route(), derniersVols(), decalage(), data/direct/aeroports.json pour ville/fuseau) : arrivées et départs en direct autour de l'aéroport (CRFlux.charger point 25-40 NM + base des routes ADSB.lol par indicatif ; « estimé » sinon), tableau type tableau d'affichage (indicatif, n° de vol, compagnie, provenance/destination, heure observée ou estimée, statut au sol / en approche / décollé), heure locale et fuseau, météo (METAR déjà dans design/meteo-jour.js), pistes (data/airports.json), « Ses lignes les plus fréquentées » (data/lignes/p/index-30j.json, colonne min = temps de vol moyen) et cargo (data/cargo/ap/) déjà prévus plus bas ; un toucher sur un vol ouvre la fiche CRFicheVol.remplir().
+> - [ ] FIR de la position (aucune source ouverte simple trouvée le 29/12) ; destination estimée quand la base des routes ne connaît pas l'indicatif ; vérifier la vignette Planespotters sur téléphone (domaine bloqué depuis la machine de la séance).
+
 > **🔝 Lignes les plus fréquentées faites le 29/12** : robot lignes-top300.yml (outils/top-lignes.py, outils/bts-t100.py, branche « lignes-jours », data/lignes/), design/site-v73.js (onglet #top-lignes, recherche).
 > - [ ] compléter les noms des compagnies affichées en code seul (SUPP dans outils/top-lignes.py) ;
 > - [ ] **À relier par les séances « Flightradar / Battre Flightradar » du 11/01** (ne rien recalculer : tout est dans data/lignes/) :
