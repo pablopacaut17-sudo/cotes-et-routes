@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hors connexion · Cotes & Routes</title><meta name="robots" content="noindex">
+<link rel="icon" href="icones/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="theme-color" content="#1B2A38">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1B2A38;color:#EEF3F6;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px;box-sizing:border-box}
+main{max-width:520px}h1{font-size:1.45rem;margin:.2em 0 .5em}p{margin:.6em 0}.i{font-size:3rem}
+a.b{display:inline-block;margin:.5em .4em 0 0;padding:12px 18px;border-radius:12px;background:#FFC72C;color:#111;font-weight:700;text-decoration:none}
+a.s{background:transparent;color:#EEF3F6;border:1px solid rgba(255,255,255,.35)}small{opacity:.75}
+</style></head>
+<body><main>
+<div class="i" aria-hidden="true">📴</div>
+<h1>Hors connexion</h1>
+<p>Cette page n’a pas encore été gardée sur cet appareil : elle s’affichera dès le retour du réseau.</p>
+<p>Tout ce que vous avez déjà consulté reste lisible, ainsi que les pages gardées avec le bouton <b>« 📥 Garder hors ligne »</b>.</p>
+<p><a class="b" href="./index.html#accueil">Ouvrir Cotes &amp; Routes</a><a class="b s" id="re" href="./index.html#accueil">Réessayer</a></p>
+<p><small>Cotes &amp; Routes · encyclopédie de l’aviation civile</small></p>
+</main>
+<script>(function(){var d=null;try{d=new URLSearchParams(location.search).get('de');if(d&&new URL(d).origin!==location.origin)d=null;}catch(e){d=null;}
+var r=document.getElementById('re');if(d)r.href=d;r.addEventListener('click',function(e){e.preventDefault();if(d)location.href=d;else location.reload();});
+window.addEventListener('online',function(){if(d)location.href=d;});})();</script>
+</body></html>

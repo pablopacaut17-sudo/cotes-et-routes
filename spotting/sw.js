@@ -1,8 +1,36 @@
-/* Version 69 (21/12/2026) : radar plus rapide (flux.js). */
-/* Service worker minimal : notifications Android + installation sur l'écran d'accueil */
-self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', function () {});
+/* Version 71 (29/12/2026) : le radar s'ouvre aussi hors connexion (page et scripts gardés, réseau d'abord). */
+/* Service worker du radar spotting : notifications Android + installation sur l'écran d'accueil + ouverture hors ligne.
+   Les positions des avions (sources externes) ne sont jamais gardées : sans réseau, le radar s'ouvre et le dit. */
+var CACHE = 'spotting-v71';
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(['./', 'index.html'].map(function (u) { return c.add(u).catch(function () {}); }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (k) {
+    return Promise.all(k.filter(function (n) { return /^spotting-v/.test(n) && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var r = e.request; if (r.method !== 'GET' || r.headers.has('range')) return;
+  var u = new URL(r.url);
+  var local = u.origin === location.origin && u.pathname.indexOf('/spotting/') >= 0;
+  var lib = /unpkg\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname);
+  if (!local && !lib) return;
+  if (lib) {
+    e.respondWith(caches.match(r).then(function (x) { return x || fetch(r).then(function (n) { if (n && (n.ok || n.type === 'opaque')) { var c = n.clone(); caches.open(CACHE).then(function (k) { k.put(r, c); }); } return n; }); }));
+    return;
+  }
+  e.respondWith(fetch(r).then(function (n) {
+    if (n && n.ok) { var c = n.clone(); e.waitUntil(caches.open(CACHE).then(function (k) { return k.put(r, c); }).catch(function () {})); }
+    return n;
+  }).catch(function () {
+    return caches.match(r, { ignoreSearch: true }).then(function (x) {
+      return x || (r.mode === 'navigate' ? caches.match('index.html', { ignoreSearch: true }) : null) || Response.error();
+    }).then(function (x) { return x || Response.error(); });
+  }));
+});
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (l) {
