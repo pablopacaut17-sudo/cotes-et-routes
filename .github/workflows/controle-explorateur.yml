@@ -293,7 +293,7 @@ jobs:
                       for q, attendu in (('histoire Air France', '1933'), ('histoire aéroport de Delhi', 'Indira')):
                           try:
                               champ = next(i for i in ('#gq3', '#gq2', '#gq') if pg.locator(i).count() and pg.is_visible(i))
-                              pg.fill(champ, q); pg.press(champ, 'Enter'); pg.wait_for_selector('#h76r h3', timeout=20000)
+                              pg.evaluate("var x = document.getElementById('h76r'); if (x) x.remove()"); pg.fill(champ, ''); pg.fill(champ, q); pg.press(champ, 'Enter'); pg.wait_for_selector('#h76r h3', timeout=20000); pg.wait_for_timeout(2500)
                               t = ' '.join(pg.text_content('#h76r').split()); C['histoire77'][q] = t[:300]
                               if attendu not in t: pb('moyen', 'histoire', 'téléphone', f'recherche « {q} » sans « {attendu} »', t[:120])
                           except Exception as x:
