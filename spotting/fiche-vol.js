@@ -333,15 +333,37 @@
       return { code: p.iata || p.icao || '?', oaci: p.icao || (x && x[0]) || '', ville: ville(p.ville || (x && x[1]) || p.nom), pays: p.pays || (x && x[2]) || '', lat: isFinite(p.lat) && p.lat ? p.lat : x && x[3], lon: isFinite(p.lon) && p.lon ? p.lon : x && x[4], tz: (x && x[5]) || '' };
     }
     if (R && R.ap) { dep = info(R.ap[0]); arr = info(R.ap[R.ap.length - 1]); }
-    else if (d.estime) { dep = info(d.estime.dep); est = true; }
-    if (!dep && d.route === undefined) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p class="fv-note">Recherche de la ligne de ce vol…</p></div>';
-    if (!dep) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p>Départ et arrivée non connus pour ce vol.</p><p class="fv-note">Ni la base ouverte des routes (ADSB.lol / Virtual Radar Server) ni nos archives ne permettent de les retrouver : vol privé, indicatif non commercial ou positions encore trop rares.</p></div>';
+    else if (d.estime) {
+      dep = info(d.estime.dep); est = true;
+      // un avion qui descend tout près de l'aéroport « de départ » estimé y arrive sans doute : estimation écartée
+      var vz0 = typeof a.baro_rate === 'number' ? a.baro_rate : a.geom_rate;
+      if (dep && dep.lat != null && ortho(dep.lat, dep.lon, a.lat, a.lon) < 60 && typeof vz0 === 'number' && vz0 < -300) dep = null;
+    }
+    var arrEst = false;
+    if (!R && d.apt && a.alt_baro !== 'ground' && typeof a.alt_baro === 'number' && a.alt_baro < 13000 && typeof a.track === 'number') {
+      // en approche (bas et en descente) : l'aéroport le plus proche droit devant est l'arrivée probable
+      var vz1 = typeof a.baro_rate === 'number' ? a.baro_rate : a.geom_rate;
+      if (typeof vz1 === 'number' && vz1 < -300) {
+        var best = null, bd = 70;
+        for (var k in d.apt) {
+          var v = d.apt[k]; if (Math.abs(v[3] - a.lat) > 0.8 || Math.abs(v[4] - a.lon) > 1.2 || !v[6]) continue;
+          var dk = ortho(a.lat, a.lon, v[3], v[4]); if (dk > bd) continue;
+          var y = Math.sin((v[4] - a.lon) * Math.PI / 180) * Math.cos(v[3] * Math.PI / 180), xx = Math.cos(a.lat * Math.PI / 180) * Math.sin(v[3] * Math.PI / 180) - Math.sin(a.lat * Math.PI / 180) * Math.cos(v[3] * Math.PI / 180) * Math.cos((v[4] - a.lon) * Math.PI / 180);
+          var cap = (Math.atan2(y, xx) * 180 / Math.PI + 360) % 360, ec = Math.abs(((cap - a.track) + 540) % 360 - 180);
+          if (ec < 50 || dk < 12) { bd = dk; best = k; }
+        }
+        if (best) { arr = info({ iata: best }); arrEst = true; }
+      }
+    }
+    if (!dep && arr) dep = null;
+    if (!dep && !arr && d.route === undefined) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p class="fv-note">Recherche de la ligne de ce vol…</p></div>';
+    if (!dep && !arr) return '<div class="fv-sec"><h4>Départ → arrivée</h4><p>Départ et arrivée non connus pour ce vol.</p><p class="fv-note">Ni la base ouverte des routes (ADSB.lol / Virtual Radar Server) ni nos archives ne permettent de les retrouver : vol privé, indicatif non commercial ou positions encore trop rares.</p></div>';
     var now = Date.now(), h = '';
     function bloc(p, cote, etiq) {
-      if (!p) return '<div class="fv-ap' + cote + '"><b>?</b><span>destination inconnue</span><small>pas dans la base des routes</small></div>';
+      if (!p) return '<div class="fv-ap' + cote + '"><b>?</b><span>' + (cote ? 'destination inconnue' : 'provenance inconnue') + '</span><small>pas dans la base des routes</small></div>';
       return '<div class="fv-ap' + cote + '"><b>' + E(p.code) + '</b><span>' + E(p.ville) + (p.pays ? ' ' + drapeau(p.pays) : '') + '</span><small>' + E(p.oaci) + (p.tz ? ' · ' + E(decalage(p.tz)) + ' · <span style="white-space:nowrap">' + heure(now, p.tz) + ' locale</span>' : '') + '</small>' + (etiq ? '<span class="fv-est">' + etiq + '</span>' : '') + '</div>';
     }
-    h += '<div class="fv-rt">' + bloc(dep, '', est ? 'estimé' : (R && !R.plausible ? 'à confirmer' : '')) + '<div class="fv-fl" aria-hidden="true">✈</div>' + bloc(arr, ' ar', '') + '</div>';
+    h += '<div class="fv-rt">' + bloc(dep, '', est ? 'estimé' : (R && !R.plausible ? 'à confirmer' : '')) + '<div class="fv-fl" aria-hidden="true">✈</div>' + bloc(arr, ' ar', arrEst ? 'estimé (en approche)' : '') + '</div>';
     var tot = dep && arr && dep.lat != null && arr.lat != null ? ortho(dep.lat, dep.lon, arr.lat, arr.lon) : null;
     var fait = dep && dep.lat != null ? ortho(dep.lat, dep.lon, a.lat, a.lon) : null, reste = arr && arr.lat != null ? ortho(a.lat, a.lon, arr.lat, arr.lon) : null;
     var sol = a.alt_baro === 'ground';
@@ -356,7 +378,9 @@
     var G = [];
     if (tot != null) G.push(['Distance orthodromique', nf(tot) + ' km <small style="display:inline">(' + nf(tot / 1.852) + ' NM)</small>']);
     var tk = d.decollage;
-    G.push(['Décollage observé', tk ? heure(tk.t, dep.tz) + (dep.tz ? ' <small style="display:inline">heure de ' + E(dep.ville) + '</small>' : '') + (tk.approx ? '<small>vers cette heure (première position enregistrée' + (tk.alt ? ', déjà à ' + nf(tk.alt * 0.3048) + ' m' : '') + ')</small>' : '') : '<span class="fv-note">non observé</span>']);
+    var dz = (dep && dep.tz) || '', dv = dep ? dep.ville : '';
+    if (tk && tk.approx) G.push(['Première position du vol', heure(tk.t, dz) + (dz ? ' <small style="display:inline">heure de ' + E(dv) + '</small>' : '') + '<small>' + (tk.alt ? 'déjà à ' + nf(tk.alt * 0.3048) + ' m : ' : '') + 'décollage plus tôt, non capté</small>']);
+    else G.push(['Décollage observé', tk ? heure(tk.t, dz) + (dz ? ' <small style="display:inline">heure de ' + E(dv) + '</small>' : '') : '<span class="fv-note">non observé</span>']);
     if (arr && reste != null && !sol && typeof a.gs === 'number' && a.gs > 80) {
       var min = reste / (a.gs * 1.852) * 60 + (reste > 60 ? 12 : 4);
       G.push(['Arrivée estimée', heure(now + min * 6e4, arr.tz) + (arr.tz ? ' <small style="display:inline">heure de ' + E(arr.ville) + '</small>' : '') + '<small>dans ≈ ' + duree(min) + ' (calculée)</small>']);
@@ -367,7 +391,7 @@
       G.push(['Temps de vol moyen', lm === undefined ? '<span class="fv-note">calcul…</span>' : lm && lm.min ? duree(lm.min) + '<small>' + E(dep.code) + ' → ' + E(arr.code) + ', vols observés dans nos archives sur 30 jours' + (lm.j ? ' (' + nf(lm.j, 1) + ' vols/jour, les deux sens' + (lm.rang ? ', ' + lm.rang + '<sup>e</sup> ligne mondiale' : '') + ')' : '') + '</small>' : '<span class="fv-note">pas assez de vols de cette ligne dans nos archives des 30 derniers jours</span>']);
     }
     h += '<div class="fv-g">' + G.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
-    var src = R ? 'Ligne d’après la base ouverte des routes par indicatif (ADSB.lol, données Virtual Radar Server CC0)' + (R.plausible ? '' : ' : à confirmer, la position ne colle pas tout à fait') + '.' : 'Départ estimé d’après nos archives (' + E(d.estime.comment) + ') : la base ouverte des routes ne connaît pas ce vol.';
+    var src = R ? 'Ligne d’après la base ouverte des routes par indicatif (ADSB.lol, données Virtual Radar Server CC0)' + (R.plausible ? '' : ' : à confirmer, la position ne colle pas tout à fait') + '.' : [dep && est && d.estime ? 'Départ estimé d’après nos archives (' + E(d.estime.comment) + ')' : '', arrEst ? 'arrivée estimée : aéroport le plus proche droit devant, l’avion descend' : ''].filter(Boolean).join(' ; ') + ' : la base ouverte des routes ne connaît pas ce vol.';
     if (dep && arr) h += '<div class="fv-liens" style="margin:8px 0 0"><a class="fv-2" href="' + SITE + '#top-lignes?l=' + encodeURIComponent([dep.code, arr.code].sort().join('-')) + '">📊 Cette ligne dans nos archives</a></div>';
     return '<div class="fv-sec fv-route"><h4>Départ → arrivée</h4>' + h + '<p class="fv-note">' + src + '</p></div>';
   }
@@ -460,7 +484,7 @@
       // décollage : première position enregistrée du vol (près du sol si possible) ; sinon première vue depuis l'ouverture
       var P = pointsGraph(x), p0 = P[0];
       if (p0) {
-        var bas = p0.alt != null && p0.alt < 5000;
+        var bas = seg.length && p0 === seg[0] && p0.alt != null && p0.alt < 5000 && (!P[1] || P[1].alt == null || P[1].alt >= p0.alt);  // vu par le robot près du sol, en montée
         d.decollage = { t: p0.t, approx: !bas, alt: p0.alt };
       }
       re('g'); re('r');
@@ -477,7 +501,9 @@
           if (p0 && p0.alt != null && p0.alt < 6000) { var k = aeroportProche(A, p0.lat, p0.lon, 35); if (k) { d.estime = { dep: { iata: k }, comment: 'première position du vol enregistrée près de ' + k }; return; } }
           return (d.pVols || Promise.resolve([])).then(function (V) {
             var v = (V || [])[0];
-            if (v && v.a && Date.now() - Date.parse(v.j + 'T00:00:00Z') < 4 * 864e5) d.estime = { dep: { iata: v.a }, comment: 'dernière arrivée connue de l’appareil, le ' + v.j.slice(8, 10) + '/' + v.j.slice(5, 7) };
+            // dernière arrivée connue : seulement si elle date de moins de 20 h (nos archives ont environ deux jours de retard)
+            var fin = v ? Date.parse(v.j + 'T00:00:00Z') + (v.h + v.d) * 6e4 : 0;
+            if (v && v.a && Date.now() - fin < 20 * 3600e3) d.estime = { dep: { iata: v.a }, comment: 'dernière arrivée connue de l’appareil, le ' + v.j.slice(8, 10) + '/' + v.j.slice(5, 7) };
           });
         });
       }).then(function () { re('r'); });
