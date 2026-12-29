@@ -146,6 +146,7 @@
       if (ft && !(String(a.t || '').toUpperCase().indexOf(ft) === 0 || String(a.desc || '').toUpperCase().indexOf(ft) >= 0)) return false;
       if (f.rare && !(window.CRFicheVol && CRFicheVol.rare && CRFicheVol.rare(a))) return false;  // 29/12 (séance 3) : avions rares
       if (f.pays && CRFlux.pays(a) !== f.pays) return false;  // 29/12 (séance 3) : pays d'immatriculation
+      if (window.CR78ligne && !CR78ligne(a)) return false;  // 30/12 (séance 4, site-v78) : départ / arrivée / ligne
       if (f.vit) { var v = +a.gs; if (!(v > 0)) return false; if (f.vit === 'lent' && v >= 200) return false; if (f.vit === 'moyen' && (v < 200 || v >= 400)) return false; if (f.vit === 'rapide' && v < 400) return false; }
       if (f.alt) {
         var h = a.alt_baro;

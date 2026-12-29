@@ -8,6 +8,7 @@
    - Page #ville (liste des villes) et #ville=<nom> (fiche d'une ville).
    - Recherche universelle : « Paris destinations », « aéroports de Londres », « destinations New York ».
    - Carte en direct (#direct) : bouton « 🌬️ Vents en altitude » (Open-Meteo, gratuit, sans clé : 36 flèches sur la zone visible, 5 niveaux).
+   - Carte en direct : filtre « Départ ou arrivée : CDG, ou ligne CDG-NCE » (base ouverte des routes d'ADSB.lol, par lots, seulement quand le filtre est rempli).
    - Page #gros-porteurs : « 📅 Records des jours passés » (branche aeroports-jours/records/) et « 🗺️ Carte des A380 du jour » (records.json → a380_vols, Leaflet + OpenStreetMap chargés à la demande).
    Données : data/aeroports/ap/<IATA>.json (dest_tout), data/villes/ (robot aeroports-fiches.yml → outils/villes.py ; regroupement :
    data/villes/groupes.json corrigé à la main, puis Wikidata P931, CC0). Aucune donnée de Flightradar24. */
@@ -349,6 +350,52 @@
     if (VT.on) setTimeout(vents, 500);
   }
 
+  /* ---------- carte en direct : filtre « départ / arrivée » (un aéroport, ou une ligne CDG-NCE) ----------
+     Routes par indicatif : base ouverte d'ADSB.lol (données « standing data » de Virtual Radar Server, CC0), interrogée par lots
+     de 40 avions seulement quand le filtre est rempli ; réponses gardées 20 min. Un vol sans route connue est masqué par ce filtre. */
+  var LG = { q: [], R: {}, file: {}, t: 0, enCours: 0 };
+  window.CR78ligne = function (a) {
+    if (!LG.q.length) return true;
+    var cs = String(a.flight || '').trim().toUpperCase(); if (!/^[A-Z]{2,3}\d/.test(cs)) return false;
+    var r = LG.R[cs];
+    if (!r || Date.now() - r.t > 20 * 60e3) { LG.file[cs] = [a.lat, a.lon]; clearTimeout(LG.t); LG.t = setTimeout(lots, 300); if (!r) return false; }
+    return LG.q.every(function (c) { return r.c.indexOf(c) >= 0; });
+  };
+  function lots() {
+    if (LG.enCours) return;
+    var K = Object.keys(LG.file).slice(0, 40); if (!K.length) return;
+    var P = K.map(function (cs) { var p = LG.file[cs]; delete LG.file[cs]; return { callsign: cs, lat: p[0] || 0, lng: p[1] || 0 }; });
+    LG.enCours = 1; etatL('Recherche des routes… (' + Object.keys(LG.R).length + ' vols connus)');
+    fetch('https://api.adsb.lol/api/0/routeset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planes: P }) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+      var vus = {};
+      (Array.isArray(j) ? j : []).forEach(function (x) {
+        var cs = String(x.callsign || '').toUpperCase(); if (!cs) return; vus[cs] = 1;
+        var c = []; (x._airports || []).forEach(function (p) { if (p.iata) c.push(p.iata.toUpperCase()); if (p.icao) c.push(p.icao.toUpperCase()); });
+        LG.R[cs] = { t: Date.now(), c: x.airport_codes === 'unknown' ? [] : c };
+      });
+      P.forEach(function (p) { if (!vus[p.callsign]) LG.R[p.callsign] = { t: Date.now(), c: [] }; });
+    }).catch(function () { P.forEach(function (p) { LG.R[p.callsign] = { t: Date.now() - 18 * 60e3, c: [] }; }); etatL('⚠️ La base des routes ne répond pas : nouvel essai dans 2 minutes.'); })
+      .then(function () { LG.enCours = 0; var al = $('cdAlt'); if (al && al.onchange) al.onchange(); if (Object.keys(LG.file).length) setTimeout(lots, 400); else etatL(''); });
+  }
+  function etatL(m) { var e = $('v78lgE'); if (e) e.textContent = m || (LG.q.length ? 'Vols dont la route connue passe par ' + LG.q.join(' et ') + ' (base ouverte ADSB.lol). Vols sans route connue masqués.' : ''); }
+  function ligneChamp() {
+    if (vue() !== 'direct') return;
+    var f = document.querySelector('.cd-f'); if (!f || $('v78lg')) return;
+    var w = document.createElement('div'); w.style.cssText = 'flex:1 1 100%;min-width:0';
+    w.innerHTML = '<input id="v78lg" type="search" placeholder="Départ ou arrivée : CDG, ou ligne CDG-NCE" aria-label="Filtrer par aéroport de départ ou d’arrivée" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#C2CED8);font:inherit"><small id="v78lgE" style="display:block;opacity:.8;margin-top:2px"></small>';
+    var raz = $('cdRaz'); f.insertBefore(w, raz || null);
+    var inp = $('v78lg'), tm = 0;
+    try { inp.value = localStorage.getItem('cr_cd_ligne') || ''; } catch (e) {}
+    function lire() {
+      LG.q = inp.value.toUpperCase().split(/[^A-Z0-9]+/).filter(function (c) { return /^[A-Z0-9]{3,4}$/.test(c); }).slice(0, 2);
+      try { localStorage.setItem('cr_cd_ligne', inp.value); } catch (e) {}
+      etatL(); var al = $('cdAlt'); if (al && al.onchange) al.onchange();
+    }
+    inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(lire, 500); });
+    if (raz) raz.addEventListener('click', function () { inp.value = ''; lire(); });
+    if (inp.value) setTimeout(lire, 800);
+  }
+
   function demarrer() {
     adresse();
     window.addEventListener('hashchange', function () { if (adresse()) return; setTimeout(page, 40); });
@@ -361,7 +408,7 @@
     var sg = document.querySelector('section[data-view="gros-porteurs"]');
     if (sg) new MutationObserver(function () { if (sg.classList.contains('on')) setTimeout(blocA380, 300); }).observe(sg, { attributes: true, attributeFilter: ['class'] });
     if (sg && sg.classList.contains('on')) setTimeout(blocA380, 300);
-    setInterval(function () { if (!document.hidden) ventsBouton(); }, 2000);
+    setInterval(function () { if (!document.hidden) { ventsBouton(); ligneChamp(); } }, 2000);
     page(); ficheAp();
   }
   window.CR78 = { page: page, ficheAp: ficheAp };
