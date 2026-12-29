@@ -7,6 +7,7 @@
      « 🏙️ Tous les aéroports de Paris → ».
    - Page #ville (liste des villes) et #ville=<nom> (fiche d'une ville).
    - Recherche universelle : « Paris destinations », « aéroports de Londres », « destinations New York ».
+   - Page #gros-porteurs : « 🗺️ Carte des A380 du jour » (records.json → a380_vols, Leaflet + OpenStreetMap chargés à la demande).
    Données : data/aeroports/ap/<IATA>.json (dest_tout), data/villes/ (robot aeroports-fiches.yml → outils/villes.py ; regroupement :
    data/villes/groupes.json corrigé à la main, puis Wikidata P931, CC0). Aucune donnée de Flightradar24. */
 (function () {
@@ -203,6 +204,64 @@
     }).catch(function () {});
   }
 
+  /* ---------- carte des A380 du jour (Battre Flightradar : records) : page #gros-porteurs ---------- */
+  var pL = null, MAP = null;
+  function charge(js, css) {
+    return new Promise(function (ok, ko) {
+      if (css) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); }
+      var sc = document.createElement('script'); sc.src = js; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    });
+  }
+  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css').catch(function (e) { pL = null; throw e; })); }
+  function arc(a, b) {
+    var r = Math.PI / 180, la1 = a[0] * r, lo1 = a[1] * r, la2 = b[0] * r, lo2 = b[1] * r, P = [];
+    var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((la2 - la1) / 2), 2) + Math.cos(la1) * Math.cos(la2) * Math.pow(Math.sin((lo2 - lo1) / 2), 2)));
+    if (!d) return [a, b];
+    for (var i = 0; i <= 32; i++) {
+      var f = i / 32, A = Math.sin((1 - f) * d) / Math.sin(d), Bb = Math.sin(f * d) / Math.sin(d);
+      var x = A * Math.cos(la1) * Math.cos(lo1) + Bb * Math.cos(la2) * Math.cos(lo2), y = A * Math.cos(la1) * Math.sin(lo1) + Bb * Math.cos(la2) * Math.sin(lo2), z = A * Math.sin(la1) + Bb * Math.sin(la2);
+      P.push([Math.atan2(z, Math.sqrt(x * x + y * y)) / r, Math.atan2(y, x) / r]);
+    }
+    for (var k = 1; k < P.length; k++) { while (P[k][1] - P[k - 1][1] > 180) P[k][1] -= 360; while (P[k][1] - P[k - 1][1] < -180) P[k][1] += 360; }
+    return P;
+  }
+  function blocA380() {
+    var gp = $('gp75'); if (!gp || $('a78a380')) return;
+    styles();
+    var d = document.createElement('div'); d.id = 'a78a380'; d.className = 'v78';
+    d.innerHTML = '<h3 style="margin:22px 0 4px">🗺️ Carte des A380 du jour</h3><p class="v78-note" style="opacity:1">Tous les vols d’Airbus A380 de la dernière journée complète de nos archives : trajets entre les deux aéroports reconnus et aéroports touchés.</p><button type="button" class="v78-b" id="a78a380b" style="background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700">Afficher la carte des A380</button><div id="a78a380m"></div>';
+    gp.parentNode.insertBefore(d, gp.nextSibling);
+    $('a78a380b').onclick = function () { this.remove(); carteA380(); };
+  }
+  function carteA380() {
+    var mz = $('a78a380m'); if (!mz) return;
+    mz.innerHTML = '<p class="v78-note">Chargement…</p>';
+    Promise.all([J('data/aeroports/records.json'), J('data/direct/aeroports.json'), leaflet()]).then(function (r) {
+      var R = r[0], A = r[1], V = R.a380_vols || [], comp = 0, AP = {}, LG = {};
+      function pos(c) { var x = A[c]; return x && x[3] != null ? [x[3], x[4]] : null; }
+      V.forEach(function (v) {
+        [v[2], v[3]].forEach(function (c) { if (c && pos(c)) AP[c] = (AP[c] || 0) + 1; });
+        if (v[2] && v[3] && pos(v[2]) && pos(v[3]) && v[2] !== v[3]) { comp++; var k = [v[2], v[3]].sort().join('-'); (LG[k] = LG[k] || []).push(v); }
+      });
+      var K = Object.keys(AP).sort(function (a, b) { return AP[b] - AP[a]; });
+      mz.innerHTML = '<p><b>' + nf(R.a380) + '</b> vols d’A380 le ' + E(R.jour) + ' · <b>' + nf(K.length) + '</b> aéroports touchés · ' + nf(comp) + ' trajets complets (départ et arrivée reconnus).</p><div id="a78a380c" style="height:420px;border-radius:12px;border:1px solid var(--line,#C2CED8)"></div>' +
+        '<p class="v78-note">Aéroports les plus touchés : ' + K.slice(0, 8).map(function (c) { return '<a href="#aeroport=' + E(c) + '">' + E(court((A[c] || [])[1]) || c) + '</a> ' + AP[c]; }).join(' · ') + '. Un vol dont le départ ou l’arrivée n’a pas été capté n’a qu’un point. Source : archives Cotes & Routes (ADSB.lol, ODbL 1.0) ; fond de carte © contributeurs OpenStreetMap.</p>';
+      var el = $('a78a380c'); if (MAP) { try { MAP.remove(); } catch (e) {} }
+      MAP = L.map(el, { worldCopyJump: true, minZoom: 1 }).setView([30, 40], 2);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 9, attribution: '© contributeurs OpenStreetMap' }).addTo(MAP);
+      Object.keys(LG).forEach(function (k) {
+        var c = k.split('-'), L1 = LG[k];
+        L.polyline(arc(pos(c[0]), pos(c[1])), { color: '#7A5AE0', weight: 1.5 + Math.min(L1.length, 6), opacity: .7 })
+          .bindPopup('<b>' + E(court(A[c[0]][1])) + ' ↔ ' + E(court(A[c[1]][1])) + '</b><br>' + L1.length + ' vol' + (L1.length > 1 ? 's' : '') + ' : ' + L1.slice(0, 6).map(function (v) { return E(v[0]) + (v[1] ? ' (' + E(v[1]) + ')' : ''); }).join(', ')).addTo(MAP);
+      });
+      K.forEach(function (c) {
+        L.circleMarker(pos(c), { radius: 3 + Math.min(12, Math.sqrt(AP[c]) * 1.6), color: '#C2187A', weight: 1, fillOpacity: .75 })
+          .bindPopup('<b>' + E(court(A[c][1])) + '</b> (' + E(c) + ')<br>' + AP[c] + ' vol' + (AP[c] > 1 ? 's' : '') + ' d’A380<br><a href="#aeroport=' + E(c) + '">Fiche de l’aéroport</a>').addTo(MAP);
+      });
+      setTimeout(function () { try { MAP.invalidateSize(); } catch (e) {} }, 200);
+    }).catch(function (e) { if (window.console) console.warn('carte des A380', e); mz.innerHTML = '<p class="v78-note">La carte n’a pas pu être chargée (réseau).</p>'; });
+  }
+
   function demarrer() {
     adresse();
     window.addEventListener('hashchange', function () { if (adresse()) return; setTimeout(page, 40); });
@@ -212,6 +271,9 @@
     if (ap) new MutationObserver(function () { clearTimeout(t); t = setTimeout(ficheAp, 200); }).observe(ap, { childList: true, subtree: true });
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 420); }); });
     var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#vl78r'))) { clearTimeout(mt); mt = setTimeout(recherche, 170); return; } }).observe(g, { childList: true });
+    var sg = document.querySelector('section[data-view="gros-porteurs"]');
+    if (sg) new MutationObserver(function () { if (sg.classList.contains('on')) setTimeout(blocA380, 300); }).observe(sg, { attributes: true, attributeFilter: ['class'] });
+    if (sg && sg.classList.contains('on')) setTimeout(blocA380, 300);
     page(); ficheAp();
   }
   window.CR78 = { page: page, ficheAp: ficheAp };

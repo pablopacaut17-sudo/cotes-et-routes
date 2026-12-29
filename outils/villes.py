@@ -117,6 +117,12 @@ def main():
         d = F.get(c)
         return bool(d) and d['r30']['par_jour'] >= 2 and not MIL.search(N(d.get('nom', '')))
 
+    LIGNE = re.compile(r'^(A3|A2|A1|BCS|B7|B3|E1[79]|E2|E75|E70|CRJ|AT[4-7]|DH8|SU9|C919|ARJ|RJ|B46|F100|F70|MD8|MD9|B71|SF34|J328|D328|A148|A158|AN24|AN26|IL|TU|B190)')
+
+    def ligne(c):  # aéroport commercial (Wikidata) : avions de ligne ≥ 15 % des mouvements et ≥ 6 par jour (écarte l'aviation d'affaires : PDK, TEB…)
+        d = F[c]; part = sum(t[2] for t in d.get('types', []) if LIGNE.match(t[0] or ''))
+        return part >= 15 and d['r30']['par_jour'] * part / 100 >= 6
+
     groupes, pris = [], set()
     man = json.loads((OUT / 'groupes.json').read_text())['villes']
     for s, nom, pays, codes, alias in man:
@@ -126,11 +132,12 @@ def main():
     WD = {} if sans_wd else wikidata([c for c in F if actif(c)])
     par_ville = collections.defaultdict(list); nomv = {}
     for c, L in WD.items():
-        if c in pris or not actif(c) or c not in INFO: continue
+        if c in pris or not actif(c) or not ligne(c) or c not in INFO: continue
         la, lo = INFO[c][7], INFO[c][8]
-        for q, nom, vla, vlo in L:
-            if vla is None or km(la, lo, vla, vlo) <= 80:
-                par_ville[q].append(c); nomv[q] = nom
+        # une seule ville par aéroport : la plus proche de celles qu'il dessert (DTW → Detroit, pas Toledo)
+        cand = sorted([(km(la, lo, vla, vlo) if vla is not None else 999, q, nom) for q, nom, vla, vlo in L])
+        if cand and (cand[0][0] <= 80 or cand[0][0] == 999):
+            par_ville[cand[0][1]].append(c); nomv[cand[0][1]] = cand[0][2]
     deja = {s['slug'] for s in groupes}
     manuels = {x[0] for x in man} | {a for x in man for a in x[4]} | {N(x[1]) for x in man}
     for q, cs in sorted(par_ville.items(), key=lambda y: -len(y[1])):
