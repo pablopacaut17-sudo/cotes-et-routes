@@ -301,6 +301,37 @@ jobs:
                       b.close()
               except Exception as x:
                   print('Contrôle histoire :', x)
+              # 30/12/2026 (destinations par pays et par ville, design/site-v78.js) : fiche ville, section « Destinations par pays », recherche
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch(); C['villes78'] = {}
+                      for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          for h, sel, attendu in (('#ville=paris', '#vl78 details.v78-p', 'CDG'), ('#ville=londres', '#vl78 details.v78-p', 'LHR'), ('#ville=new-york', '#vl78 details.v78-p', 'JFK'), ('#aeroport=CDG', '#a78-pays', 'internationales'), ('#aeroport=ORY', '#a78-pays', 'internationales'), ('#aeroport=DEL', '#a78-pays', 'Inde')):
+                              pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                              pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
+                              try:
+                                  pg.wait_for_selector(sel, state='attached', timeout=40000); pg.wait_for_timeout(1500)
+                                  z = '#vl78' if h.startswith('#ville') else '#a78-pays'
+                                  t = ' '.join(pg.text_content(z).split()); C['villes78'][h + ' ' + ecran] = t[:300]
+                                  if attendu not in t: pb('important', 'villes', ecran, f'{h} sans « {attendu} »', t[:120])
+                                  if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'villes', ecran, f'{h} : la page déborde en largeur', '')
+                              except Exception as x:
+                                  pb('important', 'villes', ecran, f'destinations par ville/pays absentes ({h})', str(x)[:120])
+                              vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]
+                              if vraies: pb('important', 'villes', ecran, f'erreur JavaScript ({h})', vraies[0][:200])
+                              pg.close()
+                      pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(BASE + 'index.html#accueil', wait_until='domcontentloaded', timeout=90000); pg.wait_for_timeout(4000)
+                      for q, attendu in (('Paris destinations', 'CDG'), ('aéroports de Londres', 'LHR'), ('destinations New York', 'JFK')):
+                          try:
+                              champ = next(i for i in ('#gq3', '#gq2', '#gq') if pg.locator(i).count() and pg.is_visible(i))
+                              pg.evaluate("var x = document.getElementById('vl78r'); if (x) x.remove()"); pg.fill(champ, ''); pg.fill(champ, q); pg.press(champ, 'Enter'); pg.wait_for_selector('#vl78r h3', timeout=20000); pg.wait_for_timeout(1500)
+                              t = ' '.join(pg.text_content('#vl78r').split()); C['villes78'][q] = t[:300]
+                              if attendu not in t: pb('moyen', 'villes', 'téléphone', f'recherche « {q} » sans « {attendu} »', t[:120])
+                          except Exception as x:
+                              pb('important', 'villes', 'téléphone', f'recherche « {q} » sans encadré ville', str(x)[:120])
+                      b.close()
+              except Exception as x:
+                  print('Contrôle villes :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:
