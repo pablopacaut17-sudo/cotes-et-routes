@@ -71,7 +71,7 @@
   function ligneVieux() {
     var e = $('v80vx'); if (!e) return;
     var v = AG.vieux;
-    if (!v) { e.textContent = AG.v ? 'Aucun avion de cet âge (année de construction connue) dans la zone.' : ''; return; }
+    if (!v) { e.textContent = AG.v ? 'Aucun avion de cet âge (année de construction connue) dans la zone.' : AG.n ? 'Année de construction inconnue pour les ' + nf(AG.n) + ' avions affichés.' : ''; return; }
     var a = v.a, im = String(a.r || ''), cs = String(a.flight || '').trim(), age = new Date().getFullYear() - v.y;
     e.innerHTML = '👴 Plus vieil avion parmi ceux dont l’année est connue (' + nf(AG.connus) + ' sur ' + nf(AG.n) + ') : ' + (im ? '<a href="#avion=' + E(im) + '"><b>' + E(im) + '</b></a>' : '<b>' + E(a.hex) + '</b>') + ' ' + E(a.desc || a.t || '') + (cs ? ' · ' + E(cs) + (nomCie(cs) ? ' ' + E(nomCie(cs)) : '') : '') + ', construit en ' + v.y + ' (' + age + ' ans)';
   }
@@ -130,7 +130,12 @@
       top.appendChild(p);
     }
     Promise.all([Jo(RAW + 'vols/' + code + '.json'), Jo('data/direct/aeroports.json')]).then(function (r) {
-      var d = r[0]; if (!d || !a.isConnected || a.dataset.code !== code || $('a80-tab')) return;
+      var d = r[0]; if (!a.isConnected || a.dataset.code !== code || $('a80-tab')) return;
+      if (!d) {  // 30/12 : aéroport peu capté près du sol (ex. Delhi) : on le dit au lieu de ne rien montrer
+        var x = document.createElement('details'); x.id = 'a80-tab';
+        x.innerHTML = '<summary>🕒 Tableau des vols observés <small>pas assez de vols reconnus</small></summary><div class="a75-in v80"><p class="v80-note">Moins de 10 décollages ou atterrissages reconnus ici la dernière journée de nos archives : les récepteurs ADS-B gratuits captent mal les avions près du sol autour de cet aéroport (vols vus en altitude seulement). Les vols en ce moment : section « En direct » ci-dessus.</p></div>';
+        apres.parentNode.insertBefore(x, apres.nextSibling); return;
+      }
       TB = { code: code, d: d, apd: r[1] || {}, sens: 'departs', q: '', n: 60 };
       var det = document.createElement('details'); det.id = 'a80-tab';
       det.innerHTML = '<summary>🕒 Tableau des vols observés <small>' + E(jourFr(d.jour)) + ' : ' + nf(d.n[0]) + ' départs · ' + nf(d.n[1]) + ' arrivées</small></summary><div class="a75-in v80">' +

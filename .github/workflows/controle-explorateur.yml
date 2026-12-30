@@ -338,7 +338,7 @@ jobs:
                   with sync_playwright() as pw:
                       b = pw.chromium.launch(); C['finale80'] = {}
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
-                          for h, sel, attendu in (('#aeroport=CDG', '#a80-tab', 'Départs'), ('#aeroport=DXB', '#a80-tab', 'Départs'), ('#aeroport=DEL', '#a80-tab', 'Départs'),
+                          for h, sel, attendu in (('#aeroport=CDG', '#a80-tab', 'Départs'), ('#aeroport=DXB', '#a80-tab', 'Départs'), ('#aeroport=DEL', '#a80-tab', 'vols'),
                                                   ('#gros-porteurs', '#rec80', 'vieux'), ('#compagnie?c=AFR', '#h76cie', 'Histoire'), ('#direct', '#v80age', 'Âge')):
                               pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                               pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
