@@ -1,6 +1,6 @@
 {
  "robot": "hors-ligne",
- "date": "2026-12-30 07:47",
+ "date": "2026-12-30 13:07",
  "controles": {
   "ecrans": 2,
   "scenarios": 7,
@@ -14,16 +14,16 @@
     "manque": [],
     "caches": [
      "cr-site-v5",
-     "cr-ext-v1",
      "cr-garde-v1",
-     "cr-data-v1"
+     "cr-data-v1",
+     "cr-ext-v1"
     ]
    },
    "garde": [
     [
      "aeroport:CDG",
      93,
-     28579899
+     28619910
     ]
    ],
    "hl_accueil": [
@@ -33,10 +33,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 30 décembre à 07 h 47, gardées sur ce téléphone."
+    "Hors connexion : données du 30 décembre à 13 h 07, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 30 décembre à 07 h 47, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 30 décembre à 13 h 07, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -78,7 +78,7 @@
     [
      "aeroport:CDG",
      93,
-     28579899
+     28619910
     ]
    ],
    "hl_accueil": [
@@ -88,10 +88,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 30 décembre à 07 h 48, gardées sur ce téléphone."
+    "Hors connexion : données du 30 décembre à 13 h 08, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 30 décembre à 07 h 48, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 30 décembre à 13 h 08, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -116,10 +116,10 @@
    {
     "navigateur": "Chromium (Pixel 7, Android)",
     "service_worker": {
-     "controle_s": 9.606,
-     "pret_s": 12.659,
+     "controle_s": 8.88,
+     "pret_s": 12.035,
      "fichiers": 123,
-     "poids_ko": 1487,
+     "poids_ko": 1488,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
@@ -128,10 +128,10 @@
      ],
      "voyant": "Hors ligne : prêt — 1 page gardée",
      "requetes": 229,
-     "transfere_ko": 1204
+     "transfere_ko": 1213
     },
     "accueil_en_ligne": {
-     "charge_s": 9.6,
+     "charge_s": 8.9,
      "bon": true
     },
     "voyant_hors_ligne": "✈️ Hors ligne : prêt — 3 pages gardées"
@@ -139,21 +139,21 @@
    {
     "navigateur": "WebKit (iPhone 13, Safari)",
     "service_worker": {
-     "controle_s": 9.215,
-     "pret_s": 12.404,
+     "controle_s": 9.206,
+     "pret_s": 12.881,
      "fichiers": 120,
-     "poids_ko": 1487,
+     "poids_ko": 1488,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
       "cr-data-v1"
      ],
-     "voyant": "✈️ Hors ligne : prêt — 1 page gardée",
+     "voyant": "Hors ligne : prêt — 1 page gardée",
      "requetes": 233,
-     "transfere_ko": 1532
+     "transfere_ko": 1533
     },
     "accueil_en_ligne": {
-     "charge_s": 8.1,
+     "charge_s": 8,
      "bon": true
     },
     "voyant_hors_ligne": "Hors ligne : prêt — 3 pages gardées"
@@ -252,11 +252,21 @@
     "scenarios": 7,
     "scenario_application": 2
    }
+  },
+  {
+   "date": "2026-12-30 13:07",
+   "tranche": "",
+   "compte": {},
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7,
+    "scenario_application": 2
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-30 07:47",
+   "date": "2026-12-30 13:07",
    "problemes": []
   }
  },
