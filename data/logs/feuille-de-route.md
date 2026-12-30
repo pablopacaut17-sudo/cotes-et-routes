@@ -1,5 +1,12 @@
 # Feuille de route de Cotes & Routes
 
+> **📋 BILAN DE CE QUI RESTE (30/12/2026, fin de la dernière séance programmée avant les Améliorations ordinaires du 15/01)**
+> - Vitesse : découper data/opensky.json, data/flights/stats.json et data/wikidata.json en petits morceaux lus seulement par les rubriques qui s'en servent (4 à 8 Mo téléchargés après 8 s au téléphone), puis alléger la fiche CDG gardée hors ligne (28 Mo).
+> - Sauts de mise en page : fiche compagnie (0,5 à 1,0 vers 11 s), archives (0,64 en ligne), fiche avion (≈ 0,13), petit saut de l'en-tête à l'arrivée du bouton Menu (0,025).
+> - Mon aéroport : tableau vol par vol du jour dès que le robot écrit aeroports-jours/vols/ ; alertes page fermée impossibles sans serveur payant.
+> - Robot controle-vitesse : lire data/logs/mesure-vitesse.json pour le tableau de bord ; explorateur du 30/12 01h41 UTC à relire.
+> - Histoire : 1 257 compagnies sans histoire (recherche Wikidata par nom) ; villes : compléter data/villes/groupes.json.
+
 > **✅ CHANTIER « TRAFIC EN DIRECT COMME FLIGHTRADAR / BATTRE FLIGHTRADAR » TERMINÉ — journée du 11/01 (demande de Pablo du 25/12 : « tout rentre dans la journée du 11/01 »), faite d'avance : séance 5 finale le 30/12/2026. Les Améliorations suivantes PASSENT À AUTRE CHOSE.**
 > - Le site sait faire : carte en direct (compagnie sur chaque avion, toucher → fiche complète, filtres compagnie / type / altitude / vitesse / pays / départ-arrivée / cargo / gros porteurs / rares / **âge**, vents en altitude, météo, rejeu 48 h) ; fiche d'un vol (départ → arrivée, avancement, courbes, trace) ; fiche d'un avion (historique depuis 2023, heures de vol, **carte de ses aéroports**) ; fiche aéroport (mouvements, en direct, **tableau des vols observés**, gros porteurs, destinations par pays, pistes, météo, histoire, comparer) ; villes ; gros porteurs (classement mondial, par modèle, carte des A380) ; fiche compagnie (statistiques, lignes, histoire) ; records du jour et des jours passés (**plus vieux avions, avions jamais vus**).
 > - Impossible sans données payantes (retiré) : horaires prévus, retards, annulations, portes et tapis à bagages, livrées spéciales, numéro commercial ↔ indicatif complet. Limites des données gratuites (retiré) : Inde peu captée près du sol, rejeu fin au-delà de 7 jours, FIR.
