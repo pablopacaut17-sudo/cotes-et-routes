@@ -209,6 +209,8 @@
   function garder2(btn) {
     var id = identite(); if (!id) { if (btn) majBouton(btn); return Promise.resolve(null); }
     var urls = urlsDeLaPage(id.type);
+    /* 30/12 (séance 2) : fichiers propres à l'aéroport ajoutés d'office (même s'ils n'ont pas encore été lus au moment du toucher) */
+    if (id.type === 'aeroport' && /^[A-Z0-9]{3}$/.test(id.k)) ['data/aeroports/ap/', 'data/cargo/ap/'].forEach(function (d) { var u = new URL(d + id.k + '.json', location.href).href; if (urls.indexOf(u) < 0) urls.push(u); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     return caches.open(GARDE).then(function (c) { return Promise.all(urls.map(function (u) { return copier(c, u); })); }).then(function (t) {
       var ok = [], oct = 0; t.forEach(function (n, i) { if (n >= 0) { ok.push(urls[i]); oct += n; } });
