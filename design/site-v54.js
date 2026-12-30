@@ -105,7 +105,7 @@
       "Deux fois par jour, un robot relit les fichiers et retire les valeurs impossibles (piste de 3 m de large, altitude aberrante, date dans le futur, passagers isolés hors de proportion). Voici chacune d’elles, avec la raison. Tapez un code ou une raison.",
       ["Fichier", "Élément", "Champ", "Valeur retirée", "Raison", "Date"], "Source : robot « Vérificateur des valeurs » (data/logs/valeurs-retirees.json).", ["logs/valeurs-retirees.json"],
       function (V) {
-        return (V.valeurs || []).map(function (v) { return [String(v.fichier).replace("data/", ""), v.cle, v.champ, nb(v.valeur), v.raison, (v.date || "").split("-").reverse().join("/")]; });
+        return (V.valeurs || []).map(function (v) { return [String(v.fichier).replace("data/", ""), v.cle, v.champ, (typeof v.valeur === "number" && isFinite(v.valeur) ? nb(v.valeur) : (v.valeur == null || v.valeur === "" ? "—" : String(v.valeur))), v.raison, (v.date || "").split("-").reverse().join("/")]; });
       }, 20);
   }
 
