@@ -1,6 +1,6 @@
 {
  "robot": "coherence",
- "date": "2026-12-30 01:41 UTC",
+ "date": "2026-12-30 10:59 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
@@ -2532,11 +2532,27 @@
     "immatriculations": 58423,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-30 10:59 UTC",
+   "tranche": "",
+   "compte": {
+    "moyen": 1,
+    "faible": 8
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 504320,
+    "accidents": 12183,
+    "immatriculations": 58423,
+    "corrections_auto": 906
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-30 01:41 UTC",
+   "date": "2026-12-30 10:59 UTC",
    "problemes": []
   }
  },
