@@ -327,7 +327,10 @@
     setInterval(function () { var a = $('#cr-av'); if (a && !a.dataset.crg) { a.dataset.crg = 1; obs.observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); } }, 1500);
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#crgFen,.crg-l')) return; clearTimeout(tB); tB = setTimeout(boutons, 450); }, true);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(demarrer, 900); }); else setTimeout(demarrer, 900);
+  /* 30/12/2026 (séance 2 « Finition et vitesse ») : boutons posés dès DOMContentLoaded (et non 0,9 s plus tard) : la ligne
+     « 📥 Garder hors ligne · Pages gardées » ne fait plus descendre toute la rubrique d'≈ 100 px au téléphone (cause commune des
+     sauts de mise en page ≈ 0,2-0,3 mesurés par le robot mesure-vitesse sur presque toutes les pages). */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 
   window.CRHorsLigne = { ouvrir: ouvrir, garder: garder, liste: lire, oublierTout: oublierTout, verifierMaj: verifierMaj, place: place, manques: manques };
 })();
