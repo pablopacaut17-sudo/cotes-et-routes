@@ -199,13 +199,30 @@
   /* ---------------- recherche universelle ---------------- */
   var RX = /\b(statistiques?|stats|classement des compagnies|compagnies? les plus|trafic de|activite de|compagnie)\b/;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
-  var mt = 0, jet = 0;
+  var mt = 0, jet = 0, RXF = /\b(flotte|avions? de|appareils? de)\b/;
   function recherche() {
     var g = $('gRes'), q = question(), n = N(q), b = $('c76r');
-    if (!g || q.length < 5 || !RX.test(n)) { if (b) b.remove(); return; }
-    var k = ++jet;
-    var reste = n.replace(/\b(statistiques?|stats|classement des compagnies|compagnies? les plus \w+|trafic de|trafic|activite de|compagnie|de la|de|du|d|la|le|les)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!g || q.length < 3) { if (b) b.remove(); return; }
+    // 31/12/2026 (robot questions : « flotte Jin Air » répondait « Quelle compagnie a le plus d'avions ? ») : aussi « flotte X »,
+    // « avions de X », et le nom exact d'une compagnie tapé seul (« Jin Air », « Tradewind Aviation »).
+    var mot = RX.test(n) || RXF.test(n), k = ++jet;
+    if (!mot) {
+      idx().then(function (I) {
+        if (k !== jet) return;
+        var c = (I.compagnies || []).filter(function (x) { return N(x[1]) === n; })[0];
+        if (c) afficher(c[0], k, g); else if ($('c76r')) $('c76r').remove();
+      }).catch(function () {});
+      return;
+    }
+    var reste = n.replace(/\b(statistiques?|stats|classement des compagnies|compagnies? les plus \w+|trafic de|trafic|activite de|compagnie|flotte|avions? de|appareils? de|de la|de|du|d|la|le|les)\b/g, ' ').replace(/\s+/g, ' ').trim();
     (reste ? trouver(reste) : Promise.resolve(null)).then(function (code) {
+      if (!code && !RX.test(n)) { if ($('c76r')) $('c76r').remove(); return; }  // « avions de ligne » : pas de bloc
+      afficher(code, k, g);
+    }).catch(function () {});
+  }
+  function afficher(code, k, g) {
+    var b;
+    Promise.resolve(code).then(function (code) {
       if (k !== jet) return;
       styles(); b = $('c76r'); if (!b) { b = document.createElement('div'); b.id = 'c76r'; b.className = 'c76'; }
       return (code ? J(B + code + '.json') : Promise.resolve(null)).then(function (F) {
