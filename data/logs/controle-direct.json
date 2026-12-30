@@ -1,6 +1,6 @@
 {
  "robot": "direct",
- "date": "2026-12-30 00:51",
+ "date": "2026-12-30 00:55",
  "controles": {
   "sources": 10,
   "radar": 3,
@@ -12,30 +12,30 @@
     "ok": true,
     "statut": 200,
     "cors": "https://pablopacaut17-sudo.github.io",
-    "avions": 7,
+    "avions": 5,
     "source": "adsb.lol",
-    "secondes": 0.78
+    "secondes": 0.73
    },
    "Paris · adsb.lol": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 7,
+    "avions": 5,
     "source": "",
-    "secondes": 0.48
+    "secondes": 0.51
    },
    "Paris · adsb.fi": {
     "ok": true,
     "statut": 200,
     "cors": "",
-    "avions": 5,
+    "avions": 3,
     "source": "",
-    "secondes": 0.38
+    "secondes": 0.21
    },
    "Paris · airplanes.live": {
     "ok": false,
     "erreur": "HTTP Error 403: Forbidden",
-    "secondes": 0.25
+    "secondes": 0.22
    },
    "Paris · OpenSky": {
     "ok": true,
@@ -43,12 +43,12 @@
     "cors": "https://opensky-network.org",
     "avions": 6,
     "source": "",
-    "secondes": 0.53
+    "secondes": 0.51
    },
    "Nice · relais": {
     "ok": false,
     "erreur": "The read operation timed out",
-    "secondes": 15.03
+    "secondes": 15.04
    },
    "Nice · adsb.lol": {
     "ok": true,
@@ -56,7 +56,7 @@
     "cors": "",
     "avions": 0,
     "source": "",
-    "secondes": 0.48
+    "secondes": 0.45
    },
    "Nice · adsb.fi": {
     "ok": true,
@@ -64,7 +64,7 @@
     "cors": "",
     "avions": 0,
     "source": "",
-    "secondes": 0.22
+    "secondes": 0.21
    },
    "Nice · airplanes.live": {
     "ok": false,
@@ -75,36 +75,35 @@
     "ok": true,
     "statut": 200,
     "cors": "https://opensky-network.org",
-    "avions": 1,
+    "avions": 0,
     "source": "",
-    "secondes": 0.51
+    "secondes": 0.48
    }
   },
   "radar": {
    "téléphone · Paris": {
-    "premier_s": 0.89,
+    "premier_s": 0.88,
     "intervalles_s": [
-     0.9,
-     3.5,
+     0.7,
+     4.2,
      5.7,
      5.2,
      5.2,
-     5.2,
-     5.2,
+     5.6,
      5.2
     ],
-    "avions": 7,
-    "etat": "7 avions · 00:52",
+    "avions": 4,
+    "etat": "4 avions · 00:56",
     "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,2 s",
     "diag": {
      "gagnant": "relais",
      "sources": {
       "relais Cotes & Routes": {
-       "ms": 222,
-       "ok": 8,
+       "ms": 366,
+       "ok": 7,
        "err": 0,
        "vide": 0,
-       "etat": "7 avions en 187 ms"
+       "etat": "4 avions en 209 ms"
       },
       "adsb.lol": {
        "ms": 0,
@@ -130,58 +129,52 @@
      },
      "journal": [
       {
-       "t": 1798591932760,
+       "t": 1798592171709,
        "source": "relais Cotes & Routes",
-       "ms": 785,
-       "n": 7
+       "ms": 736,
+       "n": 5
       },
       {
-       "t": 1798591937149,
+       "t": 1798592176584,
        "source": "relais Cotes & Routes",
-       "ms": 182,
-       "n": 6
+       "ms": 618,
+       "n": 5
       },
       {
-       "t": 1798591942828,
+       "t": 1798592182259,
        "source": "relais Cotes & Routes",
-       "ms": 677,
-       "n": 6
+       "ms": 673,
+       "n": 5
       },
       {
-       "t": 1798591948015,
+       "t": 1798592187455,
        "source": "relais Cotes & Routes",
-       "ms": 186,
-       "n": 6
+       "ms": 195,
+       "n": 4
       },
       {
-       "t": 1798591953217,
+       "t": 1798592192654,
        "source": "relais Cotes & Routes",
-       "ms": 201,
-       "n": 6
+       "ms": 197,
+       "n": 4
       },
       {
-       "t": 1798591958396,
+       "t": 1798592198273,
        "source": "relais Cotes & Routes",
-       "ms": 177,
-       "n": 6
+       "ms": 618,
+       "n": 4
       },
       {
-       "t": 1798591963601,
+       "t": 1798592203483,
        "source": "relais Cotes & Routes",
-       "ms": 204,
-       "n": 7
-      },
-      {
-       "t": 1798591968791,
-       "source": "relais Cotes & Routes",
-       "ms": 188,
-       "n": 7
+       "ms": 209,
+       "n": 4
       }
      ]
     }
    },
    "téléphone · Nice": {
-    "premier_s": 1.88,
+    "premier_s": 1.87,
     "intervalles_s": [
      0.0,
      3.2,
@@ -193,8 +186,8 @@
      6.8
     ],
     "avions": 1,
-    "etat": "1 avions · 00:53",
-    "credit": "Données : photographie OpenSky du site (il y a 2 min), en attendant le direct (réseau ADS-B communautaire, usage personn",
+    "etat": "1 avions · 00:57",
+    "credit": "Données : photographie OpenSky du site (il y a 6 min), en attendant le direct (réseau ADS-B communautaire, usage personn",
     "diag": {
      "gagnant": null,
      "sources": {
@@ -229,144 +222,151 @@
      },
      "journal": [
       {
-       "t": 1798591984159,
-       "source": "photographie OpenSky du site (il y a 2 min), en attendant le direct",
+       "t": 1798592223173,
+       "source": "photographie OpenSky du site (il y a 6 min), en attendant le direct",
        "ms": 1802,
        "n": 1
       },
       {
-       "t": 1798591987347,
-       "source": "photographie OpenSky du site (il y a 2 min)",
+       "t": 1798592226362,
+       "source": "photographie OpenSky du site (il y a 6 min)",
        "ms": 1,
        "n": 1
       },
       {
-       "t": 1798591992349,
-       "source": "photographie OpenSky du site (il y a 2 min)",
+       "t": 1798592231363,
+       "source": "photographie OpenSky du site (il y a 6 min)",
        "ms": 0,
        "n": 1
       },
       {
-       "t": 1798591997350,
-       "source": "photographie OpenSky du site (il y a 2 min)",
+       "t": 1798592236365,
+       "source": "photographie OpenSky du site (il y a 6 min)",
        "ms": 1,
        "n": 1
       },
       {
-       "t": 1798592002352,
-       "source": "photographie OpenSky du site (il y a 2 min)",
-       "ms": 1,
-       "n": 1
-      },
-      {
-       "t": 1798592007353,
-       "source": "photographie OpenSky du site (il y a 2 min)",
+       "t": 1798592241366,
+       "source": "photographie OpenSky du site (il y a 6 min)",
        "ms": 0,
        "n": 1
       },
       {
-       "t": 1798592012355,
-       "source": "photographie OpenSky du site (il y a 2 min)",
+       "t": 1798592246367,
+       "source": "photographie OpenSky du site (il y a 6 min)",
+       "ms": 0,
+       "n": 1
+      },
+      {
+       "t": 1798592251369,
+       "source": "photographie OpenSky du site (il y a 6 min)",
        "ms": 1,
        "n": 1
       },
       {
-       "t": 1798592019157,
-       "source": "photographie OpenSky du site (il y a 2 min), en attendant le direct",
-       "ms": 1801,
+       "t": 1798592258172,
+       "source": "photographie OpenSky du site (il y a 6 min), en attendant le direct",
+       "ms": 1802,
        "n": 1
       }
      ]
     }
    },
    "ordinateur · Paris": {
-    "premier_s": 0.87,
+    "premier_s": 0.49,
     "intervalles_s": [
-     0.6,
-     4.3,
-     5.7,
-     5.6,
+     1.2,
+     3.7,
      5.2,
      5.2,
-     5.7
+     5.2,
+     5.2,
+     5.2,
+     5.2
     ],
-    "avions": 5,
-    "etat": "5 avions · 00:54",
-    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,7 s",
+    "avions": 4,
+    "etat": "4 avions · 00:58",
+    "credit": "Données : relais Cotes & Routes (réseau ADS-B communautaire, usage personnel non commercial) · réponse en 0,2 s",
     "diag": {
      "gagnant": "relais",
      "sources": {
       "relais Cotes & Routes": {
-       "ms": 492,
-       "ok": 7,
+       "ms": 198,
+       "ok": 8,
        "err": 0,
        "vide": 0,
-       "etat": "5 avions en 683 ms"
+       "etat": "4 avions en 206 ms"
       },
       "adsb.lol": {
        "ms": 0,
        "ok": 0,
        "err": 1,
        "vide": 0,
-       "etat": "bloquée"
+       "etat": "trop lente (> 4 s)"
       },
       "adsb.fi": {
        "ms": 0,
        "ok": 0,
        "err": 1,
        "vide": 0,
-       "etat": "bloquée"
+       "etat": "trop lente (> 4 s)"
       },
       "airplanes.live": {
        "ms": 0,
        "ok": 0,
        "err": 1,
        "vide": 0,
-       "etat": "erreur 403"
+       "etat": "trop lente (> 4 s)"
       }
      },
      "journal": [
       {
-       "t": 1798592028826,
+       "t": 1798592267207,
        "source": "relais Cotes & Routes",
-       "ms": 721,
-       "n": 6
+       "ms": 220,
+       "n": 4
       },
       {
-       "t": 1798592033728,
+       "t": 1798592272173,
        "source": "relais Cotes & Routes",
-       "ms": 634,
-       "n": 6
+       "ms": 196,
+       "n": 4
       },
       {
-       "t": 1798592039404,
+       "t": 1798592277401,
        "source": "relais Cotes & Routes",
-       "ms": 674,
-       "n": 6
+       "ms": 226,
+       "n": 4
       },
       {
-       "t": 1798592045042,
-       "source": "relais Cotes & Routes",
-       "ms": 636,
-       "n": 6
-      },
-      {
-       "t": 1798592050240,
-       "source": "relais Cotes & Routes",
-       "ms": 197,
-       "n": 5
-      },
-      {
-       "t": 1798592055437,
+       "t": 1798592282597,
        "source": "relais Cotes & Routes",
        "ms": 195,
-       "n": 5
+       "n": 4
       },
       {
-       "t": 1798592061122,
+       "t": 1798592287773,
        "source": "relais Cotes & Routes",
-       "ms": 683,
-       "n": 5
+       "ms": 174,
+       "n": 4
+      },
+      {
+       "t": 1798592292971,
+       "source": "relais Cotes & Routes",
+       "ms": 197,
+       "n": 4
+      },
+      {
+       "t": 1798592298161,
+       "source": "relais Cotes & Routes",
+       "ms": 189,
+       "n": 4
+      },
+      {
+       "t": 1798592303369,
+       "source": "relais Cotes & Routes",
+       "ms": 206,
+       "n": 4
       }
      ]
     }
@@ -374,15 +374,15 @@
   },
   "carte": {
    "téléphone · Paris": {
-    "avions": 10,
+    "avions": 7,
     "secondes": 0.0,
     "tuiles": {
      "n": 9,
      "ok": 9,
      "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "6 avions affichés (5 en vol) · rayon 63 km · photographie OpenSky du site (il y a 1 min) · toutes les 6 s · 00:52:53",
-    "fiche": "SWT5745 Swiftair · SWT · EC-NXV ✕ DÉPART → ARRIVÉE Départ et arrivée non connus pour ce vol. La base ouverte des routes (ADSB.lol / Virtual Radar Server) ne répond pas pour le moment, et nos archives ne suffisent pas à les estimer. Nouvel essai à la prochaine ouverture de la fiche. APPAREIL Pas de photo libre de EC-NXV : silhouette d’avion de ligne. Type inconnu Immatriculation EC-NXV Pays d’immatriculation 🇪🇸 Espagne Numéro de série non connu Âge non connu Exploitant Swiftair POSITION EN DIRECT Altitude baro 3 467 m 11 375 ft Altitude GPS 3 513 m 11 525 ft Vitesse sol 610 km/h 330 kt Vitesse ",
+    "etat": "2 avions affichés (2 en vol) · rayon 63 km · relais Cotes & Routes en 0,2 s · toutes les 6 s · 00:56:52",
+    "fiche": "SWT5629 B738 Swiftair · SWT · EC-NXX ✕ DÉPART → ARRIVÉE CDG Paris 🇫🇷 LFPG · UTC+1 · 01 h 56 locale estimé ? destination inconnue pas dans la base des routes 44 km depuis CDG (à vol d’oiseau) Décollage observé 01 h 51 heure de Paris En vol depuis 6 min Fiche aéroport CDG Départ estimé d’après nos archives (première position du vol enregistrée près de CDG) : la base ouverte des routes ne connaît pas ce vol. APPAREIL Photo : André Gerwing · CC BY-SA 4.0 · Wikimedia Commons Type B738 (B738) Immatriculation EC-NXX Pays d’immatriculation 🇪🇸 Espagne Numéro de série non connu Âge non connu Exploitant ",
     "fiche_vol": {
      "cie": true,
      "route": true,
@@ -392,26 +392,26 @@
     }
    },
    "téléphone · Nice": {
-    "avions": 9,
+    "avions": 8,
     "secondes": 0.0,
     "tuiles": {
      "n": 9,
      "ok": 9,
      "src": "https://tile.openstreetmap.org/9/266/186.png"
     },
-    "etat": "0 avion affiché (0 en vol) · rayon 69 km · photographie OpenSky du site (il y a 2 min) · toutes les 6 s · 00:53:44",
+    "etat": "0 avion affiché (0 en vol) · rayon 69 km · photographie OpenSky du site (il y a 6 min) · toutes les 6 s · 00:57:42",
     "fiche": ""
    },
    "ordinateur · Paris": {
-    "avions": 14,
+    "avions": 10,
     "secondes": 0.0,
     "tuiles": {
      "n": 15,
      "ok": 15,
      "src": "https://tile.openstreetmap.org/9/259/176.png"
     },
-    "etat": "9 avions affichés (7 en vol) · rayon 130 km · relais Cotes & Routes en 0,2 s · toutes les 6 s · 00:54:29",
-    "fiche": "SWT5629 B738 Swiftair · SWT · EC-NXX ✕ DÉPART → ARRIVÉE CDG Paris 🇫🇷 LFPG · UTC+1 · 01 h 54 locale estimé ? destination inconnue pas dans la base des routes 25 km depuis CDG (à vol d’oiseau) Décollage observé 01 h 51 heure de Paris En vol depuis 4 min Fiche aéroport CDG Départ estimé d’après nos archives (première position du vol enregistrée près de CDG) : la base ouverte des routes ne connaît pas ce vol. APPAREIL Photo : André Gerwing · CC BY-SA 4.0 · Wikimedia Commons Type B738 (B738) Immatriculation EC-NXX Pays d’immatriculation 🇪🇸 Espagne Numéro de série non connu Âge non connu Exploitant ",
+    "etat": "10 avions affichés (9 en vol) · rayon 130 km · photographie OpenSky du site (il y a 7 min) · toutes les 6 s · 00:58:27",
+    "fiche": "SWT5745 Swiftair · SWT · EC-NXV ✕ DÉPART → ARRIVÉE Départ et arrivée non connus pour ce vol. La base ouverte des routes (ADSB.lol / Virtual Radar Server) ne répond pas pour le moment, et nos archives ne suffisent pas à les estimer. Nouvel essai à la prochaine ouverture de la fiche. APPAREIL Pas de photo libre de EC-NXV : silhouette d’avion de ligne. Type inconnu Immatriculation EC-NXV Pays d’immatriculation 🇪🇸 Espagne Numéro de série non connu Âge non connu Exploitant Swiftair POSITION EN DIRECT Altitude baro 7 780 m 25 525 ft Altitude GPS 7 879 m 25 850 ft Vitesse sol 797 km/h 430 kt Vitesse ",
     "fiche_vol": {
      "cie": true,
      "route": true,
@@ -425,9 +425,9 @@
    "téléphone · Paris": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
     "console : Failed to load resource: the server responded with a status of 404 ()",
-    "console : Failed to load resource: the server responded with a status of 403 ()",
     "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/48.8500/lon/2.3500/dist/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS ",
     "console : Failed to load resource: net::ERR_FAILED",
+    "console : Failed to load resource: the server responded with a status of 403 ()",
     "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
     "console : Failed to load resource: net::ERR_FAILED",
     "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8600/2.3500/68' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc"
@@ -445,12 +445,12 @@
    "ordinateur · Paris": [
     "console : Failed to load resource: the server responded with a status of 404 ()",
     "console : Failed to load resource: the server responded with a status of 404 ()",
+    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8600/2.3500/139' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Ac",
+    "console : Failed to load resource: net::ERR_FAILED",
     "console : Failed to load resource: the server responded with a status of 403 ()",
-    "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/48.8500/lon/2.3500/dist/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS ",
+    "console : Access to fetch at 'https://opendata.adsb.fi/api/v3/lat/48.8600/lon/2.3500/dist/139' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS",
     "console : Failed to load resource: net::ERR_FAILED",
-    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8500/2.3500/43' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Acc",
-    "console : Failed to load resource: net::ERR_FAILED",
-    "console : Access to fetch at 'https://api.adsb.lol/v2/point/48.8600/2.3500/139' from origin 'https://pablopacaut17-sudo.github.io' has been blocked by CORS policy: No 'Ac"
+    "console : Failed to load resource: net::ERR_FAILED"
    ]
   }
  },
@@ -459,7 +459,7 @@
    "gravite": "faible",
    "vue": "spotting/direct",
    "type": "sources refusées depuis la machine du robot",
-   "detail": "https://api.adsb.lol | https://api.planespotters.net | https://opendata.adsb.fi",
+   "detail": "https://api.adsb.lol | https://opendata.adsb.fi",
    "ecran": "téléphone · Paris"
   },
   {
@@ -480,7 +480,7 @@
    "gravite": "faible",
    "vue": "spotting/direct",
    "type": "sources refusées depuis la machine du robot",
-   "detail": "https://api.adsb.lol | https://opendata.adsb.fi",
+   "detail": "https://api.adsb.lol | https://api.planespotters.net | https://opendata.adsb.fi",
    "ecran": "ordinateur · Paris"
   }
  ],
@@ -830,11 +830,24 @@
     "radar": 3,
     "carte": 3
    }
+  },
+  {
+   "date": "2026-12-30 00:55",
+   "tranche": "",
+   "compte": {
+    "faible": 3,
+    "important": 1
+   },
+   "controles": {
+    "sources": 10,
+    "radar": 3,
+    "carte": 3
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-30 00:51",
+   "date": "2026-12-30 00:55",
    "problemes": [
     {
      "gravite": "important",
