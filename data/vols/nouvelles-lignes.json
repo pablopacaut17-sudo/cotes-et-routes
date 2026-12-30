@@ -1,101 +1,26 @@
 {
- "maj": "2026-12-28",
- "jours_observes": 33,
+ "maj": "2026-12-29",
+ "jours_observes": 34,
  "pret": true,
  "periode_recente": [
-  "2026-12-22",
-  "2026-12-28"
+  "2026-12-23",
+  "2026-12-29"
  ],
  "periode_avant": [
   "2026-11-07",
-  "2026-12-21"
+  "2026-12-22"
  ],
  "nouvelles": [
-  {
-   "ligne": "GIG-REC",
-   "depart": "GIG",
-   "arrivee": "REC",
-   "jours": 7,
-   "vols": 33,
-   "compagnies": [
-    "GLO",
-    "AZU"
-   ]
-  },
-  {
-   "ligne": "GIG-POA",
-   "depart": "GIG",
-   "arrivee": "POA",
-   "jours": 5,
-   "vols": 17,
-   "compagnies": [
-    "TAM",
-    "GLO",
-    "AZU"
-   ]
-  },
   {
    "ligne": "SCL-GIG",
    "depart": "SCL",
    "arrivee": "GIG",
-   "jours": 4,
-   "vols": 12,
+   "jours": 5,
+   "vols": 16,
    "compagnies": [
     "SKU",
     "LAN",
     "JAT"
-   ]
-  },
-  {
-   "ligne": "LIM-GIG",
-   "depart": "LIM",
-   "arrivee": "GIG",
-   "jours": 5,
-   "vols": 8,
-   "compagnies": [
-    "LPE"
-   ]
-  },
-  {
-   "ligne": "NAT-GIG",
-   "depart": "NAT",
-   "arrivee": "GIG",
-   "jours": 6,
-   "vols": 7,
-   "compagnies": [
-    "GLO"
-   ]
-  },
-  {
-   "ligne": "CMF-BSL",
-   "depart": "CMF",
-   "arrivee": "BSL",
-   "jours": 5,
-   "vols": 5,
-   "compagnies": [
-    "PEA",
-    "TSW",
-    "FSE"
-   ]
-  },
-  {
-   "ligne": "CDG-GIG",
-   "depart": "CDG",
-   "arrivee": "GIG",
-   "jours": 5,
-   "vols": 5,
-   "compagnies": [
-    "AFR"
-   ]
-  },
-  {
-   "ligne": "GIG-NAT",
-   "depart": "GIG",
-   "arrivee": "NAT",
-   "jours": 5,
-   "vols": 5,
-   "compagnies": [
-    "GLO"
    ]
   },
   {
@@ -108,87 +33,6 @@
     "LXJ",
     "GJE",
     "VJT"
-   ]
-  },
-  {
-   "ligne": "SJO-CVG",
-   "depart": "SJO",
-   "arrivee": "CVG",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "ABX"
-   ]
-  },
-  {
-   "ligne": "SJO-MEM",
-   "depart": "SJO",
-   "arrivee": "MEM",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "FDX"
-   ]
-  },
-  {
-   "ligne": "IAH-GIG",
-   "depart": "IAH",
-   "arrivee": "GIG",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "UAL"
-   ]
-  },
-  {
-   "ligne": "CJJ-KMJ",
-   "depart": "CJJ",
-   "arrivee": "KMJ",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "EOK"
-   ]
-  },
-  {
-   "ligne": "KMJ-CJJ",
-   "depart": "KMJ",
-   "arrivee": "CJJ",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "EOK"
-   ]
-  },
-  {
-   "ligne": "AMS-GIG",
-   "depart": "AMS",
-   "arrivee": "GIG",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "KLM"
-   ]
-  },
-  {
-   "ligne": "OPF-BWI",
-   "depart": "OPF",
-   "arrivee": "BWI",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "EJA",
-    "TWY"
-   ]
-  },
-  {
-   "ligne": "CUN-SJO",
-   "depart": "CUN",
-   "arrivee": "SJO",
-   "jours": 4,
-   "vols": 4,
-   "compagnies": [
-    "VOI"
    ]
   },
   {
@@ -223,6 +67,37 @@
    ]
   },
   {
+   "ligne": "TIR-COK",
+   "depart": "TIR",
+   "arrivee": "COK",
+   "jours": 3,
+   "vols": 4,
+   "compagnies": [
+    "IGO",
+    "GOA"
+   ]
+  },
+  {
+   "ligne": "CJJ-UKB",
+   "depart": "CJJ",
+   "arrivee": "UKB",
+   "jours": 4,
+   "vols": 4,
+   "compagnies": [
+    "EOK"
+   ]
+  },
+  {
+   "ligne": "UKB-CJJ",
+   "depart": "UKB",
+   "arrivee": "CJJ",
+   "jours": 4,
+   "vols": 4,
+   "compagnies": [
+    "EOK"
+   ]
+  },
+  {
    "ligne": "MAD-GIG",
    "depart": "MAD",
    "arrivee": "GIG",
@@ -230,6 +105,16 @@
    "vols": 4,
    "compagnies": [
     "IBE"
+   ]
+  },
+  {
+   "ligne": "GIG-DXB",
+   "depart": "GIG",
+   "arrivee": "DXB",
+   "jours": 4,
+   "vols": 4,
+   "compagnies": [
+    "UAE"
    ]
   },
   {
@@ -256,109 +141,14 @@
    ]
   },
   {
-   "ligne": "ICT-MCI",
-   "depart": "ICT",
-   "arrivee": "MCI",
+   "ligne": "SLC-BED",
+   "depart": "SLC",
+   "arrivee": "BED",
    "jours": 3,
    "vols": 3,
    "compagnies": [
-    "FDX",
+    "TCN",
     "EJA"
-   ]
-  },
-  {
-   "ligne": "DFW-GIG",
-   "depart": "DFW",
-   "arrivee": "GIG",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "AAL"
-   ]
-  },
-  {
-   "ligne": "LHR-SJO",
-   "depart": "LHR",
-   "arrivee": "SJO",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "BAW"
-   ]
-  },
-  {
-   "ligne": "AHO-PSA",
-   "depart": "AHO",
-   "arrivee": "PSA",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "RYR"
-   ]
-  },
-  {
-   "ligne": "ROC-BNA",
-   "depart": "ROC",
-   "arrivee": "BNA",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "VJA",
-    "JTL",
-    "EJA"
-   ]
-  },
-  {
-   "ligne": "NCE-FMO",
-   "depart": "NCE",
-   "arrivee": "FMO",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "NJE",
-    "VJH"
-   ]
-  },
-  {
-   "ligne": "RNO-CLD",
-   "depart": "RNO",
-   "arrivee": "CLD",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "LXJ",
-    "EJA"
-   ]
-  },
-  {
-   "ligne": "PIE-FAR",
-   "depart": "PIE",
-   "arrivee": "FAR",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "AAY"
-   ]
-  },
-  {
-   "ligne": "TPA-TRI",
-   "depart": "TPA",
-   "arrivee": "TRI",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "EJA"
-   ]
-  },
-  {
-   "ligne": "PWM-ALB",
-   "depart": "PWM",
-   "arrivee": "ALB",
-   "jours": 3,
-   "vols": 3,
-   "compagnies": [
-    "GPD",
-    "LXJ"
    ]
   },
   {
@@ -414,6 +204,16 @@
    ]
   },
   {
+   "ligne": "LIS-GIG",
+   "depart": "LIS",
+   "arrivee": "GIG",
+   "jours": 3,
+   "vols": 3,
+   "compagnies": [
+    "TAP"
+   ]
+  },
+  {
    "ligne": "SJO-KIN",
    "depart": "SJO",
    "arrivee": "KIN",
@@ -421,6 +221,27 @@
    "vols": 3,
    "compagnies": [
     "CMP"
+   ]
+  },
+  {
+   "ligne": "TRS-AHO",
+   "depart": "TRS",
+   "arrivee": "AHO",
+   "jours": 3,
+   "vols": 3,
+   "compagnies": [
+    "AEZ"
+   ]
+  },
+  {
+   "ligne": "LEX-MEM",
+   "depart": "LEX",
+   "arrivee": "MEM",
+   "jours": 3,
+   "vols": 3,
+   "compagnies": [
+    "CNS",
+    "DOJ"
    ]
   },
   {
@@ -434,33 +255,37 @@
    ]
   },
   {
-   "ligne": "CJJ-UKB",
-   "depart": "CJJ",
-   "arrivee": "UKB",
+   "ligne": "BTR-TEB",
+   "depart": "BTR",
+   "arrivee": "TEB",
    "jours": 3,
    "vols": 3,
    "compagnies": [
-    "EOK"
+    "MVP",
+    "NEW",
+    "EJA"
    ]
   },
   {
-   "ligne": "UKB-CJJ",
-   "depart": "UKB",
-   "arrivee": "CJJ",
+   "ligne": "PHL-HOU",
+   "depart": "PHL",
+   "arrivee": "HOU",
    "jours": 3,
    "vols": 3,
    "compagnies": [
-    "EOK"
+    "DAL",
+    "EJA",
+    "SCW"
    ]
   },
   {
-   "ligne": "GIG-DXB",
-   "depart": "GIG",
-   "arrivee": "DXB",
+   "ligne": "ATL-CPX",
+   "depart": "ATL",
+   "arrivee": "CPX",
    "jours": 3,
    "vols": 3,
    "compagnies": [
-    "UAE"
+    "DAL"
    ]
   },
   {
@@ -494,6 +319,18 @@
    ]
   },
   {
+   "ligne": "CIA-BZO",
+   "depart": "CIA",
+   "arrivee": "BZO",
+   "jours": 3,
+   "vols": 3,
+   "compagnies": [
+    "VCJ",
+    "NJE",
+    "FSE"
+   ]
+  },
+  {
    "ligne": "OPF-LBE",
    "depart": "OPF",
    "arrivee": "LBE",
@@ -502,33 +339,19 @@
    "compagnies": [
     "LJY"
    ]
+  },
+  {
+   "ligne": "SMF-BFL",
+   "depart": "SMF",
+   "arrivee": "BFL",
+   "jours": 3,
+   "vols": 3,
+   "compagnies": [
+    "AWI"
+   ]
   }
  ],
  "arretees": [
-  {
-   "ligne": "DJT-OPF",
-   "depart": "DJT",
-   "arrivee": "OPF",
-   "jours_avant": 13,
-   "vols_avant": 41,
-   "compagnies": [
-    "EJA",
-    "LXJ",
-    "BLK"
-   ]
-  },
-  {
-   "ligne": "EWR-MCI",
-   "depart": "EWR",
-   "arrivee": "MCI",
-   "jours_avant": 22,
-   "vols_avant": 39,
-   "compagnies": [
-    "RPA",
-    "UAL",
-    "DAL"
-   ]
-  },
   {
    "ligne": "BOS-ORF",
    "depart": "BOS",
@@ -549,6 +372,30 @@
    "compagnies": [
     "TJT",
     "FCA"
+   ]
+  },
+  {
+   "ligne": "BOM-LKO",
+   "depart": "BOM",
+   "arrivee": "LKO",
+   "jours_avant": 19,
+   "vols_avant": 28,
+   "compagnies": [
+    "IGO",
+    "AIC",
+    "AKJ"
+   ]
+  },
+  {
+   "ligne": "CLE-TEB",
+   "depart": "CLE",
+   "arrivee": "TEB",
+   "jours_avant": 18,
+   "vols_avant": 28,
+   "compagnies": [
+    "LXJ",
+    "ERY",
+    "EJA"
    ]
   },
   {
@@ -610,16 +457,6 @@
    ]
   },
   {
-   "ligne": "SHV-HMO",
-   "depart": "SHV",
-   "arrivee": "HMO",
-   "jours_avant": 13,
-   "vols_avant": 22,
-   "compagnies": [
-    "VTM"
-   ]
-  },
-  {
    "ligne": "MKE-JFK",
    "depart": "MKE",
    "arrivee": "JFK",
@@ -659,30 +496,6 @@
    "vols_avant": 19,
    "compagnies": [
     "EDV"
-   ]
-  },
-  {
-   "ligne": "DJT-SRQ",
-   "depart": "DJT",
-   "arrivee": "SRQ",
-   "jours_avant": 13,
-   "vols_avant": 19,
-   "compagnies": [
-    "EJA",
-    "WUP",
-    "GMH"
-   ]
-  },
-  {
-   "ligne": "PDK-DJT",
-   "depart": "PDK",
-   "arrivee": "DJT",
-   "jours_avant": 13,
-   "vols_avant": 19,
-   "compagnies": [
-    "EJA",
-    "LXJ",
-    "CNS"
    ]
   },
   {
@@ -734,6 +547,18 @@
    "vols_avant": 16,
    "compagnies": [
     "EDV"
+   ]
+  },
+  {
+   "ligne": "TEB-SYR",
+   "depart": "TEB",
+   "arrivee": "SYR",
+   "jours_avant": 15,
+   "vols_avant": 16,
+   "compagnies": [
+    "STY",
+    "EJA",
+    "LXJ"
    ]
   },
   {
