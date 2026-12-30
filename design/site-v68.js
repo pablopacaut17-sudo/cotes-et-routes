@@ -264,7 +264,20 @@
     compagnies: ['data/fleet.json'],
     aeroports: ['data/airports.json'],
     classements: ['data/flights/stats.json', 'data/opensky.json'],
-    palmares: ['data/flights/stats.json']
+    palmares: ['data/flights/stats.json'],
+    // 31/12/2026 : rubriques vivantes (robot rubriques-vivantes.yml, data/rubriques/) et histoire des compagnies et aéroports
+    'accidents-marquants': ['data/rubriques/accidents-marquants.json', 'data/accidents/index.json'],
+    'aeroports-remarquables': ['data/rubriques/aeroports-remarquables.json'],
+    'aviation-loisir': ['data/rubriques/aviation-loisir.json'],
+    ballons: ['data/rubriques/ballons.json'],
+    'compagnies-disparues': ['data/rubriques/compagnies-disparues.json'],
+    helicopteres: ['data/rubriques/helicopteres.json'],
+    metiers: ['data/rubriques/metiers.json'],
+    musees: ['data/rubriques/musees.json'],
+    pionniers: ['data/rubriques/pionniers.json', 'data/officiel/personnalites.json'],
+    histoire: ['data/histoire/index.json'],
+    cargo: ['data/officiel/pays-banque-mondiale.json', 'data/eurostat.json'],
+    constructeurs: ['data/calendrier-histoire.json', 'data/engine-emissions.json']
   };
   function boutons() {
     styles();

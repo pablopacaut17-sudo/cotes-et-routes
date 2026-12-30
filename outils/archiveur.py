@@ -165,6 +165,49 @@ def mesures(src, d):
                 s = d.get(k) or {}
                 if isinstance(s, dict) and s:
                     m[k.replace('_', ' ')] = s[max(s)]
+        # 31/12/2026 : courbes plus riches (feuille de route, « Archives de tout ») : popularité, prix des billets,
+        # retards en Europe, registre, records du jour et gros porteurs
+        if src == 'data/officiel/popularite.json':
+            T = d.get('types') or {}
+            top = sorted(((v.get('mois') or {}).get(max(v.get('mois') or {'': 0}), 0), v.get('titre') or c) for c, v in T.items() if isinstance(v, dict) and v.get('mois'))
+            for n_, t_ in top[::-1][:6]:
+                m['vues ' + str(t_)[:30]] = n_
+            m['types suivis'] = len(T)
+            return {k: v for k, v in m.items() if isinstance(v, (int, float))}
+        if src == 'data/officiel/prix-billets.json':
+            for c, s in (d.get('pays') or {}).items():
+                if isinstance(s, dict) and s and len(m) < 8:
+                    m['indice ' + c] = s[max(s)]
+            return m
+        if src == 'data/officiel/retards-europe.json':
+            A = d.get('aeroports') or {}
+            mois = max((k for v in A.values() if isinstance(v, dict) for k in (v.get('mois') or {})), default='')
+            if mois:
+                L = [v['mois'][mois] for v in A.values() if isinstance(v, dict) and isinstance((v.get('mois') or {}).get(mois), list)]
+                m['arrivées (' + mois + ')'] = sum(x[0] for x in L if x and isinstance(x[0], (int, float)))
+                m['minutes de retard (' + mois + ')'] = sum(x[1] for x in L if len(x) > 1 and isinstance(x[1], (int, float)))
+            m['aéroports'] = len(A)
+            return m
+        if src == 'data/registre/evolution.json':
+            m['avions au registre'] = d.get('total')
+            for c in ('B738', 'A320', 'A20N', 'B38M'):
+                s = (d.get('types') or {}).get(c) or {}
+                if s:
+                    m[c] = s[max(s)]
+            return {k: v for k, v in m.items() if isinstance(v, (int, float))}
+        if src == 'data/aeroports/records.json':
+            for k in ('vols', 'gros_porteurs', 'a380', 'types_vus'):
+                m[k.replace('_', ' ')] = d.get(k)
+            if d.get('plus_longs'):
+                m['vol le plus long (km)'] = d['plus_longs'][0][0]
+            return {k: v for k, v in m.items() if isinstance(v, (int, float))}
+        if src == 'data/aeroports/gros-porteurs.json':
+            m['gros porteurs par jour (monde)'] = d.get('total_monde_j30')
+            for c in ('A388', 'B77W', 'B789', 'A359'):
+                s = (d.get('monde_mois') or {}).get(c) or {}
+                if s:
+                    m[c + ' par jour'] = s[max(s)]
+            return {k: v for k, v in m.items() if isinstance(v, (int, float))}
         if isinstance(d, list):
             m['éléments'] = len(d)
         elif isinstance(d, dict):
