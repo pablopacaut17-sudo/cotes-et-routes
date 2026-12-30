@@ -529,10 +529,103 @@ def records(etat, sortie, OU, jour=None):
            'source': 'Archives Cotes & Routes (ADSB.lol, ODbL 1.0), aviation militaire écartée. Distance à vol d’oiseau entre les deux aéroports ; vol coupé à minuit UTC : durée du jour seulement.',
            'vols': len(d.get('vols', [])), 'gros_porteurs': gpn, 'a380': len(a380), 'a380_vols': a380[:400],
            'plus_longs': longs[:10], 'aeroports': top_ap, 'affluence': affl[:8], 'peu_vus': peu_vus, 'peu_vus_jours': min(60, len(sorted(glob.glob(os.path.join(etat, 'j', '*.json.gz')))[-61:-1])), 'types_rares': rares[:15], 'types_vus': len(tcount)}
-    if not jour: ecrire(pathlib.Path(sortie) / 'records.json', doc)
+    if not jour:  # 30/12 (séance 5) : dernière journée seulement (mémoire des avions déjà vus, tableau d'affichage)
+        try: doc.update(nouveaux_et_vieux(etat, d, ix, j, CIE, nty, TY, OU))
+        except Exception as e: print('vieux / nouveaux :', e)
+        try: tableau_jour(etat, d, ix, CIE, nty)
+        except Exception as e: print('tableau du jour :', e)
+        ecrire(pathlib.Path(sortie) / 'records.json', doc)
     archiver_records(etat, doc)
     print('Records :', j, longs[:1], len(a380), 'A380', rares[:3])
     return True
+
+AFFAIRES = re.compile(r'^(FA\d|F2TH|F900|LJ|C25|C5\d|C6\d|C7\d|GLF|GL[5-7E]|GLEX|CL[36]|E5[05]P|E545|E550|H25|PRM|G150|G280|ASTR|WW24|BE40|HDJT|SBR|PC24|EA50|SF50|BE[0-9]|PAY|P180|PC12)')
+
+def annees_immat():
+    """30/12/2026 (séance 5) : année de construction connue par immatriculation (data/immat, base OpenSky + registres) ;
+    seulement ≈ 11 % des avions l'ont : le record « plus vieux avions » le dit."""
+    Y = {}
+    for f in glob.glob('data/immat/*.json'):
+        try: d = json.loads(open(f, encoding='utf-8').read())
+        except Exception: continue
+        for k, v in d.items():
+            if isinstance(v, list) and len(v) > 4 and re.match(r'^(19[3-9]\d|20[0-2]\d)$', str(v[4] or '')[:4]): Y[k] = int(str(v[4])[:4])
+    return Y
+
+def tableau_jour(etat, d, ix, CIE, nty):
+    """30/12/2026 (séance 5, chantier « Battre Flightradar ») : « tableau d'affichage » de la dernière journée complète pour chaque
+    aéroport : départs et arrivées observés (heure UTC, indicatif, compagnie, immatriculation, type, provenance / destination).
+    Branche aeroports-jours : vols/<IATA>.json (une seule journée, réécrite), vols/index.json. Lu par design/site-v80.js."""
+    V = pathlib.Path(etat) / 'vols'
+    if V.exists():
+        for f in V.glob('*.json'): f.unlink()
+    V.mkdir(parents=True, exist_ok=True)
+    dep, arr = collections.defaultdict(list), collections.defaultdict(list)
+    for v in d.get('vols', []):
+        g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
+        cs = str(g(3) or '').strip().upper(); hexa = str(g(0) or '').lower(); t = str(g(2) or '').upper()
+        if not cs or militaire(hexa, t, cs): continue
+        a, b = str(g(6) or '').upper(), str(g(7) or '').upper()
+        if not (re.match(r'^[A-Z0-9]{3}$', a) or re.match(r'^[A-Z0-9]{3}$', b)): continue
+        im = str(g(1) or '')
+        if a and a != b: dep[a].append([str(g(4) or '')[:5], cs, im, t, b])
+        if b and a != b: arr[b].append([str(g(5) or '')[:5], cs, im, t, a])
+    n = 0; I = {}
+    for k in set(dep) | set(arr):
+        D, A_ = sorted(dep.get(k, [])), sorted(arr.get(k, []))
+        if len(D) + len(A_) < 10 or not re.match(r'^[A-Z0-9]{3}$', k): continue
+        C = {}
+        for x in D + A_:
+            p = x[1][:3]
+            if re.match(r'^[A-Z]{3}\d', x[1]) and p not in C: C[p] = CIE.get(p)[0] if isinstance(CIE.get(p), list) else (CIE.get(p) or '')
+        (V / f'{k}.json').write_text(json.dumps({'jour': d.get('jour'), 'champs': ['heure_utc', 'indicatif', 'immatriculation', 'type', 'autre_aeroport'],
+            'departs': D[:600], 'arrivees': A_[:600], 'n': [len(D), len(A_)], 'cies': {p: z for p, z in C.items() if z}},
+            ensure_ascii=False, separators=(',', ':')))
+        I[k] = [len(D), len(A_)]; n += 1
+    (V / 'index.json').write_text(json.dumps({'jour': d.get('jour'), 'aeroports': I}, separators=(',', ':')))
+    print('Tableaux du jour :', n, 'aéroports')
+    return n
+
+def nouveaux_et_vieux(etat, d, ix, j, CIE, nty, TY, OU=None):
+    """30/12/2026 (séance 5) : records « plus vieux avions de ligne en vol » (année connue) et « avions jamais vus » (premier vol
+    dans nos archives : souvent un avion neuf livré). Mémoire hex → premier jour vu : premiers-vus.json.gz (branche aeroports-jours)."""
+    Y = annees_immat(); P = pathlib.Path(etat) / 'premiers-vus.json.gz'
+    try: M = json.loads(gzip.decompress(P.read_bytes()))
+    except Exception:
+        M = {'depuis': j, 'h': {}}
+        # première fois : mémoire amorcée avec les 30 journées précédentes (≈ 3 Mo chacune, lues sans clonage)
+        for jj in [x for x in sorted(OU or {}) if x < j][-30:]:
+            b = get(f'{U}{OU[jj]}/main/jours/{jj}.json.gz')
+            if not b: continue
+            try: dd = json.loads(gzip.decompress(b))
+            except Exception: continue
+            c2 = dd.get('champs'); i0 = c2.index('icao24') if isinstance(c2, list) and 'icao24' in c2 else 0
+            for v in dd.get('vols', []):
+                h = str(v[i0] if i0 < len(v) else '').lower()
+                if h and h not in M['h']: M['h'][h] = jj
+            M['depuis'] = min(M['depuis'], jj)
+        print('Mémoire des avions amorcée :', len(M['h']), 'depuis', M['depuis'])
+    H = M['h']; vieux, neufs, deja = [], [], set()
+    for v in d.get('vols', []):
+        g = lambda i: (v[ix[i]] if ix[i] is not None and ix[i] < len(v) else '')
+        cs = str(g(3) or '').strip().upper(); hexa = str(g(0) or '').lower(); t = str(g(2) or '').upper(); im = str(g(1) or '')
+        if not hexa or militaire(hexa, t, cs) or not re.match(r'^[A-Z]{3}\d', cs): continue
+        z = TY.get(t)
+        try:
+            if not z or z[0][5] not in ('Jet', 'Turboprop/Tu') or MILT.match(t) or t in MIL_ORIG: continue
+            if not any(y[3] in ('M', 'H', 'J') for y in z) or AFFAIRES.match(t): continue  # avions de ligne (sillage moyen ou lourd), pas les jets d'affaires
+        except Exception: continue
+        if hexa not in H: H[hexa] = j
+        if hexa in deja: continue
+        deja.add(hexa)
+        ligne = [im, t, nty(t), cs, CIE.get(cs[:3])[0] if isinstance(CIE.get(cs[:3]), list) else (CIE.get(cs[:3]) or ''), str(g(6) or ''), str(g(7) or '')]
+        if im and im in Y: vieux.append([Y[im]] + ligne)
+        if H[hexa] == j and M['depuis'] < j and (im not in Y or Y[im] >= int(j[:4]) - 1): neufs.append(ligne)
+    P.write_bytes(gzip.compress(json.dumps(M, separators=(',', ':')).encode(), 6))
+    vieux.sort(key=lambda y: y[0])
+    jm = (datetime.date.fromisoformat(j) - datetime.date.fromisoformat(M['depuis'])).days
+    return {'plus_vieux': vieux[:15], 'avions_ligne': len(deja), 'annees_connues': len(vieux), 'nouveaux': neufs[:40] if jm >= 21 else [],
+            'nouveaux_n': len(neufs) if jm >= 21 else None, 'memoire_depuis': M['depuis'], 'memoire_jours': jm}
 
 def archiver_records(etat, doc):
     """30/12/2026 (règle de Pablo : archives de tout) : records de chaque jour gardés dans la branche aeroports-jours
@@ -602,7 +695,8 @@ def main():
     print('Ajoutées :', n, '; reste :', reste, flush=True)
     agreger(a.etat, a.sortie)
     if OU:
-        try: records(a.etat, a.sortie, OU)
+        try:
+            if records(a.etat, a.sortie, OU): n += 1  # 30/12 (séance 5) : la branche garde aussi tableaux du jour et mémoire des avions
         except Exception as e: print('records :', e)
         # 30/12 : archives des records, 60 derniers jours recalculés peu à peu (au plus 30 par passage)
         faits_r = {p.name[:10] for p in (E / 'records').glob('20*.json')} if (E / 'records').exists() else set()

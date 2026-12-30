@@ -118,7 +118,8 @@
 
   /* ---------------- données lues à la demande ---------------- */
   var APT = null;
-  function aeroports() { return APT = APT || json(BASE + 'data/direct/aeroports.json').then(function (d) { return d || {}; }); }
+  function aeroports() { return APT = APT || json(BASE + 'data/direct/aeroports.json').then(function (d) { APD = d || {}; return APD; }); }
+  var APD = null;  // 30/12 (séance 5) : aéroports déjà lus (carte des aéroports visités)
   function aeroportProche(A, la, lo, km) {
     var m = null, d = km || 30;
     for (var k in A) { var v = A[k]; if (Math.abs(v[3] - la) > 0.6 || Math.abs(v[4] - lo) > 0.9) continue; var x = ortho(la, lo, v[3], v[4]) - (v[6] || 0) * 2; if (x < d) { d = x; m = k; } }
@@ -211,7 +212,30 @@
       var y = x.a[an]; return '<tr><td>' + E(an) + '</td><td>' + y[0].toLocaleString('fr-FR') + '<br><span class="fv-note">' + (y[3] || []).slice(0, 3).map(function (z) { return E(z[0]); }).join(', ') + '</span></td><td style="text-align:right">' + Math.round(y[1] / 60).toLocaleString('fr-FR') + ' h</td></tr>';
     }).join('') + '</table>';
     if (x.top && x.top.length) h += '<p style="margin:8px 0 2px"><b>' + (x.ap || x.top.length).toLocaleString('fr-FR') + ' aéroport' + ((x.ap || 0) > 1 ? 's' : '') + ' visité' + ((x.ap || 0) > 1 ? 's' : '') + '</b> : ' + x.top.slice(0, 10).map(function (z) { return ap(z[0]) + ' <span class="fv-note">' + z[1] + '</span>'; }).join(' · ') + (x.ap > 10 ? '…' : '') + '</p>';
-    return h + '<p class="fv-note">Heures de vol : durée entre la première et la dernière position captées de chaque vol (un peu moins que les heures officielles).</p>';
+    return h + carteAps(x) + '<p class="fv-note">Heures de vol : durée entre la première et la dernière position captées de chaque vol (un peu moins que les heures officielles).</p>';
+  }
+  /* 30/12 (séance 5, « Battre Flightradar ») : carte des aéroports où l'avion est allé depuis 2023 (vie-avions → top, jusqu'à 40),
+     dessinée sans fond de carte (quadrillage des latitudes et longitudes), traits depuis sa base, taille du point = nombre de vols. */
+  function carteAps(x) {
+    if (!APD || !x.top || x.top.length < 2) return '';
+    var P = x.top.map(function (z) { var a = APD[z[0]]; return a && a[3] != null ? { c: z[0], n: z[1], la: +a[3], lo: +a[4], v: a[1] } : null; }).filter(Boolean);
+    if (P.length < 2) return '';
+    var la = P.map(function (p) { return p.la; }), lo = P.map(function (p) { return p.lo; });
+    var x0 = Math.min.apply(0, lo), x1 = Math.max.apply(0, lo), y0 = Math.min.apply(0, la), y1 = Math.max.apply(0, la);
+    var dx = Math.max(8, x1 - x0), dy = Math.max(5, y1 - y0); x0 -= dx * 0.08; x1 = x0 + dx * 1.16; y0 -= dy * 0.1; y1 = y0 + dy * 1.2;
+    var W = 320, H = Math.max(150, Math.min(260, Math.round(W * (y1 - y0) / (x1 - x0) * 1.2)));
+    var X = function (v) { return ((v - x0) / (x1 - x0) * W).toFixed(1); }, Y = function (v) { return (H - (v - y0) / (y1 - y0) * H).toFixed(1); };
+    var g = '', pas = (x1 - x0) > 120 ? 30 : (x1 - x0) > 40 ? 10 : 5;
+    for (var a = Math.ceil(x0 / pas) * pas; a <= x1; a += pas) g += '<line x1="' + X(a) + '" x2="' + X(a) + '" y1="0" y2="' + H + '" stroke="#C2CED8" stroke-width=".5"/>';
+    for (var b = Math.ceil(y0 / pas) * pas; b <= y1; b += pas) g += '<line y1="' + Y(b) + '" y2="' + Y(b) + '" x1="0" x2="' + W + '" stroke="#C2CED8" stroke-width=".5"/>' + '<text x="2" y="' + (Y(b) - 2) + '" font-size="7" fill="#5B6B7A">' + Math.abs(b) + '°' + (b >= 0 ? 'N' : 'S') + '</text>';
+    var b0 = P[0], nmax = P[0].n, s = '', t = '', pts = '';
+    P.slice(1).forEach(function (p) { s += '<line x1="' + X(b0.lo) + '" y1="' + Y(b0.la) + '" x2="' + X(p.lo) + '" y2="' + Y(p.la) + '" stroke="#1B6FD1" stroke-width=".8" opacity=".45"/>'; });
+    P.slice().reverse().forEach(function (p, i) {
+      var r = (2 + 6 * Math.sqrt(p.n / nmax)).toFixed(1);
+      pts += '<a href="' + SITE + '#aeroport=' + encodeURIComponent(p.c) + '"><circle cx="' + X(p.lo) + '" cy="' + Y(p.la) + '" r="' + r + '" fill="' + (p === b0 ? '#C2187A' : '#1B6FD1') + '" stroke="#fff" stroke-width="1"><title>' + E(p.c + ' ' + (p.v || '') + ' : ' + p.n + ' vols') + '</title></circle></a>';
+    });
+    P.slice(0, 10).forEach(function (p) { t += '<text x="' + (+X(p.lo) + 6) + '" y="' + (+Y(p.la) - 4) + '" font-size="9" font-weight="700" fill="#13202B" stroke="#fff" stroke-width="2" paint-order="stroke">' + E(p.c) + '</text>'; });
+    return '<p style="margin:10px 0 4px"><b>🗺️ Carte de ses aéroports</b> <span class="fv-note">(' + P.length + (x.ap > P.length ? ' principaux sur ' + x.ap : '') + ' ; en rose, celui où il va le plus : ' + E(b0.c) + ')</span></p><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;background:#F4F8FB;border:1px solid #C2CED8;border-radius:10px" role="img" aria-label="Carte des aéroports visités par l’avion">' + g + s + pts + t + '</svg>';
   }
   function htmlVie(im, V) {
     if (!V) return '';

@@ -62,7 +62,7 @@ def main():
         out = {}
         for im, x in V.items():
             if sum(y[0] for y in x['a'].values()) < 3: continue  # avion vu moins de 3 fois : pas de fiche (poids)
-            out[im] = {'p': x['p'], 'd': x['d'], 'ap': len(x['c']), 'top': [[k, n] for k, n in x['c'].most_common(12)],
+            out[im] = {'p': x['p'], 'd': x['d'], 'ap': len(x['c']), 'top': [[k, n] for k, n in x['c'].most_common(40)],  # 30/12 (séance 5) : 40 aéroports pour la carte de la fiche
                        'a': {an: [y[0], y[1], len(y[2]), [[k, n] for k, n in y[3].most_common(5)]] for an, y in sorted(x['a'].items())}}
         (S / 'v' / pf).write_bytes(gzip.compress(json.dumps(out, separators=(',', ':'), ensure_ascii=False).encode(), 9))
         tot_av += len(out)
