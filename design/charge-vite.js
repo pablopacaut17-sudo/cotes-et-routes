@@ -78,15 +78,16 @@
     if (v0 === "accueil") return;
     var st0 = document.createElement("style");
     st0.id = "crArrivee";
-    st0.textContent = 'section[data-view="accueil"].on{display:none!important}main.wrap{min-height:110vh}' +
+    st0.textContent = 'section[data-view="accueil"].on{display:none!important}section[data-view].on:not(:has(.v62-ari)){visibility:hidden}main.wrap{min-height:110vh}' +
       'main.wrap::before{content:"";display:block;height:180px;margin:16px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(127,140,160,.10),rgba(127,140,160,.22),rgba(127,140,160,.10));background-size:200% 100%;animation:crSq 1.2s linear infinite}' +
       '@keyframes crSq{from{background-position:200% 0}to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){main.wrap::before{animation:none}}';
     (document.head || document.documentElement).appendChild(st0);
     var fini = false;
     function retirer() { if (fini) return; fini = true; try { mo.disconnect(); } catch (e) { } if (st0.parentNode) st0.parentNode.removeChild(st0); }
     var mo = new MutationObserver(function () {
+      // la rubrique n'apparaît qu'une fois son fil d'Ariane posé (site-v62), sinon tout descend d'une ligne juste après
       var on = document.querySelector('section[data-view].on:not([data-view="accueil"])');
-      if (on) retirer();
+      if (on && (on.querySelector('.v62-ari') || !window.CSS || !CSS.supports || !CSS.supports('selector(:has(*))'))) retirer();
     });
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
     document.addEventListener("DOMContentLoaded", function () {
