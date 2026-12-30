@@ -214,14 +214,18 @@
     document.querySelectorAll('.hv-carte > div').forEach(function (b) { if (b.querySelector('h3')) L.push([b, 'vol']); });
     return L;
   }
-  var t = null, enCours = false;
+  var t = null, enCours = false, dernier = 0;
   function passe() { if (enCours) return; enCours = true; try { var C = cibles(); document.body.classList.toggle('cr66-on', C.some(function (x) { return !!x[0].offsetParent; })); C.forEach(function (x) { try { traiter(x[0], x[1]); } catch (e) {} }); } finally { setTimeout(function () { enCours = false; }, 0); } }
   function lancer() {
     new MutationObserver(function (M) {
       for (var i = 0; i < M.length; i++) {
         var n = M[i].target; if (n.nodeType !== 1) continue;
         if (n.closest && n.closest('.cr66-res,.cr66-tabs')) continue;
-        if (n.closest && n.closest('#apRes,#ciRes,.cr-av,.hv-carte')) { clearTimeout(t); t = setTimeout(passe, 250); return; }
+        var bc = n.closest && n.closest('#apRes,#ciRes,.cr-av,.hv-carte');
+        /* 30/12/2026 (séance 2 « Finition et vitesse ») : premier rangement d'une fiche fait TOUT DE SUITE (avant le prochain dessin) :
+           la fiche n'apparaît plus en vrac 0,25 s puis rangée (saut de mise en page ≈ 0,35 sur la fiche avion au téléphone). */
+        if (bc && bc.matches('.cr-av') && !bc.querySelector('.cr66-tabs') && Date.now() - dernier > 120) { dernier = Date.now(); passe(); }
+        if (bc) { clearTimeout(t); t = setTimeout(passe, 250); return; }
         if (M[i].addedNodes.length && [].some.call(M[i].addedNodes, function (a) { return a.nodeType === 1 && a.querySelector && (a.matches('.cr-av,.hv-carte,#hv-zone') || a.querySelector('.cr-av,.hv-carte')); })) { clearTimeout(t); t = setTimeout(passe, 250); return; }
       }
     }).observe(document.documentElement, { childList: true, subtree: true });
