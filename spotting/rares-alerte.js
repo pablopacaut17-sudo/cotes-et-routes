@@ -39,12 +39,15 @@
   }
   document.addEventListener('spotmaj', function () {
     var S = window.SPOT; if (!S || !S.liste || !S.liste.length) return;
+    var AL = window.CRAlertesSpot ? window.CRAlertesSpot.reglages() : null; if (AL && AL.rare === false) return; // 30/12 : « avions rares » décoché dans #alertes
     F.chargerRares().then(function () {
       for (var i = 0; i < S.liste.length; i++) {
         var o = S.liste[i], a = o.a || {}, r = F.rare(a);
         if (!r || !a.hex || VU[a.hex]) continue;
         VU[a.hex] = 1; garder();
-        bandeau(a, r, o.p && o.p.distanceKm); return;
+        bandeau(a, r, o.p && o.p.distanceKm);
+        if (window.CRAlertesSpot) { var id = (a.flight || '').trim() || a.r || a.hex; window.CRAlertesSpot.noter({ hex: a.hex, id: id, r: a.r || '', ty: a.t || '', nom: r[0] || a.t, pq: 'avion rare : ' + (r[0] || a.t) + ' (vu ' + r[1] + ' j sur 60)', km: o.p && o.p.distanceKm != null ? Math.round(o.p.distanceKm) : null, ou: 'vous' }); }
+        return;
       }
     }).catch(function () {});
   });
