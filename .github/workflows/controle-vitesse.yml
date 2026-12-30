@@ -28,14 +28,14 @@ jobs:
           """Robot accessibilité et vitesse de Cotes & Routes (15/12/2026, demande de Pablo du 14/12).
           Sur téléphone (390 px, réseau mobile simulé) puis sur ordinateur, pour l'accueil et les grandes rubriques du site EN LIGNE :
           temps d'affichage, poids des données téléchargées, nombre de fichiers, contraste des textes (WCAG AA 4,5:1),
-          boutons trop petits pour le doigt (< 24 px), images sans texte de remplacement, champs sans étiquette.
+          boutons trop petits pour le doigt (< 24 px ; sous 44 px et textes sous 16 px au téléphone signalés « faible » depuis le 30/12), images sans texte de remplacement, champs sans étiquette.
           Seuils d'alerte en tête du fichier. Aucun appel payant (relais IA et mesure d'audience bloqués)."""
           import json, os, re, time, datetime
           from playwright.sync_api import sync_playwright
 
           BASE = os.environ.get('BASE', 'https://pablopacaut17-sudo.github.io/cotes-et-routes/')
           PAGES = os.environ.get('VUES', 'accueil,recherche,actu,carte,direct,vols,meteo,aeroports,compagnies,avions,catalogue,accidents,archives,trajet-vol,immat,quiz').split(',')
-          SEUILS = {'affichage_s': 6, 'affichage_grave_s': 20, 'poids_mo': 8, 'poids_grave_mo': 30, 'fichiers': 150, 'contraste': 4.5, 'cible_px': 24}
+          SEUILS = {'affichage_s': 6, 'affichage_grave_s': 20, 'poids_mo': 8, 'poids_grave_mo': 30, 'fichiers': 150, 'contraste': 4.5, 'cible_px': 24, 'cible_doigt_px': 44, 'texte_tel_px': 16}
           now = datetime.datetime.now(datetime.timezone.utc)
           P, M = [], {}
 
@@ -54,10 +54,12 @@ jobs:
              const r = (Math.max(c.L, f.L) + .05) / (Math.min(c.L, f.L) + .05); const grand = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.7 && +s.fontWeight >= 700);
              if (r >= 1.6 && r < (grand ? 3 : 4.5)) faibles.push(e.textContent.trim().slice(0, 40) + ' (' + r.toFixed(1) + ':1)') }
            const petits = [...zone.querySelectorAll('button, [role=button], select, input:not([type=hidden]), a.btn, a.tout-voir, .chip')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && (r.width < 24 || r.height < 24) }).map(e => ((e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().slice(0, 25)));
+           const petits44 = [...zone.querySelectorAll('button, [role=button], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), a.btn, a.tout-voir, .chip')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && (r.width < 44 || r.height < 44) && !e.closest('svg, .leaflet-container') }).map(e => ((e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().slice(0, 25)));
+           const petitsTxt = innerWidth <= 760 ? [...zone.querySelectorAll('p, li, td, small, .note, label')].filter(e => e.offsetParent && !e.closest('svg, .leaflet-container, sup, sub, .board, .v62-t') && [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim().length > 2) && parseFloat(getComputedStyle(e).fontSize) < 15.5).slice(0, 40).map(e => e.textContent.trim().slice(0, 30)) : [];
            const sansAlt = [...zone.querySelectorAll('img')].filter(i => i.offsetParent && !i.hasAttribute('alt')).map(i => (i.getAttribute('src') || '').slice(0, 60));
            const sansNom = [...zone.querySelectorAll('input:not([type=hidden]), select, textarea, button')].filter(e => e.offsetParent && !(e.labels && e.labels.length) && !e.getAttribute('aria-label') && !e.getAttribute('title') && !e.getAttribute('placeholder') && !(e.innerText || '').trim()).map(e => e.id || e.tagName);
            const res = performance.getEntriesByType('resource'); const nav = performance.getEntriesByType('navigation')[0] || {};
-           return { textes: n, contraste: [...new Set(faibles)], petits: [...new Set(petits)], sansAlt: [...new Set(sansAlt)], sansNom: [...new Set(sansNom)],
+           return { textes: n, contraste: [...new Set(faibles)], petits: [...new Set(petits)], petits44: [...new Set(petits44)], petitsTxt: [...new Set(petitsTxt)], sansAlt: [...new Set(sansAlt)], sansNom: [...new Set(sansNom)],
              poids: res.reduce((s, r) => s + (r.transferSize || r.encodedBodySize || 0), 0) + (nav.transferSize || 0), fichiers: res.length } }"""
 
 
@@ -91,6 +93,8 @@ jobs:
                   if (r.get('fichiers') or 0) > SEUILS['fichiers']: pb('faible', v, ecran, f"{r['fichiers']} fichiers téléchargés", f"seuil {SEUILS['fichiers']}")
                   if len(r.get('contraste') or []) >= 3: pb('faible', v, ecran, f"{len(r['contraste'])} textes peu contrastés (sous 4,5:1)", ' · '.join(r['contraste'][:5]))
                   if lent and len(r.get('petits') or []) >= 3: pb('moyen', v, ecran, f"{len(r['petits'])} boutons trop petits pour le doigt (< 24 px)", ' · '.join(r['petits'][:6]))
+                  if lent and len(r.get('petits44') or []) >= 3: pb('faible', v, ecran, f"{len(r['petits44'])} touches sous 44 px (confort au doigt)", ' · '.join(r['petits44'][:6]))
+                  if lent and len(r.get('petitsTxt') or []) >= 3: pb('faible', v, ecran, f"{len(r['petitsTxt'])} textes sous 16 px au téléphone", ' · '.join(r['petitsTxt'][:5]))
                   if r.get('sansAlt'): pb('faible', v, ecran, f"{len(r['sansAlt'])} image(s) sans texte de remplacement", ' · '.join(r['sansAlt'][:3]))
                   if r.get('sansNom'): pb('faible', v, ecran, f"{len(r['sansNom'])} champ(s) ou bouton(s) sans nom lisible par un lecteur d’écran", ' · '.join(r['sansNom'][:5]))
                   ctx.close()

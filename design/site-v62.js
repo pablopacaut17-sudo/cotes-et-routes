@@ -141,7 +141,7 @@
     '.v62-ic{width:22px;height:22px;flex:none}',
     /* Portail d'accueil */
     '#v62Portail{margin:6px 0 22px}',
-    '#v62Portail .v62-q{display:flex;gap:8px;align-items:center}',
+    '#v62Portail .v62-q{min-height:56px;display:flex;gap:8px;align-items:center}',
     '#v62Portail .v62-q .bigsearch{flex:1;margin:0}',
     '#v62Portail h2.v62-h{font-size:1.25rem;margin:22px 0 10px;display:flex;align-items:center;gap:8px;line-height:1.25}',
     '#v62Portail .v62-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}',
@@ -343,6 +343,20 @@
       /* Exemples de recherche et « Accès direct » : sous les grandes entrées, en une ligne qui défile sur téléphone. */
       /* « Accès direct » (raccourcis d'un toucher) juste sous la recherche, en une seule ligne ; exemples sous les entrées. */
       placerLignes();
+      /* 30/12 (séance 2) : portail posé avant « Accès direct » (site-v58, prêt plus tard) : sa place est réservée, rien ne saute */
+      var mob = window.matchMedia('(max-width:760px)').matches;
+      function reserve(id, h, avant) { if ($(id)) return; var rs = document.createElement('div'); rs.id = id; rs.setAttribute('aria-hidden', 'true'); rs.style.height = h + 'px'; P.insertBefore(rs, avant); }
+      if (!$('tv-accueil')) reserve('v62ResTv', mob ? 213 : 108, q.nextSibling);       // encart « Trajet détaillé d'un vol » (rejeu.js)
+      if (!$('v58Racc')) reserve('v62Res', mob ? 94 : 142, P.querySelector('h2.v62-h')); // « Accès direct » (site-v58)
+      if ($('v62ResTv') || $('v62Res')) {
+        var mo = new MutationObserver(function () {
+          if ($('tv-accueil') && $('v62ResTv')) $('v62ResTv').remove();
+          if ($('v58Racc') && $('v58Racc').parentNode === P && $('v62Res')) $('v62Res').remove();
+          if (!$('v62ResTv') && !$('v62Res')) mo.disconnect();
+        });
+        mo.observe(P, { childList: true });
+        setTimeout(function () { mo.disconnect(); ['v62ResTv', 'v62Res'].forEach(function (i) { if ($(i)) $(i).remove(); }); }, 9000);
+      }
     }
     else { q.innerHTML = '<div class="bigsearch" style="flex:1"><input type="search" id="v62q" placeholder="Avion, immatriculation, vol, aéroport, compagnie…" aria-label="Rechercher dans tout le site"></div>'; $('v62q').addEventListener('keydown', function (e) { if (e.key === 'Enter') chercher(this.value); }); }
     P.addEventListener('click', function (e) {
@@ -358,7 +372,7 @@
     /* Exemples de recherche puis « Accès direct » (site-v58 garde ce dernier juste après les exemples) : sous la recherche,
        chacun sur UNE ligne qui défile au doigt sur téléphone, avant les grandes entrées. */
     var h2 = P.querySelector('h2.v62-h');
-    ['.fin-ex', '.v58-titre', '#v58Racc'].forEach(function (c) { var el = sec.querySelector(c); if (el && !P.contains(el)) { el.classList.add('v62-ligne'); P.insertBefore(el, h2); } });
+    ['.fin-ex', '.v58-titre', '#v58Racc'].forEach(function (c) { var el = sec.querySelector(c); if (el && el.parentNode !== P) { el.classList.add('v62-ligne'); P.insertBefore(el, h2); } });
   }
   var DEFAUT = ['carteciel', 'vols', 'immat', 'aeroport', 'accidents', 'actu', 'archives', 'faq'];
   function rafraichirAccueil() {
@@ -451,12 +465,19 @@
   window.CR_NAV = { ouvrir: ouvrir, familles: FAM, familleDe: function (v) { return FAMDE[v]; } };
 
   function init() {
-    ranger(); brancherMenus(); portail(); derniere = cur(); ariane();
+    ranger(); brancherMenus(); portail(); placerLignes(); derniere = cur(); ariane();
     if (FAMDE[derniere]) { var c = L('cpt') || {}; c[derniere] = (c[derniere] || 0) + 1; L('cpt', c); }
     setTimeout(function () { ranger(); brancherMenus(); placerLignes(); ariane(); }, 1500); setTimeout(placerLignes, 4000);
   }
   /* 30/12/2026 (journée « Finition et vitesse ») : au DOMContentLoaded au lieu de « load » (qui attend toutes les images) :
      l'accueil se range ≈ 1 s plus tôt sur téléphone ; les passages de rattrapage à 1,5 s et 4 s sont gardés. */
-  var initFait = false; function init1() { if (initFait) return; initFait = true; init(); }
+  /* 30/12/2026 (séance 2 « Finition et vitesse ») : ce script est aussi lu juste après </main> (index.html) : l'accueil et son portail
+     s'affichent dès le premier dessin, sans attendre les ≈ 700 Ko de scripts qui suivent (≈ 1 s gagnée au téléphone). */
+  (function tot() {
+    if (document.readyState !== 'loading' || !document.querySelector('footer') && !document.querySelector('main.wrap')) return;
+    var sec = document.querySelector('section[data-view="accueil"]'); if (!sec || $('v62Portail') || cur() !== 'accueil') return;
+    try { ranger(); sec.classList.add('on'); portail(); } catch (e) {}
+  })();
+  var initFait = false; function init1() { if (initFait) return; initFait = true; init(); replier(document.querySelector('section[data-view="accueil"]') || document.body); }
   if (document.readyState === 'complete') init1(); else { document.addEventListener('DOMContentLoaded', init1); window.addEventListener('load', init1); }
 })();
