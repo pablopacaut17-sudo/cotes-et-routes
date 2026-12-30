@@ -2,7 +2,7 @@ name: Base mondiale des accidents et incidents
 
 on:
   schedule:
-    - cron: "37 1 * * *"  # 01/12/2026 : chaque jour
+    - cron: "37 1 * * *"
   push:
     paths:
       - ".github/workflows/accidents.yml"
@@ -24,17 +24,17 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Installer mdbtools (lecture des bases du NTSB)
+      - name: Installer mdbtools (NTSB)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mdbtools
       - name: Réunir tous les accidents et incidents
         run: |
           cat > /tmp/accidents.py <<'PYEOF'
-          """Cotes & Routes : accidents et incidents civils (NTSB, Wikidata, AAIB, TSB, CENIPA), un fichier par année. Ni militaire ni drones."""
+          # accidents et incidents civils (NTSB, Wikidata, AAIB, TSB, CENIPA), un fichier par année ; ni militaire ni drones
           import os, io, re, csv, sys, json, time, zipfile, pathlib, subprocess, datetime, urllib.request, urllib.parse, html
           D = pathlib.Path('data/accidents')
           LOG = pathlib.Path('data/logs/accidents.txt')
-          NAV = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'}
-          MILITAIRE = re.compile(r"air force|armée|army|navy|marine nationale|military|militaire|luftwaffe|force aérienne|forces aériennes|air corps|fuerza aérea|força aérea|aeronautica militare|defen[cs]e|défense|marines|drone|uav|unmanned|base a[ée]rienne|air base|\bAFB\b", re.I)
+          NAV = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36'}
+          MILITAIRE = re.compile(r"gagarine|air force|armée|army|navy|marine nationale|military|militaire|luftwaffe|force aérienne|forces aériennes|air corps|fuerza aérea|força aérea|aeronautica militare|defen[cs]e|défense|marines|drone|uav|unmanned|base a[ée]rienne|air base|\bAFB\b", re.I)
           MOIS = {m: i + 1 for i, m in enumerate('january february march april may june july august september october november december'.split())}
           journal = []
 
@@ -111,17 +111,21 @@ jobs:
                                         court(modele, 40), a.get('regis_no', '')[:10], court(a.get('oper_name', ''), 40), entier(e.get('inj_tot_f')) or 0,
                                         typ + (' ' + grav if grav else ''), court(cause.get(a.get('ev_id'), ''), 160), 'NTSB', e.get('ntsb_no', '')])
                           except Exception as _e_:
-                              print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                              print('⚠️', repr(_e_)[:150])
                       log(f'  NTSB {name} : {len(R)} cumulés')
               return R
 
           # Wikidata (monde)
+          TROUS = []
+
           def wikidata():
               R = []
               t0 = time.time()
               for a in range(1900, datetime.date.today().year + 1, 5):
+                  TROUS.append(a)  # non lue : anciens gardés
                   if time.time() - t0 > 3000:
-                      log('  Wikidata : arrêt (50 min)')
+                      log('  Wikidata : arrêt')
+                      TROUS.extend(range(a, datetime.date.today().year + 1, 5))
                       break
                   q = '''SELECT ?item (SAMPLE(?d) AS ?date) (SAMPLE(?m) AS ?morts) (SAMPLE(?pl) AS ?pays) (SAMPLE(?ll) AS ?lieu)
                   (SAMPLE(?ol) AS ?op) (SAMPLE(?al) AS ?avion) (SAMPLE(?lab) AS ?titre) (SAMPLE(?ds) AS ?desc) (SAMPLE(?fr) AS ?wp) WHERE {
@@ -135,7 +139,7 @@ jobs:
                   } GROUP BY ?item''' % (a, a + 5)
                   for essai in range(4):
                       try:
-                          j = json.loads(get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 120, h={'Accept': 'application/sparql-results+json', 'User-Agent': 'Cotes-et-Routes/1.0 (site aviation ; github.com/pablopacaut17-sudo/cotes-et-routes)'}))
+                          j = json.loads(get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 120, h={'Accept': 'application/sparql-results+json', 'User-Agent': 'Cotes-et-Routes/1.0 (github.com/pablopacaut17-sudo/cotes-et-routes)'}))
                           n0 = len(R)
                           for b in j['results']['bindings']:
                               v = lambda k: b.get(k, {}).get('value', '')
@@ -146,6 +150,7 @@ jobs:
                                         entier(v('morts')), 'accident', court(' : '.join(x for x in (v('titre'), v('desc')) if x and not re.fullmatch(r'Q\d+', x)), 160), 'Wikidata',
                                         v('wp') or 'https://www.wikidata.org/wiki/' + qid])
                           log(f'  Wikidata {a}-{a + 4} : {len(R) - n0}')
+                          TROUS.remove(a)
                           break
                       except Exception as e:
                           log(f'  Wikidata {a}-{a + 4} : essai {essai + 1} {type(e).__name__} {str(e)[:60]}')
@@ -185,7 +190,7 @@ jobs:
                   time.sleep(1)
               return R
 
-          # TSB et CENIPA : colonnes reconnues automatiquement
+          # TSB et CENIPA
           def tableau_generique(nom, pages, directs, pays):
               urls = list(directs)
               for p in pages:
@@ -242,14 +247,14 @@ jobs:
                   except Exception as e:
                       bilan.append(f'✘ {nom} : {type(e).__name__} {str(e)[:100]}')
                   log(bilan[-1])
-              # une source en panne cette fois : on garde ses événements de la dernière fois
+              # source (ou tranche Wikidata) en panne : anciens événements gardés
               nouvelles = {x[9] for x in tout}
               for p in D.glob('[0-9][0-9][0-9][0-9].json'):
                   try:
-                      tout += [x for x in json.loads(p.read_text(encoding='utf-8'))['items'] if x[9] not in nouvelles]
+                      tout += [x for x in json.loads(p.read_text(encoding='utf-8'))['items'] if x[9] not in nouvelles or (x[9] == 'Wikidata' and x[0][:4].isdigit() and int(x[0][:4]) // 5 * 5 in TROUS)]
                   except Exception as _e_:
-                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-              # fusion par date et immatriculation ; corrections : data/corrections-accidents.json
+                      print('⚠️', repr(_e_)[:150])
+              # fusion date + immatriculation ; corrections-accidents.json
               C = json.loads(pathlib.Path('data/corrections-accidents.json').read_text(encoding='utf-8')) if pathlib.Path('data/corrections-accidents.json').exists() else {}
               tout = [x for x in tout if not (x[9] == 'NTSB' and MILITAIRE.search(x[5] or '')) and C.get(f'{x[-1]}|{x[4]}', 0) is not None]
               for x in tout:
@@ -284,7 +289,7 @@ jobs:
                                                             'note': 'Sources ouvertes : NTSB, Wikidata, AAIB, TSB, CENIPA. Aviation militaire et drones exclus.'}, ensure_ascii=False), encoding='utf-8')
                   log(f"Base mondiale : {sum(len(v) for v in par.values())} événements sur {len(par)} années")
               LOG.parent.mkdir(parents=True, exist_ok=True)
-              LOG.write_text('Dernier passage : ' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC') + '\n' + '\n'.join(bilan) + '\n\nDétail :\n' + '\n'.join(journal[-60:]) + '\n', encoding='utf-8')
+              LOG.write_text('Dernier passage : ' + time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()) + '\n' + '\n'.join(bilan) + '\n\nDétail :\n' + '\n'.join(journal[-60:]) + '\n', encoding='utf-8')
           if __name__ == '__main__':
               main()
           PYEOF
@@ -304,4 +309,4 @@ jobs:
           exit 1
 
 
-          
+
