@@ -455,5 +455,8 @@
     if (FAMDE[derniere]) { var c = L('cpt') || {}; c[derniere] = (c[derniere] || 0) + 1; L('cpt', c); }
     setTimeout(function () { ranger(); brancherMenus(); placerLignes(); ariane(); }, 1500); setTimeout(placerLignes, 4000);
   }
-  if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
+  /* 30/12/2026 (journée « Finition et vitesse ») : au DOMContentLoaded au lieu de « load » (qui attend toutes les images) :
+     l'accueil se range ≈ 1 s plus tôt sur téléphone ; les passages de rattrapage à 1,5 s et 4 s sont gardés. */
+  var initFait = false; function init1() { if (initFait) return; initFait = true; init(); }
+  if (document.readyState === 'complete') init1(); else { document.addEventListener('DOMContentLoaded', init1); window.addEventListener('load', init1); }
 })();
