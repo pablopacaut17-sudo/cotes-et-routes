@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-v="82">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spotting &amp; Comprendre l’avion – Cotes &amp; Routes</title>
 <meta name="theme-color" content="#1B2A38">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{--paper:#EEF2F4;--surface:#FFFFFF;--ink:#0E2235;--muted:#4C6075;--line:#C9D3DB;--board:#1B2A38;--board2:#243747;--sign:#FFC72C;--acc:#FFC72C;--rare:#C2187A;--ok:#2E7D4F;--soft:#F5F8FA;--fd:"Overpass","Arial Narrow",Arial,sans-serif;--fm:"Overpass Mono",ui-monospace,Menlo,monospace;--gris:var(--muted);--carte:var(--surface)}@media (prefers-color-scheme:dark){:root{--paper:#0B1621;--surface:#111F2C;--ink:#E3EAF0;--muted:#9AABBB;--line:#263A4C;--board:#060D14;--board2:#0F1C28;--rare:#E36BB7;--ok:#5BC48A;--soft:#0E1B27}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -38,6 +38,7 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
 .alt{width:40px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.alt i{display:block;height:100%;background:linear-gradient(90deg,#3DDC84,#FFC72C,#E36BB7)}
 #avions.seulsProches .av:not([data-proche="1"]){display:none}.barre{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 2px}.barre i{display:block;height:100%;width:0;background:var(--sign);transition:width .4s}.vide::before{content:"📡";display:block;font-size:2rem;margin-bottom:.3rem}
 
+#crMaj{position:fixed;left:8px;right:8px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:3000;display:flex;gap:8px;align-items:center;max-width:520px;margin:0 auto;background:#1B2A38;color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-weight:700}#crMaj span{flex:1}#crMaj button{min-height:44px;border-radius:10px;border:0;padding:6px 14px;font:800 .9rem var(--fd);cursor:pointer}#crMaj .r{background:#FFC72C;color:#111}#crMaj .x{background:transparent;color:#fff}
 </style>
 </head>
 <body>
@@ -122,23 +123,39 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
 </section>
 </main>
 <div id="fiche"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="donnees.js"></script>
-<script src="flux.js?v=70"></script>
-<script src="fiche-vol.js?v=9"></script>
-<script src="moteur.js?v=5"></script>
-<script src="radar.js?v=69"></script>
-<script src="radar-plus.js?v=74"></script>
-<script src="cargo.js?v=72"></script>
-<script src="fiche-plus.js?v=1"></script>
-<script src="alertes.js?v=1"></script>
-<script src="rares-alerte.js?v=2"></script>
-<script src="fiches1.js"></script>
-<script src="fiches2.js"></script>
-<script src="fiches3.js"></script>
-<script src="fiches4.js"></script>
-<script src="fiches5.js"></script>
-<script src="comprendre.js"></script>
+<!-- 30/12/2026 « Radar rapide » : au démarrage, seulement l'essentiel (carte, flux, affichage), en defer.
+     Le reste (fiche complète, compagnies, cargo, alertes, avions rares, carnet) est chargé juste après le premier
+     affichage ; les fiches « Comprendre » quand on ouvre l'onglet (ou après 10 s). Une seule version : data-v ci-dessus. -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="donnees.js?v=82" defer></script>
+<script src="flux.js?v=82" defer></script>
+<script src="moteur.js?v=82" defer></script>
+<script src="radar.js?v=82" defer></script>
+<script src="radar-plus.js?v=82" defer></script>
+<script>
+(function(){
+  var V=document.documentElement.getAttribute('data-v');
+  var PLUS=['fiche-vol.js','fiche-plus.js','cargo.js','alertes.js','rares-alerte.js','carnet-plus.js'],COMP=['fiches1.js','fiches2.js','fiches3.js','fiches4.js','fiches5.js','comprendre.js'];
+  function charger(L,fin){var n=L.length;L.forEach(function(f){var s=document.createElement('script');s.src=f+'?v='+V;s.async=false;s.onload=s.onerror=function(){if(--n===0&&fin)fin();};document.body.appendChild(s);});}
+  var p=0,c=0;
+  window.SPOT_PLUS=function(){if(p)return;p=1;charger(PLUS,function(){window.SPOT_REDESSINER&&SPOT_REDESSINER();});};
+  window.SPOT_COMPRENDRE=function(){if(c)return;c=1;charger(COMP);};
+  document.addEventListener('spotmaj',function(){setTimeout(SPOT_PLUS,200);},{once:true});
+  addEventListener('load',function(){setTimeout(SPOT_PLUS,5000);setTimeout(SPOT_COMPRENDRE,10000);});
+  document.querySelectorAll('nav.onglets button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.o==='comprendre')SPOT_COMPRENDRE();else if(b.dataset.o!=='radar')SPOT_PLUS();});});
+  /* Bandeau « Nouvelle version — Recharger » (même principe que le site, design/site-v71.js) : la page ouverte compare son
+     numéro de version à celui de spotting/index.html lu sur le réseau (au retour sur l'appli, au plus toutes les 4 min). */
+  var der=0,vu=0;
+  function bandeau(){if(vu||document.getElementById('crMaj'))return;vu=1;var b=document.createElement('div');b.id='crMaj';b.setAttribute('role','status');
+    b.innerHTML='<span>🔄 Nouvelle version</span><button type="button" class="r">Recharger</button><button type="button" class="x" aria-label="Plus tard">✕</button>';
+    b.querySelector('.r').onclick=function(){location.reload();};b.querySelector('.x').onclick=function(){b.remove();};document.body.appendChild(b);}
+  function verifier(){if(!navigator.onLine||Date.now()-der<24e4)return;der=Date.now();
+    fetch('index.html?cr-maj='+der,{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(h){var m=/data-v="(\d+)"/.exec(h);if(m&&m[1]!==V)bandeau();}).catch(function(){});}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verifier();});
+  if('serviceWorker'in navigator){var avait=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(avait)bandeau();avait=true;});}
+  setTimeout(function(){der=0;verifier();},15000);
+})();
+</script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i);},av=$('avions');
@@ -159,9 +176,9 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
     av.querySelectorAll('.av[data-hex]').forEach(function(c){var o=m[c.dataset.hex];if(!o)return;var a=o.a;
       c.dataset.proche=o.p.distanceKm<20?'1':'0';
       var alt=typeof a.alt_baro==='number'?a.alt_baro:0,fl=alt?'FL'+String(Math.round(alt/100)).padStart(3,'0'):(a.alt_baro==='ground'?'SOL':'');
-      var e=document.createElement('div');e.className='meta';
-      e.innerHTML=PLANE.replace('<svg','<svg style="transform:rotate('+(a.track||0)+'deg)"')+'<span>'+fl+'</span><div class="alt"><i style="width:'+Math.min(100,alt/450)+'%"></i></div>';
-      c.insertBefore(e,c.querySelector('button.vu'));});
+      var e=c.querySelector('.meta');if(!e){e=document.createElement('div');e.className='meta';c.insertBefore(e,c.querySelector('button.vu'));}
+      var cap=Math.round((a.track||0)/5)*5,h=cap+'|'+fl+'|'+Math.round(Math.min(100,alt/450));if(e._h===h)return;e._h=h;
+      e.innerHTML=PLANE.replace('<svg','<svg style="transform:rotate('+cap+'deg)"')+'<span>'+fl+'</span><div class="alt"><i style="width:'+Math.min(100,alt/450)+'%"></i></div>';});
     var P=L.filter(function(o){return o.p.sapproche&&o.p.dansMin<=30&&o.p.minKm<=25;}).sort(function(x,y){return(y.i.interessant-x.i.interessant)||(x.p.dansMin-y.p.dansMin);}).slice(0,6).sort(function(x,y){return x.p.dansMin-y.p.dansMin;});
     var now=Date.now();
     $('passages').innerHTML=P.length?'<div class="tableau"><div class="th"><span>PROCHAINS PASSAGES</span><span>AU PLUS PRÈS</span></div>'+P.map(function(o){var a=o.a,e=a._cr||{};
@@ -187,6 +204,5 @@ d.innerHTML='<img src="'+u.replace(/\/\d+px-/,'/960px-')+'" alt="'+(s.title||'')
 .catch(function(){d.remove();});}).observe(f,{childList:true});})();
 </script>
 
-<script src="carnet-plus.js" defer></script>
 </body>
 </html>

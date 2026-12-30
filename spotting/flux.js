@@ -5,12 +5,20 @@
      Au premier appel, toutes partent ensemble (premier affichage rapide).
    - Politesse envers les services gratuits : une seule requête à la fois par source, jamais plus d'une toutes les 3 s ;
      (OpenSky n'est pas appelé depuis le navigateur : son API refuse les autres sites ; sa photographie mondiale, prise par le
-     robot du site toutes les 10 min, sert de secours) ; délai d'attente de 4 s ; une source en erreur
+     robot du site toutes les 5 min, sert de secours) ; délai d'attente de 4 s ; une source en erreur
      est mise de côté 30 s.
    - Dernières positions gardées (mémoire par avion) et extrapolation par cap et vitesse entre deux mises à jour.
    - Enrichissement par la base fait une seule fois par avion (cache).
    - Boucle de mise à jour : 5 s par défaut (minimum 3 s), en pause quand l'onglet est caché.
-   - Aviation militaire et drones toujours écartés. */
+   - Aviation militaire et drones toujours écartés.
+   30/12/2026 « Radar rapide » (Pablo, en Inde : « le radar est beaucoup trop lent ») :
+   - une source annulée par nous (une autre a gagné, ou secours) n'est plus comptée en erreur ni mise de côté 30 s
+     (c'était la cause des avions figés : en 4G lointaine, toutes les sources finissaient « de côté » et seule la
+     photographie mondiale restait) ;
+   - option provisoire(res) : la photographie mondiale est montrée tout de suite, mais la course continue jusqu'au direct ;
+   - option completer : là où il y a peu d'antennes, les avions de la photographie mondiale absents du direct sont ajoutés
+     (res.couverture = {faible, direct, monde, age}) ;
+   - les avions de la photographie sont avancés selon leur cap et leur vitesse jusqu'à maintenant (15 min au plus). */
 (function (g) {
   'use strict';
   var RELAIS = 'https://radar-spotting.pablopacaut17.workers.dev';
@@ -50,7 +58,7 @@
     if (now - e.t < s.min) return Promise.reject('attente');
     if (now < e.horsJeu) return Promise.reject('mise de côté');
     e.occupe = true; e.t = now;
-    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, annule = false;
     var minu = setTimeout(function () { if (ctl) ctl.abort(); }, delai || 4000);
     var p = fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw 'erreur ' + r.status; return r.json();
@@ -59,11 +67,12 @@
       var L = normaliser(j); if (L.length) { e.ok++; e.dernierEtat = L.length + ' avions en ' + ms + ' ms'; } else { e.vide++; e.dernierEtat = 'vide en ' + ms + ' ms'; }
       return { avions: L, json: j, source: s, ms: ms, brut: (j && j.ac) ? j.ac.length : L.length };
     }, function (x) {
+      if (annule) { e.dernierEtat = 'annulée (une autre source a répondu)'; throw e.dernierEtat; }
       e.err++; e.horsJeu = Date.now() + 30000;
       e.dernierEtat = x && x.name === 'AbortError' ? 'trop lente (> ' + ((delai || 4000) / 1000) + ' s)' : (typeof x === 'string' ? x : 'bloquée');
       throw e.dernierEtat;
     });
-    p.annuler = function () { if (ctl) try { ctl.abort(); } catch (x) {} };
+    p.annuler = function () { annule = true; if (ctl) try { ctl.abort(); } catch (x) {} };
     p.then(fin, fin);
     function fin() { clearTimeout(minu); e.occupe = false; }
     return p;
@@ -97,21 +106,32 @@
       function suivant() {
         finis++;
         if (fini) return;
-        if (finis >= liste.length) { fini = true; nettoyer(); if (videMeilleur) ok(fin(videMeilleur)); else secours(); return; }
+        if (finis >= liste.length) { fini = true; nettoyer(); if (videMeilleur) finir(videMeilleur); else secours(); return; }
         if (finis >= idx) lancer();
       }
       function gagner(res) {
         fini = true; gagnant = res.source.id; nettoyer();
         lances.forEach(function (x) { if (x.annuler) x.annuler(); });
-        ok(fin(res));
+        finir(res);
+      }
+      /* direct reçu : complété par la photographie mondiale là où il y a peu d'antennes (option completer) */
+      function finir(res) {
+        if (!q.completer || q.chemin) { ok(fin(res)); return; }
+        var peu = res.avions.length < 15;
+        if (mondeD || !peu) {
+          if (peu && Date.now() - mondeT > 120000) monde().catch(function () {}); // photographie rafraîchie en arrière-plan
+          ok(fin(fusion(res, mondeD, q, r))); return;
+        }
+        if (q.provisoire) try { q.provisoire(fin(res)); } catch (x) {}
+        monde().then(function (M) { ok(fin(fusion(res, M, q, r))); }, function () { ok(fin(res)); });
       }
       function secours() {
         // toutes les sources sont en attente (appel trop rapproché) : dernière réponse gardée ; sinon photographie mondiale
         var d = DERN[cle]; if (d && Date.now() - d.t < 30000) { ok(d.res); return; }
         if (q.chemin) { ko(new Error('aucune source joignable (' + raisons.join(', ') + ')')); return; }
         monde().then(function (M) {
-          var L = autour(M.avions, +q.lat, +q.lon, r), age = Math.round((Date.now() / 1e3 - M.t) / 60);
-          var res = { avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min)', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true };
+          var L = autourMaintenant(M, +q.lat, +q.lon, r), age = Math.round((Date.now() / 1e3 - M.t) / 60);
+          var res = { couverture: { faible: true, direct: 0, monde: L.length, age: age }, avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min)', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true };
           ok(fin(res));
         }).catch(function () { ko(new Error('aucune source joignable (' + raisons.join(', ') + ')')); });
       }
@@ -135,7 +155,10 @@
           if (fini) return;
           monde().then(function (M) {
             if (fini) return;
-            var L = autour(M.avions, +q.lat, +q.lon, r), age = Math.round((Date.now() / 1e3 - M.t) / 60);
+            var L = autourMaintenant(M, +q.lat, +q.lon, r), age = Math.round((Date.now() / 1e3 - M.t) / 60);
+            var pr = { provisoire: true, couverture: { faible: false, direct: 0, monde: L.length, age: age }, avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min), en attendant le direct', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true };
+            // radar : on montre la photographie tout de suite, mais la course continue jusqu'au direct
+            if (q.provisoire) { try { q.provisoire(fin(pr)); } catch (x) {} return; }
             fini = true; nettoyer(); lances.forEach(function (x) { if (x.annuler) x.annuler(); });
             ok(fin({ avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min), en attendant le direct', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true }));
           }).catch(function () {});
@@ -185,9 +208,10 @@
       if (!b.actif) return;
       var s = Math.max(3, +(typeof periode === 'function' ? periode() : periode) || 5);
       if (document.hidden) { b.minu = null; return; }
-      var r; try { r = tick(); } catch (e) {}
+      var r, t0 = Date.now(); try { r = tick(); } catch (e) {}
       Promise.resolve(r).then(suite, suite);
-      function suite() { if (b.actif && !document.hidden) b.minu = setTimeout(pas, s * 1000); else b.minu = null; }
+      // 30/12 : la période compte depuis le début de la mise à jour (une réponse lente ne rallonge plus l'intervalle), 1 s d'écart au moins
+      function suite() { if (b.actif && !document.hidden) b.minu = setTimeout(pas, Math.max(1000, s * 1000 - (Date.now() - t0))); else b.minu = null; }
     }
     b.vis = function () { if (b.actif && !document.hidden && !b.minu) pas(); };
     document.addEventListener('visibilitychange', b.vis);
@@ -200,17 +224,44 @@
     b.actif = false; clearTimeout(b.minu); document.removeEventListener('visibilitychange', b.vis);
   }
 
-  /* Photographie du trafic mondial (OpenSky, toutes les 10 min, robot monde-direct.yml) : dernier recours et mode « Monde ». */
-  var mondeP = null, mondeT = 0;
+  /* Photographie du trafic mondial (OpenSky, toutes les 5 min, robot monde-direct.yml) : dernier recours et mode « Monde ». */
+  var mondeP = null, mondeT = 0, mondeD = null;
   function monde() {
     if (mondeP && Date.now() - mondeT < 120000) return mondeP;
+    if (mondeD && Date.now() - mondeT < 120000) return Promise.resolve(mondeD);
     mondeT = Date.now();
     mondeP = fetch(MONDE + '?t=' + Math.floor(Date.now() / 6e4)).then(function (r) { if (!r.ok) throw new Error('photographie du trafic mondial absente'); return r.json(); }).then(function (j) {
       var t = (j.t || Date.now() / 1e3);
       return { t: t, avions: (j.avions || []).map(function (x) { return { hex: x[0], flight: x[1] || '', lat: x[2], lon: x[3], alt_baro: x[5] ? 'ground' : (x[4] == null ? undefined : Math.round(x[4] / 0.3048)), gs: x[6] == null ? undefined : x[6] / 1.852, track: x[7], pays: x[8], seen_pos: Math.max(0, Date.now() / 1e3 - t), _monde: 1 }; }).filter(function (a) { return typeof a.lat === 'number' && typeof a.lon === 'number'; }) };
     });
-    mondeP.catch(function () { mondeP = null; });
+    mondeP.then(function (M) { mondeD = M; }, function () { mondeP = null; });
     return mondeP;
+  }
+  /* avions de la photographie avancés selon leur cap et leur vitesse jusqu'à maintenant (15 min au plus) */
+  function autourMaintenant(M, lat, lon, nm) {
+    var dt = Math.max(0, Math.min(900, Date.now() / 1e3 - M.t)), age = Math.round((Date.now() / 1e3 - M.t) / 60);
+    return autour(M.avions, lat, lon, nm + 270).map(function (a) {
+      var b = {}; for (var k in a) b[k] = a[k];
+      b.seen_pos = 0; b._monde = 1; b._age = age;
+      if (a.alt_baro !== 'ground' && typeof a.gs === 'number' && typeof a.track === 'number' && a.gs >= 40 && dt) {
+        var km = a.gs * 1.852 * dt / 3600, c = a.track * Math.PI / 180;
+        b.lat = a.lat + km * Math.cos(c) / 110.57; b.lon = a.lon + km * Math.sin(c) / (111.32 * Math.cos(a.lat * Math.PI / 180)); b._estime = 1;
+      }
+      return b;
+    }).filter(function (a) { var x = (a.lon - lon) * 111.32 * Math.cos(lat * Math.PI / 180), y = (a.lat - lat) * 110.57, km = nm * 1.852; return x * x + y * y <= km * km; });
+  }
+  /* peu d'antennes : le direct a nettement moins d'avions que la photographie → on ajoute ceux qui manquent */
+  function fusion(res, M, q, nm) {
+    if (!M || !res) return res;
+    var Lm = autourMaintenant(M, +q.lat, +q.lon, nm), n = res.avions.length, age = Math.round((Date.now() / 1e3 - M.t) / 60);
+    if (age > 75 || Lm.length < 3 || n >= 0.6 * Lm.length) { res.couverture = { faible: false, direct: n, monde: 0, age: age }; return res; }
+    var vu = {}; res.avions.forEach(function (a) { vu[String(a.hex || '').toLowerCase()] = 1; });
+    var plus = Lm.filter(function (a) { return !vu[String(a.hex || '').toLowerCase()]; });
+    var o = {}; for (var k in res) o[k] = res[k];
+    o.avions = res.avions.concat(plus); o.json = { ac: o.avions }; o.brut = o.avions.length;
+    o.couverture = { faible: true, direct: n, monde: plus.length, age: age };
+    o.source = { id: res.source.id, nom: res.source.nom + ' + photographie OpenSky du site (il y a ' + age + ' min)', site: res.source.site };
+    return o;
   }
   function autour(L, lat, lon, nm) {
     var km = nm * 1.852; return L.filter(function (a) { var x = (a.lon - lon) * 111.32 * Math.cos(lat * Math.PI / 180), y = (a.lat - lat) * 110.57; return x * x + y * y <= km * km; });
@@ -238,6 +289,6 @@
     SOURCES.forEach(function (s) { var e = ET[s.id]; o.sources[s.nom] = { ms: e.ms, ok: e.ok, err: e.err, vide: e.vide, etat: e.dernierEtat }; });
     return o;
   }
-  g.CRFlux = { SOURCES: SOURCES, RELAIS: RELAIS, charger: charger, normaliser: normaliser, militaire: militaire, extrapoler: extrapoler, memoire: MEM,
+  g.CRFlux = { SOURCES: SOURCES, RELAIS: RELAIS, charger: charger, autourMaintenant: autourMaintenant, normaliser: normaliser, militaire: militaire, extrapoler: extrapoler, memoire: MEM,
     enrichirUneFois: enrichirUneFois, boucle: boucle, arreter: arreter, monde: monde, autour: autour, pays: pays, cardinal: cardinal, stats: stats };
 })(typeof self !== 'undefined' ? self : this);
