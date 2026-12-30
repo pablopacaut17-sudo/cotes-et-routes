@@ -70,13 +70,20 @@ jobs:
               ech = {}
               if repo == 'cotes-et-routes':  # robots supprimés ou déplacés depuis : ignorés
                   fin = [r for r in fin if pathlib.Path(r.get('path', '')).exists()]
+              # regroupement par FICHIER du robot : un passage « fichier invalide » porte le chemin comme nom
+              NOMS = {}
+              for r in fin:
+                  if r.get('name') and r.get('name') != r.get('path'):
+                      NOMS.setdefault(r.get('path') or r['name'], r['name'])
+              for r in fin:
+                  r['_cle'] = NOMS.get(r.get('path') or r['name'], r['name'])
               for r in fin:
                   if r.get('conclusion') == 'failure':
-                      ech.setdefault(r['name'], []).append(r['created_at'][11:16])
+                      ech.setdefault(r['_cle'], []).append(r['created_at'][11:16])
               # échec « réparé tout seul » : un passage réussi du même robot après le dernier échec
               def repare(nom):
-                  ok = [r['created_at'] for r in fin if r['name'] == nom and r.get('conclusion') == 'success']
-                  ko = [r['created_at'] for r in fin if r['name'] == nom and r.get('conclusion') == 'failure']
+                  ok = [r['created_at'] for r in fin if r['_cle'] == nom and r.get('conclusion') == 'success']
+                  ko = [r['created_at'] for r in fin if r['_cle'] == nom and r.get('conclusion') == 'failure']
                   return ok and max(ok) > max(ko)
               reussis = sum(1 for r in fin if r.get('conclusion') == 'success')
               L.append(f'- **{repo}** : {len(fin)} passages, {reussis} réussis, {sum(len(v) for v in ech.values())} échecs')
@@ -199,7 +206,7 @@ jobs:
               elif 'usa' in depot:
                   L.append(f"- {depot} : {a.get('etat')}, {n(a.get('vols_total'))} vols, {a.get('mois_restants')} mois restants, {a.get('taille_mo')} Mo (maj {a.get('maj')})")
               else:
-                  L.append(f"- {depot} : {len(a.get('jours') or {})} jours faits, {a.get('restants')} à faire, {a.get('taille_mo')} Mo (maj {a.get('maj')})")
+                  L.append(f"- {depot} : {len(a.get('jours') or {})} jours faits, {a.get('restants')} à faire" + (f", {len(a.get('trous_source') or [])} absents chez ADSB.lol" if a.get('trous_source') else '') + (f", {len(a.get('abandonnes') or {})} abandonnés" if a.get('abandonnes') else '') + f", {a.get('taille_mo')} Mo (maj {a.get('maj')})")
               if str(a.get('etat', '')).startswith('PLEIN'):
                   PB.append(f"{depot} : {a['etat']}")
               if a.get('erreurs'):

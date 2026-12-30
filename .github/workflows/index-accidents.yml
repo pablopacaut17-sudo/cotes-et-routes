@@ -60,6 +60,9 @@ jobs:
           PRENOMS = set('Jose José Joao João Carlos Antonio António Francisco Paulo Pedro Luiz Luis Luís Marcos Marcelo Ricardo Roberto Fernando Eduardo Rafael Rodrigo Sergio Sérgio Jorge Manoel Manuel Mario Mário Gilberto Kiko Ronald Donald George Kenneth Edward Larry Jerry Dennis Gregory Douglas Raymond Frank Scott Eric Stephen Andrew Timothy Jeffrey Ryan Jason Matthew Anthony Christopher Lawrence Harold Walter Henry Arthur Wayne Roger Terry Carl Bruce Keith Joe Jack Bill Bob Jim Tom Mike Dave Steve Dan Ana Maria Juan John James Robert Michael William David Richard Thomas Charles Joseph Daniel Paul Mark Steven Kevin Brian Gary Peter Jean Pierre Michel Alain Philippe'.split())
           MILI = re.compile('(?i)\\b(USAF|USN|USMC|AFNG|ANG|AIR FORCE|NAVY|MARINE CORPS|ARMY|NATIONAL GUARD|MILITARY|ARMÉE|ARMEE|FORÇA AÉREA|FUERZA AÉREA|LUFTWAFFE|ROYAL AIR FORCE)\\b')
 
+          # 31/12/2026 : accidents militaires décrits seulement dans le texte (Wikidata) : pas d'aviation militaire sur le site
+          MILW = re.compile("(?i)\\b(MiG-?\\d|Soukho[iï]|Sukhoi|avion de chasse|chasseur-bombardier|bombardier strat|militaire|force a[ée]rienne|arm[ée]e de l.air|air force|navy|Gagarine)")
+
           def norm(t):
               return re.sub('[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', t or '').encode('ascii', 'ignore').decode().lower()).strip()
 
@@ -74,7 +77,7 @@ jobs:
                       continue
                   for x in d.get('items', []):
                       try:
-                          if isinstance(x[6], (int, float)) and x[6] >= 2 and (not MILI.search(x[5] or '')):
+                          if isinstance(x[6], (int, float)) and x[6] >= 2 and (not MILI.search(x[5] or '')) and (not MILW.search(' '.join(str(v or '') for v in (x[3], x[8])))):
                               L.append([x[0], titre(x[2]), x[3], x[4], exploitant(x[5], x[9] or ''), int(x[6]), x[1], x[7] or '', (x[8] or '')[:220], x[9] or ''])
                       except Exception:
                           pass

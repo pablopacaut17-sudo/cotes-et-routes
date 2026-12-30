@@ -36,21 +36,37 @@ jobs:
               print(s, flush=True)
               J.append(s)
 
-          def get(u, t=60, essais=3):
+          def get(u, t=60, essais=5, data=None):
               for i in range(essais):
                   try:
-                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r:
+                      with urllib.request.urlopen(urllib.request.Request(u, data=data, headers=UA), timeout=t) as r:
                           return json.load(r)
                   except urllib.error.HTTPError as e:
                       if e.code == 404:
                           return None
-                      time.sleep(3 * (i + 1))
-                  except Exception:
-                      time.sleep(3 * (i + 1))
+                      log('  essai', i + 1, ':', e.code, u[:90])
+                      time.sleep((20 if e.code == 429 else 4) * (i + 1))
+                  except Exception as e:
+                      log('  essai', i + 1, ':', str(e)[:120], u[:90])
+                      time.sleep(4 * (i + 1))
               return None
 
           def sparql(q):
-              return (get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 180) or {}).get('results', {}).get('bindings', [])
+              # POST (comme outils/histoire.py) : les longues requêtes GET échouaient sans rien dire
+              r = get('https://query.wikidata.org/sparql', 120, 4, urllib.parse.urlencode({'query': q, 'format': 'json'}).encode())
+              return (r or {}).get('results', {}).get('bindings', [])
+
+          def sparql_codes(prop, codes, extra=''):
+              out = []
+              L = sorted(codes)
+              for i in range(0, len(L), 200):
+                  q = 'SELECT ?c ?t WHERE { VALUES ?c { %s } ?i wdt:%s ?c . ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . %s }' % (' '.join('"%s"' % c for c in L[i:i + 200]), prop, extra)
+                  b = sparql(q)
+                  if not b:
+                      log('  lot sans réponse', prop, i)
+                  out += b
+                  time.sleep(1)
+              return out
           MIL = re.compile('arm[ée]e|air force|militaire|for[cç]a a[ée]rea|fuerza a[ée]rea|luftwaffe|navy|marine|base a[ée]rienne|garde c[ôo]ti|aeronautica militare|corps|escadr', re.I)
           ancien = {}
           if OUT.exists():
@@ -67,14 +83,14 @@ jobs:
           wd = json.load(open('data/wikidata.json'))
           actives = {k for k, v in wd.get('airlines', {}).items() if not v.get('end')}
           avec_pax = {k for k, v in wd.get('airports', {}).items() if v.get('pax')}
-          for b in sparql('SELECT ?c ?t WHERE { ?i wdt:P230 ?c . ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . FILTER NOT EXISTS { ?i wdt:P576 ?e } }'):
+          for b in sparql_codes('P230', actives, 'FILTER NOT EXISTS { ?i wdt:P576 ?e }'):
               try:
                   c, t = (b['c']['value'], b['t']['value'])
                   if c in actives and (not MIL.search(t)):
                       cand['compagnies'].setdefault(c, t)
               except Exception as _e_:
                   print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
-          for b in sparql('SELECT ?c ?t WHERE { ?i wdt:P238 ?c . ?a schema:about ?i ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?t . }'):
+          for b in sparql_codes('P238', avec_pax):
               try:
                   c, t = (b['c']['value'], b['t']['value'])
                   if c in avec_pax and (not MIL.search(t)):
@@ -102,7 +118,7 @@ jobs:
           res = {}
           for g, C in cand.items():
               A = ancien.get(g, {})
-              R = {}
+              R = {c: v for c, v in A.items() if c in C}  # gardés si la lecture échoue cette fois
 
               def un(item):
                   c, t = item
@@ -116,7 +132,7 @@ jobs:
                       return (c, t, None)
                   mois.update(v or {})
                   return (c, t, mois)
-              with concurrent.futures.ThreadPoolExecutor(8) as ex:
+              with concurrent.futures.ThreadPoolExecutor(3) as ex:
                   for c, t, mois in ex.map(un, list(C.items())):
                       try:
                           if mois:
@@ -131,9 +147,13 @@ jobs:
                   R = {c: v for c, v in R.items() if moy(v) >= 300}
               res[g] = R
               log(g, ':', len(R), 'articles gardés')
-          if sum((len(v) for v in res.values())) < 100:
-              log('Trop peu de résultats : fichier non modifié')
-              raise SystemExit(1)
+          tot = sum((len(v) for v in res.values()))
+          tot_ancien = sum((len(v) for g, v in ancien.items() if isinstance(v, dict) and g in cand))
+          if tot == 0 or tot < tot_ancien * 0.8:
+              log('Trop peu de résultats :', tot, '(avant', tot_ancien, ') : fichier non modifié')
+              raise SystemExit(0 if tot_ancien else 1)
+          if tot < 100:
+              log('⚠️ Résultats partiels :', tot, 'articles (Wikidata ou Wikimedia lents) ; le prochain passage complétera')
           out = {'maj': datetime.date.today().isoformat(), 'source': 'Wikimedia, consultations mensuelles des articles de Wikipédia en français (humains, toutes plateformes)', 'url': 'https://wikimedia.org/api/rest_v1/', 'licence': 'CC0 (domaine public)', 'debut': '2015-07', 'fin': f'{fin:%Y-%m}'}
           out.update(res)
           OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))

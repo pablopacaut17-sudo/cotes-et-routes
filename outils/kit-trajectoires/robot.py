@@ -268,11 +268,17 @@ def main():
                 break
             av["jours"][j]["indicatifs"] = ecrire_index(j)
             print("Index des indicatifs rattrapé :", j, av["jours"][j]["indicatifs"])
-    a_faire = [j for j in miens if j not in av["jours"]]
-    print(f"{depot} : {len(miens)} jours à garder, {len(a_faire)} à faire")
+    # 31/12/2026 : journées impossibles retirées du « à faire » (traj-2023-1 bloqué à 47 jours) :
+    # - abandonnées : téléchargées 5 fois avec moins de 2 000 vols (publication vide ou cassée chez ADSB.lol) ;
+    # - trous de la source : aucune publication ADSB.lol plus de 30 jours après la date (avant le 16/02/2023,
+    #   ADSB.lol n'archivait rien ; certaines semaines manquent chez eux, ex. 28/05 → 10/06/2025).
+    ab = av.setdefault("abandonnes", {})
+    a_faire = [j for j in miens if j not in av["jours"] and j not in ab]
+    print(f"{depot} : {len(miens)} jours à garder, {len(a_faire)} à faire, {len(ab)} abandonnés")
     pubs = publications(sorted({int(j[:4]) for j in a_faire} | {int(j[:4]) + 1 for j in a_faire})) if a_faire else {}
     sans = [j for j in a_faire if j not in pubs]
     av["sans_publication"] = sans
+    av["trous_source"] = [j for j in sans if (auj - dt.date.fromisoformat(j)).days > 30]
     faits = 0
     for j in [x for x in a_faire if x in pubs]:   # du plus récent au plus ancien
         if faits and time.time() - DEBUT > BUDGET * 0.45:
@@ -289,6 +295,9 @@ def main():
         seuil = 8000 if j < "2024-01-01" else 20000
         if tot["vols"] < seuil:
             ess = av.setdefault("essais_faibles", {}); ess[j] = ess.get(j, 0) + 1
+            if tot["vols"] < 2000 and ess[j] >= 5:
+                ab[j] = f"{tot['vols']} vols après {ess[j]} essais ({maintenant():%Y-%m-%d})"
+                print(j, "journée abandonnée :", ab[j]); continue
             if ess[j] < 2 or tot["vols"] < 2000:
                 av["erreurs"] = (av["erreurs"] + [f"{maintenant():%Y-%m-%d %H:%M} {j} : seulement {tot['vols']} vols, journée mise de côté (essai {ess[j]})"])[-20:]
                 print(j, "journée incomplète :", tot); continue
@@ -304,7 +313,7 @@ def main():
     av["jours"] = dict(sorted(av["jours"].items(), reverse=True))
     taille = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk("jours") for f in fs) if os.path.isdir("jours") else 0
     av["taille_mo"] = round(taille / 1024 ** 2, 1)
-    av["restants"] = len([j for j in miens if j not in av["jours"]])
+    av["restants"] = len([j for j in miens if j not in av["jours"] and j not in ab and j not in av.get("trous_source", [])])
     av["maj"] = f"{maintenant():%Y-%m-%d %H:%M} UTC"
     dern = av.get("historique_remis_a_zero", "2000-01-01")
     if faits and not archive and (auj - dt.date.fromisoformat(dern[:10])).days >= 7:
@@ -312,7 +321,7 @@ def main():
         open("/tmp/orphelin", "w").close()
         print("Historique git remis à zéro cette fois-ci (une fois par semaine)")
     ecrire_json("avancement.json", av)
-    if faits and any(j in pubs and j not in av["jours"] for j in miens):
+    if faits and any(j in pubs and j not in av["jours"] and j not in ab for j in miens):
         open("/tmp/encore", "w").close()
         print("Encore du travail : passage suivant demandé")
 
