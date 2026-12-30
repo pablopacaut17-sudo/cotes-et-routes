@@ -1,6 +1,6 @@
 {
  "robot": "hors-ligne",
- "date": "2026-12-30 00:09",
+ "date": "2026-12-30 01:22",
  "controles": {
   "ecrans": 2,
   "scenarios": 7
@@ -9,7 +9,7 @@
   "telephone": {
    "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
    "base": {
-    "total": 103,
+    "total": 105,
     "manque": [],
     "caches": [
      "cr-site-v4",
@@ -21,8 +21,8 @@
    "garde": [
     [
      "aeroport:CDG",
-     93,
-     28370712
+     91,
+     28557359
     ]
    ],
    "hl_accueil": [
@@ -32,10 +32,13 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 30 décembre à 00 h 09, gardées sur ce téléphone."
+    "📴 Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne »."
    ],
-   "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 30 décembre à 00 h 09, gardées sur ce téléphone.",
+   "hl_garde_manques": [
+    "aeroport /cotes-et-routes/data/cargo/ap/CDG.json",
+    "aeroport /cotes-et-routes/data/cargo/ap/CDG.json"
+   ],
+   "hl_vue": "Hors connexion : données du 30 décembre à 01 h 23, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
@@ -44,9 +47,9 @@
    "maj": false,
    "erreurs": [
     "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
@@ -64,7 +67,7 @@
   "ordinateur": {
    "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
    "base": {
-    "total": 103,
+    "total": 105,
     "manque": [],
     "caches": [
      "cr-site-v4",
@@ -77,7 +80,7 @@
     [
      "aeroport:CDG",
      93,
-     28370712
+     28622038
     ]
    ],
    "hl_accueil": [
@@ -87,10 +90,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 30 décembre à 00 h 10, gardées sur ce téléphone."
+    "Hors connexion : données du 30 décembre à 01 h 24, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 30 décembre à 00 h 10, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 30 décembre à 01 h 24, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/hors-ligne.html?de=https%3A%2F%2Fpablopacaut17-sudo.github.io%2Fcotes-et-routes%2Ff%2Fabx-air.html",
@@ -100,9 +103,9 @@
    "erreurs": [
     "Failed to load resource: net::ERR_CONNECTION_RESET",
     "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
-    "Failed to load resource: net::ERR_CONNECTION_RESET",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
@@ -112,8 +115,18 @@
   },
   "fiche_f_sw": true
  },
- "problemes": [],
- "compte": {},
+ "problemes": [
+  {
+   "gravite": "moyen",
+   "vue": "aeroport",
+   "type": "date « données du … » absente hors ligne",
+   "detail": "📴 Hors connexion : une partie de cette page n’a pas encore é — manquent : aeroport /cotes-et-routes/data/cargo/ap/CDG.json, aeroport /cotes-et-routes/data/cargo/ap/CDG.json",
+   "ecran": "telephone"
+  }
+ ],
+ "compte": {
+  "moyen": 1
+ },
  "historique": [
   {
    "date": "2026-12-29 14:09",
@@ -162,11 +175,22 @@
     "ecrans": 2,
     "scenarios": 7
    }
+  },
+  {
+   "date": "2026-12-30 01:22",
+   "tranche": "",
+   "compte": {
+    "moyen": 1
+   },
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-30 00:09",
+   "date": "2026-12-30 01:22",
    "problemes": []
   }
  },
