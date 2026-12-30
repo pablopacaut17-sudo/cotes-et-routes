@@ -27,6 +27,19 @@ jobs:
           python -m playwright install --with-deps chromium > /dev/null
       - name: Contrôler
         run: python3 outils/controle/hors_ligne.py
+      # 30/12/2026 (« Réparation hors ligne ») : le scénario complet de Pablo, chaque nuit, sur Android ET iPhone :
+      # 4G lente, service worker prêt, 3 pages, mode avion, page jamais vue, application relancée sans réseau, ouverture courte.
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Essai complet de l'application (Chromium Pixel 7 et WebKit iPhone 13, 4G lente)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          mkdir -p /tmp/essai && cd /tmp/essai && npm i --no-save --silent playwright > /dev/null 2>&1
+          npx playwright install --with-deps chromium webkit > /dev/null 2>&1
+          node "$GITHUB_WORKSPACE/outils/controle/essai_application.mjs" --site cr --json /tmp/application.json | tee /tmp/application.txt
+          mkdir -p "$GITHUB_WORKSPACE/data/logs/controles/hors-ligne" && cp /tmp/application.json "$GITHUB_WORKSPACE/data/logs/controles/hors-ligne/application.json"
+          python3 "$GITHUB_WORKSPACE/outils/controle/essai_application_rapport.py" /tmp/application.json /tmp/rapport.json || true
       - name: Captures
         if: always()
         uses: actions/upload-artifact@v4
