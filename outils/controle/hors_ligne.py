@@ -114,7 +114,8 @@ with sync_playwright() as pw:
             pb('moyen', 'bourse', 'pas de message « hors connexion » sur une page jamais vue', m['hl_jamais'], ecran)
         aller(p, 'f/abx-air.html', 3000)
         m['hl_f'] = [p.url, texte(p, 'h1')]
-        if 'hors-ligne' not in p.url and 'ABX' not in m['hl_f'][1]:
+        # 30/12/2026 (sw-site v5) : la page « hors connexion » est servie à la même adresse (plus de redirection)
+        if 'hors-ligne' not in p.url and 'ABX' not in m['hl_f'][1] and 'Hors connexion' not in m['hl_f'][1]:
             pb('important', 'fiches f/', 'page jamais vue sans message clair', json.dumps(m['hl_f'], ensure_ascii=False), ecran)
         # RETOUR DU RÉSEAU
         ctx.set_offline(False)

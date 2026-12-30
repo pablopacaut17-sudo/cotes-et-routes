@@ -1,17 +1,24 @@
-/* Cotes & Routes – service worker du site (v4, 30/12/2026, journée « Finition et vitesse » ; v3 du 29/12, « Application hors ligne »).
-   v4 : la liste de base se COMPLÈTE TOUTE SEULE à chaque ouverture en ligne : quand index.html (lu sur le réseau) appelle un
-        fichier design/ ou icones/ que le téléphone n'a pas encore (nouveau site-vNN.js, nouveau ?v=), il est gardé aussitôt,
-        même si ce service worker n'a pas changé. Une application installée n'est donc jamais en retard d'une version.
+/* Cotes & Routes – service worker du site (v5, 30/12/2026, séance « Réparation hors ligne » ; Pablo : « Le hors ligne ne marche pas »).
+   v5 : la panne venait d'une installation LOURDE et LENTE : à l'installation, index.html (980 Ko) était retéléchargé deux fois
+        sans le cache du navigateur, puis les 105 fichiers design/ un par un (no-cache), et le service worker n'était enregistré
+        qu'à la toute fin de la page (script « defer » après 105 autres) : en 4G lente ≈ 20 s avant la moindre protection, plus
+        d'une minute en 3G ; une application fermée avant (ou mise en arrière-plan sur iPhone) n'était jamais prête hors ligne,
+        sans que rien ne le dise. Désormais :
+        - enregistrement dès le <head> de index.html (et des fiches f/) ;
+        - installation LÉGÈRE : page de départ (./ = start_url ./#accueil, gardée aussi sous index.html), page hors connexion,
+          aide, manifeste, icônes et feuilles de style, en reprenant le cache du navigateur (rien n'est retéléchargé) et
+          l'ancienne réserve (cr-site-v4) ; le reste (scripts design/) est gardé juste après, en tâche de fond ;
+        - le voyant de la page (design/site-v71.js) demande l'état : « prêt — X pages gardées » ou « en préparation… » ;
+        - une page jamais vue affiche la page « hors connexion » (sans redirection) avec la liste des pages gardées ;
+        - ?v= ignoré pour retrouver un fichier gardé quand le réseau manque ; délai réseau 6 s quand une copie existe.
+   v4 : la liste de base se COMPLÈTE TOUTE SEULE à chaque ouverture en ligne (nouveau site-vNN.js, nouveau ?v=).
    - En ligne : TOUJOURS la version la plus récente (réseau d'abord) ; si GitHub ne répond pas, est lent, renvoie une erreur
      ou un fichier de données vide/abîmé, on affiche la dernière bonne version (« jamais de panne visible »).
-   - Hors ligne : l'application s'ouvre (accueil, menu, tous les fichiers design/ listés dans index.html), chaque page et
-     donnée déjà consultée reste lisible (date « données du … » envoyée à la page), une page jamais vue affiche hors-ligne.html.
-   - Liste de base GÉNÉRÉE AUTOMATIQUEMENT : à l'installation, le service worker lit index.html et garde tous les fichiers
-     design/ et icones/ qu'il appelle (plus besoin de tenir la liste à jour à la main). BASE ci-dessous = minimum de secours.
    - Pages « gardées hors ligne » (bouton de design/site-v71.js) : cache GARDE, mis à jour à chaque passage en ligne.
    - Le radar spotting (spotting/) garde son propre service worker : rien n'est intercepté ici sous /spotting/. */
-const V = 'cr-site-v4', DATA = 'cr-data-v1', EXT = 'cr-ext-v1', GARDE = 'cr-garde-v1', DELAI = 8000;
-const BASE = ['./', 'index.html', 'hors-ligne.html', 'manifest.webmanifest', 'icones/icon-192.png', 'icones/icon-512.png', 'icones/icon-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/favicon.svg', 'design/charge-vite.js', 'design/finition.css', 'design/finition.js', 'design/site-v71.js'];
+const V = 'cr-site-v5', DATA = 'cr-data-v1', EXT = 'cr-ext-v1', GARDE = 'cr-garde-v1', DELAI = 6000;
+const MINI = ['./', 'hors-ligne.html', 'aide-hors-ligne.html', 'manifest.webmanifest', 'icones/icon-192.png', 'icones/icon-512.png', 'icones/icon-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/favicon.svg', 'design/charge-vite.js', 'design/finition.css', 'design/finition.js', 'design/site-v71.js'];
+const BASE = MINI;
 const DONNEES_ACCUEIL = ['data/counter.json', 'data/calendrier-histoire.json', 'data/archive-config.json', 'data/faq/verifiees.json', 'data/officiel/wikidata-plus.json'];
 const GROS = 25e6; // au-delà de 25 Mo, un fichier n'est pas recopié dans le téléphone
 
@@ -20,17 +27,25 @@ function listeIndex(html) {
   while ((m = re.exec(html))) vus.add(m[1]);
   return [...vus];
 }
+/* Copie d'un fichier dans la réserve : d'abord le cache du navigateur (la page vient de le charger : rien à retélécharger). */
+async function copier(c, u, mode) {
+  try { const r = await fetch(u, { cache: mode || 'default' }); if (r.ok && !r.redirected) { await c.put(u, await tamponner(r)); return true; } } catch (x) {}
+  return false;
+}
 async function installer() {
   const c = await caches.open(V);
-  let liste = BASE.slice();
+  // Ancienne réserve (v4) : reprise telle quelle, le téléphone n'a rien à retélécharger
+  for (const n of await caches.keys()) if (/^cr-site-v\d+$/.test(n) && n !== V) {
+    const o = await caches.open(n);
+    for (const k of await o.keys()) { if (!(await c.match(k))) { const r = await o.match(k); if (r) await c.put(k, r).catch(() => {}); } }
+  }
+  let html = '';
   try {
-    const r = await fetch('index.html', { cache: 'no-store' });
-    if (r.ok) { const t = await r.clone().text(); await c.put('index.html', await tamponner(r)); liste = liste.concat(listeIndex(t)); }
+    const r = await fetch('./', { cache: 'no-cache' });
+    if (r.ok) { html = await r.clone().text(); const t = await tamponner(r); await c.put('./', t.clone()); await c.put('index.html', t); }
   } catch (x) {}
-  liste = [...new Set(liste)];
-  await Promise.all(liste.map(u => fetch(u, { cache: 'no-cache' }).then(async r => { if (r.ok) await c.put(u, await tamponner(r)); }).catch(() => {})));
-  const d = await caches.open(DATA);
-  await Promise.all(DONNEES_ACCUEIL.map(u => d.match(u).then(x => x || fetch(u).then(async r => { if (r.ok) await d.put(u, await tamponner(r)); })).catch(() => {})));
+  const css = listeIndex(html).filter(u => /\.css(\?|$)/.test(u));
+  await Promise.all(MINI.slice(1).concat(css).map(u => c.match(u).then(x => x || copier(c, u))));
 }
 self.addEventListener('install', e => { e.waitUntil(installer().then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -65,16 +80,52 @@ async function bonneReponse(req, r) {
 function prevenir(id, msg) { if (!id) return; self.clients.get(id).then(c => c && c.postMessage(msg)).catch(() => {}); }
 const date = r => +(r.headers.get('x-cr-le') || 0) || Date.parse(r.headers.get('last-modified') || r.headers.get('date') || '') || 0;
 
-/* v4 : après chaque index.html frais, garder les fichiers de l'application qui manquent encore (au plus une fois par 5 min). */
-let dernierComplement = 0;
-async function completer(r) {
-  const t = Date.now(); if (t - dernierComplement < 5 * 60e3) return; dernierComplement = t;
-  try {
-    const html = await r.text(), c = await caches.open(V), liste = [...new Set(BASE.concat(listeIndex(html)))];
-    const manque = [];
-    for (const u of liste) if (!(await c.match(u))) manque.push(u);
-    for (let i = 0; i < manque.length; i += 6) await Promise.all(manque.slice(i, i + 6).map(u => fetch(u, { cache: 'no-cache' }).then(async x => { if (x.ok) await c.put(u, await tamponner(x)); }).catch(() => {})));
-  } catch (x) {}
+/* v4-v5 : garder les fichiers de l'application qui manquent encore, en tâche de fond (6 à la fois, cache du navigateur
+   d'abord). Appelé après chaque index.html frais, au message « completer » de la page et à chaque demande d'état. */
+let dernierComplement = 0, enCours = null, liste = null;
+async function listeApp(html) {
+  if (!html) { const r = await caches.match('index.html'); html = r ? await r.text() : ''; }
+  const l = [...new Set(BASE.concat(listeIndex(html)))];
+  if (html) liste = l;
+  return l;
+}
+async function manquants(l) {
+  const c = await caches.open(V), m = [];
+  for (const u of l) if (!(await c.match(u))) m.push(u);
+  return m;
+}
+function completer(r) {
+  if (enCours) return enCours;
+  const t = Date.now(); if (r && t - dernierComplement < 5 * 60e3 && liste) return Promise.resolve();
+  enCours = (async () => {
+    try {
+      const html = r ? await r.text() : '', l = await listeApp(html), c = await caches.open(V), manque = await manquants(l);
+      if (manque.length) dernierComplement = 0; else dernierComplement = t;
+      for (let i = 0; i < manque.length; i += 6) await Promise.all(manque.slice(i, i + 6).map(u => copier(c, u)));
+      if (manque.length) dernierComplement = Date.now();
+      const d = await caches.open(DATA);
+      await Promise.all(DONNEES_ACCUEIL.map(u => d.match(u).then(x => x || fetch(u).then(async y => { if (y.ok) await d.put(u, await tamponner(y)); })).catch(() => {})));
+    } catch (x) {}
+    enCours = null;
+  })();
+  return enCours;
+}
+/* État pour le voyant : prêt (tous les fichiers de l'application gardés) et nombre de pages lisibles sans réseau. */
+async function etat() {
+  const l = liste || await listeApp(''), m = await manquants(l);
+  const pages = new Set();
+  for (const n of [V, GARDE, DATA]) {
+    const c = await caches.open(n);
+    for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (/\/f\/[^/]+\.html$/.test(p)) pages.add(p); }
+  }
+  return { t: 'etat', v: V, pret: !!(await caches.match('./')) && m.length === 0, total: l.length, manque: m.length, fiches: pages.size };
+}
+/* Page « hors connexion » servie à la place d'une page jamais vue (même adresse : « Réessayer » recharge la bonne page). */
+async function pageHorsConnexion() {
+  const p = await caches.match('hors-ligne.html', { ignoreSearch: true });
+  let t = p ? await p.text() : '<!doctype html><meta charset="utf-8"><title>Hors connexion · Cotes & Routes</title><h1>Hors connexion</h1><p>Cette page n’a pas encore été gardée sur cet appareil.</p><p><a href="./index.html#accueil">Ouvrir Cotes &amp; Routes</a></p>';
+  t = t.replace(/<head>/i, '<head><base href="' + self.registration.scope + '">');
+  return new Response(t, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'x-cr-hors-connexion': '1' } });
 }
 async function reseauDabord(e, req, cache, repli) {
   const garde = caches.match(req, { ignoreSearch: true }), deja = await garde, id = e.clientId || e.resultingClientId;
@@ -90,7 +141,7 @@ async function reseauDabord(e, req, cache, repli) {
   } catch (x) {
     if (deja) { prevenir(id, { t: 'cache', u: req.url, le: date(deja), cause: 'reseau' }); return deja; }
     const proche = await plusRecent(req); if (proche) { prevenir(id, { t: 'cache', u: req.url, le: date(proche), cause: 'reseau' }); return proche; }
-    if (repli === 'hors-ligne.html' && req.mode === 'navigate' && !/hors-ligne\.html$/.test(new URL(req.url).pathname)) return Response.redirect(new URL('hors-ligne.html?de=' + encodeURIComponent(req.url), self.registration.scope).href, 302);
+    if (repli === 'hors-ligne.html' && req.mode === 'navigate') return pageHorsConnexion();
     if (repli) { const p = await caches.match(repli, { ignoreSearch: true }); if (p) return p; }
     prevenir(id, { t: 'manque', u: req.url });
     try { return await fetch(req); } catch (y) { return Response.error(); }
@@ -136,4 +187,6 @@ self.addEventListener('message', e => {
   const m = e.data || {};
   if (m.t === 'quand') e.waitUntil(Promise.all((m.u || []).map(u => caches.match(u, { ignoreSearch: true }).then(r => r ? date(r) : 0))).then(l => e.source && e.source.postMessage({ t: 'quand', id: m.id, le: l })));
   if (m.t === 'version' && e.source) e.source.postMessage({ t: 'version', v: V });
+  if (m.t === 'completer') e.waitUntil(completer(null));
+  if (m.t === 'etat') e.waitUntil(etat().then(x => { if (e.source) e.source.postMessage(x); if (!x.pret) return completer(null).then(etat).then(y => e.source && e.source.postMessage(y)); }).catch(() => {}));
 });

@@ -14,9 +14,24 @@ a.s{background:transparent;color:#EEF3F6;border:1px solid rgba(255,255,255,.35)}
 <p>Cette page n’a pas encore été gardée sur cet appareil : elle s’affichera dès le retour du réseau.</p>
 <p>Tout ce que vous avez déjà consulté reste lisible, ainsi que les pages gardées avec le bouton <b>« 📥 Garder hors ligne »</b>.</p>
 <p><a class="b" href="./index.html#accueil">Ouvrir Cotes &amp; Routes</a><a class="b s" id="re" href="./index.html#accueil">Réessayer</a></p>
+<div id="hlListe" data-pages-gardees hidden><h2 style="font-size:1.1rem;margin:1.2em 0 .3em">Lisible sans réseau sur ce téléphone</h2><ul style="padding-left:1.1em;margin:.3em 0"></ul></div>
+<p><a href="./aide-hors-ligne.html" style="color:#FFC72C">Comment marche le hors ligne (Android et iPhone)</a></p>
 <p><small>Cotes &amp; Routes · encyclopédie de l’aviation civile</small></p>
 </main>
 <script>(function(){var d=null;try{d=new URLSearchParams(location.search).get('de');if(d&&new URL(d).origin!==location.origin)d=null;}catch(e){d=null;}
+/* 30/12/2026 : le service worker sert cette page À LA PLACE de la page demandée (même adresse) : « Réessayer » la recharge. */
+if(!d&&!/hors-ligne\.html$/.test(location.pathname))d=location.href;
 var r=document.getElementById('re');if(d)r.href=d;r.addEventListener('click',function(e){e.preventDefault();if(d)location.href=d;else location.reload();});
-window.addEventListener('online',function(){if(d)location.href=d;});})();</script>
+window.addEventListener('online',function(){if(d)location.href=d;});
+/* Liste des pages gardées : rubriques et fiches gardées avec « Garder hors ligne », puis fiches déjà consultées. */
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var base=document.baseURI.replace(/[^/]*$/,''),L=[],vus={};
+try{(JSON.parse(localStorage.getItem('cr-garde-liste')||'[]')||[]).forEach(function(x){if(x&&x.hash&&!vus[x.hash]){vus[x.hash]=1;L.push({u:base+'index.html'+x.hash,t:x.titre||x.hash});}});}catch(e){}
+function montrer(){if(!L.length)return;var b=document.getElementById('hlListe');b.hidden=false;b.querySelector('ul').innerHTML=L.slice(0,60).map(function(x){return'<li><a style="color:#EEF3F6" href="'+esc(x.u)+'">'+esc(x.t)+'</a></li>';}).join('')+(L.length>60?'<li>… et '+(L.length-60)+' autres</li>':'');}
+L.unshift({u:base+'index.html#accueil',t:'Accueil et menu de Cotes & Routes'});
+if(!window.caches){montrer();return;}
+caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return /^cr-(site|garde|data)-/.test(k);}).map(function(k){return caches.open(k).then(function(c){return c.keys().then(function(q){return q.filter(function(x){return /\/f\/[^/]+\.html$/.test(new URL(x.url).pathname);}).map(function(x){return{c:c,q:x};});});});}));})
+.then(function(t){var l=[].concat.apply([],t).filter(function(x){var p=new URL(x.q.url).pathname;if(vus[p])return false;vus[p]=1;return true;}).slice(0,80);
+return Promise.all(l.map(function(x){return x.c.match(x.q).then(function(r){return r?r.text():'';}).then(function(h){var m=/<title>([^<]*)<\/title>/i.exec(h||'');var n=document.createElement('textarea');n.innerHTML=m?m[1].replace(/\s*·\s*Cotes & Routes\s*$/,''):decodeURIComponent(new URL(x.q.url).pathname.split('/').pop().replace(/\.html$/,'').replace(/-/g,' '));L.push({u:x.q.url,t:'Fiche : '+n.value});});}));})
+.catch(function(){}).then(montrer);})();</script>
 </body></html>

@@ -579,3 +579,23 @@
 - CONTRÔLE : aucune fonctionnalité perdue (noms des compagnies sur la carte, 📦 cargo liste + carte + bouton, fiche complète, alerte A380, avions rares, Comprendre 13 chapitres / 188 fiches, Carnet + carnet-plus) ; 0 erreur console.
 - POUR PABLO : fermer complètement l'application (ou la page du radar), puis la rouvrir avec du réseau ; si le bandeau « Nouvelle version » apparaît, toucher « Recharger ».
 - PAS FAIT : interroger les sources en plus grand rayon (la photographie mondiale complète déjà là où il y a peu d'antennes) ; vraie mesure sur le site en ligne depuis l'Inde (impossible depuis la machine de la séance).
+
+## 30 décembre 2026 (séance « Réparation hors ligne », demande de Pablo depuis l'Inde : « Le hors ligne ne marche pas sur les deux sites »)
+- **Essai réel, pas en lisant** : nouveau outils/controle/essai_application.mjs (le même pour Dix Mille Escales) : Chromium en Pixel 7 (Android) et WebKit en iPhone 13 (Safari), réseau lent simulé par un serveur intermédiaire (1,6 Mbit/s, 150 ms, « no-cache » pour voir le téléphone tel qu'il est des heures plus tard), service worker attendu, 3 pages (#aeroport, f/air-france.html, f/airbus-a320.html), mode avion, accueil + pages + page jamais vue (f/airbus-a380.html), application fermée et relancée sans réseau, et « ouverture courte » (application ouverte 12 s puis mode avion). Site en ligne essayé depuis GitHub (github.io n'est pas joignable depuis la tâche) ; copie locale essayée ici.
+- **La panne** : l'application ne devenait protégée qu'au bout de 16 à 25 s en 4G lente (47 s à 0,4 Mbit/s) : service worker enregistré seulement par design/site-v71.js, script « defer » placé après 105 autres ; à l'installation, index.html (980 Ko) retéléchargé DEUX fois sans le cache du navigateur, puis les 105 fichiers design/ un par un en « no-cache » ; et rien ne disait si c'était prêt. Une application ouverte quelques secondes puis fermée (ou passée en arrière-plan : l'iPhone l'arrête aussitôt) n'avait AUCUN hors ligne : en mode avion, page d'erreur du navigateur. Pendant 10 min après une visite, le cache du navigateur masquait la panne (d'où les contrôles verts).
+- **Réparé (sw-site.js v5, cache cr-site-v5)** : enregistrement dès le <head> de index.html ; installation LÉGÈRE (./ = start_url ./#accueil, gardée aussi sous index.html, page hors connexion, aide, manifeste, icônes, feuilles de style), reprise de l'ancienne réserve v4 et du cache du navigateur (rien retéléchargé) ; le reste (scripts design/, données de l'accueil) gardé juste après en tâche de fond (message « completer ») ; une page jamais vue affiche la page « hors connexion » à la même adresse (plus de redirection), avec la LISTE des pages lisibles (rubriques gardées, fiches f/ consultées) ; délai réseau 6 s quand une copie existe ; ?v= ignoré pour retrouver une copie.
+- **Voyant** (design/site-v71.js) sur l'accueil et dans le menu : « ✈️ Hors ligne : prêt — X pages gardées », « ⏳ Hors ligne : en préparation… », « Hors ligne : pas disponible sur ce navigateur » ; toucher → aide-hors-ligne.html (nouvelle page : mode d'emploi, iPhone : mémoire de l'application de l'écran d'accueil séparée de Safari, application arrêtée en arrière-plan, effacement possible après plusieurs semaines sans ouverture ; Android). Bouton « 📥 Garder hors ligne » sur les 5 430 fiches f/ (design/fiche-hl.js, ajouté aussi au modèle de fiches-wikipedia.yml), confirmation « ✅ Gardée hors ligne ✓ » (aussi sur les rubriques). Bandeau « Nouvelle version — Recharger » inchangé (le passage v4 → v5 l'affichera une fois). Radar spotting/ et son service worker non touchés.
+- **Avant / après** (copie locale, Chromium Pixel 7, 1,6 Mbit/s, 150 ms) :
+
+  | Étape | Avant (v4) | Après (v5) |
+  |---|---|---|
+  | Service worker aux commandes | 16,6 s | 7,6 s |
+  | Application prête hors ligne | 16,6 s, sans rien le dire | 10,8 s, voyant « prêt » |
+  | Ouverte 12 s puis mode avion | ❌ erreur du navigateur (ERR_INTERNET_DISCONNECTED) | ✅ accueil |
+  | Accueil, 3 pages, relance hors ligne | ✅ | ✅ |
+  | Page jamais vue | page hors connexion (redirigée), sans liste | page hors connexion + liste des pages gardées |
+  | Voyant | aucun | « Hors ligne : prêt — X pages gardées » |
+  | 0,4 Mbit/s (3G), service worker | 47 s | 26 s |
+
+  Site en ligne avant (GitHub, 4G lente) : Chromium 25,1 s, WebKit (iPhone) 17,3 s avant protection, pas de voyant, page jamais vue sans liste.
+- Robot de contrôle « application hors ligne » (controle-hors-ligne.yml, chaque nuit) : passe désormais aussi le scénario complet sur Android ET iPhone (outils/controle/essai_application.mjs ; problèmes ajoutés au rapport par essai_application_rapport.py) ; hors_ligne.py accepte la page « hors connexion » servie sans redirection.

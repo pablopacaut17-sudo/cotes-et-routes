@@ -101,6 +101,7 @@
     }
     if (m.t === 'manque' && utile(m.u)) { var w = vue(), f = etat[w] || (etat[w] = {}); f.manque = (f.manque || 0) + 1; manques.push(w + ' ' + m.u.replace(location.origin, '')); planifier(); }
     if (m.t === 'quand' && attente[m.id]) { attente[m.id](m.le || []); delete attente[m.id]; }
+    if (m.t === 'etat') { etatSW = m; majVoyant(); }
   }
   var attente = {}, nId = 0, manques = [];
   function demanderDates(urls) {
@@ -233,6 +234,7 @@
   }
   function ouvrirPage(x) {
     fermerFen();
+    if (x.url && !x.hash) { location.href = x.url; return; }
     if (x.type === 'compagnie' && window.CR_PAGES) { try { CR_PAGES.compagnie(x.k); return; } catch (e) {} }
     if (x.type === 'typeavion') { try { go('avions'); setTimeout(function () { openSheet(x.k); var a = $('#avSheet'); if (a) a.scrollIntoView({ behavior: 'smooth' }); }, 150); return; } catch (e) {} }
     if (location.hash === x.hash) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x.hash;
@@ -240,7 +242,7 @@
   function majBouton(b) {
     var id = identite(), x = id && lire().filter(function (e) { return e.id === id.id; })[0];
     b.disabled = false; b.classList.toggle('ok', !!x);
-    b.textContent = x ? '✅ Gardée hors ligne' : '📥 Garder hors ligne';
+    b.textContent = x ? '✅ Gardée hors ligne ✓' : '📥 Garder hors ligne';
     var n = b.parentNode && b.parentNode.querySelector('.crg-n');
     if (n) n.textContent = x ? mo(x.octets) + ' · le ' + quand(x.le) + (navigator.onLine ? ' · toucher pour mettre à jour' : '') : '';
   }
@@ -320,10 +322,47 @@
     });
   }
 
+  /* ---------- 6. Voyant « Hors ligne » (30/12/2026, séance « Réparation hors ligne ») ----------
+     Toujours visible et discret, sur l'accueil et dans le menu : « ✈️ Hors ligne : prêt — X pages gardées » (le service worker
+     a tout l'essentiel : l'application s'ouvre sans réseau), « Hors ligne : en préparation… » (installation en cours : garder
+     l'application ouverte avec du réseau) ou « Hors ligne : pas disponible sur ce navigateur ». Toucher → aide-hors-ligne.html. */
+  var etatSW = null, tEtat = 0;
+  css.textContent += '.cr-voyant{display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;margin:6px 0 10px;padding:5px 11px;border-radius:999px;font:600 .82rem/1.3 system-ui,-apple-system,Arial,sans-serif;text-decoration:none;border:1px solid rgba(127,140,155,.45);color:inherit;background:transparent;opacity:.92}' +
+    '.cr-voyant.pret{border-color:#2E7D4F;color:#2E7D4F}.cr-voyant.prep{border-color:#B7791F;color:#8A5A12}.cr-voyant.non{opacity:.75}' +
+    'html.dark .cr-voyant.pret,[data-theme=dark] .cr-voyant.pret{color:#7FD3A0;border-color:#7FD3A0}html.dark .cr-voyant.prep,[data-theme=dark] .cr-voyant.prep{color:#F2C46B;border-color:#F2C46B}' +
+    '#v62Feuille .cr-voyant{margin:14px 0 4px}';
+  function pagesGardees() { return 1 + ((etatSW && etatSW.fiches) || 0) + lire().length; }
+  function texteVoyant() {
+    if (!aSW || !window.caches) return ['non', 'Hors ligne : pas disponible sur ce navigateur'];
+    if (etatSW && etatSW.pret) { var n = pagesGardees(); return ['pret', '✈️ Hors ligne : prêt — ' + n + ' page' + (n > 1 ? 's' : '') + ' gardée' + (n > 1 ? 's' : '')]; }
+    if (navigator.onLine === false && navigator.serviceWorker.controller) return ['pret', '✈️ Hors ligne : version gardée sur ce téléphone'];
+    return ['prep', '⏳ Hors ligne : en préparation…' + (etatSW && etatSW.manque ? ' (' + etatSW.manque + ' fichiers)' : '')];
+  }
+  function voyant(id) {
+    var a = document.createElement('a'); a.id = id; a.href = 'aide-hors-ligne.html'; a.className = 'cr-voyant'; a.setAttribute('role', 'status');
+    a.title = 'Ce qui marche sans réseau, et comment préparer le téléphone'; return a;
+  }
+  function majVoyant() {
+    var t = texteVoyant(), acc = $('section[data-view="accueil"]'), v = $('#crVoyant');
+    if (acc && !v) { v = voyant('crVoyant'); var band = acc.querySelector(':scope > .v26-band'); if (band) band.insertAdjacentElement('afterend', v); else acc.insertBefore(v, acc.firstChild); }
+    var fp = $('#v62Feuille .v62-fp'), w = fp && fp.querySelector('.cr-voyant');
+    if (fp && !w) { w = voyant('crVoyantMenu'); fp.appendChild(w); }
+    [v, w].forEach(function (n) { if (n) { n.className = 'cr-voyant ' + t[0]; if (n.textContent !== t[1]) n.textContent = t[1]; } });
+  }
+  function demanderEtat() {
+    clearTimeout(tEtat);
+    var c = aSW && navigator.serviceWorker.controller;
+    if (c) c.postMessage({ t: 'etat' });
+    majVoyant();
+    tEtat = setTimeout(demanderEtat, etatSW && etatSW.pret ? 60e3 : 2500);
+  }
+  if (aSW) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(demanderEtat, 300); });
+  document.addEventListener('click', function () { setTimeout(majVoyant, 60); setTimeout(majVoyant, 450); }, true); // menu ouvert ou redessiné
+
   /* Boutons posés sur la page affichée (rubriques, fiches) */
   var tB = 0, obs = new MutationObserver(function () { clearTimeout(tB); tB = setTimeout(boutons, 400); });
   function demarrer() {
-    boutons(); majBandeaux();
+    boutons(); majBandeaux(); demanderEtat();
     obs.observe(document.body, { childList: true, subtree: false });
     var av = $('#cr-av'); if (av) obs.observe(av, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     setInterval(function () { var a = $('#cr-av'); if (a && !a.dataset.crg) { a.dataset.crg = 1; obs.observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); } }, 1500);
