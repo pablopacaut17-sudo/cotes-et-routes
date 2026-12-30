@@ -33,6 +33,7 @@
     /* 30/12 (séance 2) : dernières touches < 44 px : « tout voir (17) › » de l'accueil, micro des champs de recherche, boutons du lexique */
     '.v27-fam h3 a,section[data-view] h3>a:last-child{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}' +
     '.cr-micro{min-width:44px!important;min-height:44px!important}' +
+    '#langue-btn{min-height:44px!important;min-width:44px}' + // bouton « 🌐 FR » (choix de la langue, design/langue.js)
     'section[data-view="lexique"] button,section[data-view="lexique"] .chip{min-width:44px;min-height:44px}' +
     /* Bandeau « Hors connexion » : en bas, au-dessus de la barre d'onglets, sans cacher le titre */
     '#crHL.cr-hl{top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;transform:none!important;max-width:none!important;text-align:center}' +
