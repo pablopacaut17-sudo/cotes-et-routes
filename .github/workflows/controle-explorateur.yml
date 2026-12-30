@@ -332,6 +332,31 @@ jobs:
                       b.close()
               except Exception as x:
                   print('Contrôle villes :', x)
+              # 30/12/2026 (séance 5 FINALE « Battre Flightradar », design/site-v80.js) : tableau des vols observés (CDG, DXB, DEL),
+              # filtre « âge » et plus vieil avion sur la carte en direct, records « plus vieux avions » / « jamais vus », fiche compagnie
+              try:
+                  with sync_playwright() as pw:
+                      b = pw.chromium.launch(); C['finale80'] = {}
+                      for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          for h, sel, attendu in (('#aeroport=CDG', '#a80-tab', 'Départs'), ('#aeroport=DXB', '#a80-tab', 'Départs'), ('#aeroport=DEL', '#a80-tab', 'Départs'),
+                                                  ('#gros-porteurs', '#rec80', 'vieux'), ('#compagnie?c=AFR', '#h76cie', 'Histoire'), ('#direct', '#v80age', 'Âge')):
+                              pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
+                              pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
+                              try:
+                                  pg.wait_for_selector(sel, state='attached', timeout=45000); pg.wait_for_timeout(5000 if h == '#direct' else 1500)
+                                  t = ' '.join(pg.text_content(sel).split())
+                                  if h == '#direct': t += ' | ' + ' '.join((pg.text_content('#dtEtat') or '').split()) + ' | ' + ' '.join((pg.text_content('#v80vx') or '').split())
+                                  C['finale80'][h + ' ' + ecran] = t[:400]
+                                  if attendu not in t: pb('moyen', 'finale80', ecran, f'{h} sans « {attendu} »', t[:120])
+                                  if pg.evaluate('document.documentElement.scrollWidth - innerWidth') > 4: pb('moyen', 'finale80', ecran, f'{h} : la page déborde en largeur', '')
+                              except Exception as x:
+                                  pb('moyen', 'finale80', ecran, f'{sel} absent ({h}) : données du robot pas encore écrites ?', str(x)[:120])
+                              vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]
+                              if vraies: pb('important', 'finale80', ecran, f'erreur JavaScript ({h})', vraies[0][:200])
+                              pg.close()
+                      b.close()
+              except Exception as x:
+                  print('Contrôle finale Flightradar :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
               if graves:
