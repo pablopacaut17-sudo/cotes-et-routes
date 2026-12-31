@@ -1,52 +1,66 @@
-Contrôle qualité du 2026-12-31T14:45Z
+Contrôle qualité du 2026-12-31T20:04Z
 
 ⚠️ Le robot « Bourse (sociétés européennes et asiatiques) » a échoué le 2026-12-31 13:29 UTC.
+⚠️ Le robot « Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB » a échoué le 2026-12-31 15:46 UTC.
+⚠️ Le robot « Veille des pannes graves (les deux sites) » a échoué le 2026-12-31 18:45 UTC.
 
-── Actualité (flux RSS officiels des journaux) : success (2026-12-31T14:37)
+── Actualité (flux RSS officiels des journaux) : success (2026-12-31T17:58)
 
-── Archivage permanent (Hugging Face) : success (2026-12-31T14:42)
+── Archivage permanent (Hugging Face) : success (2026-12-31T17:25)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-31T14:37)
+── Archive du trafic mondial (heure par heure) : success (2026-12-31T18:50)
 
-── Archiveur (archives de tout, jour par jour) : success (2026-12-31T14:36)
+── Archives - rattrapage d'avant le 16/12/2026 (historique git) : success (2026-12-31T18:41)
 
-── Avions du monde en direct : success (2026-12-31T13:28)
+── Archiveur (archives de tout, jour par jour) : success (2026-12-31T18:23)
+
+── Avions du monde en direct : success (2026-12-31T18:30)
 
 ── Base mondiale des accidents et incidents : success (2026-12-31T08:32)
 
-── Battement de cœur (relance des robots oubliés) : success (2026-12-31T14:36)
+── Battement de cœur (relance des robots oubliés) : success (2026-12-31T18:49)
 
 ── Bilan du jour : success (2026-12-31T14:31)
 
 ── Bourse (sociétés européennes et asiatiques) : cancelled (2026-12-31T13:29)
 
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-31T14:37)
+── Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public) : success (2026-12-31T15:51)
 
-── Compteur de données : success (2026-12-31T14:38)
+── Chasseur d'erreurs (contrôle automatique) : success (2026-12-31T18:51)
 
-── Contrôle des fiches avion et de l'historique des vols : success (2026-12-31T14:43)
+── Chasseur de liens cassés (répare tout seul) : success (2026-12-31T17:29)
 
-── Fiches aéroport et gros porteurs : success (2026-12-31T14:42)
+── Compteur de données : success (2026-12-31T18:51)
+
+── Contrôle des fiches avion et de l'historique des vols : success (2026-12-31T17:28)
+
+── Contrôle qualité et alerte des robots : success (2026-12-31T14:45)
+
+── Fiches aéroport et gros porteurs : success (2026-12-31T19:04)
 
 ── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-31T09:52)
 
+── Flottes avion par avion et registres étrangers : success (2026-12-31T14:56)
+
 ── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-31T14:22)
 
-── Historique complet des vols de chaque avion : success (2026-12-31T09:52)
+── Historique complet des vols de chaque avion : success (2026-12-31T15:54)
 
-── Horaires habituels de chaque vol (par indicatif) : success (2026-12-31T14:44)
+── Horaires des vols de tous les aéroports : success (2026-12-31T14:44)
 
-── Immatriculations récentes (avions vus en vol) : success (2026-12-31T14:44)
+── Horaires habituels de chaque vol (par indicatif) : success (2026-12-31T14:53)
 
-── Index de l'archive des vols (2023 et suivantes) : success (2026-12-31T14:39)
+── Immatriculations récentes (avions vus en vol) : success (2026-12-31T16:29)
 
-── Index de la recherche dans les textes : success (2026-12-31T14:44)
+── Index de l'archive des vols (2023 et suivantes) : success (2026-12-31T17:23)
 
-── Index des accidents pour la recherche : success (2026-12-31T12:37)
+── Index de la recherche dans les textes : success (2026-12-31T15:19)
+
+── Index des accidents pour la recherche : success (2026-12-31T18:53)
 
 ── Informations Wikidata : success (2026-12-31T11:55)
 
-── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2026-12-31T02:30)
+── Lignes les plus fréquentées (top 300) : success (2026-12-31T17:56)
 
 ── Miroir de secours (Hugging Face) : success (2026-12-31T13:16)
 
@@ -58,49 +72,59 @@ Contrôle qualité du 2026-12-31T14:45Z
 
 ── Questions-réponses (clé API) : success (2026-12-31T14:43)
 
-── Rapports de difficultés en service FAA par type d'avion (SDR, domaine public) : success (2026-12-31T05:28)
+── Rapport du matin (robot, les deux sites) : success (2026-12-31T15:47)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-31T07:45)
+── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : cancelled (2026-12-31T15:46)
 
-── Relance automatique des robots en échec : success (2026-12-31T06:51)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-31T14:45)
 
-── Robot de contrôle : accessibilité et vitesse : success (2026-12-31T00:42)
+── Registre des avions et résumé de la semaine : success (2026-12-31T15:44)
+
+── Relance automatique des robots en échec : success (2026-12-31T15:28)
+
+── Robot de contrôle : accessibilité et vitesse : success (2026-12-31T18:32)
 
 ── Robot de contrôle : application hors ligne : success (2026-12-31T13:26)
 
-── Robot de contrôle : cohérence des données : success (2026-12-31T11:39)
+── Robot de contrôle : cohérence des données : success (2026-12-31T18:51)
 
-── Robot de contrôle : explorateur du site : success (2026-12-31T12:09)
+── Robot de contrôle : explorateur du site : success (2026-12-31T17:30)
 
-── Robot de contrôle : questions-réponses : success (2026-12-31T12:33)
+── Robot de contrôle : questions-réponses : success (2026-12-31T15:20)
 
-── Robot de contrôle : radar spotting et carte en direct : success (2026-12-31T14:38)
+── Robot de contrôle : radar spotting et carte en direct : success (2026-12-31T16:34)
 
 ── Robot mécanicien (entretien des robots) : success (2026-12-31T13:15)
 
-── Robot médecin (relances et réparations automatiques) : success (2026-12-31T14:39)
+── Robot médecin (relances et réparations automatiques) : success (2026-12-31T15:45)
 
-── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2026-12-31T13:00)
+── Robot testeur (questions au site en ligne) : success (2026-12-31T16:03)
+
+── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2026-12-31T18:54)
+
+── Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien) : success (2026-12-31T14:50)
 
 ── Réponses de l'IA à vérifier : success (2026-12-31T14:10)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-31T14:40)
+── SIGMET, PIREP et météo spatiale : success (2026-12-31T18:53)
 
-── Testeur du site (chaque nuit) : success (2026-12-31T06:31)
+── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-31T15:29)
 
-── Trafic annuel des aéroports britanniques depuis 1990 (UK CAA, Open Government Licence) : success (2026-12-31T00:36)
+── Testeur du site (chaque nuit) : success (2026-12-31T17:15)
 
-── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-31T11:18)
+── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-31T16:50)
 
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-31T14:38)
+── Urgences, gros porteurs en vol et statut FAA : success (2026-12-31T17:44)
 
-── Veille des pannes graves (les deux sites) : success (2026-12-31T12:44)
+── Veille des pannes graves (les deux sites) : cancelled (2026-12-31T18:45)
 
-── Vols cargo d'après nos archives : success (2026-12-31T14:42)
+── Vols cargo d'après nos archives : success (2026-12-31T16:41)
 
-── Vols du monde entier : totaux par ligne : success (2026-12-31T14:44)
+── Vols du monde entier : totaux par ligne : success (2026-12-31T15:43)
 
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-31T14:41)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-31T18:07)
+
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-31T16:25)
 
 ── Âge des flottes (FAA) : success (2026-12-31T13:19)
 
