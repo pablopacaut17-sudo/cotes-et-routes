@@ -11,7 +11,7 @@ puis ajoute ces versions EN TÊTE de l'index de chaque donnée et dans le catalo
 
 Usage : archives-rattrapage.py <copie de main avec historique> <copie de la branche archives> <dernier jour inclus>
 La copie de main est un clone partiel (--filter=blob:none --sparse) : chaque « git checkout » ne télécharge que les
-fichiers qui ont changé. Fait une seule fois : stats.json garde « rattrapage_git » (fait, jours, versions, octets).
+fichiers qui ont changé. Reprend après le dernier jour déjà rattrapé (stats.json « rattrapage_git.au ») ; n'ajoute jamais une version à une date déjà archivée ni à partir du premier jour de l'archiveur pour chaque donnée.
 """
 import datetime
 import hashlib
@@ -28,6 +28,7 @@ sys.argv = [sys.argv[0], str(MAIN), str(ARCD)]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import archiveur as A  # noqa: E402  (mêmes thèmes, noms, titres, résumés et mesures que l'archiveur)
 
+REF = os.environ.get('RATTRAPAGE_REF', 'main')  # branche lue (jamais HEAD : il bouge à chaque « git checkout »)
 PLAFOND = int(float(os.environ.get('RATTRAPAGE_PLAFOND_MO', '400')) * 2**20)  # sécurité : jamais plus de 400 Mo ajoutés
 
 
@@ -48,18 +49,21 @@ def ecrire_json(rel, d):
 
 def main():
     stats = lire('stats.json', {})
-    if (stats.get('rattrapage_git') or {}).get('fait'):
-        print('Rattrapage déjà fait :', stats['rattrapage_git'])
+    prev = stats.get('rattrapage_git') or {}
+    if prev.get('fait') and prev.get('au', '') >= FIN:
+        print('Rattrapage déjà fait :', prev)
         return
     cat = lire('catalogue.json', {})
     F = cat.setdefault('fichiers', {})
-    debut_archiveur = min((x.get('p') for x in F.values() if x.get('p')), default='2026-12-16')
-    fin = min(FIN, (datetime.date.fromisoformat(debut_archiveur) - datetime.timedelta(days=1)).isoformat())
-    premier = git('log', '--reverse', '--first-parent', '--format=%cs', 'HEAD').split('\n', 1)[0].strip()
-    print(f'Historique de main depuis le {premier} ; rattrapage jusqu’au {fin} (archiveur depuis le {debut_archiveur}).')
+    fin = FIN
+    deja_au = prev.get('au', '')  # partie déjà rattrapée par un passage précédent (versions à ne pas confondre avec celles de l'archiveur)
+    premier = git('log', '--reverse', '--first-parent', '--format=%cs', REF).split('\n', 1)[0].strip()
+    if deja_au:
+        premier = max(premier, (datetime.date.fromisoformat(deja_au) + datetime.timedelta(days=1)).isoformat())
+    print(f'Historique de main lu à partir du {premier} ; rattrapage jusqu’au {fin} (déjà fait jusqu’au {deja_au or "—"}).')
     jours, d = [], datetime.date.fromisoformat(premier)
     while d.isoformat() <= fin:
-        c = git('rev-list', '-1', '--first-parent', f'--before={d.isoformat()} 23:59:59 +0000', 'HEAD').strip()
+        c = git('rev-list', '-1', '--first-parent', f'--before={d.isoformat()} 23:59:59 +0000', REF).strip()
         if c and (not jours or jours[-1][1] != c):
             jours.append((d.isoformat(), c))
         d += datetime.timedelta(days=1)
@@ -130,25 +134,32 @@ def main():
         th, sl = A.theme(src), A.slug(src)
         base = f'{th}/{sl}'
         idx = lire(base + '/index.json', None) or {'source': src, 'titre': A.titre(src), 'theme': th, 'mode': x['mode'], 'versions': [], 'series': {'t': [], 'm': {}}}
-        anciens = [v for v in x['v'] if not idx['versions'] or v[0] < idx['versions'][0][0]]
-        if not anciens:
+        cles_ex = {v[0] for v in idx['versions']}
+        natifs = [v[0] for v in idx['versions'] if v[0] > deja_au]  # versions de l'archiveur lui-même
+        natif = min(natifs) if natifs else '9999'
+        garder = [i for i, v in enumerate(x['v']) if v[0] < natif and v[0] not in cles_ex]
+        if not garder:
             continue
+        anciens = [x['v'][i] for i in garder]
         k = len(anciens)
-        idx['versions'] = anciens + idx['versions']
+        # fusion par date des versions et des courbes (séries alignées sur S['t'])
         S = idx.setdefault('series', {'t': [], 'm': {}})
-        n0 = len(S.get('t') or [])
-        cles = set(S.get('m', {}))
-        for mm in x['m'][:k]:
+        T = S.get('t') or []
+        lignes = [(t, {c: (S['m'].get(c) or [])[j] if j < len(S['m'].get(c) or []) else None for c in S.get('m', {})}) for j, t in enumerate(T)]
+        lignes += [(x['v'][i][0], x['m'][i]) for i in garder]
+        lignes.sort(key=lambda z: z[0])
+        cles = set()
+        for _, mm in lignes:
             cles |= set(mm)
-        S['t'] = [v[0] for v in anciens] + (S.get('t') or [])
-        for c in cles:
-            S['m'][c] = [mm.get(c) for mm in x['m'][:k]] + (S['m'].get(c) or [None] * n0)
+        S['t'] = [t for t, _ in lignes]
+        S['m'] = {c: [mm.get(c) for _, mm in lignes] for c in cles}
+        idx['versions'] = sorted(idx['versions'] + anciens, key=lambda v: v[0])
         ecrire_json(base + '/index.json', idx)
         e = F.setdefault(src, {'t': th, 's': sl, 'n': 0, 'o': 0, 'm': x['mode'], 'f': A.titre(src)})
-        e['p'] = anciens[0][0]
+        e['p'] = min(e.get('p') or '9999', anciens[0][0])
         e['n'] = e.get('n', 0) + k
         e['o'] = e.get('o', 0) + sum(v[2] for v in anciens)
-        if not e.get('h'):  # donnée disparue avant le 16/12 : dernier état connu
+        if not e.get('h') and anciens[-1][0] > e.get('d', ''):  # donnée disparue avant le 16/12 : dernier état connu
             e['d'] = anciens[-1][0]
             cc = [v for v in anciens if v[1] == 'c']
             if cc:
@@ -160,8 +171,10 @@ def main():
     stats['fichiers_suivis'] = len(F)
     stats['versions'] = sum(v.get('n', 0) for v in F.values())
     stats['premier'] = min((v.get('p') for v in F.values() if v.get('p')), default=stats.get('premier'))
-    stats['rattrapage_git'] = {'fait': True, 'le': cat['maj'], 'du': jours[0][0] if jours else None, 'au': fin,
-                               'journees': len(jours), 'donnees': len(nouveaux), 'versions': nv, 'octets': total}
+    stats['rattrapage_git'] = {'fait': True, 'le': cat['maj'], 'du': prev.get('du') or (jours[0][0] if jours else None), 'au': fin,
+                               'journees': prev.get('journees', 0) + len(jours), 'donnees': max(prev.get('donnees', 0), len(nouveaux)),
+                               'versions': prev.get('versions', 0) + nv, 'octets': prev.get('octets', 0) + total,
+                               'passages': prev.get('passages', []) + [{'le': cat['maj'], 'de': jours[0][0] if jours else None, 'au': fin, 'versions': nv, 'octets': total}]}
     ecrire_json('stats.json', stats)
     pathlib.Path(os.environ.get('ARCHIVEUR_SORTIE', '/tmp/rattrapage-ecrits.txt')).write_text('\n'.join(sorted(set(A.ECRITS))) + '\n', encoding='utf-8')
     print(f'Rattrapage : {len(nouveaux)} données, {nv} versions, {total / 2**20:.1f} Mo ajoutés à la branche archives.')

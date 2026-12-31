@@ -3,7 +3,7 @@ name: Archives - rattrapage d'avant le 16/12/2026 (historique git)
 # version depuis le 16/12/2026 ; les versions plus anciennes ne sont que dans l'historique git de main, que menage.yml
 # remplacera un jour (au-delà de 4 Go). Ce robot les relit jour par jour (outils/archives-rattrapage.py) et les verse
 # dans la branche « archives » au format de l'archiveur, une seule fois : ensuite il s'arrête tout seul
-# (stats.json « rattrapage_git.fait »). Même groupe que l'archiveur : jamais les deux en même temps.
+# (stats.json « rattrapage_git.au ») ; il reprend après le dernier jour déjà fait. Même groupe que l'archiveur : jamais les deux en même temps.
 
 on:
   schedule:
@@ -29,8 +29,11 @@ jobs:
     steps:
       - name: Déjà fait ?
         id: deja
+        env:
+          FIN: ${{ github.event.inputs.fin }}
         run: |
-          if curl -fsS "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/archives/stats.json" | python3 -c "import json,sys; sys.exit(0 if (json.load(sys.stdin).get('rattrapage_git') or {}).get('fait') else 1)"; then
+          FIN="${FIN:-2026-12-15}"
+          if curl -fsS "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/archives/stats.json" | python3 -c "import json,sys; r=json.load(sys.stdin).get('rattrapage_git') or {}; sys.exit(0 if r.get('fait') and r.get('au','') >= sys.argv[1] else 1)" "$FIN"; then
             echo "Rattrapage déjà fait : rien à faire."; echo "fait=1" >> "$GITHUB_OUTPUT"
           else
             echo "fait=0" >> "$GITHUB_OUTPUT"
