@@ -64,10 +64,20 @@ jobs:
               return min(mieux, 86400 / quot) if locals().get('quot') else mieux
           # robots concernés : programmés (schedule) et relançables (workflow_dispatch), sauf les gardiens eux-mêmes
           fichiers = {}
+          # 31/12/2026 : rendez-vous à heure fixe (ex. rapport du matin à 7h50 UTC) : GitHub les lançait avec 7 à 10 h de retard ;
+          # si l'heure prévue est passée depuis plus d'une heure sans passage depuis, le robot est relancé tout de suite.
+          RDV = {}
           for f in pathlib.Path('.github/workflows').glob('*.yml'):
               t = f.read_text(encoding='utf-8', errors='replace')
               if 'schedule:' in t and 'workflow_dispatch' in t and f.name not in ('battement.yml', 'relance-auto.yml'):
                   fichiers[f.name] = rythme_cron(t)
+                  rdv = []
+                  for c in re.findall(r'cron:\s*["\']([^"\']+)["\']', t):
+                      q = c.split()
+                      if len(q) >= 5 and q[0].isdigit() and re.fullmatch(r'\d+(,\d+)*', q[1]) and q[2:5] == ['*', '*', '*']:
+                          rdv += [(int(hh), int(q[0])) for hh in q[1].split(',')]
+                  if rdv:
+                      RDV[f.name] = rdv
           print(len(fichiers), 'robots programmés surveillés')
           VUS = {}
           for tour in range(1):  # 09/12/2026 : un seul tour (avant : 6 tours de 10 min qui occupaient une place GitHub en permanence dans chaque dépôt)
@@ -95,7 +105,17 @@ jobs:
                   ecarts = [(b - a).total_seconds() for a, b in zip(tp, tp[1:]) if (b - a).total_seconds() > 300]
                   rythme = min(statistics.median(ecarts), fichiers[nom]) if ecarts else fichiers[nom]
                   attente = (now - t[-1]).total_seconds()
-                  if attente > max(1.5 * rythme, 75 * 60):
+                  prevu = None
+                  for hh, mm in RDV.get(nom, []):
+                      x = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+                      if x > now - datetime.timedelta(minutes=60):
+                          x -= datetime.timedelta(days=1)
+                      prevu = max(prevu or x, x)
+                  dernier = max(ts(r['created_at']) for r in runs)
+                  if prevu and dernier < prevu - datetime.timedelta(minutes=5) and attente > 75 * 60:
+                      print(f'{now:%H:%M} relance de {nom} : passage prévu à {prevu:%H:%M} UTC pas encore fait (dernier il y a {attente / 60:.0f} min)')
+                      api(f'repos/{REPO}/actions/workflows/{nom}/dispatches', '-X', 'POST', '-f', 'ref=main')
+                  elif attente > max(1.5 * rythme, 75 * 60):
                       print(f'{now:%H:%M} relance de {nom} : rien depuis {attente / 60:.0f} min (rythme habituel {rythme / 60:.0f} min)')
                       api(f'repos/{REPO}/actions/workflows/{nom}/dispatches', '-X', 'POST', '-f', 'ref=main')
           PYEOF
