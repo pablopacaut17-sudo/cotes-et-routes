@@ -1,13 +1,13 @@
 {
  "robot": "coherence",
- "date": "2026-12-31 11:39 UTC",
+ "date": "2026-12-31 18:52 UTC",
  "controles": {
   "aeroports": 4531,
   "avions": 184,
   "vols": 502260,
-  "accidents": 12181,
-  "immatriculations": 58453,
-  "corrections_auto": 906
+  "accidents": 12179,
+  "immatriculations": 58494,
+  "corrections_auto": 907
  },
  "problemes": [
   {
@@ -54,20 +54,13 @@
   },
   {
    "gravite": "faible",
-   "vue": "vols",
-   "ecran": "données",
-   "type": "91 vols de plus de 21 h (deux vols collés ?)",
-   "detail": "ICE681 KSEA→ 22 h, QTR890 OTHH→ 21 h, COS306 MROC→MROC 22 h, DLX25 MMPR→ 24 h"
-  },
-  {
-   "gravite": "faible",
    "vue": "immat",
    "ecran": "données",
-   "type": "906 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
+   "type": "907 immatriculation(s) militaire(s) retirée(s) automatiquement de l’annuaire",
    "detail": "00-9001, 00-1934, 00-3569, 00-3570, 00-3571, 00-3572, 00-3573, 00-3574, 00-3575, 00-3576, 00-3577, 00-3578, 00-3580, 00-3581, 00-3582, 00-3583, 00-3584, 00-3585, 00-3586, 00-3587, 00-3588, 00-3589, 00"
   }
  ],
- "nb_problemes": 8,
+ "nb_problemes": 7,
  "corrections": [
   {
    "fichier": "data/immat/00.json",
@@ -1673,7 +1666,7 @@
  "graves": [],
  "complet": true,
  "compte": {
-  "faible": 8
+  "faible": 7
  },
  "historique": [
   {
@@ -2602,11 +2595,26 @@
     "immatriculations": 58453,
     "corrections_auto": 906
    }
+  },
+  {
+   "date": "2026-12-31 18:52 UTC",
+   "tranche": "",
+   "compte": {
+    "faible": 7
+   },
+   "controles": {
+    "aeroports": 4531,
+    "avions": 184,
+    "vols": 502260,
+    "accidents": 12179,
+    "immatriculations": 58494,
+    "corrections_auto": 907
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2026-12-31 11:39 UTC",
+   "date": "2026-12-31 18:52 UTC",
    "problemes": []
   }
  },
