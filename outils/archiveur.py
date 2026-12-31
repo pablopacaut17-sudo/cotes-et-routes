@@ -71,6 +71,7 @@ THEMES = [
     ('encyclopedie', 'Encyclopédie, fiches et rubriques', r'.'),
 ]
 TITRES = {
+    'data/histoire/index.json': 'Histoire : index des aéroports et compagnies (nom, ville, année)',
     'data/histoire/ap/_lot.json': 'Histoire des aéroports (Wikidata : dates clés, toutes les fiches)',
     'data/histoire/cie/_lot.json': 'Histoire des compagnies (Wikidata : dates clés, toutes les fiches)',
     'data/aeroports/gros-porteurs.json': 'Gros porteurs : classement mondial des aéroports et par modèle',

@@ -98,7 +98,7 @@
   }
   function rendreLot(d, filtre) { // 31/12 : dossiers de fiches archivés en lot (histoire des aéroports et compagnies)
     var L = Object.keys(d || {}).filter(function (k) { return k.charAt(0) !== '_'; }).map(function (k) { return [k, d[k]]; });
-    return '<p class="note68">' + L.length.toLocaleString('fr-FR') + ' fiches dans cette version' + (d && d._maj ? ' (passage du robot du ' + E(d._maj) + ')' : '') + ' : tapez un code ou un nom dans le filtre.</p>' + tableObjets(L, filtre, 'code');
+    return '<p class="note68">' + L.length.toLocaleString('fr-FR') + ' fiches dans cette version' + (d && d._maj ? ' (passage du robot du ' + E(d._maj) + ')' : '') + ' : tapez un code ou un nom dans le filtre.</p>' + tableObjets(L, filtre, '');
   }
   function rendreBourse(d, filtre, date) {
     var f = N(filtre), h = '<div class="scroll68"><table><thead><tr><th>Société</th><th>Clôture de la semaine</th><th>Semaine du</th><th>Devise</th></tr></thead><tbody>', n = 0;
