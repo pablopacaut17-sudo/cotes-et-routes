@@ -122,13 +122,31 @@ jobs:
           if __name__ == "__main__": main()
           PYEOF
           python /tmp/robot.py
+      - name: Dates de fraîcheur des gros fichiers (pastille « Données mises à jour »)
+        run: |
+          python3 - <<'PYEOF'
+          # 31/12/2026 : la pastille de site-v26 lisait 1 à 1,5 Mo (routes, eurostat…) pour une seule date :
+          # data/logs/maj/<nom>.json = {"maj": …} de quelques octets, recalculé chaque heure.
+          import json, pathlib
+          G = ['routes', 'eurostat', 'airports', 'officiel/pays-banque-mondiale', 'officiel/clubs-france',
+               'officiel/retards-europe', 'officiel/airbus', 'officiel/enquetes']
+          o = pathlib.Path('data/logs/maj'); o.mkdir(parents=True, exist_ok=True)
+          for n in G:
+              try:
+                  d = json.loads(pathlib.Path('data/' + n + '.json').read_text(encoding='utf-8'))
+                  m = next((d[k] for k in ('maj', 'updated', 'date', 'mis_a_jour') if isinstance(d, dict) and d.get(k)), None)
+                  if m:
+                      (o / (n.replace('/', '-') + '.json')).write_text(json.dumps({'maj': m}), encoding='utf-8')
+              except Exception as e:
+                  print(n, e)
+          PYEOF
       - name: Enregistrer
         run: |
           git config user.name "robot-cotes-et-routes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase || true
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
-          git add data/counter.json 2>/dev/null || true
+          git add data/counter.json data/logs/maj 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Compteur de données"
           for i in 1 2 3 4 5; do git push && break; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done; git push
           
