@@ -54,6 +54,8 @@ jobs:
                       continue
                   vus.setdefault(reg, collections.Counter())[(hexa, typ, op)] += 1
           ajouts = 0
+          AUJ = __import__('datetime').date.today().isoformat()
+          neufs = []  # 31/12/2026 : « Nouveaux avions vus en vol » (data/immat/nouveaux.json, 1 500 derniers, avec la date)
           for reg, c in vus.items():
               (hexa, typ, op), n = c.most_common(1)[0]
               if n < 2 and len(c) > 1:
@@ -65,6 +67,7 @@ jobs:
                   parts[cle] = {}; I['fichiers'].append(cle)
               parts[cle][reg] = [hexa, typ, op, nom, '']
               ajouts += 1
+              neufs.append([AUJ, reg, hexa, typ, op, nom])
           if ajouts:
               for f, p in parts.items():
                   json.dump(p, open(f'{D}/{f}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -73,6 +76,16 @@ jobs:
               I['complement_adsb'] = {'maj': __import__('datetime').date.today().isoformat(),
                                       'source': 'avions vus en vol, archive ADSB.lol (ODbL)'}
               json.dump(I, open(f'{D}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          try:
+              NV = json.load(open(f'{D}/nouveaux.json'))
+          except Exception:
+              NV = {'avions': []}
+          if neufs or 'source' not in NV:
+              deja = {x[1] for x in NV['avions']}
+              NV['avions'] = (sorted((x for x in neufs if x[1] not in deja), key=lambda x: (x[3], x[1])) + NV['avions'])[:1500]
+              NV.update({'maj': AUJ, 'source': 'archive ADSB.lol (ODbL 1.0) : avions de ligne vus en vol, absents jusque-là de l’annuaire du site (base OpenSky d’août 2025 et ajouts précédents)',
+                         'champs': ['vu_le', 'immatriculation', 'icao24', 'type', 'exploitant_oaci', 'modele']})
+              json.dump(NV, open(f'{D}/nouveaux.json', 'w'), ensure_ascii=False, separators=(',', ':'))
           print(f'{ajouts} immatriculations ajoutées (avions de ligne vus en vol, absents de la base OpenSky) ; total {I["total"]}')
           PYEOF
       - name: Enregistrer
