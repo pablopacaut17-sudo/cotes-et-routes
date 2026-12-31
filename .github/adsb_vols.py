@@ -44,6 +44,10 @@ def relever(day, aeroports=None):
         t1, t2 = (t(deb), t(fin))
         if t2 and t1 and t2 < t1:
             t2 += 86400
+        # 31/12/2026 (robot de contrôle cohérence : ≈ 75 vols par jour de 21 à 24 h, « deux vols collés ») : l'archive ne
+        # donne que HH:MM ; au-delà de 20 h (plus long vol commercial ≈ 19 h), l'heure d'arrivée est inconnue (0)
+        if t2 and t1 and t2 - t1 > 20 * 3600:
+            t2 = 0
         if d and (aeroports is None or d in aeroports):
             detail.setdefault(d, []).append([icao24, cs, a, t1, t2])
         if a and (aeroports is None or a in aeroports):

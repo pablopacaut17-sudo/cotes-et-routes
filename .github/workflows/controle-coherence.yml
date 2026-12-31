@@ -162,7 +162,7 @@ jobs:
                       C['vols'] += 1
                       if len(v) < 5 or not isinstance(v[3], (int, float)): continue
                       if v[3] > now.timestamp() + 3600: futur += 1
-                      if isinstance(v[4], (int, float)):
+                      if isinstance(v[4], (int, float)) and v[4]:
                           if v[4] < v[3]: inverses += 1
                           elif v[4] - v[3] > 21 * 3600: longs.append(f'{v[1]} {ap}→{v[2]} {round((v[4] - v[3]) / 3600)} h')
                       if not t0 - 86400 <= v[3] <= t0 + 2 * 86400: futur += 0
