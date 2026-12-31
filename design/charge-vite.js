@@ -44,6 +44,9 @@
     registre: /icao24-type|types-all/, immat: /icao24-type|types-all/
   };
   var lourds = [], lourdLibre = false;
+  // 31/12/2026 : rubriques vérifiées complètes sans les gros fichiers au téléphone (outils/controle/essai_lourds.js : même texte
+  // qu'avec ?vite=0 au bout de 13-16 s). Sur les autres, les gros fichiers partent comme avant (au bout de 4 s ou en y arrivant).
+  var SANS_LOURD = /^(accidents-marquants|aerodromes|alertes|anim|annee2026|annuel|apropos|archives|aviation-loisir|avions|bourse|calendrier|cargo|carteciel|catalogue|cimetieres|clubs|compagnies|comparateur|compteur|contact|convertisseur|culture|dangers|direct|dossier|espace|etat|faq|gros-porteurs|histoire|historique|horaires|industrie|lexique|meetings|mon-aeroport|monespace|nouveautes|photos|pistes|plan|popularite|recherche|registre|semaine|sources|spots|top-lignes|trafic|trajet-vol|typesoaci)$/;
   function besoin(url) { var b = BESOIN[vue()]; return !!(b && b.test(url)); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
@@ -154,7 +157,7 @@
 
   // Fichiers attendus mais pas encore produits par leurs robots (404 relevés par le robot de contrôle le 15/12/2026) :
   // réponse « absent » immédiate, sans requête. Quand un robot produit enfin l'un d'eux, l'enlever de cette liste.
-  var ABSENTS = /data\/officiel\/(aeroports-au|boeing|caracteristiques-faa|co2-vols|collisions-faune|ets-compagnies|inde|lignes-officielles|mouvements-ca|ponctualite-europe|popularite-historique|types-oaci)\.json/;
+  var ABSENTS = /data\/officiel\/(aeroports-au|boeing|caracteristiques-faa|co2-vols|collisions-faune|ets-compagnies|inde|lignes-officielles|mouvements-ca|ponctualite-europe|types-oaci)\.json/;
 
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
@@ -176,7 +179,12 @@
   window.CRVite = { liberer: liberer, libererLourds: libererLourds, occupe: function () { return enCours; }, lourdsEnAttente: function () { return lourds.length; }, enAttente: function () { return attente.length; }, libre: function () { return libre; } };
 
   // Déclencheurs
-  function siAutreVue() { if (!surAccueil()) { liberer("navigation " + vue()); lourdsDeLaVue(); } }
+  function siAutreVue() {
+    if (!surAccueil()) {
+      liberer("navigation " + vue()); lourdsDeLaVue();
+      if (libre && !SANS_LOURD.test(vue()) && lourds.length) setTimeout(function () { libererLourds("navigation " + vue()); }, 400);
+    }
+  }
   window.addEventListener("hashchange", siAutreVue);
   window.addEventListener("popstate", siAutreVue);
   ["pushState", "replaceState"].forEach(function (m) {
@@ -198,7 +206,23 @@
     var c = navigator.connection || {}, tel = window.matchMedia && matchMedia("(pointer:coarse)").matches;
     if (c.saveData) return;
     var ms = tel || /(^|-)(2g|3g)$/.test(c.effectiveType || "") ? 4000 : 1500;
-    function plusTard() { setTimeout(function () { if (!surAccueil()) libererLourds("attente"); else window.addEventListener("hashchange", function h() { window.removeEventListener("hashchange", h); setTimeout(function () { libererLourds("attente"); }, ms); }); }, ms); }
+    // 31/12/2026 (robot controle-vitesse : 24 à 27 Mo téléchargés sur CHAQUE rubrique au téléphone) : sur téléphone, les gros
+    // fichiers ne partent plus d'office au bout de 4 s sur les rubriques vérifiées complètes sans eux (SANS_LOURD : essai
+    // outils/controle/essai_lourds.js, même texte qu'avec ?vite=0), sauf si la rubrique attend encore quelque chose
+    // (« Chargement… », squelette) ; sinon au premier geste (défilement, clic, frappe) comme avant. Ailleurs : inchangé.
+    function attend() {
+      var sec = document.querySelector('section[data-view].on') || document.querySelector('section[data-view]:not([hidden])');
+      if (!sec) return true;
+      if (sec.querySelector('.v26-sk,.sk,.skeleton,[aria-busy="true"]')) return true;
+      return /chargement|patientez|lecture des donn/i.test((sec.innerText || '').slice(0, 6000));
+    }
+    function essai(n) {
+      if (lourdLibre || !lourds.length) return;
+      if (/[?&]lourd=0/.test(location.search)) return;  // essais : jamais d'office
+      if (!tel || !SANS_LOURD.test(vue()) || attend()) return libererLourds("attente");
+      if (n < 6) setTimeout(function () { essai(n + 1); }, 2500);
+    }
+    function plusTard() { setTimeout(function () { if (!surAccueil()) essai(0); else window.addEventListener("hashchange", function h() { window.removeEventListener("hashchange", h); setTimeout(function () { essai(0); }, ms); }); }, ms); }
     if (document.readyState === "complete") plusTard(); else window.addEventListener("load", plusTard);
   })();
   window.addEventListener("scroll", function () { if (window.scrollY > (window.innerHeight || 700)) { liberer("defilement"); libererLourds("defilement"); } }, { passive: true });
