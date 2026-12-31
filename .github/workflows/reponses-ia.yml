@@ -38,7 +38,23 @@ jobs:
               except Exception as e:
                   print(typ, ":", e); continue
               connus = {(y.get("slug", ""), y["q"], y.get("d")) for y in etat.get(cle, [])} | set(map(tuple, etat.get(cle + "_traites", [])))
-              etat.setdefault(cle, []).extend(y for y in lst if (y.get("slug", ""), y["q"], y.get("d")) not in connus)
+              if cle == "sans_reponse":
+                  # Une question déjà traitée (quel que soit le jour) n'est plus remise ; une même question n'apparaît qu'une
+                  # fois (dernier jour + nombre de fois) ; les essais des robots (zzqxw…) sont écartés
+                  nq = lambda q: " ".join(str(q).lower().split())
+                  faites = {(t[0], nq(t[1])) for t in etat.get(cle + "_traites", []) if len(t) >= 2}
+                  par = {}
+                  for y in etat.get(cle, []) + [y for y in lst if (y.get("slug", ""), y["q"], y.get("d")) not in connus]:
+                      k = (y.get("slug", ""), nq(y["q"]))
+                      if k in faites or k[1] in ("zzqxw",): continue
+                      if k in par:
+                          par[k]["n"] = par[k].get("n", 1) + y.get("n", 1)
+                          if (y.get("d") or "") > (par[k].get("d") or ""): par[k]["d"] = y.get("d")
+                      else:
+                          par[k] = dict(y); par[k].setdefault("n", 1)
+                  etat[cle] = list(par.values())
+              else:
+                  etat.setdefault(cle, []).extend(y for y in lst if (y.get("slug", ""), y["q"], y.get("d")) not in connus)
               print(typ, ":", len(etat[cle]), "à traiter")
           etat.setdefault("a_verifier", []).extend(neuves)
           etat["maj"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")

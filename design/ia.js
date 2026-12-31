@@ -65,7 +65,13 @@
     if (!res || !r || q.length < 3 || q === vue) return;
     if (!/Aucun résultat/.test(res.textContent || '') || (ans && ans.textContent.trim())) return;
     vue = q;
-    noter('sansreponse', q);
+    /* Noter seulement une vraie absence de réponse : pas les robots de contrôle (navigator.webdriver), et seulement si
+       « Aucun résultat » est toujours là 4 s plus tard (pendant le chargement des données, la recherche affiche un moment
+       « Aucun résultat » avant de répondre : FGKXA, AFR1234… revenaient chaque jour pour rien). */
+    if (!navigator.webdriver) setTimeout(function () {
+      var res2 = document.getElementById('gRes'), ans2 = document.getElementById('gAns');
+      if (q === question() && res2 && /Aucun résultat/.test(res2.textContent || '') && !(ans2 && ans2.textContent.trim())) noter('sansreponse', q);
+    }, 4000);
     fetch(IA_URL + '?site=cotes-et-routes&q=' + encodeURIComponent(q)).then(function (x) { return x.ok ? x.json() : null; }).then(function (d) {
       if (!d || !d.reponse || q !== question() || r.innerHTML) return;
       r.innerHTML = '<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse de l’IA (Claude) à la même question, donnée le '
