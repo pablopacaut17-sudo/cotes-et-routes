@@ -33,7 +33,8 @@
   };
   var LOURD = /data\/(opensky|flights\/stats|wikidata|routes|eurostat|icao24-type|osm-airports|news\/index|cities|accidents\/\d{4}|types-all|faq\/\d+|officiel\/retards-europe|eurocontrol|climate|engine-emissions)\.json/;
   var BESOIN = {
-    direct: /opensky/, ciel: /opensky/, carte: /opensky/, carteciel: /opensky/, trafic: /opensky/,
+    // 31/12/2026 (soir) : carte, carteciel et direct ne lisent pas opensky.json (moyennes des jours passés, pas le direct) : retiré
+    ciel: /opensky/, trafic: /opensky/,
     vols: /flights\/stats/, archives: /flights\/stats/, "trajet-vol": /flights\/stats/, horaires: /flights\/stats/,
     compagnies: /routes|wikidata/, compagnie: /routes|wikidata/, cmpcie: /routes|wikidata/,
     aeroports: /routes|wikidata|osm-airports/, aeroport: /routes|wikidata|osm-airports/, cmpap: /routes|wikidata|osm-airports/,
@@ -109,13 +110,14 @@
     tourisme: /^(?!.*(opensky|wikidata|flights\/stats))/,
     trajet: /routes/,
     trajets: /routes/,
-    vols: /^(?!.*wikidata)/,
+    vols: /flights\/stats|types-all|routes|icao24-type|eurocontrol|faq\/\d/,  // 31/12/2026 (soir) : fichiers attendus par site-v13 (liste des aéroports du jour) ; opensky, wikidata, eurostat… inutiles
     zone: /flights\/stats|opensky/
   };
   var lourds = [], lourdLibre = false;
   // 31/12/2026 : 107 rubriques vérifiées complètes sans les gros fichiers non listés dans BESOIN / BESOIN2 au téléphone (outils/controle/essai_lourds.js : même texte
   // qu'avec ?vite=0 au bout de 13-16 s). Sur les autres, les gros fichiers partent comme avant (au bout de 4 s ou en y arrivant).
   var SANS_LOURD = /^(accidents|accidents-marquants|actu|aerodromes|aeroports|aeroports-remarquables|ailes|airbus|alertes|anim|annee2026|annuaire|annuel|apropos|archives|archives-sources|aviation-loisir|avions|avions-legende|ballons|base|bourse|calendrier|cargo|carte|carteciel|catalogue|ciel|cimetieres|classements|clubs|cmpap|cmpcie|compagnies|compagnies-disparues|comparateur|comparer|comprendre|compteur|constructeurs|contact|controle-aerien|convertisseur|coupdoeil|culture|dangers|devine|direct|dossier|economie|enquetes|environnement|espace|etat|europe|faq|fichepays|fournisseurs|france|graphiques|gros-porteurs|helicopteres|histoire|historique|horaires|immat|industrie|jeux|lexique|lignes|lignesobs|meetings|metar|meteo|meteo-aero|metiers|mon-aeroport|mondial|monespace|moteurs|musees|navigation|nouveautes|organismes|palmares|partir|passagers|photos|pionniers|pistes|plan|ponctualite|popularite|quiz|recherche|records|registre|retards|robots|securite|semaine|sources|spots|technologies|tendances|top-lignes|tourisme|trafic|trajet|trajet-vol|trajets|typesoaci|vols)$/;
+  var ATTENTE_OK = /^(vols)$/;  // 31/12/2026 (soir) : « Chargement… » sans lien avec les gros fichiers (essai : texte identique à ?vite=0)
   function besoin(url) { var b = BESOIN[vue()], b2 = BESOIN2[vue()]; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
@@ -291,7 +293,11 @@
     function essai(n) {
       if (lourdLibre || !lourds.length) return;
       if (/[?&]lourd=0/.test(location.search)) return;  // essais : jamais d'office
-      if (!tel || !SANS_LOURD.test(vue()) || attend()) return libererLourds("attente");
+      if (!tel || !SANS_LOURD.test(vue())) return libererLourds("attente");
+      // 31/12/2026 (soir) : « Chargement des archives de vols… » restait affiché ≈ 8 s sur #vols (fichier propre à la rubrique, pas
+      // un gros fichier) → tout partait à 4 s (31 Mo). On laisse maintenant 10 s de plus à la rubrique avant de tout envoyer.
+      // Seulement sur les rubriques vérifiées (ATTENTE_OK) : ailleurs, « Chargement… » peut venir d'un gros fichier retenu.
+      if (attend()) return ATTENTE_OK.test(vue()) && n < 4 ? setTimeout(function () { essai(n + 1); }, 2500) : libererLourds("attente");
       if (n < 6) setTimeout(function () { essai(n + 1); }, 2500);
     }
     function plusTard() { setTimeout(function () { if (!surAccueil()) essai(0); else window.addEventListener("hashchange", function h() { window.removeEventListener("hashchange", h); setTimeout(function () { essai(0); }, ms); }); }, ms); }
