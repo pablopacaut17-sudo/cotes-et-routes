@@ -73,6 +73,9 @@ jobs:
                   print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
           fic = [u for u in dict.fromkeys(L) if re.search('\\.(xlsx?|zip)(\\?|$)', u, re.I)]
           fic.sort(key=lambda u: (0 if re.search('acd|char|aircraft', u, re.I) else 1, 0 if 'xlsx' in u.lower() else 1))
+          # 31/12/2026 : la page « aircraft_data » EST le fichier Excel (sans extension, lien « Aircraft Characteristics
+          # (October 2024) ») : lignes() le reconnaît à sa signature PK ; essayé en dernier recours
+          fic.append(BASE + 'aircraft_data')
           log('Fichiers trouvés :', fic[:6])
 
           def lignes(b):
