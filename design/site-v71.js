@@ -65,14 +65,22 @@
     b.dataset.raison = raison || '';
     document.body.appendChild(b);
   }
+  var dernierEtag = ''; try { dernierEtag = sessionStorage.getItem('cr_maj_etag') || ''; } catch (e) {}
   function verifierMaj(force) {
     if (!navigator.onLine) return Promise.resolve(false);
     var t = Date.now(); if (!force && t - derniere < 4 * 60e3) return Promise.resolve(false); derniere = t;
     if (reg) reg.update().catch(function () {});
-    return fetch('index.html?cr-maj=' + t, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
-      var l = h ? fichiers(h) : [], p = presents(), neufs = l.filter(function (u) { return !p[u]; });
-      if (l.length > 5 && neufs.length) { bandeau('site:' + neufs.slice(0, 3).join(',')); return true; }
-      return false;
+    // 31/12/2026 : d'abord une demande HEAD (quelques octets) ; la page entière (≈ 330 Ko compressés) n'est relue que si son
+    // ETag a changé depuis la dernière vérification complète (gardée le temps de l'onglet, sessionStorage) (avant : à CHAQUE visite et toutes les 20 min).
+    var etag = function (r) { return r && r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; };
+    return fetch('index.html?cr-maj=' + t, { method: 'HEAD', cache: 'no-store' }).then(etag, function () { return ''; }).then(function (e) {
+      if (e && e === dernierEtag) return false;
+      return fetch('index.html?cr-maj=' + t + 1, { cache: 'no-store' }).then(function (r) { var e2 = etag(r); return r.ok ? r.text().then(function (h) { return [h, e2]; }) : ['', '']; }).then(function (x) {
+        var h = x[0], l = h ? fichiers(h) : [], p = presents(), neufs = l.filter(function (u) { return !p[u]; });
+        if (l.length > 5 && neufs.length) { bandeau('site:' + neufs.slice(0, 3).join(',')); return true; }
+        if (l.length > 5 && x[1]) { dernierEtag = x[1]; try { sessionStorage.setItem('cr_maj_etag', x[1]); } catch (e) {} }
+        return false;
+      });
     }).catch(function () { return false; });
   }
   if (aSW) {
