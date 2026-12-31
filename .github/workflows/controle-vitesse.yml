@@ -66,7 +66,7 @@ jobs:
           def mesurer(pw, ecran, vp, lent):
               b = pw.chromium.launch()
               for v in PAGES:
-                  ctx = b.new_context(viewport=vp, user_agent='Mozilla/5.0 (Linux; Android 14) robot-controle Mobile' if lent else 'Mozilla/5.0 robot-controle')
+                  ctx = b.new_context(viewport=vp, user_agent='Mozilla/5.0 (Linux; Android 14) robot-controle Mobile' if lent else 'Mozilla/5.0 robot-controle', has_touch=lent, is_mobile=lent)  # 31/12 : vrai téléphone (écran tactile)
                   ctx.route(re.compile(r'relais-ia|goatcounter|gc\.zgo\.at'), lambda r: r.abort())
                   pg = ctx.new_page()
                   if lent:  # réseau 4G moyen : 9 Mbit/s, 60 ms
