@@ -55,7 +55,7 @@
   function rubrique() {
     var sec = document.querySelector('section[data-view="immat"]'); if (!sec || $('v84c')) return;
     charger().then(function (d) {
-      var L = d.avions || []; if ($('v84c')) return;
+      var L = d.avions || []; if ($('v84c') || !L.length) return;  // liste commencée le 31/12/2026 : rien tant qu'elle est vide
       var b = bloc('v84c', 'Nouveaux avions vus en vol (7 derniers jours)', rendu(L, 7) + (L.length ? '<button type="button" id="v84p">Voir les 30 derniers jours</button>' : ''));
       var ap = sec.querySelector('p.lead') || sec.querySelector('h2');
       if (ap && ap.parentNode === sec) sec.insertBefore(b, ap.nextSibling); else if (ap && ap.parentNode) ap.parentNode.insertBefore(b, ap.nextSibling); else sec.insertBefore(b, sec.firstChild);
