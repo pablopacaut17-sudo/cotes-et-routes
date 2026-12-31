@@ -1,0 +1,73 @@
+name: Archives - rattrapage d'avant le 16/12/2026 (historique git)
+# Séance du 31/12/2026 (règle de Pablo du 15/12 : « des archives sur absolument tout »). L'archiveur garde chaque
+# version depuis le 16/12/2026 ; les versions plus anciennes ne sont que dans l'historique git de main, que menage.yml
+# remplacera un jour (au-delà de 4 Go). Ce robot les relit jour par jour (outils/archives-rattrapage.py) et les verse
+# dans la branche « archives » au format de l'archiveur, une seule fois : ensuite il s'arrête tout seul
+# (stats.json « rattrapage_git.fait »). Même groupe que l'archiveur : jamais les deux en même temps.
+
+on:
+  schedule:
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+    inputs:
+      fin:
+        description: "Dernier jour rattrapé (AAAA-MM-JJ ; par défaut la veille du premier jour de l'archiveur)"
+        required: false
+        default: "2026-12-15"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archiveur
+  cancel-in-progress: false
+
+jobs:
+  rattraper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Déjà fait ?
+        id: deja
+        run: |
+          if curl -fsS "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/archives/stats.json" | python3 -c "import json,sys; sys.exit(0 if (json.load(sys.stdin).get('rattrapage_git') or {}).get('fait') else 1)"; then
+            echo "Rattrapage déjà fait : rien à faire."; echo "fait=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "fait=0" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.deja.outputs.fait != '1'
+        with:
+          ref: main
+          fetch-depth: 1
+          path: src
+          sparse-checkout: |
+            outils
+      - name: Rattraper les versions d'avant le 16/12/2026
+        if: steps.deja.outputs.fait != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIN: ${{ github.event.inputs.fin }}
+        run: |
+          set -e
+          git config --global user.name "robot-cotes-et-routes"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # historique complet de main, sans les fichiers (téléchargés au fil des « git checkout », dossier data seulement)
+          git clone -q --filter=blob:none --sparse --no-checkout --single-branch --branch main "$URL" hist
+          git -C hist sparse-checkout set data
+          git -C hist log -1 --format='Historique : %h du %cs' HEAD
+          git clone -q --depth 1 --branch archives "$URL" arc
+          export ARCHIVEUR_SORTIE=/tmp/ecrits.txt
+          python3 src/outils/archives-rattrapage.py hist arc "${FIN:-2026-12-15}" | tee /tmp/rattrapage.log
+          cd arc
+          [ -s /tmp/ecrits.txt ] || { echo "Rien à verser."; exit 0; }
+          xargs -a /tmp/ecrits.txt git add -f --
+          if git diff --cached --quiet; then echo "Rien de neuf."; exit 0; fi
+          git commit -qm "Archives : rattrapage d'avant le 16/12/2026 depuis l'historique git ($(tail -1 /tmp/rattrapage.log | cut -c1-120))"
+          for i in 1 2 3 4 5; do
+            if git -c push.negotiate=true push -q origin HEAD:archives; then echo "Envoyé (essai $i)."; exit 0; fi
+            echo "Envoi refusé (essai $i) : nouvel essai dans $((i * 30)) s."; sleep $((i * 30))
+          done
+          echo "::error::Rattrapage non envoyé après 5 essais (le prochain passage recommencera)."
+          exit 1
