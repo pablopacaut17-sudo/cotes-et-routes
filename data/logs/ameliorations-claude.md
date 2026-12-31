@@ -611,3 +611,14 @@
 - Questions : aucune réponse « a_verifier » ni signalement en attente ; « Embrear 190 » et « combien de vols hier à Orly ? » répondent déjà.
 - Tests : copie locale servie en HTTP, Playwright 390 px et 1 280 px, aucune erreur de page nouvelle (seule « Event » déjà présente quand les bibliothèques extérieures sont bloquées dans l'essai).
 - **Mesure en ligne après publication** (controle-vitesse, téléphone tactile) : recherche 26 → 4,0 Mo, actu 26 → 7,3, météo 25 → 8,2, avions 24,5 → 6,3, accidents 27,5 → 8,5 ; testeur 122/122 ; Iberia 610 revenu dans la base (Wikidata : 3 071 événements au lieu de 1 138).
+
+
+## 31/12/2026 (15h37 → 16h30, heure de Paris) — séance Amélioration quotidienne
+- **Pannes** : rapport du matin « Tout fonctionne » (0 échec en 24 h) ; aucun « grave » ni « important » chez les robots de contrôle.
+- **Robots à heure fixe en retard** (correction automatique) : les passages programmés quotidiens arrivaient 7 à 10 h trop tard (rapport du matin 7h50 UTC → 15h). battement.yml lit maintenant l'heure prévue de chaque robot quotidien (« M H * * * ») et le relance si elle est passée depuis plus d'une heure sans passage depuis (dernier passage de n'importe quel type, pour ne jamais relancer en boucle). Premier tour : 21 robots relancés (rapport du matin, contrôle vitesse, index de la recherche, testeurs…), tous réussis.
+- **Vitesse** : #vols au téléphone 31 → 17 Mo (décompressé, copie locale) : essai fichier par fichier (texte identique à ?vite=0) → BESOIN2.vols = flights/stats, types-all, routes, icao24-type, eurocontrol, faq (attendus par site-v13 et site-v30) ; la pastille « Données mises à jour » lisait 8 Mo d'opensky.json pour une date → logs/vols-stats.json (site-v26 ?v=3). Carte, carteciel et direct ne demandent plus opensky.json (aucun code de ces rubriques ne le lit). Cause trouvée : un « Chargement… » propre à la rubrique libérait TOUS les gros fichiers à 4 s (attend()) ; ATTENTE_OK laisse 10 s de plus aux rubriques vérifiées (charge-vite ?v=8).
+- **Recherche** : « aéroport de X » → recherche sur X (fiche de l'aéroport) si X fait au plus 4 mots et n'est pas une question (« aéroport de Haiphong (Hai An) » donnait le classement de l'Antonov An-24 : « An » ; garde-fou aussi dans fleetStatsAnswer) ; « B777 », « B777-300 », « B747 » → Boeing 7x7 ; 3 témoins ajoutés à tests/questions.json.
+- **Archives** : vérifié que les fiches aéroport (data/aeroports/ap/, exclues de l'archiveur) sont recalculables à toute date depuis les résumés quotidiens gardés dans la branche aeroports-jours : rien d'écrasé sans trace.
+- **Rattrapages** : tous à 0 « à faire » (traj-2023-1 et traj-2025-2 : jours absents chez ADSB.lol rangés à part). Place du site : 327 Mo.
+- **Regard du passionné** : idée « Le ciel il y a un an ».
+- Tests : copie locale en HTTP, Playwright téléphone (Pixel 7) et 1 280 px, aucune erreur de page nouvelle (seule « Event » des bibliothèques extérieures bloquées dans l'essai).
