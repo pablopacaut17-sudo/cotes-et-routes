@@ -2,13 +2,13 @@
  "flux": {
   "Air Journal": {
    "statut": "interdit par robots.txt",
-   "vu": "2026-12-30T19:45"
+   "vu": "2026-12-31T00:33"
   },
   "Aerobuzz": {
    "etag": "W/\"f93f5f04f210e2ffff6bd86157e457a9-gzip\"",
    "modif": "Wed, 30 Dec 2026 17:40:00 GMT",
-   "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "statut": "erreur HTTP 503",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 20,
    "adresse": "https://www.aerobuzz.fr/feed/"
   },
@@ -16,7 +16,7 @@
    "etag": "",
    "modif": "Wed, 30 Dec 2026 18:00:01 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 20,
    "adresse": "https://www.journal-aviation.com/rss"
   },
@@ -24,25 +24,25 @@
    "etag": "",
    "modif": "",
    "statut": "erreur HTTP 404",
-   "vu": "2026-12-30T19:45"
+   "vu": "2026-12-31T00:33"
   },
   "Aerovfr": {
    "etag": "W/\"2bb43c7aaf3750b2dd5282a6336ebc18\"",
    "modif": "",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 17,
    "adresse": "https://www.aerovfr.com/feed/"
   },
   "Air & Cosmos": {
    "statut": "erreur HTTP 522",
-   "vu": "2026-12-30T19:45"
+   "vu": "2026-12-31T00:33"
   },
   "TourMaG": {
    "etag": "",
    "modif": "",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 16,
    "adresse": "https://www.tourmag.com/xml/syndication.rss"
   },
@@ -50,7 +50,7 @@
    "etag": "W/\"0877a4b7a491101e2a7c116b05c0e750\"",
    "modif": "",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 6,
    "adresse": "https://www.deplacementspros.com/feed"
   },
@@ -58,7 +58,7 @@
    "etag": "W/\"99e8289b56f729a087126cf97c6ce818\"",
    "modif": "",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 4,
    "adresse": "https://www.lechotouristique.com/feed"
   },
@@ -66,31 +66,31 @@
    "etag": "",
    "modif": "",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
-   "articles_lus": 10,
+   "vu": "2026-12-31T00:33",
+   "articles_lus": 9,
    "adresse": "https://simpleflying.com/feed/"
   },
   "AeroTime": {
    "etag": "W/\"5f902b16c009ae252c62e87b97e8d81d-gzip\"",
    "modif": "Wed, 30 Dec 2026 17:00:34 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 78,
    "adresse": "https://www.aerotime.aero/feed"
   },
   "Aviation Week": {
-   "etag": "\"1798659108\"",
-   "modif": "Wed, 30 Dec 2026 19:31:48 GMT",
+   "etag": "\"1798670962\"",
+   "modif": "Wed, 30 Dec 2026 22:49:22 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 7,
    "adresse": "https://aviationweek.com/rss.xml"
   },
   "AirlineGeeks": {
-   "etag": "\"407ccb431d805b79b37d4615e127a825\"",
-   "modif": "Wed, 30 Dec 2026 16:25:56 GMT",
+   "etag": "\"c06a3e9ec36a7acc27f2eb03281bc997\"",
+   "modif": "Wed, 30 Dec 2026 20:57:04 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 9,
    "adresse": "https://airlinegeeks.com/feed/"
   },
@@ -98,7 +98,7 @@
    "etag": "W/\"423fd2da9268dd7c8286d707acd9e11f\"",
    "modif": "Wed, 30 Dec 2026 19:23:16 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 24,
    "adresse": "https://onemileatatime.com/feed/"
   },
@@ -106,45 +106,45 @@
    "etag": "W/\"c6bcd7d77d55a464847c930cd9cc7d1d\"",
    "modif": "Mon, 28 Dec 2026 16:00:56 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 10,
    "adresse": "https://leehamnews.com/feed/"
   },
   "Flying Magazine": {
-   "etag": "\"b329b238ca06aae450f7e37b01654bca\"",
-   "modif": "Wed, 30 Dec 2026 19:46:39 GMT",
+   "etag": "\"6ee2368d56343ef7b2b1218065a81367\"",
+   "modif": "Thu, 31 Dec 2026 00:35:27 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 8,
    "adresse": "https://www.flyingmag.com/feed/"
   },
   "AVweb": {
-   "etag": "\"02f16bca36cb7aa420cd55078871b3bf\"",
-   "modif": "Wed, 30 Dec 2026 19:46:43 GMT",
+   "etag": "\"6a10d47a013eeda07b009ccf64050b94\"",
+   "modif": "Thu, 31 Dec 2026 00:35:21 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 9,
    "adresse": "https://www.avweb.com/feed/"
   },
   "Flightradar24": {
-   "etag": "\"20984a54a1cd3b9effbe5954a5eeb128\"",
-   "modif": "Wed, 30 Dec 2026 18:06:10 GMT",
+   "etag": "\"7f39c3eea727dd7442758785e9430e07\"",
+   "modif": "Wed, 30 Dec 2026 23:05:23 GMT",
    "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 9,
    "adresse": "https://www.flightradar24.com/blog/feed/"
   },
   "Aviation24.be": {
    "etag": "W/\"ecf020be443d936bec30a0b75a1721be\"",
    "modif": "Wed, 30 Dec 2026 19:06:47 GMT",
-   "statut": "ok",
-   "vu": "2026-12-30T19:45",
+   "statut": "erreur HTTP 415",
+   "vu": "2026-12-31T00:33",
    "articles_lus": 9,
    "adresse": "https://www.aviation24.be/feed/"
   },
   "Aviation International News": {
    "statut": "erreur HTTP 404",
-   "vu": "2026-12-30T19:45"
+   "vu": "2026-12-31T00:33"
   }
  },
  "liens": {
@@ -389,5 +389,5 @@
    "vu": "2026-12-29T02:10"
   }
  },
- "maj": "2026-12-30T19:45"
+ "maj": "2026-12-31T00:33"
 }
