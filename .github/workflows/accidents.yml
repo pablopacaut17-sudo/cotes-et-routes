@@ -29,17 +29,16 @@ jobs:
       - name: Réunir tous les accidents et incidents
         run: |
           cat > /tmp/accidents.py <<'PYEOF'
-          # accidents et incidents civils (NTSB, Wikidata, AAIB, TSB, CENIPA), un fichier par année ; ni militaire ni drones
           import os, io, re, csv, sys, json, time, zipfile, pathlib, subprocess, datetime, urllib.request, urllib.parse, html
           D = pathlib.Path('data/accidents')
           LOG = pathlib.Path('data/logs/accidents.txt')
           NAV = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36'}
-          MILITAIRE = re.compile(r"gagarine|air force|armée|army|navy|marine nationale|military|militaire|luftwaffe|force aérienne|forces aériennes|air corps|fuerza aérea|força aérea|aeronautica militare|defen[cs]e|défense|marines|drone|uav|unmanned|base a[ée]rienne|air base|\bAFB\b", re.I)
+          MILITAIRE = re.compile('gagarine|air force|armée|army|navy|marine nationale|military|militaire|luftwaffe|force aérienne|forces aériennes|air corps|fuerza aérea|força aérea|aeronautica militare|defen[cs]e|défense|marines|drone|uav|unmanned|base a[ée]rienne|air base|\\bAFB\\b', re.I)
           MOIS = {m: i + 1 for i, m in enumerate('january february march april may june july august september october november december'.split())}
           journal = []
 
           def log(*m):
-              s = ' '.join(str(x) for x in m)
+              s = ' '.join((str(x) for x in m))
               print(s, flush=True)
               journal.append(s)
 
@@ -49,7 +48,7 @@ jobs:
                   return r.read()
 
           def court(s, n):
-              s = re.sub(r'\s+', ' ', html.unescape(str(s or ''))).strip()
+              s = re.sub('\\s+', ' ', html.unescape(str(s or ''))).strip()
               return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0] + '…'
 
           def entier(x):
@@ -67,8 +66,8 @@ jobs:
                       pass
               return ''
 
-          # NTSB (depuis 1982)
           def ntsb():
+
               def export(mdb, table):
                   try:
                       out = subprocess.run(['mdb-export', mdb, table], capture_output=True, check=True).stdout.decode('utf-8', 'ignore')
@@ -77,90 +76,76 @@ jobs:
                       return []
                   return [{(k or '').strip().lower(): (v or '').strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO(out))]
               R, vus = ([], set())
-              for u in ('https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=C%3A%5Cavdata%5Cavall.zip',
-                        'https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=C%3A%5Cavdata%5CPre2008.zip'):
+              for u in ('https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=C%3A%5Cavdata%5Cavall.zip', 'https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=C%3A%5Cavdata%5CPre2008.zip'):
                   try:
-                      z = zipfile.ZipFile(io.BytesIO(get(u, 1200)))
-                  except Exception as e:
-                      log('  NTSB indisponible :', u[-12:], str(e)[:80])
-                      continue
-                  for name in z.namelist():
-                      if not name.lower().endswith('.mdb'):
+                      try:
+                          z = zipfile.ZipFile(io.BytesIO(get(u, 1200)))
+                      except Exception as e:
+                          log('  NTSB indisponible :', u[-12:], str(e)[:80])
                           continue
-                      p = '/tmp/' + os.path.basename(name)
-                      open(p, 'wb').write(z.read(name))
-                      ev = {r.get('ev_id'): r for r in export(p, 'events')}
-                      cause = {}
-                      for r in export(p, 'narratives'):
-                          c = r.get('narr_cause') or ''
-                          if c and r.get('ev_id') not in cause:
-                              cause[r['ev_id']] = c
-                      for a in export(p, 'aircraft'):
-                          try:
-                              e = ev.get(a.get('ev_id'))
-                              k = (a.get('ev_id'), a.get('regis_no'))
-                              if not e or k in vus:
-                                  continue
-                              vus.add(k)
-                              cat, modele = (a.get('acft_category') or '', (a.get('acft_make', '') + ' ' + a.get('acft_model', '')).strip())
-                              if cat.upper().startswith('UN') or MILITAIRE.search(modele):
-                                  continue
-                              grav = {'FATL': 'mortel', 'SERS': 'blessés graves', 'MINR': 'blessés légers', 'NONE': 'sans blessé'}.get(e.get('ev_highest_injury', ''), '')
-                              typ = 'incident' if e.get('ev_type') == 'INC' else 'accident'
-                              R.append([date_iso(e.get('ev_date')), e.get('ev_country', '')[:4], court(', '.join(x for x in (e.get('ev_city'), e.get('ev_state')) if x), 40),
-                                        court(modele, 40), a.get('regis_no', '')[:10], court(a.get('oper_name', ''), 40), entier(e.get('inj_tot_f')) or 0,
-                                        typ + (' ' + grav if grav else ''), court(cause.get(a.get('ev_id'), ''), 160), 'NTSB', e.get('ntsb_no', '')])
-                          except Exception as _e_:
-                              print('⚠️', repr(_e_)[:150])
-                      log(f'  NTSB {name} : {len(R)} cumulés')
+                      for name in z.namelist():
+                          if not name.lower().endswith('.mdb'):
+                              continue
+                          p = '/tmp/' + os.path.basename(name)
+                          open(p, 'wb').write(z.read(name))
+                          ev = {r.get('ev_id'): r for r in export(p, 'events')}
+                          cause = {}
+                          for r in export(p, 'narratives'):
+                              c = r.get('narr_cause') or ''
+                              if c and r.get('ev_id') not in cause:
+                                  cause[r['ev_id']] = c
+                          for a in export(p, 'aircraft'):
+                              try:
+                                  e = ev.get(a.get('ev_id'))
+                                  k = (a.get('ev_id'), a.get('regis_no'))
+                                  if not e or k in vus:
+                                      continue
+                                  vus.add(k)
+                                  cat, modele = (a.get('acft_category') or '', (a.get('acft_make', '') + ' ' + a.get('acft_model', '')).strip())
+                                  if cat.upper().startswith('UN') or MILITAIRE.search(modele):
+                                      continue
+                                  grav = {'FATL': 'mortel', 'SERS': 'blessés graves', 'MINR': 'blessés légers', 'NONE': 'sans blessé'}.get(e.get('ev_highest_injury', ''), '')
+                                  typ = 'incident' if e.get('ev_type') == 'INC' else 'accident'
+                                  R.append([date_iso(e.get('ev_date')), e.get('ev_country', '')[:4], court(', '.join((x for x in (e.get('ev_city'), e.get('ev_state')) if x)), 40), court(modele, 40), a.get('regis_no', '')[:10], court(a.get('oper_name', ''), 40), entier(e.get('inj_tot_f')) or 0, typ + (' ' + grav if grav else ''), court(cause.get(a.get('ev_id'), ''), 160), 'NTSB', e.get('ntsb_no', '')])
+                              except Exception as _e_:
+                                  print('⚠️', repr(_e_)[:150])
+                          log(f'  NTSB {name} : {len(R)} cumulés')
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               return R
-
-          # Wikidata (monde)
           TROUS = []
 
           def wikidata():
               R = []
               t0 = time.time()
               for a in range(1900, datetime.date.today().year + 1, 5):
-                  TROUS.append(a)  # non lue : anciens gardés
+                  TROUS.append(a)
                   if time.time() - t0 > 3000:
                       log('  Wikidata : arrêt')
                       TROUS.extend(range(a, datetime.date.today().year + 1, 5))
                       break
-                  q = '''SELECT ?item (SAMPLE(?d) AS ?date) (SAMPLE(?m) AS ?morts) (SAMPLE(?pl) AS ?pays) (SAMPLE(?ll) AS ?lieu)
-                  (SAMPLE(?ol) AS ?op) (SAMPLE(?al) AS ?avion) (SAMPLE(?lab) AS ?titre) (SAMPLE(?ds) AS ?desc) (SAMPLE(?fr) AS ?wp) WHERE {
-                    ?item wdt:P31/wdt:P279* wd:Q744913 ; wdt:P585 ?d . FILTER(YEAR(?d) >= %d && YEAR(?d) < %d)
-                    OPTIONAL { ?item wdt:P1120 ?m } OPTIONAL { ?item wdt:P17/rdfs:label ?pl FILTER(LANG(?pl) = "fr") }
-                    OPTIONAL { ?item wdt:P276/rdfs:label ?ll FILTER(LANG(?ll) = "fr") }
-                    OPTIONAL { ?item wdt:P137/rdfs:label ?ol FILTER(LANG(?ol) IN ("fr", "en")) }
-                    OPTIONAL { ?item wdt:P121/rdfs:label ?al FILTER(LANG(?al) IN ("fr", "en")) }
-                    OPTIONAL { ?item rdfs:label ?lab FILTER(LANG(?lab) = "fr") } OPTIONAL { ?item schema:description ?ds FILTER(LANG(?ds) = "fr") }
-                    OPTIONAL { ?fr schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> }
-                  } GROUP BY ?item''' % (a, a + 5)
+                  q = 'SELECT ?item (SAMPLE(?d) AS ?date) (SAMPLE(?m) AS ?morts) (SAMPLE(?pl) AS ?pays) (SAMPLE(?ll) AS ?lieu)\n        (SAMPLE(?ol) AS ?op) (SAMPLE(?al) AS ?avion) (SAMPLE(?lab) AS ?titre) (SAMPLE(?ds) AS ?desc) (SAMPLE(?fr) AS ?wp) WHERE {\n          ?item wdt:P31/wdt:P279* wd:Q744913 ; wdt:P585 ?d . FILTER(YEAR(?d) >= %d && YEAR(?d) < %d)\n          OPTIONAL { ?item wdt:P1120 ?m } OPTIONAL { ?item wdt:P17/rdfs:label ?pl FILTER(LANG(?pl) = "fr") }\n          OPTIONAL { ?item wdt:P276/rdfs:label ?ll FILTER(LANG(?ll) = "fr") }\n          OPTIONAL { ?item wdt:P137/rdfs:label ?ol FILTER(LANG(?ol) IN ("fr", "en")) }\n          OPTIONAL { ?item wdt:P121/rdfs:label ?al FILTER(LANG(?al) IN ("fr", "en")) }\n          OPTIONAL { ?item rdfs:label ?lab FILTER(LANG(?lab) = "fr") } OPTIONAL { ?item schema:description ?ds FILTER(LANG(?ds) = "fr") }\n          OPTIONAL { ?fr schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> }\n        } GROUP BY ?item' % (a, a + 5)
                   for essai in range(4):
                       try:
                           j = json.loads(get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 120, h={'Accept': 'application/sparql-results+json', 'User-Agent': 'Cotes-et-Routes/1.0 (github.com/pablopacaut17-sudo/cotes-et-routes)'}))
                           n0 = len(R)
                           for b in j['results']['bindings']:
                               v = lambda k: b.get(k, {}).get('value', '')
-                              if MILITAIRE.search(' '.join(v(k) for k in ('op', 'titre', 'desc', 'lieu', 'avion'))):
+                              if MILITAIRE.search(' '.join((v(k) for k in ('op', 'titre', 'desc', 'lieu', 'avion')))):
                                   continue
                               qid = v('item').rsplit('/', 1)[-1]
-                              R.append([v('date')[:10], court(v('pays'), 30), court(v('lieu'), 40), court(v('avion'), 40), '', court(v('op'), 40),
-                                        entier(v('morts')), 'accident', court(' : '.join(x for x in (v('titre'), v('desc')) if x and not re.fullmatch(r'Q\d+', x)), 160), 'Wikidata',
-                                        v('wp') or 'https://www.wikidata.org/wiki/' + qid])
+                              R.append([v('date')[:10], court(v('pays'), 30), court(v('lieu'), 40), court(v('avion'), 40), '', court(v('op'), 40), entier(v('morts')), 'accident', court(' : '.join((x for x in (v('titre'), v('desc')) if x and (not re.fullmatch('Q\\d+', x)))), 160), 'Wikidata', v('wp') or 'https://www.wikidata.org/wiki/' + qid])
                           log(f'  Wikidata {a}-{a + 4} : {len(R) - n0}')
                           TROUS.remove(a)
                           break
                       except Exception as e:
                           log(f'  Wikidata {a}-{a + 4} : essai {essai + 1} {type(e).__name__} {str(e)[:60]}')
                           time.sleep(75 if '429' in str(e) else 20)
-                          if '403' in str(e) and not R:
+                          if '403' in str(e) and (not R):
                               return R
                   time.sleep(62)
               return R
 
-          # AAIB (GOV.UK)
           def aaib():
               R, debut = ([], 0)
               while debut < 40000:
@@ -171,18 +156,20 @@ jobs:
                       break
                   res = j.get('results') or []
                   for r in res:
-                      t, desc = (court(r.get('title'), 120), court(r.get('description'), 200))
-                      m = re.search(r'(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]+),? (\d{4})', desc)
-                      d = ''
-                      if m and m.group(2).lower() in MOIS:
-                          d = f'{m.group(3)}-{MOIS[m.group(2).lower()]:02d}-{int(m.group(1)):02d}'
-                      d = d or (r.get('public_timestamp') or '')[:10]
-                      im = re.search(r'\b(G-[A-Z]{4}|[A-Z]{1,2}-[A-Z0-9]{3,5}|N\d{1,5}[A-Z]{0,2})\b', t)
-                      av = re.sub(r'^AAIB (investigation|report|bulletin)[^,]*? to ', '', t).split(',')[0]
-                      if MILITAIRE.search(t + ' ' + desc):
-                          continue
-                      R.append([d, 'GB' if not im or im.group(1).startswith('G-') else '', court(desc.split(',')[1] if desc.count(',') >= 2 else '', 40), court(av, 40),
-                                im.group(1) if im else '', '', None, 'enquête AAIB', court(desc, 160), 'AAIB', 'https://www.gov.uk' + (r.get('link') or '')])
+                      try:
+                          t, desc = (court(r.get('title'), 120), court(r.get('description'), 200))
+                          m = re.search('(\\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]+),? (\\d{4})', desc)
+                          d = ''
+                          if m and m.group(2).lower() in MOIS:
+                              d = f'{m.group(3)}-{MOIS[m.group(2).lower()]:02d}-{int(m.group(1)):02d}'
+                          d = d or (r.get('public_timestamp') or '')[:10]
+                          im = re.search('\\b(G-[A-Z]{4}|[A-Z]{1,2}-[A-Z0-9]{3,5}|N\\d{1,5}[A-Z]{0,2})\\b', t)
+                          av = re.sub('^AAIB (investigation|report|bulletin)[^,]*? to ', '', t).split(',')[0]
+                          if MILITAIRE.search(t + ' ' + desc):
+                              continue
+                          R.append([d, 'GB' if not im or im.group(1).startswith('G-') else '', court(desc.split(',')[1] if desc.count(',') >= 2 else '', 40), court(av, 40), im.group(1) if im else '', '', None, 'enquête AAIB', court(desc, 160), 'AAIB', 'https://www.gov.uk' + (r.get('link') or '')])
+                      except Exception as _e_:
+                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
                   log(f'  AAIB : {len(R)} rapports')
                   if len(res) < 1000:
                       break
@@ -190,13 +177,12 @@ jobs:
                   time.sleep(1)
               return R
 
-          # TSB et CENIPA
           def tableau_generique(nom, pages, directs, pays):
               urls = list(directs)
               for p in pages:
                   try:
                       t = get(p, 60).decode('utf-8', 'ignore')
-                      urls += [urllib.parse.urljoin(p, h) for h in re.findall(r'href="([^"]+\.(?:zip|csv)[^"]*)"', t, re.I) if re.search(r'occ|ocorr', h, re.I)]
+                      urls += [urllib.parse.urljoin(p, h) for h in re.findall('href="([^"]+\\.(?:zip|csv)[^"]*)"', t, re.I) if re.search('occ|ocorr', h, re.I)]
                   except Exception as e:
                       log(f'  {nom} : page indisponible', str(e)[:60])
               for u in urls[:6]:
@@ -205,9 +191,9 @@ jobs:
                   except Exception as e:
                       log(f'  {nom} : {u[-50:]} indisponible', str(e)[:60])
                       continue
-                  fichiers = [(n, zipfile.ZipFile(io.BytesIO(b)).read(n)) for n in zipfile.ZipFile(io.BytesIO(b)).namelist() if re.search(r'occ|ocorr', n, re.I) and n.lower().endswith('.csv')] if b[:2] == b'PK' else [(u, b)]
+                  fichiers = [(n, zipfile.ZipFile(io.BytesIO(b)).read(n)) for n in zipfile.ZipFile(io.BytesIO(b)).namelist() if re.search('occ|ocorr', n, re.I) and n.lower().endswith('.csv')] if b[:2] == b'PK' else [(u, b)]
                   for n, raw in fichiers:
-                      txt = raw.decode('utf-8', 'ignore').lstrip('﻿')
+                      txt = raw.decode('utf-8', 'ignore').lstrip('\ufeff')
                       if txt.count(chr(65533)) > 50:
                           txt = raw.decode('latin-1')
                       sep = max([';', ',', '\t'], key=lambda s: txt[:3000].count(s))
@@ -216,18 +202,19 @@ jobs:
                           continue
                       cols = list(L[0].keys())
                       f = lambda *m: next((c for c in cols for x in m if c and re.search(x, c, re.I)), None)
-                      cd, cl, cm, ci, co, cf, cc = (f('occ.*date|^date|ocorrencia_dia|dt_ocorr'), f('locat|city|cidade|municip|lieu'), f('model|modelo|type'),
-                                                    f('regist|matricula|marca'), f('operat|operador'), f('fatal|morts|deaths'), f('classif|categor|event.?type|severity'))
+                      cd, cl, cm, ci, co, cf, cc = (f('occ.*date|^date|ocorrencia_dia|dt_ocorr'), f('locat|city|cidade|municip|lieu'), f('model|modelo|type'), f('regist|matricula|marca'), f('operat|operador'), f('fatal|morts|deaths'), f('classif|categor|event.?type|severity'))
                       log(f'  {nom} : {n[-40:]} : {len(L)} lignes, colonnes reconnues date={cd} lieu={cl} appareil={cm} immat={ci} morts={cf}')
                       if not cd:
                           log(f'  {nom} : colonnes disponibles {cols[:25]}')
                           continue
                       R = []
                       for l in L:
-                          d = date_iso(l.get(cd))
-                          if d:
-                              R.append([d, pays, court(l.get(cl, ''), 40), (lambda v: '' if re.fullmatch(r'[\d\s.,]*', v) else v)(court(l.get(cm, ''), 40)), court(l.get(ci, ''), 10), court(l.get(co, ''), 40),
-                                        entier(l.get(cf)) if cf else None, court(l.get(cc, '') or 'événement', 30), '', nom, ''])
+                          try:
+                              d = date_iso(l.get(cd))
+                              if d:
+                                  R.append([d, pays, court(l.get(cl, ''), 40), (lambda v: '' if re.fullmatch('[\\d\\s.,]*', v) else v)(court(l.get(cm, ''), 40)), court(l.get(ci, ''), 10), court(l.get(co, ''), 40), entier(l.get(cf)) if cf else None, court(l.get(cc, '') or 'événement', 30), '', nom, ''])
+                          except Exception as _e_:
+                              print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
                       if R:
                           return R
               return []
@@ -235,59 +222,70 @@ jobs:
           def main():
               D.mkdir(parents=True, exist_ok=True)
               tout, bilan = ([], [])
-              for nom, f in (('NTSB (États-Unis)', ntsb), ('Wikidata (monde)', wikidata), ('AAIB (Royaume-Uni)', aaib),
-                             ('TSB (Canada)', lambda: tableau_generique('TSB', ['https://www.tsb.gc.ca/eng/stats/aviation/data-5.html', 'https://www.bst-tsb.gc.ca/eng/stats/aviation/data-5.html'], [], 'CA')),
-                             ('CENIPA (Brésil)', lambda: tableau_generique('CENIPA', ['https://dados.gov.br/dados/conjuntos-dados/ocorrencias-aeronauticas-da-aviacao-civil-brasileira'],
-                                                                          ['https://sistema.cenipa.fab.mil.br/cenipa/media/opendata/ocorrencia.csv', 'http://sistema.cenipa.aer.mil.br/cenipa/media/opendata/ocorrencia.csv'], 'BR'))):
-                  t0 = time.time()
+              for nom, f in (('NTSB (États-Unis)', ntsb), ('Wikidata (monde)', wikidata), ('AAIB (Royaume-Uni)', aaib), ('TSB (Canada)', lambda: tableau_generique('TSB', ['https://www.tsb.gc.ca/eng/stats/aviation/data-5.html', 'https://www.bst-tsb.gc.ca/eng/stats/aviation/data-5.html'], [], 'CA')), ('CENIPA (Brésil)', lambda: tableau_generique('CENIPA', ['https://dados.gov.br/dados/conjuntos-dados/ocorrencias-aeronauticas-da-aviacao-civil-brasileira'], ['https://sistema.cenipa.fab.mil.br/cenipa/media/opendata/ocorrencia.csv', 'http://sistema.cenipa.aer.mil.br/cenipa/media/opendata/ocorrencia.csv'], 'BR'))):
                   try:
-                      r = f()
-                      tout += r
-                      bilan.append(f'{"✓" if r else "✘"} {nom} : {len(r)} événements ({time.time() - t0:.0f} s)')
-                  except Exception as e:
-                      bilan.append(f'✘ {nom} : {type(e).__name__} {str(e)[:100]}')
-                  log(bilan[-1])
-              # source (ou tranche Wikidata) en panne : anciens événements gardés
+                      t0 = time.time()
+                      try:
+                          r = f()
+                          tout += r
+                          bilan.append(f"{('✓' if r else '✘')} {nom} : {len(r)} événements ({time.time() - t0:.0f} s)")
+                      except Exception as e:
+                          bilan.append(f'✘ {nom} : {type(e).__name__} {str(e)[:100]}')
+                      log(bilan[-1])
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               nouvelles = {x[9] for x in tout}
               for p in D.glob('[0-9][0-9][0-9][0-9].json'):
                   try:
-                      tout += [x for x in json.loads(p.read_text(encoding='utf-8'))['items'] if x[9] not in nouvelles or (x[9] == 'Wikidata' and x[0][:4].isdigit() and int(x[0][:4]) // 5 * 5 in TROUS)]
+                      tout += [x for x in json.loads(p.read_text(encoding='utf-8'))['items'] if x[9] not in nouvelles or (x[9] == 'Wikidata' and x[0][:4].isdigit() and (int(x[0][:4]) // 5 * 5 in TROUS))]
                   except Exception as _e_:
                       print('⚠️', repr(_e_)[:150])
-              # fusion date + immatriculation ; corrections-accidents.json
               C = json.loads(pathlib.Path('data/corrections-accidents.json').read_text(encoding='utf-8')) if pathlib.Path('data/corrections-accidents.json').exists() else {}
               tout = [x for x in tout if not (x[9] == 'NTSB' and MILITAIRE.search(x[5] or '')) and C.get(f'{x[-1]}|{x[4]}', 0) is not None]
               for x in tout:
-                  for i, v in (C.get(f'{x[-1]}|{x[4]}') or {}).items():
-                      x[int(i)] = v
+                  try:
+                      for i, v in (C.get(f'{x[-1]}|{x[4]}') or {}).items():
+                          x[int(i)] = v
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               par, vus = ({}, set())
               tout.sort(key=lambda x: {'Wikidata': 0, 'NTSB': 1}.get(x[9], 2))
               for x in tout:
-                  if not x[0] or not re.match(r'\d{4}-', x[0]) or x[0] > datetime.date.today().isoformat():
-                      continue
-                  k = (x[0], re.sub('[^A-Z0-9]', '', x[4].upper())) if x[4] else None
-                  if k and k in vus:
-                      continue
-                  if k:
-                      vus.add(k)
-                  par.setdefault(x[0][:4], []).append(x)
+                  try:
+                      if not x[0] or not re.match('\\d{4}-', x[0]) or x[0] > datetime.date.today().isoformat():
+                          continue
+                      k = (x[0], re.sub('[^A-Z0-9]', '', x[4].upper())) if x[4] else None
+                      if k and k in vus:
+                          continue
+                      if k:
+                          vus.add(k)
+                      par.setdefault(x[0][:4], []).append(x)
+                  except Exception as _e_:
+                      print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
               anciens = {int(p.stem) for p in D.glob('[0-9][0-9][0-9][0-9].json')}
-              if sum(len(v) for v in par.values()) < 1000:
+              if sum((len(v) for v in par.values())) < 1000:
                   log('Base anormalement petite : fichiers existants conservés.')
               else:
                   for a, L in par.items():
-                      L.sort(key=lambda x: x[0], reverse=True)
-                      (D / f'{a}.json').write_text(json.dumps({'annee': a, 'items': L}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+                      try:
+                          L.sort(key=lambda x: x[0], reverse=True)
+                          (D / f'{a}.json').write_text(json.dumps({'annee': a, 'items': L}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+                      except Exception as _e_:
+                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
                   for a in anciens - {int(k) for k in par}:
-                      (D / f'{a}.json').unlink()
+                      try:
+                          (D / f'{a}.json').unlink()
+                      except Exception as _e_:
+                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
                   sources = {}
                   for L in par.values():
-                      for x in L:
-                          sources[x[9]] = sources.get(x[9], 0) + 1
-                  (D / 'index.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'annees': {a: len(par[a]) for a in sorted(par)}, 'total': sum(len(v) for v in par.values()),
-                                                            'sources': sources, 'champs': ['date', 'pays', 'lieu', 'appareil', 'immatriculation', 'exploitant', 'morts', 'gravite', 'resume', 'source', 'lien'],
-                                                            'note': 'Sources ouvertes : NTSB, Wikidata, AAIB, TSB, CENIPA. Aviation militaire et drones exclus.'}, ensure_ascii=False), encoding='utf-8')
-                  log(f"Base mondiale : {sum(len(v) for v in par.values())} événements sur {len(par)} années")
+                      try:
+                          for x in L:
+                              sources[x[9]] = sources.get(x[9], 0) + 1
+                      except Exception as _e_:
+                          print(f'⚠️ élément ignoré : {type(_e_).__name__} {str(_e_)[:150]}', flush=True)
+                  (D / 'index.json').write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'annees': {a: len(par[a]) for a in sorted(par)}, 'total': sum((len(v) for v in par.values())), 'sources': sources, 'champs': ['date', 'pays', 'lieu', 'appareil', 'immatriculation', 'exploitant', 'morts', 'gravite', 'resume', 'source', 'lien'], 'note': 'Sources ouvertes : NTSB, Wikidata, AAIB, TSB, CENIPA. Aviation militaire et drones exclus.'}, ensure_ascii=False), encoding='utf-8')
+                  log(f'Base mondiale : {sum((len(v) for v in par.values()))} événements sur {len(par)} années')
               LOG.parent.mkdir(parents=True, exist_ok=True)
               LOG.write_text('Dernier passage : ' + time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()) + '\n' + '\n'.join(bilan) + '\n\nDétail :\n' + '\n'.join(journal[-60:]) + '\n', encoding='utf-8')
           if __name__ == '__main__':
