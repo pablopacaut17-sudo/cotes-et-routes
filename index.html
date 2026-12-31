@@ -3759,7 +3759,8 @@ function fleetStatsAnswer(q){
     if(FSTAT&&FSTAT.ty&&FSTAT.ty[code]&&FSTAT.ty[code].al){const T=FSTAT.ty[code],nd=Object.keys(T.days).length||1;const L=Object.entries(T.al).slice(0,N);return card("Vols observés (OpenSky)",`Les compagnies qui font le plus voler le ${lab}`,olist(L,([op,n])=>`<b>${ALICAO(op)}</b> : ${fmt(n/nd,1)} départs observés par jour`)+`<p class="note">${WAIT_FLEET}</p>`);}
     return card("Réponse",`Compagnies qui exploitent le plus ${de_(lab)}${lab}`,`<p>${WAIT_FLEET}</p>`);}
   // b) aéroports où le type atterrit / décolle le plus
-  if(a&&code&&/aeroport|aeroports|ou (atterri|decolle|vole|voit|trouve|passe)/.test(q)){
+  // 31/12/2026 : « aéroport de Haiphong (Hai An) » n'est pas un classement de l'An-24 (« An » pris pour Antonov)
+  if(a&&code&&/aeroport|aeroports|ou (atterri|decolle|vole|voit|trouve|passe)/.test(q)&&!(/\baeroport (de|d|du|des)\b/.test(q)&&!/aeroports|plus|top|classement|principa|premier|\bou\b/.test(q))){
     const arr=/atterri|arriv|pose/.test(q);
     if(FSTAT&&FSTAT.ty&&FSTAT.ty[code]){const T=FSTAT.ty[code],nd=Object.keys(T.days).length||1;const src=arr?(T.arr||{}):T.top;const L=Object.entries(src).slice(0,N);
       if(L.length)return card(`Vols observés (OpenSky), moyenne sur ${nd} jour${nd>1?"s":""}`,`Les ${L.length} aéroports où ${arr?"atterrissent":"décollent"} le plus ${de_(lab)}${lab}`,olist(L,([ic,n])=>`<b>${icaoLab(ic)}</b> : ${fmt(n/nd,1)} ${arr?"atterrissages":"décollages"} par jour`)+`<p class="note">${arr?"Atterrissages comptés sur les vols partis des 300 plus grands aéroports suivis.":"Décollages observés dans les 300 plus grands aéroports suivis."}</p>`);}
@@ -3781,6 +3782,8 @@ function fleetStatsAnswer(q){
     return card("Statistiques IATA 2025","Les types d’avions qui ont effectué le plus de vols en 2025",olist([["Boeing 737 (toutes versions)","10,8 millions de vols"],["Airbus A320","8,7 millions"],["Airbus A321","4,2 millions"],["Embraer E170/E190","2,7 millions"],["Airbus A319","1,4 million"],["Boeing 787","795 000"],["Airbus A220","530 000"],["Airbus A350","434 000"],["Airbus A380","90 000"]].slice(0,N),x=>`<b>${x[0]}</b> : ${x[1]}`)+`<p class="note">Source : IATA. Un classement mis à jour chaque jour s’affichera ici quand le robot OpenSky aura tourné.</p>`);}
   return null;}
 function gSearch(raw){
+  {const mA=String(raw||"").match(/^\s*(?:l['’]\s*)?a[ée]roport\s+(?:international\s+)?(?:de\s+la\s+|de\s+l['’]\s*|de\s+|d['’]\s*|du\s+|des\s+)([^?]+)$/i); // 31/12/2026 : « aéroport de Haiphong (Hai An) » → fiche de l'aéroport (avant : une FAQ sur la ponctualité)
+   if(mA){const rest=mA[1].replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();if(rest.length>=2&&rest.split(" ").length<=4&&!/\b(plus|meilleur|proche|ponctuel|grand|quel|quelle|combien|ou|où|vols?|retards?|m[ée]t[ée]o|pistes?|histoire|parking|acc[eè]s|code)\b/i.test(rest))return gSearch(rest);}}
   const q=norm(raw).trim().replace(/\b(crach|krash|crahs|crasch)\b/g,"crash").replace(/\b(acc?id[ae]nt|accidant)(s?)\b/g,"accident$2").replace(/\bcatastrof\w*/g,"catastrophe"); const out=[]; // fautes courantes : « crach », « acident »
   if(q.length<2){$("gCount").textContent="Tapez au moins deux caractères.";$("gRes").innerHTML="";$("gAns").innerHTML="";return;}
   if(/qu est ce|c est quoi|que veut dire|definition|signifie/.test(q)){const ga=glossAnswer(q);if(ga&&!faqMatch(raw).length){$("gAns").innerHTML=ga;$("gCount").textContent="";$("gRes").innerHTML="";return;}}
