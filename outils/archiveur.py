@@ -54,6 +54,8 @@ PLAFOND_ALERTE = 1500 * 2**20   # 1,5 Go dans la branche : alerte, et tous les f
 PLAFOND_DUR = 1800 * 2**20      # 1,8 Go : seulement les résumés (le dépôt principal ne doit pas dépasser 3,5 Go)
 EXCLU = re.compile(r'^data/(logs/|aeroports/ap/|aeroports/cies/|histoire/(ap|cie)/|histoire/wikidata-codes|flights/\d|trafic/\d|recherche/|fiches-index\.json\.gz$|accidents-index\.json\.gz$|archive-config\.json$)')
 
+LOTS = ['data/histoire/ap', 'data/histoire/cie']  # archivés en un seul fichier par dossier (voir main)
+
 THEMES = [
     ('aeroports', 'Fiches aéroport et gros porteurs (nos archives)', r'^data/aeroports/'),
     ('direct', 'Vols en direct, urgences et statut FAA', r'^data/officiel/(en-vol|urgences|faa-statut)\.json$'),
@@ -69,6 +71,8 @@ THEMES = [
     ('encyclopedie', 'Encyclopédie, fiches et rubriques', r'.'),
 ]
 TITRES = {
+    'data/histoire/ap/_lot.json': 'Histoire des aéroports (Wikidata : dates clés, toutes les fiches)',
+    'data/histoire/cie/_lot.json': 'Histoire des compagnies (Wikidata : dates clés, toutes les fiches)',
     'data/aeroports/gros-porteurs.json': 'Gros porteurs : classement mondial des aéroports et par modèle',
     'data/aeroports/index.json': 'Aéroports suivis : mouvements et gros porteurs par jour',
     'data/officiel/en-vol.json': 'Avions en vol dans le monde (positions, nombre)',
@@ -342,6 +346,37 @@ def main():
         if e and e.get('d') == cle and not FORCER:
             continue  # déjà une version pour ce créneau (jour ou heure) : la suivante sera prise au créneau suivant
         a_faire.append((src, b, h, cle, mode))
+
+    # 31/12/2026 : dossiers de petites fiches écartées une à une (des milliers de fichiers) archivés en LOT :
+    # un seul fichier virtuel {nom: contenu}, rythme selon son poids (complet toutes les 4 semaines + résumé des changements)
+    for dossier in LOTS:
+        dd = SRC / dossier
+        if not dd.is_dir():
+            continue
+        lot = {}
+        for p in sorted(dd.glob('*.json')):
+            try:
+                x = json.loads(p.read_text(encoding='utf-8'))
+            except Exception:
+                continue
+            if isinstance(x, dict):  # la date de passage du robot, la même partout, est mise à part : le résumé ne garde que les vrais changements
+                m = x.pop('maj', None)
+                if m and str(m) > str(lot.get('_maj', '')):
+                    lot['_maj'] = m
+            lot[p.stem] = x
+        if not lot:
+            continue
+        src = dossier + '/_lot.json'
+        b = json.dumps(lot, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+        h = hashlib.sha256(b).hexdigest()[:20]
+        e = F.get(src)
+        if e and e.get('h') == h:
+            continue
+        g = len(gz(b))
+        mode = 'mois' if (g > LOURD or dur) else 'semaine' if (g > MOYEN or alerte) else 'jour'
+        if e and e.get('d') == J and not FORCER:
+            continue
+        a_faire.append((src, b, h, J, mode))
 
     # trafic mondial heure par heure : journées complètes pas encore résumées
     tdir = SRC / 'data/trafic'

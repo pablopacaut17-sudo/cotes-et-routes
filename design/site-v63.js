@@ -269,7 +269,7 @@
 
   /* « compagnie Central Mountain Air » (15/12/2026, robot de contrôle) : petites compagnies du réseau (routes.json) */
   function carteCompagnie(raw) {
-    var m = N(raw).match(/^(?:la |une )?(?:compagnies?|airlines?|transporteur) (?:aerienne )?(.{3,})$/); if (!m) return null;
+    var m = N(raw).match(/^(?:la |une )?(?:compagnies?|airlines?|transporteur|flottes?(?: de la| de| du| d)?) (?:aerienne )?(.{3,})$/); if (!m) return null; // 31/12 : « flotte Peoples » aussi
     var rn; try { rn = RN; } catch (e) { return null; } if (!rn || !rn.C || !rn.alN) return null;
     var cible = m[1], best = null;
     rn.alN.forEach(function (n, id) { var c = rn.C[id]; if (!c) return; var nn = N(c[1] || ''); if (!nn) return;

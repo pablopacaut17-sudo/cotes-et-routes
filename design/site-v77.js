@@ -53,8 +53,12 @@
     h += '<p class="h76-n">Sources : ' + (d.q ? '<a href="https://www.wikidata.org/wiki/' + E(d.q) + '" target="_blank" rel="noopener">Wikidata ' + E(d.q) + '</a> (CC0), phrases écrites automatiquement par le robot du site' : 'aucun élément Wikidata trouvé pour le code ' + E(d.code)) + ' · mis à jour chaque semaine (' + E(d.maj || '') + ').</p>';
     return h;
   }
-  function bloc(typ, code) {
-    return J(B + typ + '/' + code + '.json').catch(function () { return { code: code, nom: code, absent: 1 }; });
+  function bloc(typ, code) { // 31/12 : on ne demande le fichier que si l'index le connaît (évite les 404, ex. TUS)
+    var abs = { code: code, nom: code, absent: 1 };
+    return J(B + 'index.json').then(function (I) {
+      if (!I || !I[typ] || !I[typ][code]) return abs;
+      return J(B + typ + '/' + code + '.json');
+    }).catch(function () { return abs; });
   }
 
   /* ---------------- placement dans la fiche ---------------- */

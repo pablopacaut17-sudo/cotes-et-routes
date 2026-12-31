@@ -96,6 +96,10 @@
     });
     return (simples.length ? '<div class="scroll68"><table><tbody>' + simples.join('') + '</tbody></table></div>' : '') + h;
   }
+  function rendreLot(d, filtre) { // 31/12 : dossiers de fiches archivés en lot (histoire des aéroports et compagnies)
+    var L = Object.keys(d || {}).filter(function (k) { return k.charAt(0) !== '_'; }).map(function (k) { return [k, d[k]]; });
+    return '<p class="note68">' + L.length.toLocaleString('fr-FR') + ' fiches dans cette version' + (d && d._maj ? ' (passage du robot du ' + E(d._maj) + ')' : '') + ' : tapez un code ou un nom dans le filtre.</p>' + tableObjets(L, filtre, 'code');
+  }
   function rendreBourse(d, filtre, date) {
     var f = N(filtre), h = '<div class="scroll68"><table><thead><tr><th>Société</th><th>Clôture de la semaine</th><th>Semaine du</th><th>Devise</th></tr></thead><tbody>', n = 0;
     Object.keys(d.societes || {}).forEach(function (code) {
@@ -189,6 +193,7 @@
             var corps;
             if (v[1] === 'r') corps = rendreResume(d, e) + (e.c ? '<button type="button" data-cr68k="' + E(d.depuis_complet) + '" data-cr68t="c">Voir l’instantané complet du ' + E(dateFr(d.depuis_complet)) + '</button>' : '');
             else if (s === 'data/weather.json') corps = rendreMeteo(d, filtre);
+            else if (/\/_lot\.json$/.test(s)) corps = rendreLot(d, filtre);
             else corps = rendreGenerique(d, filtre);
             $(id + 'r').innerHTML = '<h3>' + E(idx.titre || '') + ' — version du ' + E(dateFr(v[0])) + '</h3>' + (v[0].slice(0, 10) !== date ? '<p class="note68">Pas de changement archivé le ' + E(dateFr(date)) + ' : voici la version en vigueur ce jour-là.</p>' : '') + liste + corps + '<p class="note68">' + lienV(e, v) + '</p>';
             if (s === 'data/weather.json' && filtre && duJour.length > 1) releves(e, duJour, filtre);
@@ -219,7 +224,7 @@
         var k = a.getAttribute('data-cr68k'), e = F[src()];
         $(id + 'r').innerHTML = '<p class="note68">Chargement…</p>';
         lire(cheminVersion(e, k, 'c')).then(function (d) {
-          $(id + 'r').innerHTML = '<h3>' + E(e.f || '') + ' — version du ' + E(dateFr(k)) + '</h3>' + (src() === 'data/weather.json' ? rendreMeteo(d, fIn.value) : rendreGenerique(d, fIn.value)) + '<p class="note68">' + lienV(e, [k, 'c']) + '</p>';
+          $(id + 'r').innerHTML = '<h3>' + E(e.f || '') + ' — version du ' + E(dateFr(k)) + '</h3>' + (src() === 'data/weather.json' ? rendreMeteo(d, fIn.value) : /\/_lot\.json$/.test(src()) ? rendreLot(d, fIn.value) : rendreGenerique(d, fIn.value)) + '<p class="note68">' + lienV(e, [k, 'c']) + '</p>';
         }).catch(function (err) { $(id + 'r').innerHTML = '<p>Version illisible (' + E(err.message) + ').</p>'; });
       });
       $(id + 'b').onclick = montrer;
@@ -275,7 +280,7 @@
     metiers: ['data/rubriques/metiers.json'],
     musees: ['data/rubriques/musees.json'],
     pionniers: ['data/rubriques/pionniers.json', 'data/officiel/personnalites.json'],
-    histoire: ['data/histoire/index.json'],
+    histoire: ['data/histoire/index.json', 'data/histoire/ap/_lot.json', 'data/histoire/cie/_lot.json'],
     cargo: ['data/officiel/pays-banque-mondiale.json', 'data/eurostat.json'],
     constructeurs: ['data/calendrier-histoire.json', 'data/engine-emissions.json']
   };
