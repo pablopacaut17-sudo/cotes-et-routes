@@ -2,7 +2,7 @@ name: "Popularité des avions, compagnies et aéroports depuis 2015 (pages vues 
 
 on:
   schedule:
-    - cron: "37 4 3 * *"
+    - cron: "37 4 * * 1,4"  # 31/12/2026 : deux fois par semaine (rattrapage par morceaux de 75 min, puis seulement les mois nouveaux)
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
               print(s, flush=True)
               J.append(s)
 
-          def get(u, t=60, essais=5, data=None):
+          def get(u, t=60, essais=4, data=None):
               for i in range(essais):
                   try:
                       with urllib.request.urlopen(urllib.request.Request(u, data=data, headers=UA), timeout=t) as r:
@@ -45,7 +45,7 @@ jobs:
                       if e.code == 404:
                           return None
                       log('  essai', i + 1, ':', e.code, u[:90])
-                      time.sleep((20 if e.code == 429 else 4) * (i + 1))
+                      time.sleep((8 if e.code == 429 else 3) * (i + 1))
                   except Exception as e:
                       log('  essai', i + 1, ':', str(e)[:120], u[:90])
                       time.sleep(4 * (i + 1))
@@ -116,12 +116,15 @@ jobs:
               d = get(u)
               return {i['timestamp'][:4] + '-' + i['timestamp'][4:6]: i['views'] for i in (d or {}).get('items', [])} if d else None
           res = {}
+          T0 = time.time()
           for g, C in cand.items():
               A = ancien.get(g, {})
               R = {c: v for c, v in A.items() if c in C}  # gardés si la lecture échoue cette fois
 
               def un(item):
                   c, t = item
+                  if time.time() - T0 > 75 * 60:  # budget : le reste au prochain passage (anciens résultats gardés)
+                      return (c, t, None)
                   old = A.get(c) if A.get(c, {}).get('t') == t else None
                   mois = dict(old['m']) if old else {}
                   deb = mois_suiv(max(mois)).replace('-', '') + '0100' if mois else '2015070100'
