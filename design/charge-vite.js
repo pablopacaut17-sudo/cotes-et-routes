@@ -20,7 +20,7 @@
   if (!window.fetch || window.CRVite || /[?&]vite=0/.test(location.search)) return;
   var F = window.fetch.bind(window);
   // Fichiers que l'accueil utilise lui-même (petits) : jamais retenus.
-  var ACCUEIL = /data\/(counter|calendrier-histoire|faq\/verifiees|archive-config|officiel\/wikidata-plus|langue[^/]*)\.json|\/design\/|\/icones\/|manifest/;
+  var ACCUEIL = /data\/(counter|calendrier-histoire|rubriques\/compagnies-disparues|faq\/verifiees|archive-config|officiel\/wikidata-plus|langue[^/]*)\.json|\/design\/|\/icones\/|manifest/;
   // Données retenues : tout le dossier data/ du site et les archives publiques des dépôts de Pablo.
   var DONNEE = /(^|\/)data\/|raw\.githubusercontent\.com\/pablopacaut17-sudo\/|pablopacaut17-sudo\.github\.io\/cotes-et-routes-|\/(index-vols|horaires|indicatifs)\//;
   // Fichiers à servir en premier selon la rubrique ouverte (les autres partent 1,2 s plus tard).

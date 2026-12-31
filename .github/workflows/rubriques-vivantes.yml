@@ -38,7 +38,7 @@ jobs:
           5. compagnies-disparues : compagnies aériennes dissoutes (Wikidata, P576).
           6. ballons : constructeurs de ballons et dirigeables dans les mêmes registres ouverts.
           Chaque volet est indépendant : en cas d'échec, l'ancien fichier est gardé."""
-          import json, gzip, glob, re, csv, io, statistics, datetime, pathlib, urllib.request, urllib.parse, traceback
+          import json, time, gzip, glob, re, csv, io, statistics, datetime, pathlib, urllib.request, urllib.parse, traceback
           OUT = pathlib.Path('data/rubriques')
           OUT.mkdir(parents=True, exist_ok=True)
           AUJ = datetime.date.today().isoformat()
@@ -222,7 +222,26 @@ jobs:
               L = sorted(R.values(), key=lambda x: -x[6])
               if len(L) < 200:
                   raise ValueError(f'seulement {len(L)} compagnies')
-              ecrire('compagnies-disparues.json', {'source': 'Wikidata (CC0)', 'champs': ['nom', 'pays', 'creation', 'fin', 'iata', 'oaci', 'notoriete', 'article_fr', 'wikidata'], 'compagnies': L})
+              # 31/12/2026 : date complète de fin d'activité (P576 précise au jour) pour « Ce jour-là, cette compagnie a disparu » ;
+              # requête à part, anciennes dates gardées si Wikidata refuse (429)
+              J = {}
+              try:
+                  vieux = json.loads((OUT / 'compagnies-disparues.json').read_text(encoding='utf-8')).get('compagnies', [])
+                  J = {c[8]: c[9] for c in vieux if len(c) > 9 and c[9]}
+              except Exception:
+                  pass
+              try:
+                  time.sleep(5)
+                  for b in sparql('SELECT ?i ?fin WHERE { ?i wdt:P31 wd:Q46970 ; p:P576 ?st . ?st psv:P576 ?fv . ?fv wikibase:timeValue ?fin ; wikibase:timePrecision ?pr . FILTER(?pr >= 11) }'):
+                      q, f = v(b, 'i').rsplit('/', 1)[-1], v(b, 'fin')[:10]
+                      if re.fullmatch('\\d{4}-\\d\\d-\\d\\d', f) and (q not in J or f < J[q]):
+                          J[q] = f
+                  print('dates de fin au jour :', len(J))
+              except Exception as e:
+                  print('dates de fin au jour : Wikidata refuse, anciennes gardées', len(J), e)
+              for c in L:
+                  c.append(J.get(c[8], '') if J.get(c[8], '')[:4] == str(c[3]) else '')
+              ecrire('compagnies-disparues.json', {'source': 'Wikidata (CC0)', 'champs': ['nom', 'pays', 'creation', 'fin', 'iata', 'oaci', 'notoriete', 'article_fr', 'wikidata', 'fin_date'], 'compagnies': L})
           BALLONS = [('Cameron Balloons', 'cameron'), ('Lindstrand', 'lindstrand'), ('Thunder & Colt', 'thunder|colt balloon'), ('Ultramagic', 'ultramagic'), ('Kubíček', 'kubicek'), ('Firefly / Balloon Works', 'firefly|balloon works'), ('Head Balloons', 'head balloon'), ('Aerostar / Raven', 'aerostar international|aerostar (rx|s-?\\d)|^raven'), ('Avian', '\\bavian\\b'), ('Adams', '\\badams balloon'), ('Galaxy', 'galaxy balloon'), ('Schroeder', 'schroeder'), ('Sky Balloons', 'sky balloons'), ('Barnes', 'barnes'), ('Aerotek', 'aerotek'), ('Dirigeables (tous constructeurs)', 'airship|blimp|zeppelin|dirig')]
           BRE = [(n, re.compile(e)) for n, e in BALLONS]
           GEN = re.compile('balloon|ballon|balony|airship|blimp|zeppelin|dirig|cameron|lindstrand|ultramagic|kubicek|firefly|thunder.*colt|aerostar international|aerostar (rx|s-?\\d)|^raven')
