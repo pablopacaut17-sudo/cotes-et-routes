@@ -48,6 +48,7 @@
   // rubrique qui change après) ; les questions-réponses (faq/) toutes ensemble, leur rangement changeant au fil des ajouts ;
   // « /^(?!.*opensky)/ » = tous les gros fichiers sauf ceux-là (essai du 31/12 : rubrique complète sans eux).
   var BESOIN2 = {
+    compagnies: /faq\/\d/,  // 31/12/2026 (soir) : questions-réponses du bas de page (site-v30) ; opensky, flights/stats inutiles
     accidents: /routes/,
     actu: /routes/,
     aeroports: /faq\/\d/,
@@ -117,7 +118,7 @@
   // 31/12/2026 : 107 rubriques vérifiées complètes sans les gros fichiers non listés dans BESOIN / BESOIN2 au téléphone (outils/controle/essai_lourds.js : même texte
   // qu'avec ?vite=0 au bout de 13-16 s). Sur les autres, les gros fichiers partent comme avant (au bout de 4 s ou en y arrivant).
   var SANS_LOURD = /^(accidents|accidents-marquants|actu|aerodromes|aeroports|aeroports-remarquables|ailes|airbus|alertes|anim|annee2026|annuaire|annuel|apropos|archives|archives-sources|aviation-loisir|avions|avions-legende|ballons|base|bourse|calendrier|cargo|carte|carteciel|catalogue|ciel|cimetieres|classements|clubs|cmpap|cmpcie|compagnies|compagnies-disparues|comparateur|comparer|comprendre|compteur|constructeurs|contact|controle-aerien|convertisseur|coupdoeil|culture|dangers|devine|direct|dossier|economie|enquetes|environnement|espace|etat|europe|faq|fichepays|fournisseurs|france|graphiques|gros-porteurs|helicopteres|histoire|historique|horaires|immat|industrie|jeux|lexique|lignes|lignesobs|meetings|metar|meteo|meteo-aero|metiers|mon-aeroport|mondial|monespace|moteurs|musees|navigation|nouveautes|organismes|palmares|partir|passagers|photos|pionniers|pistes|plan|ponctualite|popularite|quiz|recherche|records|registre|retards|robots|securite|semaine|sources|spots|technologies|tendances|top-lignes|tourisme|trafic|trajet|trajet-vol|trajets|typesoaci|vols)$/;
-  var ATTENTE_OK = /^(vols)$/;  // 31/12/2026 (soir) : « Chargement… » sans lien avec les gros fichiers (essai : texte identique à ?vite=0)
+  var ATTENTE_OK = /^(vols|compagnies)$/;  // 31/12/2026 (soir) : « Chargement… » sans lien avec les gros fichiers (essai : texte identique à ?vite=0)
   function besoin(url) { var b = BESOIN[vue()], b2 = BESOIN2[vue()]; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
