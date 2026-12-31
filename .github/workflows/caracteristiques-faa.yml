@@ -194,6 +194,11 @@ jobs:
               log('Trop peu de types :', len(res))
               LOG.write_text('\n'.join(J) + '\n')
               raise SystemExit(1)
+          # 31/12/2026 : pas d'aviation militaire sur le site : types militaires (chasse, bombardiers, ravitailleurs,
+          # transport et entraînement militaires, avions de guerre) retirés
+          MIL = {'A10', 'A400', 'B1', 'B2', 'B52', 'C130', 'C30J', 'C160', 'C17', 'C5', 'C5M', 'CL41', 'E3TF', 'E3CF', 'E6', 'E8', 'F15', 'F16', 'F18H', 'F18S', 'F22', 'F35', 'HAWK', 'K35R', 'K35E', 'KC2', 'KC10', 'P3', 'P8', 'L5', 'P51', 'T28', 'T34P', 'T38', 'T6', 'TEX2', 'V22', 'U2', 'H60', 'C2', 'E2'}
+          res = {k: v for k, v in res.items() if k not in MIL and not re.search('fighter|bomber|tanker|military|stratofortress|hornet|raptor|osprey|warthog', json.dumps(v), re.I)}
+          log('Types civils gardés :', len(res))
           OUT.write_text(json.dumps({'maj': datetime.date.today().isoformat(), 'source': 'FAA, Aircraft Characteristics Database', 'url': BASE, 'fichier': src, 'licence': 'Domaine public (œuvre du gouvernement fédéral américain)', 'unites': {'env': 'm (sans winglets)', 'env_w': 'm (avec winglets)', 'long': 'm', 'haut': 'm', 'mtow': 'kg', 'vapp': 'nœuds'}, 'types': dict(sorted(res.items()))}, ensure_ascii=False, separators=(',', ':')))
           log('Écrit :', len(res), 'indicatifs OACI,', sum((len(x) for x in res.values())), 'versions')
           LOG.write_text(datetime.datetime.utcnow().strftime('Dernier passage : %Y-%m-%d %H:%M UTC\n') + '\n'.join(J) + '\n')

@@ -229,7 +229,7 @@
 
   // Fichiers attendus mais pas encore produits par leurs robots (404 relevés par le robot de contrôle le 15/12/2026) :
   // réponse « absent » immédiate, sans requête. Quand un robot produit enfin l'un d'eux, l'enlever de cette liste.
-  var ABSENTS = /data\/officiel\/(aeroports-au|boeing|caracteristiques-faa|co2-vols|collisions-faune|ets-compagnies|inde|lignes-officielles|mouvements-ca|ponctualite-europe|types-oaci)\.json/;
+  var ABSENTS = /data\/officiel\/(aeroports-au|boeing|co2-vols|collisions-faune|ets-compagnies|inde|lignes-officielles|mouvements-ca|ponctualite-europe|types-oaci)\.json/;
 
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
