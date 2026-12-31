@@ -11,6 +11,8 @@
 <link rel="preload" href="design/site-v62.js?v=3" as="script">
 <title>Cotes & Routes — l’aviation commerciale au mètre près</title>
 <link rel="stylesheet" href="design/vendor/polices/polices.css">
+<script>/* 31/12 « Radar rapide 2 » : carte en direct ouverte directement : Leaflet (servi par le site) demandé tout de suite, en priorité */
+try{if(/^#(direct|carteciel|carte)\b/.test(location.hash)){['design/vendor/leaflet/leaflet-cr.js|script','design/vendor/leaflet/leaflet.css|style'].forEach(function(x){x=x.split('|');var l=document.createElement('link');l.rel='preload';l.href=x[0];l.as=x[1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);});}}catch(e){}</script>
 <style>
 :root{
   --paper:#E8EDF1; --surface:#F6F8FA; --ink:#102A43; --muted:#4F6479; --line:#C2CED8;

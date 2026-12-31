@@ -34,7 +34,7 @@
   function charge(src, css) {
     return new Promise(function (ok, ko) {
       if (css) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); }
-      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s);
+      var s = document.createElement('script'); try { s.fetchPriority = 'high'; } catch (x) {} s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s);
     });
   }
   var pL = null, pF = null;
