@@ -38,8 +38,8 @@
     });
   }
   var pL = null, pF = null;
-  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css')); }
-  function flux() { return window.CRFlux ? Promise.resolve() : (pF = pF || charge('spotting/flux.js?v=70')); }
+  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('design/vendor/leaflet/leaflet-cr.js', 'design/vendor/leaflet/leaflet.css')); }
+  function flux() { return window.CRFlux ? Promise.resolve() : (pF = pF || charge('spotting/flux.js?v=83')); }
   var TYPEHEX = null;
   function typesHex() { return TYPEHEX = TYPEHEX || fetch('data/icao24-type.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }
   function lireGz(u) {

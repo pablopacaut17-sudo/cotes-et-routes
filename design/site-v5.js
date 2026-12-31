@@ -128,7 +128,7 @@
 
   /* ---------- encore des centaines de graphiques ---------- */
   var chP = null, fait = false, PAL = ['#FFC72C', '#1B6FD1', '#E36BB7', '#2E9D62', '#F2853A', '#7A5AE0', '#22A7B5', '#C2187A', '#B5C334', '#5B6B7A', '#E0B04A', '#8C9AA8'];
-  function chart() { if (window.Chart) return Promise.resolve(); if (!chP) chP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); return chP; }
+  function chart() { if (window.Chart) return Promise.resolve(); if (!chP) chP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'design/vendor/chart/chart.umd.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); return chP; }
   function G(cv, o) {
     var dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
     Chart.defaults.color = dark ? '#9AABBB' : '#4C6075'; Chart.defaults.borderColor = dark ? '#263A4C' : '#D5DEE6'; Chart.defaults.font.family = 'Overpass, Arial, sans-serif';

@@ -159,7 +159,7 @@
       var s = document.createElement('script'); s.src = js; s.onload = ok; s.onerror = ko; document.head.appendChild(s);
     });
   }
-  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css').catch(function (e) { pL = null; throw e; })); }
+  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('design/vendor/leaflet/leaflet-cr.js', 'design/vendor/leaflet/leaflet.css').catch(function (e) { pL = null; throw e; })); }
   function arc(g) {  // orthodromie en 24 points
     var r = Math.PI / 180, la1 = g[0] * r, lo1 = g[1] * r, la2 = g[2] * r, lo2 = g[3] * r, P = [];
     var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((la2 - la1) / 2), 2) + Math.cos(la1) * Math.cos(la2) * Math.pow(Math.sin((lo2 - lo1) / 2), 2)));

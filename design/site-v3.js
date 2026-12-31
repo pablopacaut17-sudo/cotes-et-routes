@@ -121,7 +121,7 @@
   var chartP = null, graphFait = false;
   function chartJs() {
     if (window.Chart) return Promise.resolve();
-    if (!chartP) chartP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    if (!chartP) chartP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'design/vendor/chart/chart.umd.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
     return chartP;
   }
   function lire(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }

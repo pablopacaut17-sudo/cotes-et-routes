@@ -177,6 +177,32 @@ jobs:
           (B / "etat.json").write_text(json.dumps({"maj": d.strftime("%Y-%m-%dT%H:%MZ"), "jours": sorted(x.name for x in B.glob("20*")), "fichiers": {x.name: sorted(f.name[2:4] for f in x.glob("h_*.json.gz")) for x in B.glob("20*")}}))  # 29/12 : liste des fichiers pour le rejeu de zone (design/site-v76.js)
           print("traces :", n, "positions ajoutées", jour, d.strftime("%H:%M"))
           PYEOF
+          cat > /tmp/site.py <<'PYEOF'
+          """31/12/2026 « Radar rapide 2 » (Chine) : raw.githubusercontent.com est bloqué ou pendant en Chine. Copie légère de la
+          photographie servie par le site lui-même (github.io, même origine que le radar) : spotting/monde-site.json, avions en vol
+          hors Europe et Amérique du Nord (là où le direct ADS-B manque ; ailleurs le direct suffit), coordonnées à 0,01°.
+          Écrite sur main par l'API « contents » (un seul commit, sans clone), toutes les 30 min, ≈ 60 Ko."""
+          import json, os, base64, urllib.request
+          M = json.load(open('/tmp/direct/monde.json'))
+          def loin(a): return not ((34 <= a[2] <= 72 and -25 <= a[3] <= 45) or (24 <= a[2] <= 62 and -130 <= a[3] <= -60))
+          L = [[a[0], a[1], round(a[2], 2), round(a[3], 2), None if a[4] is None else int(round(a[4] / 30) * 30), 0, a[6], a[7], a[8]] for a in M['avions'] if not a[5] and loin(a)]
+          txt = json.dumps({'t': M['t'], 'n': len(L), 'partielle': 1, 'zone': 'monde hors Europe et Amérique du Nord', 'champs': M['champs'], 'avions': L}, separators=(',', ':'))
+          api = 'https://api.github.com/repos/' + os.environ['REPO'] + '/contents/spotting/monde-site.json'
+          H = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'User-Agent': 'cotes-et-routes'}
+          for essai in range(3):
+              try:
+                  sha = None
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(api + '?ref=main', headers=H), timeout=30) as r: sha = json.loads(r.read())['sha']
+                  except Exception: pass
+                  d = {'message': 'Photographie mondiale servie par le site (radar en Chine)', 'content': base64.b64encode(txt.encode()).decode(), 'branch': 'main',
+                       'committer': {'name': 'robot-cotes-et-routes', 'email': '41898282+github-actions[bot]@users.noreply.github.com'}}
+                  if sha: d['sha'] = sha
+                  with urllib.request.urlopen(urllib.request.Request(api, data=json.dumps(d).encode(), headers=H, method='PUT'), timeout=60) as r: r.read()
+                  print('monde-site.json :', len(L), 'avions,', len(txt) // 1024, 'Ko'); break
+              except Exception as e:
+                  print('monde-site.json : envoi impossible', type(e).__name__, flush=True)
+          PYEOF
           export GIT_AUTHOR_NAME="robot-cotes-et-routes" GIT_COMMITTER_NAME="robot-cotes-et-routes" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
           URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           if git clone -q --depth 1 --branch direct "$URL" /tmp/ancien; then NEUF=0; else rm -rf /tmp/ancien; mkdir -p /tmp/ancien; git -C /tmp/ancien init -q -b direct; NEUF=1; fi
@@ -194,6 +220,7 @@ jobs:
               git add -A
               if [ "$NEUF" = "1" ]; then git commit -qm "Avions du monde en direct"; NEUF=0; else git commit -q --amend -m "Avions du monde en direct"; fi
               git push -qf "$URL" HEAD:direct || echo "Envoi impossible cette fois"
+              if [ "$i" = 1 ] || [ "$i" = 7 ]; then python3 /tmp/site.py || echo "Copie du site impossible cette fois"; fi
               if [ $((i % 2)) = 1 ] && python3 /tmp/trace.py; then
                 ( cd /tmp/traces && git add -A && { if [ "$TNEUF" = "1" ]; then git commit -qm "Traces des vols en cours"; else git commit -q --amend -m "Traces des vols en cours"; fi; } && git push -qf "$URL" HEAD:traces ) && TNEUF=0 || echo "Traces : envoi impossible cette fois"
               fi

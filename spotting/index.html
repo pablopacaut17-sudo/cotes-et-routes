@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr" data-v="82">
+<html lang="fr" data-v="83">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spotting &amp; Comprendre l’avion – Cotes &amp; Routes</title>
 <meta name="theme-color" content="#1B2A38">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="vendor/polices/polices.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 :root{--paper:#EEF2F4;--surface:#FFFFFF;--ink:#0E2235;--muted:#4C6075;--line:#C9D3DB;--board:#1B2A38;--board2:#243747;--sign:#FFC72C;--acc:#FFC72C;--rare:#C2187A;--ok:#2E7D4F;--soft:#F5F8FA;--fd:"Overpass","Arial Narrow",Arial,sans-serif;--fm:"Overpass Mono",ui-monospace,Menlo,monospace;--gris:var(--muted);--carte:var(--surface)}@media (prefers-color-scheme:dark){:root{--paper:#0B1621;--surface:#111F2C;--ink:#E3EAF0;--muted:#9AABBB;--line:#263A4C;--board:#060D14;--board2:#0F1C28;--rare:#E36BB7;--ok:#5BC48A;--soft:#0E1B27}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fd);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}a{color:inherit}header{position:sticky;top:0;z-index:1000;background:var(--board);color:#fff;padding:env(safe-area-inset-top,0px) 0 0}.hb{display:flex;align-items:center;gap:10px;max-width:980px;margin:auto;padding:10px 14px}.brand{font-weight:800;font-size:1.05rem;text-decoration:none;color:#fff;white-space:nowrap}.brand span{opacity:.6;font-weight:600}
@@ -126,12 +125,13 @@ body.live .sweep::after{content:"";position:absolute;inset:0;border-radius:50%;b
 <!-- 30/12/2026 « Radar rapide » : au démarrage, seulement l'essentiel (carte, flux, affichage), en defer.
      Le reste (fiche complète, compagnies, cargo, alertes, avions rares, carnet) est chargé juste après le premier
      affichage ; les fiches « Comprendre » quand on ouvre l'onglet (ou après 10 s). Une seule version : data-v ci-dessus. -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-<script src="donnees.js?v=82" defer></script>
-<script src="flux.js?v=82" defer></script>
-<script src="moteur.js?v=82" defer></script>
-<script src="radar.js?v=82" defer></script>
-<script src="radar-plus.js?v=82" defer></script>
+<!-- 31/12 « Radar rapide 2 » : Leaflet et polices servis par le site (unpkg et Google Fonts bloqués en Chine) -->
+<script src="vendor/leaflet/leaflet-cr.js?v=83" defer></script>
+<script src="donnees.js?v=83" defer></script>
+<script src="flux.js?v=83" defer></script>
+<script src="moteur.js?v=83" defer></script>
+<script src="radar.js?v=83" defer></script>
+<script src="radar-plus.js?v=83" defer></script>
 <script>
 (function(){
   var V=document.documentElement.getAttribute('data-v');

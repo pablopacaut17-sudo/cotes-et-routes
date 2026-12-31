@@ -137,9 +137,10 @@
       }
       function nettoyer() { minuteurs.forEach(clearTimeout); }
       function fin(res) {
-        res.total = Date.now() - t0; res.raisons = raisons;
+        res.total = Date.now() - t0; res.raisons = raisons; if (!q.chemin) res.lieu = { lat: +q.lat, lon: +q.lon };
         res.credit = 'Données : <a href="' + res.source.site + '" target="_blank" rel="noopener">' + res.source.nom + '</a> (réseau ADS-B communautaire, usage personnel non commercial) · réponse en ' + (res.total / 1000).toFixed(1).replace('.', ',') + ' s';
         memoriser(res.avions); if (!res.secours) DERN[cle] = { t: Date.now(), res: res };
+        if (!q.chemin && !res.provisoire) try { if ((res.couverture && res.couverture.faible) || res.secours || res.avions.length < 5) localStorage.setItem('cr_peu', String(Date.now())); else localStorage.removeItem('cr_peu'); } catch (x) {}
         journal.push({ t: Date.now(), source: res.source.nom, ms: res.total, n: res.avions.length }); if (journal.length > 30) journal.shift();
         return res;
       }
@@ -150,7 +151,9 @@
       minuteurs.push(setTimeout(function () { if (!fini) { lancer(); lancer(); } }, 900));
       minuteurs.push(setTimeout(function () { while (!fini && idx < liste.length) lancer(); }, 2200));
       if (!q.chemin) {
-        minuteurs.push(setTimeout(function () { if (!fini) monde().catch(function () {}); }, 800));
+        // 31/12 : photographie demandée tout de suite là où le direct manquait la dernière fois (Chine…), sinon à 0,6 s
+        var peu = false; try { peu = Date.now() - (+localStorage.getItem('cr_peu') || 0) < 864e5 || Date.now() < rawKo(); } catch (x) {}
+        if (peu) monde().catch(function () {}); else minuteurs.push(setTimeout(function () { if (!fini) monde().catch(function () {}); }, 600));
         minuteurs.push(setTimeout(function () {
           if (fini) return;
           monde().then(function (M) {
@@ -162,7 +165,7 @@
             fini = true; nettoyer(); lances.forEach(function (x) { if (x.annuler) x.annuler(); });
             ok(fin({ avions: L, json: { ac: L }, source: { id: 'monde', nom: 'photographie OpenSky du site (il y a ' + age + ' min), en attendant le direct', site: 'https://opensky-network.org' }, ms: 0, brut: L.length, secours: true }));
           }).catch(function () {});
-        }, 1800));
+        }, 1200));
       }
     });
     enCours[cle] = p;
@@ -226,15 +229,59 @@
 
   /* Photographie du trafic mondial (OpenSky, toutes les 5 min, robot monde-direct.yml) : dernier recours et mode « Monde ». */
   var mondeP = null, mondeT = 0, mondeD = null;
+  /* 31/12 « Radar rapide 2 » (Chine) : raw.githubusercontent.com est souvent bloqué ou pendant en Chine. Copie servie par le site
+     lui-même (spotting/monde-site.json, même origine, publiée par monde-direct.yml toutes les 30 min, zones hors Europe et
+     Amérique du Nord, là où le direct manque) ; la photographie complète (raw) est préférée si elle répond en 2 s, abandonnée à
+     2,5 s, et mise de côté 30 min après un échec (souvenir gardé d'une ouverture à l'autre). Jamais d'attente sans fin. */
+  var BASE = (function () {
+    try { var sc = document.currentScript && document.currentScript.src; if (sc) return sc.replace(/[^\/]*$/, ''); } catch (x) {}
+    try { return location.pathname.indexOf('/spotting/') >= 0 ? './' : 'spotting/'; } catch (x) { return 'spotting/'; }
+  })();
+  var MONDE_SITE = BASE + 'monde-site.json';
+  function rawKo() { try { return +localStorage.getItem('cr_raw_ko') || 0; } catch (x) { return 0; } }
+  function noterRawKo(v) { try { if (v) localStorage.setItem('cr_raw_ko', String(v)); else localStorage.removeItem('cr_raw_ko'); } catch (x) {} }
+  /* ms : délai pour obtenir la RÉPONSE (en-têtes) : un service bloqué qui ne répond jamais est abandonné vite ; une fois la réponse
+     commencée, le téléchargement a 20 s (réseau lent mais joignable). */
+  function lireJson(url, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, minu;
+    function stop() { if (ctl) try { ctl.abort(); } catch (x) {} }
+    return new Promise(function (ok, ko) {
+      minu = setTimeout(function () { stop(); ko(new Error('ne répond pas')); }, ms);
+      fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(function (r) {
+        clearTimeout(minu); if (!r.ok) throw new Error('absente');
+        minu = setTimeout(function () { stop(); ko(new Error('trop lente')); }, 20000);
+        return r.json();
+      }).then(function (j) { clearTimeout(minu); ok(j); }, function (e) { clearTimeout(minu); ko(e); });
+    });
+  }
+  function convertir(j, origine) {
+    var t = (j.t || Date.now() / 1e3);
+    return { t: t, origine: origine, partielle: !!j.partielle, avions: (j.avions || []).map(function (x) { return { hex: x[0], flight: x[1] || '', lat: x[2], lon: x[3], alt_baro: x[5] ? 'ground' : (x[4] == null ? undefined : Math.round(x[4] / 0.3048)), gs: x[6] == null ? undefined : x[6] / 1.852, track: x[7], pays: x[8], seen_pos: Math.max(0, Date.now() / 1e3 - t), _monde: 1 }; }).filter(function (a) { return typeof a.lat === 'number' && typeof a.lon === 'number'; }) };
+  }
   function monde() {
     if (mondeP && Date.now() - mondeT < 120000) return mondeP;
     if (mondeD && Date.now() - mondeT < 120000) return Promise.resolve(mondeD);
     mondeT = Date.now();
-    mondeP = fetch(MONDE + '?t=' + Math.floor(Date.now() / 6e4)).then(function (r) { if (!r.ok) throw new Error('photographie du trafic mondial absente'); return r.json(); }).then(function (j) {
-      var t = (j.t || Date.now() / 1e3);
-      return { t: t, avions: (j.avions || []).map(function (x) { return { hex: x[0], flight: x[1] || '', lat: x[2], lon: x[3], alt_baro: x[5] ? 'ground' : (x[4] == null ? undefined : Math.round(x[4] / 0.3048)), gs: x[6] == null ? undefined : x[6] / 1.852, track: x[7], pays: x[8], seen_pos: Math.max(0, Date.now() / 1e3 - t), _monde: 1 }; }).filter(function (a) { return typeof a.lat === 'number' && typeof a.lon === 'number'; }) };
+    var minute = Math.floor(Date.now() / 6e4);
+    mondeP = new Promise(function (ok, ko) {
+      var fini = false, site = null, rawFini = false, siteFini = false, essaiRaw = Date.now() > rawKo(), debut = Date.now();
+      function rendre(M) { if (!fini) { fini = true; ok(M); } else if (!mondeD || M.t > mondeD.t || (mondeD.partielle && !M.partielle)) mondeD = M; }
+      function verifier() {
+        if (fini) return;
+        if (rawFini && site) return rendre(site);
+        if (rawFini && siteFini) { fini = true; ko(new Error('photographie du trafic mondial absente')); }
+      }
+      if (essaiRaw) {
+        lireJson(MONDE + '?t=' + minute, 2500).then(function (j) { noterRawKo(0); rawFini = true; rendre(convertir(j, 'raw')); },
+          function () { noterRawKo(Date.now() + 30 * 60000); rawFini = true; verifier(); });
+        setTimeout(function () { if (site && !fini) rendre(site); }, 1500); // raw lente : la copie du site d'abord (raw la remplace dès qu'elle arrive)
+      } else rawFini = true;
+      lireJson(MONDE_SITE + '?t=' + Math.floor(minute / 5), 6000).then(function (j) {
+        siteFini = true; site = convertir(j, 'site'); site.partielle = true;
+        if (rawFini || Date.now() - debut >= 1500) rendre(site); else verifier();
+      }, function () { siteFini = true; verifier(); });
     });
-    mondeP.then(function (M) { mondeD = M; }, function () { mondeP = null; });
+    mondeP.then(function (M) { if (!mondeD || M.t >= mondeD.t || mondeD.partielle) mondeD = M; }, function () { mondeP = null; });
     return mondeP;
   }
   /* avions de la photographie avancés selon leur cap et leur vitesse jusqu'à maintenant (15 min au plus) */

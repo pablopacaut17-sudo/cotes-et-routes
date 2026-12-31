@@ -164,8 +164,8 @@
   function leaflet() {
     if (window.L && window.L.map) return Promise.resolve(window.L);
     if (!leafletP) leafletP = new Promise(function (ok, ko) {
-      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l);
-      var s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = function () { ok(window.L); }; s.onerror = function () { leafletP = null; ko(new Error("leaflet")); }; document.head.appendChild(s);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "design/vendor/leaflet/leaflet.css"; document.head.appendChild(l);
+      var s = document.createElement("script"); s.src = "design/vendor/leaflet/leaflet-cr.js"; s.onload = function () { ok(window.L); }; s.onerror = function () { leafletP = null; ko(new Error("leaflet")); }; document.head.appendChild(s);
     });
     return leafletP;
   }

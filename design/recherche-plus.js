@@ -588,11 +588,11 @@
   var cpIdx = null, CP_CARTES = {}, lfChg = null;
   function chargerLeaflet() {
     if (!document.getElementById('rp-lf-css')) { var st = document.createElement('style'); st.id = 'rp-lf-css'; st.textContent = '.sheet .leaflet-container svg,.sheet .leaflet-container img{width:auto;max-width:none;height:auto}'; document.head.appendChild(st); }  // « .sheet svg {width:100%} » écrasait la couche des lignes
-    if (!document.querySelector('link[href*="leaflet"]')) { var c0 = document.createElement('link'); c0.rel = 'stylesheet'; c0.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c0); }
+    if (!document.querySelector('link[href*="leaflet"]')) { var c0 = document.createElement('link'); c0.rel = 'stylesheet'; c0.href = 'design/vendor/leaflet/leaflet.css'; document.head.appendChild(c0); }
     if (window.L && window.L.map) return Promise.resolve(window.L);
     if (!lfChg) lfChg = new Promise(function (ok, ko) {
-      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-      var j = document.createElement('script'); j.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; j.onload = function () { ok(window.L); }; j.onerror = ko; document.head.appendChild(j);
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'design/vendor/leaflet/leaflet.css'; document.head.appendChild(c);
+      var j = document.createElement('script'); j.src = 'design/vendor/leaflet/leaflet-cr.js'; j.onload = function () { ok(window.L); }; j.onerror = ko; document.head.appendChild(j);
     });
     return lfChg;
   }

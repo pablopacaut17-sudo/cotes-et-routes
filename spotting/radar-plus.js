@@ -69,10 +69,13 @@
       b = document.createElement('p'); b.id = 'couv'; b.setAttribute('role', 'status');
       var cb = document.querySelector('.carteBox'); if (!cb) return; cb.parentNode.insertBefore(b, cb);
     }
-    var c = r && r.couverture, txt = '';
-    if (c && r.provisoire) txt = '⏳ Positions de la photographie mondiale d’il y a ' + c.age + ' min (déplacées selon cap et vitesse), en attendant le direct…';
-    else if (c && c.faible && c.direct) txt = '📡 Peu d’antennes ici : ' + c.direct + ' avion' + (c.direct > 1 ? 's' : '') + ' en direct + ' + c.monde + ' position' + (c.monde > 1 ? 's' : '') + ' de la photographie mondiale d’il y a ' + c.age + ' min (estimées selon cap et vitesse, en transparence).';
-    else if (c && c.faible) txt = '📡 Peu d’antennes ici : aucune source en direct ne répond pour le moment. Positions de la photographie mondiale d’il y a ' + c.age + ' min (estimées selon cap et vitesse).';
+    var c = r && r.couverture, txt = '', l = r && r.lieu;
+    /* 31/12 « Radar rapide 2 » : Chine continentale (antennes ADS-B amateurs interdites : direct presque nul) */
+    var chine = l && l.lat > 18 && l.lat < 54 && l.lon > 73 && l.lon < 135 && !(l.lat > 21.8 && l.lat < 25.5 && l.lon > 119.8 && l.lon < 122.2) && !(l.lat > 22.1 && l.lat < 22.6 && l.lon > 113.8 && l.lon < 114.5);
+    if (c && r.provisoire) txt = '⏳ Avions de la photographie mondiale d’il y a ' + c.age + ' min (déplacés selon cap et vitesse), en attendant le direct…';
+    else if (c && c.faible && c.direct) txt = '📡 Peu ou pas d’antennes ici : ' + c.direct + ' avion' + (c.direct > 1 ? 's' : '') + ' en direct + ' + c.monde + ' avion' + (c.monde > 1 ? 's' : '') + ' de la photographie mondiale d’il y a ' + c.age + ' min (positions estimées selon cap et vitesse, en transparence).';
+    else if (c && c.faible) txt = '📡 Peu ou pas d’antennes ici : avions de la photographie mondiale d’il y a ' + c.age + ' min (positions estimées selon cap et vitesse)' + (c.monde ? '' : ' — aucun avion connu dans ce rayon pour le moment') + '.';
+    if (chine && (txt || (r && r.avions && r.avions.length < 15))) txt = (txt || '📡 Peu ou pas d’antennes ici.') + ' En Chine, les antennes ADS-B amateurs sont interdites : le direct y est très limité, beaucoup d’avions manquent ou sont en retard.';
     b.textContent = txt; b.style.display = txt ? '' : 'none';
   };
 

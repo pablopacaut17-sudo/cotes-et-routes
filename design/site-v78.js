@@ -214,7 +214,7 @@
       var sc = document.createElement('script'); sc.src = js; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
     });
   }
-  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css').catch(function (e) { pL = null; throw e; })); }
+  function leaflet() { return window.L && L.map ? Promise.resolve() : (pL = pL || charge('design/vendor/leaflet/leaflet-cr.js', 'design/vendor/leaflet/leaflet.css').catch(function (e) { pL = null; throw e; })); }
   function arc(a, b) {
     var r = Math.PI / 180, la1 = a[0] * r, lo1 = a[1] * r, la2 = b[0] * r, lo2 = b[1] * r, P = [];
     var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((la2 - la1) / 2), 2) + Math.cos(la1) * Math.cos(la2) * Math.pow(Math.sin((lo2 - lo1) / 2), 2)));
