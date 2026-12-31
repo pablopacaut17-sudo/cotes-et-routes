@@ -665,3 +665,5 @@
 - **Rattrapages** : tous complets ou à jour d'après le rapport du robot ; traj-2027-01 prêt pour le 01/01 (amorce en place, avancement vide).
 - **Place** : site 327 Mo (limite 1 Go) ; dépôt 2,34 Go avant la séance (≈ 2,5 Go après le rattrapage, alerte à 3,2 Go) ; branche archives 66 → ≈ 215 Mo.
 - Tests : copie locale servie en HTTP, Playwright 390 px et 1280 px, 0 erreur console venant du site (seuls les services extérieurs bloqués par la machine de la séance), aucune page plus large que l'écran.
+
+- 31/12/2026 (veille Claude) : fausse alerte « Réponses de l'IA à vérifier » (Dix Mille Escales) — la relance automatique d'un ancien passage entrait en conflit avec un passage plus récent déjà réussi. Le robot va bien ; la veille trie maintenant les passages par date de création, pour qu'un succès plus récent l'emporte.

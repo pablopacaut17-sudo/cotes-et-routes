@@ -56,7 +56,8 @@ jobs:
                   if r.get('status') == 'completed' and r['name'] not in ('Relance automatique des robots en échec', 'Veille des pannes graves (les deux sites)'):
                       par.setdefault(r['name'], []).append(r)
               for nom, runs in par.items():
-                  runs.sort(key=lambda r: r['updated_at'])
+                  # 31/12/2026 : tri par date de création, pour qu'un succès plus récent l'emporte sur la relance tardive d'un ancien passage
+                  runs.sort(key=lambda r: r['created_at'])
                   der = runs[-1]
                   # grave : dernier passage en échec après relance (2e essai), ou aucun succès en 30 h avec au moins 2 échecs
                   ok = [r for r in runs if r.get('conclusion') == 'success']
