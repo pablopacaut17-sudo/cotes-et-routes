@@ -44,7 +44,8 @@
     registre: /icao24-type|types-all/, immat: /icao24-type|types-all/
   };
   // 31/12/2026 : gros fichiers que chaque rubrique lit vraiment (essai outils/controle/essai_besoin.js : fichiers envoyés un par un,
-  // rubrique qui change après) ; les questions-réponses (faq/) toutes ensemble, leur rangement changeant au fil des ajouts.
+  // rubrique qui change après) ; les questions-réponses (faq/) toutes ensemble, leur rangement changeant au fil des ajouts ;
+  // « /^(?!.*opensky)/ » = tous les gros fichiers sauf ceux-là (essai du 31/12 : rubrique complète sans eux).
   var BESOIN2 = {
     accidents: /routes/,
     actu: /routes/,
@@ -56,11 +57,11 @@
     "archives-sources": /news\/index/,
     "avions-legende": /faq\/\d/,
     ballons: /faq\/\d/,
-    base: /osm\-airports/,
+    base: /^(?!.*(opensky|wikidata|flights\/stats))/,
     carte: /routes/,
     ciel: /faq\/\d/,
-    classements: /types\-all/,
-    cmpap: /flights\/stats/,
+    classements: /^(?!.*(opensky|wikidata|flights\/stats))/,
+    cmpap: /^(?!.*opensky)/,
     cmpcie: /types\-all/,
     comparer: /routes/,
     comprendre: /faq\/\d/,
@@ -68,7 +69,7 @@
     "controle-aerien": /faq\/\d/,
     coupdoeil: /routes|types\-all/,
     devine: /types\-all/,
-    economie: /wikidata/,
+    economie: /./,
     enquetes: /faq\/\d/,
     environnement: /faq\/\d/,
     europe: /routes/,
@@ -97,7 +98,7 @@
     passagers: /faq\/\d/,
     pays: /routes/,
     pionniers: /faq\/\d/,
-    ponctualite: /eurocontrol/,
+    ponctualite: /^(?!.*(opensky|wikidata|flights\/stats))/,
     quiz: /routes/,
     records: /faq\/\d/,
     retards: /officiel\/retards\-europe/,
@@ -105,16 +106,16 @@
     securite: /faq\/\d/,
     technologies: /faq\/\d/,
     tendances: /flights\/stats/,
-    tourisme: /eurostat|faq\/\d/,
+    tourisme: /^(?!.*(opensky|wikidata|flights\/stats))/,
     trajet: /routes/,
     trajets: /routes/,
-    vols: /faq\/\d|icao24\-type|opensky/,
+    vols: /^(?!.*wikidata)/,
     zone: /flights\/stats|opensky/
   };
   var lourds = [], lourdLibre = false;
   // 31/12/2026 : 107 rubriques vérifiées complètes sans les gros fichiers non listés dans BESOIN / BESOIN2 au téléphone (outils/controle/essai_lourds.js : même texte
   // qu'avec ?vite=0 au bout de 13-16 s). Sur les autres, les gros fichiers partent comme avant (au bout de 4 s ou en y arrivant).
-  var SANS_LOURD = /^(accidents|accidents-marquants|actu|aerodromes|aeroports|aeroports-remarquables|ailes|airbus|alertes|anim|annee2026|annuaire|annuel|apropos|archives|archives-sources|aviation-loisir|avions|avions-legende|ballons|bourse|calendrier|cargo|carte|carteciel|catalogue|ciel|cimetieres|clubs|cmpcie|compagnies|compagnies-disparues|comparateur|comparer|comprendre|compteur|constructeurs|contact|controle-aerien|convertisseur|coupdoeil|culture|dangers|devine|direct|dossier|enquetes|environnement|espace|etat|europe|faq|fichepays|fournisseurs|france|graphiques|gros-porteurs|helicopteres|histoire|historique|horaires|immat|industrie|jeux|lexique|lignes|lignesobs|meetings|metar|meteo|meteo-aero|metiers|mon-aeroport|mondial|monespace|moteurs|musees|navigation|nouveautes|organismes|palmares|partir|passagers|photos|pionniers|pistes|plan|popularite|quiz|recherche|records|registre|retards|robots|securite|semaine|sources|spots|technologies|tendances|top-lignes|trafic|trajet|trajet-vol|trajets|typesoaci)$/;
+  var SANS_LOURD = /^(accidents|accidents-marquants|actu|aerodromes|aeroports|aeroports-remarquables|ailes|airbus|alertes|anim|annee2026|annuaire|annuel|apropos|archives|archives-sources|aviation-loisir|avions|avions-legende|ballons|base|bourse|calendrier|cargo|carte|carteciel|catalogue|ciel|cimetieres|classements|clubs|cmpap|cmpcie|compagnies|compagnies-disparues|comparateur|comparer|comprendre|compteur|constructeurs|contact|controle-aerien|convertisseur|coupdoeil|culture|dangers|devine|direct|dossier|economie|enquetes|environnement|espace|etat|europe|faq|fichepays|fournisseurs|france|graphiques|gros-porteurs|helicopteres|histoire|historique|horaires|immat|industrie|jeux|lexique|lignes|lignesobs|meetings|metar|meteo|meteo-aero|metiers|mon-aeroport|mondial|monespace|moteurs|musees|navigation|nouveautes|organismes|palmares|partir|passagers|photos|pionniers|pistes|plan|ponctualite|popularite|quiz|recherche|records|registre|retards|robots|securite|semaine|sources|spots|technologies|tendances|top-lignes|tourisme|trafic|trajet|trajet-vol|trajets|typesoaci|vols)$/;
   function besoin(url) { var b = BESOIN[vue()], b2 = BESOIN2[vue()]; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
