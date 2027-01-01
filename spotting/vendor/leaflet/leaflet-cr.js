@@ -66,3 +66,11 @@
     tl.on('remove', function () { clearTimeout(minu); });
   });
 })();
+/* Ajout Cotes & Routes (01/01/2027) : chemin des icônes fixé d'après l'adresse de ce fichier. Sans lui, quand leaflet.css
+   n'est pas encore appliqué, Leaflet devine « …/leaflet » sans barre finale et demande …/leafletmarker-icon.png (404). */
+(function () {
+  try {
+    var s = document.currentScript && document.currentScript.src;
+    if (s && window.L && L.Icon && L.Icon.Default && typeof L.Icon.Default.imagePath !== 'string') L.Icon.Default.imagePath = s.replace(/[^/]*$/, '') + 'images/';
+  } catch (e) {}
+})();
