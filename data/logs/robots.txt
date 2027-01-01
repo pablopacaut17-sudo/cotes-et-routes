@@ -1,131 +1,123 @@
-Contrôle qualité du 2026-12-31T20:04Z
+Contrôle qualité du 2027-01-01T05:57Z
 
-⚠️ Le robot « Bourse (sociétés européennes et asiatiques) » a échoué le 2026-12-31 13:29 UTC.
-⚠️ Le robot « Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB » a échoué le 2026-12-31 15:46 UTC.
-⚠️ Le robot « Veille des pannes graves (les deux sites) » a échoué le 2026-12-31 18:45 UTC.
+⚠️ Le robot « Bourse (sociétés européennes et asiatiques) » a échoué le 2027-01-01 04:04 UTC.
+⚠️ Le robot « Robot de contrôle : cohérence des données » a échoué le 2027-01-01 05:33 UTC.
+⚠️ Les données « Aéroports » n’ont pas été mises à jour depuis 11 jours (rythme prévu : 10 j).
+⚠️ Les données « Lignes » n’ont pas été mises à jour depuis 11 jours (rythme prévu : 10 j).
+⚠️ Les données « Flottes » n’ont pas été mises à jour depuis 11 jours (rythme prévu : 10 j).
 
-── Actualité (flux RSS officiels des journaux) : success (2026-12-31T17:58)
+── Actualité (flux RSS officiels des journaux) : success (2027-01-01T05:32)
 
 ── Archivage permanent (Hugging Face) : success (2026-12-31T17:25)
 
-── Archive du trafic mondial (heure par heure) : success (2026-12-31T18:50)
+── Archive du trafic mondial (heure par heure) : success (2027-01-01T05:32)
 
-── Archives - rattrapage d'avant le 16/12/2026 (historique git) : success (2026-12-31T18:41)
+── Archives - rattrapage d'avant le 16/12/2026 (historique git) : success (2027-01-01T05:32)
 
-── Archiveur (archives de tout, jour par jour) : success (2026-12-31T18:23)
+── Archiveur (archives de tout, jour par jour) : success (2027-01-01T05:32)
 
-── Avions du monde en direct : success (2026-12-31T18:30)
+── Avions du monde en direct : success (2027-01-01T04:34)
 
-── Base mondiale des accidents et incidents : success (2026-12-31T08:32)
+── Battement de cœur (relance des robots oubliés) : success (2027-01-01T05:31)
 
-── Battement de cœur (relance des robots oubliés) : success (2026-12-31T18:49)
+── Bourse (sociétés européennes et asiatiques) : cancelled (2027-01-01T04:04)
 
-── Bilan du jour : success (2026-12-31T14:31)
-
-── Bourse (sociétés européennes et asiatiques) : cancelled (2026-12-31T13:29)
-
-── Caractéristiques des types d'avions (FAA Aircraft Characteristics Database, domaine public) : success (2026-12-31T15:51)
-
-── Chasseur d'erreurs (contrôle automatique) : success (2026-12-31T18:51)
+── Chasseur d'erreurs (contrôle automatique) : success (2027-01-01T05:32)
 
 ── Chasseur de liens cassés (répare tout seul) : success (2026-12-31T17:29)
 
-── Compteur de données : success (2026-12-31T18:51)
+── Compteur de données : success (2027-01-01T05:51)
 
 ── Contrôle des fiches avion et de l'historique des vols : success (2026-12-31T17:28)
 
-── Contrôle qualité et alerte des robots : success (2026-12-31T14:45)
+── Contrôle qualité et alerte des robots : success (2026-12-31T20:04)
 
 ── Fiches aéroport et gros porteurs : success (2026-12-31T19:04)
 
-── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2026-12-31T09:52)
+── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2027-01-01T05:35)
 
-── Flottes avion par avion et registres étrangers : success (2026-12-31T14:56)
+── Grandes fiches encyclopédiques (Wikipédia) : success (2027-01-01T02:30)
 
-── Grandes fiches encyclopédiques (Wikipédia) : success (2026-12-31T14:22)
+── Historique complet des vols de chaque avion : success (2027-01-01T05:34)
 
-── Historique complet des vols de chaque avion : success (2026-12-31T15:54)
-
-── Horaires des vols de tous les aéroports : success (2026-12-31T14:44)
-
-── Horaires habituels de chaque vol (par indicatif) : success (2026-12-31T14:53)
+── Horaires des vols de tous les aéroports : success (2026-12-31T20:34)
 
 ── Immatriculations récentes (avions vus en vol) : success (2026-12-31T16:29)
 
-── Index de l'archive des vols (2023 et suivantes) : success (2026-12-31T17:23)
+── Index de l'archive des vols (2023 et suivantes) : success (2027-01-01T05:34)
 
-── Index de la recherche dans les textes : success (2026-12-31T15:19)
+── Index des accidents pour la recherche : success (2027-01-01T05:34)
 
-── Index des accidents pour la recherche : success (2026-12-31T18:53)
+── Informations Wikidata : success (2027-01-01T05:35)
 
-── Informations Wikidata : success (2026-12-31T11:55)
+── Kérosène, Bourse, prix des billets, emploi, quotas CO2 : success (2027-01-01T02:39)
 
-── Lignes les plus fréquentées (top 300) : success (2026-12-31T17:56)
+── Lignes les plus fréquentées (top 300) : success (2027-01-01T05:17)
 
-── Miroir de secours (Hugging Face) : success (2026-12-31T13:16)
+── Météo des aéroports : success (2027-01-01T02:31)
 
-── Météo des aéroports : success (2026-12-31T14:37)
+── Prévisions météo des aéroports (TAF) : success (2027-01-01T02:32)
 
-── Popularité des avions, compagnies et aéroports depuis 2015 (pages vues Wikipédia, CC0) : success (2026-12-31T12:40)
+── Publication du site (GitHub Pages, radar sans historique) : success (2027-01-01T05:57)
 
-── Prévisions météo des aéroports (TAF) : success (2026-12-31T14:23)
+── Questions-réponses (clé API) : success (2027-01-01T05:35)
 
-── Questions-réponses (clé API) : success (2026-12-31T14:43)
+── Rattrapage des journées manquantes (vols OpenSky) : success (2027-01-01T00:17)
 
-── Rapport du matin (robot, les deux sites) : success (2026-12-31T15:47)
+── Relance automatique des robots en échec : success (2027-01-01T02:53)
 
-── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : cancelled (2026-12-31T15:46)
+── Robot de contrôle : accessibilité et vitesse : success (2026-12-31T23:51)
 
-── Rattrapage des journées manquantes (vols OpenSky) : success (2026-12-31T14:45)
+── Robot de contrôle : cohérence des données : failure (2027-01-01T05:33)
+-01T05:33:26.5657773Z 🛡️ data/immat/TM.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5658986Z 🛡️ data/immat/V_.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5660153Z 🛡️ data/immat/WG.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5661069Z 🛡️ data/immat/WK.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5661981Z 🛡️ data/immat/WT.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5662833Z 🛡️ data/immat/XF.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5663793Z 🛡️ data/immat/Z2.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5664775Z 🛡️ data/immat/ZD.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5665997Z 🛡️ data/immat/ZR.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.5666884Z 🛡️ data/immat/_U.json : fichier vidé non enregistré, ancienne version gardée
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:26.9203712Z Created autostash: 995dc953
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.0011800Z Applied autostash.
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3699768Z To https://github.com/pablopacaut17-sudo/cotes-et-routes
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3701011Z  ! [rejected]          main -> main (fetch first)
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3702530Z error: failed to push some refs to 'https://github.com/pablopacaut17-sudo/cotes-et-routes'
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3716132Z hint: Updates were rejected because the remote contains work that you do not
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3717631Z hint: have locally. This is usually caused by another repository pushing to
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3719053Z hint: the same ref. If you want to integrate the remote changes, use
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3720058Z hint: 'git pull' before pushing again.
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3720706Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+controler	Rapport, issue GitHub et enregistrement	2027-01-01T05:33:27.3751720Z ##[error]Process completed with exit code 128.
 
-── Registre des avions et résumé de la semaine : success (2026-12-31T15:44)
 
-── Relance automatique des robots en échec : success (2026-12-31T15:28)
+── Robot de contrôle : explorateur du site : success (2027-01-01T01:21)
 
-── Robot de contrôle : accessibilité et vitesse : success (2026-12-31T18:32)
+── Robot de contrôle : questions-réponses : success (2027-01-01T02:57)
 
-── Robot de contrôle : application hors ligne : success (2026-12-31T13:26)
+── Robot de contrôle : radar spotting et carte en direct : success (2027-01-01T05:17)
 
-── Robot de contrôle : cohérence des données : success (2026-12-31T18:51)
-
-── Robot de contrôle : explorateur du site : success (2026-12-31T17:30)
-
-── Robot de contrôle : questions-réponses : success (2026-12-31T15:20)
-
-── Robot de contrôle : radar spotting et carte en direct : success (2026-12-31T16:34)
-
-── Robot mécanicien (entretien des robots) : success (2026-12-31T13:15)
-
-── Robot médecin (relances et réparations automatiques) : success (2026-12-31T15:45)
+── Robot médecin (relances et réparations automatiques) : success (2027-01-01T05:34)
 
 ── Robot testeur (questions au site en ligne) : success (2026-12-31T16:03)
 
-── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2026-12-31T18:54)
+── Rubriques vivantes (accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons) : success (2027-01-01T05:51)
 
-── Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien) : success (2026-12-31T14:50)
+── Rubriques vivantes 2 (hélicoptères immatriculés, musées, emploi dans le transport aérien) : success (2027-01-01T05:51)
 
-── Réponses de l'IA à vérifier : success (2026-12-31T14:10)
+── SIGMET, PIREP et météo spatiale : success (2027-01-01T05:34)
 
-── SIGMET, PIREP et météo spatiale : success (2026-12-31T18:53)
+── Testeur du site (chaque nuit) : success (2027-01-01T05:35)
 
-── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2026-12-31T15:29)
+── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2027-01-01T05:35)
 
-── Testeur du site (chaque nuit) : success (2026-12-31T17:15)
+── Urgences, gros porteurs en vol et statut FAA : success (2027-01-01T05:33)
 
-── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2026-12-31T16:50)
-
-── Urgences, gros porteurs en vol et statut FAA : success (2026-12-31T17:44)
-
-── Veille des pannes graves (les deux sites) : cancelled (2026-12-31T18:45)
+── Veille des pannes graves (les deux sites) : success (2027-01-01T02:25)
 
 ── Vols cargo d'après nos archives : success (2026-12-31T16:41)
 
-── Vols du monde entier : totaux par ligne : success (2026-12-31T15:43)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2027-01-01T05:51)
 
-── Vols observés (ADSB.lol, ex-OpenSky) : success (2026-12-31T18:07)
-
-── Vérificateur des valeurs (retire les chiffres impossibles) : success (2026-12-31T16:25)
-
-── Âge des flottes (FAA) : success (2026-12-31T13:19)
-
-── Équipements des aéroports (OpenStreetMap) : success (2026-12-31T11:24)
+── Vérificateur des valeurs (retire les chiffres impossibles) : success (2027-01-01T01:24)
