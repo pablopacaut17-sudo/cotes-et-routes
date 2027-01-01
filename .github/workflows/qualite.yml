@@ -123,7 +123,12 @@ jobs:
               else:
                   for o in ouverts: gh("issue", "close", str(o["number"]), "--comment", "Tout est rentré dans l’ordre ✅ (" + ETAT["maj"] + ")")
                   log("aucun problème")
-          for nom, f in (("Robots", robots), ("Données", donnees), ("Alerte GitHub", alerte)): etape(nom, f)
+          def pieges():
+              """01/01/2027 : pièges connus dans les robots (un « git rebase --abort » seul, sans rebase en cours, arrête la boucle d'envoi sous bash -e)."""
+              for w in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+                  t = w.read_text(encoding="utf-8")
+                  if re.search(r"git rebase --abort(?: 2>/dev/null)?;", t): PROBLEMES.append(f"{w.name} : « git rebase --abort » sans « || true » dans une boucle d'envoi (arrête le robot au premier refus)")
+          for nom, f in (("Robots", robots), ("Pièges des robots", pieges), ("Données", donnees), ("Alerte GitHub", alerte)): etape(nom, f)
           ETAT["problemes"] = PROBLEMES; ecrire(D / "logs" / "robots.json", ETAT)
           (D / "logs" / "robots.txt").write_text("Contrôle qualité du " + ETAT["maj"] + "\n\n" + ("\n".join("⚠️ " + p for p in PROBLEMES) or "✅ Aucun problème") + "\n\n" +
               "\n\n".join(f"── {e['robot']} : {e['resultat']} ({e['date'][:16]})" + ("\n" + e["journal"] if e.get("journal") else "") for e in ETAT["robots"]), encoding="utf-8")
@@ -142,7 +147,7 @@ jobs:
           for essai in 1 2 3 4 5 6; do
             if git push; then exit 0; fi
             sleep 15
-            git pull -q --rebase -X theirs origin main || git rebase --abort
+            git pull -q --rebase -X theirs origin main || git rebase --abort || true
           done
           exit 1
           
