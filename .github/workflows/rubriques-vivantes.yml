@@ -298,5 +298,5 @@ jobs:
           git add data/rubriques
           git diff --cached --quiet && { echo "Rien de neuf"; exit 0; }
           git commit -qm "Rubriques vivantes : accidents du jour, aéroports, loisir, pionniers, compagnies disparues, ballons"
-          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort; git pull --rebase; }; done
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i*7)); git pull --rebase -X theirs || { git rebase --abort || true; git pull --rebase; }; done
           exit 1
