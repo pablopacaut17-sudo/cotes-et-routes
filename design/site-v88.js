@@ -37,6 +37,22 @@
     document.head.appendChild(s);
   }
   var etat = { an: 0, f: '' };
+  /* 01/01/2027 (Regard du passionné : « Le réveillon dans le ciel ») : vols de compagnie en l'air quand leur aéroport de départ
+     passait à la nouvelle année, par fuseau horaire, les plus longs, et les « voyages dans le temps » (décollage le 1er janvier,
+     atterrissage encore le 31 décembre, heures locales). Champ reveillon de data/premieres-fois/AAAA.json (outils/premieres-fois.py). */
+  function hmin(m) { m = +m || 0; return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
+  function rv(d, x, A) { return '<b>' + E(x[0]) + '</b> ' + imm(x[1]) + ' <small>' + E(x[2]) + (cie(d, x[0]) ? ', ' + cie(d, x[0]) : '') + '</small> : ' + nomAp(A, x[3]) + ' → ' + nomAp(A, x[4]) + ' <small>(décollage ' + E(x[5]) + ', atterrissage ' + E(x[6]) + ', heures locales ; ' + hmin(x[7]) + ' de vol)</small>'; }
+  function reveillon(d, A, court) {
+    var r = d.reveillon; if (!r) return '';
+    var F = Object.keys(r.fuseaux || {}), mx = Math.max.apply(null, F.map(function (k) { return r.fuseaux[k]; }).concat([1]));
+    return '<h3>🥂 Le réveillon dans le ciel : nuit du 31/12/' + (d.annee - 1) + ' au 01/01/' + d.annee + '</h3>'
+      + '<p><b>' + nf(r.en_lair) + ' vols de compagnie captés</b> étaient en l’air au moment où leur aéroport de départ passait à ' + d.annee + ' (minuit heure locale) ; <b>' + nf(r.n_voyages_temps) + '</b> ont « remonté le temps » : décollage le 1er janvier, atterrissage encore le 31 décembre.</p>'
+      + (court ? '' : '<p class="note">Nombre de vols en l’air à minuit, par fuseau horaire de l’aéroport de départ (d’est en ouest) :</p><table><tr><th>Fuseau</th><th>Vols en l’air à minuit</th></tr>' + F.map(function (k) {
+        return '<tr><td>UTC' + E(k) + '</td><td><span style="display:inline-block;height:10px;border-radius:5px;background:#7A5AE0;width:' + Math.max(2, Math.round(r.fuseaux[k] / mx * 160)) + 'px;margin-right:6px"></span>' + nf(r.fuseaux[k]) + '</td></tr>'; }).join('') + '</table>')
+      + ((r.voyages_temps || []).length ? '<h4>⏪ Les voyageurs du temps</h4><ul>' + r.voyages_temps.slice(0, court ? 3 : 40).map(function (x) { return '<li>' + rv(d, x, A) + '</li>'; }).join('') + '</ul>' : '')
+      + (!court && (r.plus_longs || []).length ? '<details><summary>Les plus longs vols en l’air à minuit</summary><ol>' + r.plus_longs.slice(0, 25).map(function (x) { return '<li>' + rv(d, x, A) + '</li>'; }).join('') + '</ol></details>' : '')
+      + (court ? '' : '<p class="note">' + E(r.regle) + '. Durées observées par ADS-B (roulage compris, à quelques minutes près). Source : ADSB.lol (ODbL 1.0), archives Cotes &amp; Routes.</p>');
+  }
   function page(d, A, annees) {
     var fam = Object.keys(d.familles || {}).map(function (k) { return [k, d.familles[k]]; });
     var L = Object.keys(d.aeroports || {}).map(function (c) { return [c, d.aeroports[c]]; }).sort(function (a, b) { return b[1].n - a[1].n; });
@@ -47,6 +63,7 @@
       + '<h3>🎆 Le premier vol de ligne de ' + d.annee + ' dans le monde</h3>'
       + (m ? '<p>' + vol(d, [m[0], m[1], m[2], m[3], ''], A, 'd') + ' au départ de ' + nomAp(A, m[4]) + (m[5] ? ' vers ' + nomAp(A, m[5]) : '') + ' <small>(' + E(m[6]) + ' UTC)</small></p>' : '<p>Non capté.</p>')
       + (d.monde_dernier ? (function (x) { return '<h3>🌙 Le dernier vol de ligne de ' + (d.annee - 1) + '</h3><p>' + vol(d, [x[0], x[1], x[2], x[3], ''], A, 'd') + ' au départ de ' + nomAp(A, x[4]) + (x[5] ? ' vers ' + nomAp(A, x[5]) : '') + ', le 31 décembre à l’heure locale <small>(' + E(x[6]) + ' UTC)</small></p>'; })(d.monde_dernier) : '')
+      + reveillon(d, A)
       + '<h3>✈️ Le premier décollage de chaque famille d’avions</h3><p class="note">Heure locale de l’aéroport de départ, dans l’ordre où ils ont décollé.</p>'
       + '<table><tr><th>Avion</th><th>Premier décollage de ' + d.annee + '</th></tr>' + fam.map(function (x) {
         var v = x[1]; return '<tr><td>' + E(x[0]) + '</td><td>' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></td></tr>';
@@ -105,7 +122,7 @@
   }
   function ouvrir() { if (vue() === 'premieres-fois') dessiner(); else if (vue() === 'aeroport') fiche(); }
   /* recherche */
-  var RX = /\b(premiers? vols? de l ?annee|derniers? vols? de l ?annee|premieres? fois|premier (vol|decollage|atterrissage|a380|747|777|787|a350)( de l ?annee)?( 20\d\d)?|first flight of the year)\b/;
+  var RX = /\b(reveillon|nouvel an dans le ciel|en l ?air a minuit|voyage dans le temps|premiers? vols? de l ?annee|derniers? vols? de l ?annee|premieres? fois|premier (vol|decollage|atterrissage|a380|747|777|787|a350)( de l ?annee)?( 20\d\d)?|first flight of the year)\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
@@ -122,11 +139,12 @@
         var fm = Object.keys(d.familles || {}).filter(function (f) { return n.indexOf(N(f).replace(/^(airbus|boeing) /, '')) >= 0; })[0];
         if (fm) { var v = d.familles[fm]; h += '<p>Premier ' + E(fm) + ' de ' + an + ' : ' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></p>'; }
         if (/dernier/.test(n) && d.monde_dernier) { var w = d.monde_dernier; h += '<p>🌙 Dernier vol de ligne de ' + (an - 1) + ' : ' + vol(d, [w[0], w[1], w[2], w[3], w[5]], A, 'd') + ' <small>de ' + nomAp(A, w[4]) + '</small></p>'; }
+        if (/reveillon|nouvel an|minuit|voyage dans le temps/.test(n) && d.reveillon) { h = reveillon(d, A, true) + h; }
         if (m) h += '<p>Premier vol de ligne du monde en ' + an + ' : ' + vol(d, [m[0], m[1], m[2], m[3], m[5]], A, 'd') + ' <small>de ' + nomAp(A, m[4]) + '</small></p>';
         styles();
         b = $('v88r'); if (!b) { b = document.createElement('div'); b.id = 'v88r'; b.className = 'v88'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
         if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
-        b.innerHTML = '<h3 style="margin:0 0 4px">🎉 Les premières fois de ' + an + '</h3>' + h + '<p style="margin:4px 0"><a href="#premieres-fois">Tous les aéroports et tous les avions →</a></p>';
+        b.innerHTML = '<h3 style="margin:0 0 4px">🎉 ' + (/reveillon|nouvel an|minuit|voyage dans le temps/.test(n) ? 'Le réveillon dans le ciel ' + an : 'Les premières fois de ' + an) + '</h3>' + h + '<p style="margin:4px 0"><a href="#premieres-fois">Tous les aéroports et tous les avions →</a></p>';
       });
     }).catch(function () {});
   }

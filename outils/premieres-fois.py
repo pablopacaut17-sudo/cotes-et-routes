@@ -8,6 +8,7 @@ Pour chaque année AAAA (depuis 2024, première année dont le 31/12 précédent
   - dans le monde : le premier vol de ligne de l'année, et le premier décollage de chaque gros porteur (A380, 747, 777,
     787, A350, A340, A330, 767…), chacun après minuit à l'heure de son aéroport de départ.
 Vols militaires écartés (mêmes règles que outils/cargo.py) ; seuls les indicatifs de compagnie (3 lettres + chiffre) comptent.
+Aussi (01/01/2027) « Le réveillon dans le ciel » : champ reveillon (vols en l'air à minuit local du départ, voyages dans le temps).
 Sorties : data/premieres-fois/AAAA.json (une par année, figée une fois complète) et data/premieres-fois/index.json.
 Usage : python3 outils/premieres-fois.py [--sortie data/premieres-fois] [--annee 2027] [--refaire]
 """
@@ -122,7 +123,74 @@ def calculer(annee, AP, OPS, CG):
             'champs_monde': ['heure_locale', 'indicatif', 'immatriculation', 'type', 'depart', 'arrivee', 'utc'],
             'monde': monde[1] if monde else None, 'monde_dernier': mdern[1] if mdern else None,
             'note_derniers': "dd / da : dernier décollage et dernier atterrissage du 31 décembre précédent, heure locale", 'familles': {k: v[1] for k, v in sorted(fam.items(), key=lambda kv: kv[1][0])},
-            'compagnies': noms, 'aeroports': aps, 'n_aeroports': len(aps)}
+            'compagnies': noms, 'aeroports': aps, 'n_aeroports': len(aps), 'reveillon': reveillon(annee, V1, V2, AP, OPS, CG)}
+
+def reveillon(annee, V1, V2, AP, OPS, CG):
+    """« Le réveillon dans le ciel » (Regard du passionné, 01/01/2027) : les vols de compagnie EN L'AIR au moment où leur
+    aéroport de départ passait à la nouvelle année (minuit local), et les « voyages dans le temps » : décollage le 1er janvier
+    (heure locale du départ), atterrissage encore le 31 décembre (heure locale de l'arrivée). Les vols coupés à minuit UTC
+    entre les deux journées archivées sont recollés (même avion, fin 23:59 puis début 00:00)."""
+    veille, jour = f'{annee - 1}-12-31', f'{annee}-01-01'
+    utc = datetime.timezone.utc; zones = {}
+    def zone(c):
+        a = AP.get(c)
+        if not a or not a[5]: return None
+        if a[5] not in zones:
+            try: zones[a[5]] = ZoneInfo(a[5])
+            except Exception: zones[a[5]] = None
+        return zones[a[5]]
+    def dt(j, h):
+        y, mo, d = map(int, j.split('-')); return datetime.datetime(y, mo, d, h[0], h[1], tzinfo=utc)
+    def ok(v):
+        hexa = str(v[0] or '').lower(); t = str(v[2] or '').upper(); cs = str(v[3] or '').strip().upper()
+        if not re.match(r'^[A-Z]{3}\d', cs) or CG.militaire(hexa, t, cs): return False
+        o = OPS.get(cs[:3])
+        return not (o and re.search(r'air ?force|army|navy|armée|militar|luftwaffe|marine', str(o[0]), re.I))
+    suite = {}
+    for v in V2:
+        if ok(v) and hm(v[4]) == (0, 0): suite.setdefault(str(v[0] or '').lower(), v)
+    vols = []
+    for jutc, L in ((veille, V1), (jour, V2)):
+        for v in L:
+            if not ok(v): continue
+            hd, ha = hm(v[4]), hm(v[5])
+            if not hd or not ha or hd == (0, 0): continue  # début inconnu (suite d'un vol de la veille)
+            d, a, fin = str(v[6] or '').upper(), str(v[7] or '').upper(), dt(jutc, ha)
+            if jutc == veille and ha >= (23, 59):
+                w = suite.get(str(v[0] or '').lower())
+                if not w or not hm(w[5]): continue
+                a, fin = str(w[7] or '').upper(), dt(jour, hm(w[5]))
+            if not d or not a or d == a: continue
+            deb = dt(jutc, hd); mn_ = (fin - deb).total_seconds() / 60
+            try:  # distance à vol d'oiseau entre les deux aéroports (la distance ADS-B suit la trace, parfois deux vols)
+                import math
+                p1, p2 = AP[d], AP[a]; r_ = math.pi / 180
+                x_ = math.sin((p2[3] - p1[3]) * r_ / 2) ** 2 + math.cos(p1[3] * r_) * math.cos(p2[3] * r_) * math.sin((p2[4] - p1[4]) * r_ / 2) ** 2
+                km_ = 12742 * math.asin(math.sqrt(x_))
+            except Exception: km_ = 0
+            # durée plausible : 20 min à 20 h, et vitesse moyenne d'au moins ≈ 500 km/h (vol d'oiseau) une fois ôtées 2 h (roulage, attente,
+            # trous de réception) : écarte les enregistrements ADS-B qui recollent deux vols séparés par une escale
+            if mn_ < 20 or mn_ > 1200 or not km_ or mn_ > km_ / 500 * 60 + 120: continue
+            vols.append((deb, fin, v, d, a))
+    en_lair, fuseaux, temps = [], {}, []
+    for deb, fin, v, d, a in vols:
+        zd, za = zone(d), zone(a)
+        if not zd: continue
+        mn = datetime.datetime(annee, 1, 1, tzinfo=zd).astimezone(utc)
+        cs, reg, t = str(v[3]).strip().upper(), str(v[1] or '').strip().upper(), str(v[2] or '').upper()
+        dur = int((fin - deb).total_seconds() // 60)
+        if deb < mn < fin:
+            off = mn.astimezone(zd).utcoffset().total_seconds() / 3600
+            k = ('+' if off >= 0 else '-') + '%02d:%02d' % (int(abs(off)), int(round(abs(off) * 60)) % 60)
+            fuseaux[k] = fuseaux.get(k, 0) + 1
+            en_lair.append((dur, [cs, reg, t, d, a, deb.astimezone(zd).strftime('%d/%m %H:%M'), fin.astimezone(za).strftime('%d/%m %H:%M') if za else fin.strftime('%d/%m %H:%M UTC'), dur]))
+        if za and deb.astimezone(zd).date() == datetime.date(annee, 1, 1) and fin.astimezone(za).date() == datetime.date(annee - 1, 12, 31):
+            temps.append((deb, [cs, reg, t, d, a, deb.astimezone(zd).strftime('%d/%m %H:%M'), fin.astimezone(za).strftime('%d/%m %H:%M'), dur]))
+    en_lair.sort(key=lambda x: -x[0]); temps.sort(key=lambda x: x[0])
+    return {'champs': ['indicatif', 'immatriculation', 'type', 'depart', 'arrivee', 'decollage_local_depart', 'atterrissage_local_arrivee', 'minutes'],
+            'en_lair': len(en_lair), 'fuseaux': dict(sorted(fuseaux.items(), key=lambda kv: -float(kv[0][:3]) - (1 if kv[0][0] == '+' else -1) * int(kv[0][4:]) / 60)),
+            'plus_longs': [x[1] for x in en_lair[:25]], 'voyages_temps': [x[1] for x in temps[:40]], 'n_voyages_temps': len(temps),
+            'regle': "vols de compagnie (indicatif 3 lettres + chiffre), militaires écartés ; minuit à l'heure de l'aéroport de départ ; vols coupés à minuit UTC recollés"}
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--sortie', default='data/premieres-fois'); p.add_argument('--annee', type=int)
@@ -136,7 +204,10 @@ def main():
     faits = 0
     for y in annees:
         f = S / f'{y}.json'
-        if f.exists() and not a.refaire: continue
+        if f.exists() and not a.refaire:
+            try:
+                if 'reveillon' in json.loads(f.read_text(encoding='utf-8')): continue
+            except Exception: pass
         r = calculer(y, AP, OPS, CG)
         if not r: print(f'{y} : journées pas encore archivées, plus tard'); continue
         f.write_text(json.dumps(r, ensure_ascii=False, separators=(',', ':')), encoding='utf-8'); faits += 1
