@@ -167,6 +167,30 @@ def main():
         if len(ok) >= 6:
             d = classer(ok, [cache[j] for j in ok], noms); d['semaine'] = k
             ecrire(S / 'semaines' / f'{k}.json', d); n += 1; print('Semaine', k, ':', d['avions'], 'avions', round(time.time() - T0), 's', flush=True)
+    # 3) « Le marathonien du jour » (idée du 01/01/2027 au soir) : chaque journée des 30 derniers jours, gardée une par fichier
+    cache.clear(); D = S / 'jours'; D.mkdir(exist_ok=True)
+    for j in [j for j in tous[-30:] if not (D / f'{j}.json').exists()][::-1]:
+        if time.time() - T0 > a.budget + 300: break
+        _, R = lire_jour(j, depot[j])
+        if not R: continue
+        d = classer([j], [R], noms)
+        d2 = {k: d[k] for k in ('jours', 'du', 'au', 'avions', 'vols', 'km_moyen', 'champs', 'source', 'regle', 'maj')}
+        d2['par_vols'] = d['par_vols'][:20]; d2['par_km'] = d['par_km'][:20]
+        utiles = {x[2] for x in d2['par_vols'] + d2['par_km']}; d2['noms_types'] = {t: v for t, v in d['noms_types'].items() if t in utiles}
+        cs = {x[3] for x in d2['par_vols'] + d2['par_km']}; d2['compagnies'] = {c: v for c, v in d['compagnies'].items() if c in cs}
+        ecrire(D / f'{j}.json', d2); print('Jour', j, flush=True)
+    Lj, rec = sorted((p.stem for p in D.glob('????-??-??.json')), reverse=True), {}
+    for j in Lj:  # records de chaque année parmi les journées calculées : le plus de vols, le plus de km en un jour
+        try: d = json.loads((D / f'{j}.json').read_text())
+        except Exception: continue
+        r = rec.setdefault(j[:4], {})
+        for cle_, i, L_ in (('vols', 4, d.get('par_vols') or []), ('km', 5, d.get('par_km') or [])):
+            for x in L_[:1]:
+                if cle_ not in r or x[i] > r[cle_][5 if cle_ == 'vols' else 6]:
+                    r[cle_] = [j, x[0], x[1], x[2], d.get('compagnies', {}).get(x[3], x[3]), x[4], x[5]]
+    try: jx0 = json.loads((D / 'index.json').read_text())
+    except Exception: jx0 = {}
+    if jx0.get('jours') != Lj: ecrire(D / 'index.json', {'jours': Lj, 'records': rec, 'champs_records': ['jour', 'immat', 'hex', 'type', 'compagnie', 'vols', 'km']})
     L = sorted((p.stem for p in (S / 'semaines').glob('*.json')), reverse=True)
     try: ix0 = json.loads((S / 'index.json').read_text())
     except Exception: ix0 = {}

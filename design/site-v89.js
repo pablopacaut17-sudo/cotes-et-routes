@@ -4,6 +4,7 @@
    (robot voyageurs.yml, archives ADS-B ADSB.lol ODbL ; semaines figées, archivées par l'archiveur).
    Aussi : ligne « 🏅 Classement de la semaine » dans la fiche avion quand l'avion y figure, et recherche :
    « avions les plus voyageurs », « avion qui a le plus volé cette semaine », « A380 le plus voyageur », « voyageurs 2025-S10 ».
+   Aussi « 🏃 Le marathonien du jour » (data/voyageurs/jours/, 30 derniers jours, records de l'année).
    Rien n'est lu tant que la rubrique, la fiche ou la recherche ne le demandent pas. */
 (function () {
   'use strict';
@@ -40,7 +41,9 @@
   function tableau(d, L, n) {
     return '<table><tr><th>#</th><th>Avion</th><th>Parcouru</th><th>Aéroports et trajet</th></tr>' + L.slice(0, n).map(function (x, i) { return ligne(d, x, i); }).join('') + '</table>';
   }
-  var etat = { k: '', vue: 'km' };
+  var etat = { k: '', vue: 'km', j: '' };
+  function jix() { return J('data/voyageurs/jours/index.json'); }
+  function jour(j) { return J('data/voyageurs/jours/' + j + '.json'); }
   function page(d, ix) {
     var S = (ix.semaines || []);
     var choix = '<label>Semaine : <select id="v89s"><option value="">7 derniers jours archivés</option>' + S.map(function (k) { return '<option value="' + E(k) + '"' + (k === etat.k ? ' selected' : '') + '>' + E(k.replace('-S', ', semaine ')) + '</option>'; }).join('') + '</select></label>';
@@ -55,18 +58,29 @@
       }).join('') + '</table>'
       + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '. Les avions mal captés (océans, régions sans récepteurs) ont moins d’étapes connues. Calculé le ' + E(d.maj) + '.</p>';
   }
+  function marathon(ji, d) {  // « Le marathonien du jour » : l'avion qui a enchaîné le plus d'étapes, et le plus de kilomètres, en une journée UTC
+    var L = ji.jours || [], R = (ji.records || {})[String(d.du).slice(0, 4)];
+    var un = function (x, q) { return imm(x[0], x[1]) + ' <small>' + typ(d, x[2]) + ', ' + cie(d, x[3]) + '</small> : <b>' + (q === 'v' ? nf(x[4]) + ' vols' : nf(x[5]) + ' km') + '</b> <small>(' + (q === 'v' ? nf(x[5]) + ' km' : nf(x[4]) + ' vols') + ')</small>' + ((x[10] || []).length ? '<div class="v89t">' + x[10].map(ap).join(' → ') + '</div>' : ''); };
+    var rc = function (x, q) { return x ? date(x[0]) + ' : ' + imm(x[1], x[2]) + ' <small>' + typ(d, x[3]) + (x[4] ? ', ' + E(x[4]) : '') + '</small>, ' + (q === 'v' ? nf(x[5]) + ' vols' : nf(x[6]) + ' km') : '—'; };
+    return '<h3>🏃 Le marathonien du jour</h3><div class="v89b"><label>Journée (UTC) : <select id="v89j">' + L.map(function (j) { return '<option value="' + E(j) + '"' + (j === d.du ? ' selected' : '') + '>' + date(j) + '</option>'; }).join('') + '</select></label></div>'
+      + '<p>Le ' + date(d.du) + ', sur ' + nf(d.avions) + ' avions de ligne :</p><ul>'
+      + ((d.par_vols || [])[0] ? '<li>🔁 le plus d’étapes : ' + un(d.par_vols[0], 'v') + '</li>' : '') + ((d.par_km || [])[0] ? '<li>📏 le plus de kilomètres : ' + un(d.par_km[0], 'k') + '</li>' : '') + '</ul>'
+      + '<details><summary>Les 10 suivants</summary><ol>' + (d.par_vols || []).slice(1, 11).map(function (x) { return '<li>' + un(x, 'v') + '</li>'; }).join('') + '</ol><ol>' + (d.par_km || []).slice(1, 11).map(function (x) { return '<li>' + un(x, 'k') + '</li>'; }).join('') + '</ol></details>'
+      + (R ? '<p>🏆 Records de ' + String(d.du).slice(0, 4) + ' parmi les journées calculées : le plus d’étapes ' + rc(R.vols, 'v') + ' ; le plus de kilomètres ' + rc(R.km, 'k') + '.</p>' : '');
+  }
   function dessiner() {
     var b = $('vy89'); if (!b) return;
     styles(); b.className = 'v89';
+    var m = jix().then(function (ji) { var j = etat.j || (ji.jours || [])[0]; return j ? jour(j).then(function (d) { return marathon(ji, d); }) : ''; }).catch(function () { return ''; });
     index().then(function (ix) {
-      return sem(etat.k).then(function (d) { b.innerHTML = page(d, ix); });
+      return Promise.all([sem(etat.k), m]).then(function (r) { b.innerHTML = r[1] + '<h3>📅 Classement de la semaine</h3>' + page(r[0], ix); });
     }).catch(function () { b.innerHTML = '<p>Classement pas encore calculé : il apparaît après le premier passage du robot.</p>'; });
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-v89v]'); if (!t) return;
     etat.vue = t.getAttribute('data-v89v'); dessiner();
   });
-  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'v89s') { etat.k = e.target.value; dessiner(); } });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'v89s') { etat.k = e.target.value; dessiner(); } if (e.target && e.target.id === 'v89j') { etat.j = e.target.value; dessiner(); } });
   function vue() { return (location.hash || '').replace(/^#/, '').split(/[?&=]/)[0]; }
   /* fiche avion : une ligne quand l'avion figure dans le classement des 7 derniers jours */
   var cle = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
@@ -99,7 +113,7 @@
     }, 1200);
   }).observe(document.documentElement, { childList: true, subtree: true });
   /* recherche */
-  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|most travel+ed (aircraft|plane))\b/;
+  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|marathonien|avion qui a fait le plus de vols aujourd ?hui|most travel+ed (aircraft|plane))\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
