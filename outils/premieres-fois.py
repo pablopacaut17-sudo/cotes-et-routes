@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les premières fois de l'année (idée « Regard du passionné » du 01/01/2027).
+"""Les premières fois de l'année (idée « Regard du passionné » du 01/01/2027), et les derniers vols de l'année précédente.
 
 Pour chaque année AAAA (depuis 2024, première année dont le 31/12 précédent est archivé), d'après nos archives ADS-B
 (ADSB.lol, ODbL 1.0 ; dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols, LUS par raw.githubusercontent.com) :
@@ -74,8 +74,8 @@ def calculer(annee, AP, OPS, CG):
         y, mo, d = map(int, jutc.split('-'))
         t = datetime.datetime(y, mo, d, h[0], h[1], tzinfo=datetime.timezone.utc)
         return t, t.astimezone(z)
-    dep, arr, nb = {}, {}, {}
-    monde, fam = None, {}
+    dep, arr, nb, ddep, darr = {}, {}, {}, {}, {}
+    monde, fam, mdern = None, {}, None
     for jutc, L, premier in ((veille, V1, True), (jour, V2, False)):
         for v in L:
             hexa = str(v[0] or '').lower(); reg = str(v[1] or '').strip().upper(); t = str(v[2] or '').upper(); cs = str(v[3] or '').strip().upper()
@@ -90,6 +90,9 @@ def calculer(annee, AP, OPS, CG):
             # décollage : l'heure 00:00 du 01/01 UTC est la suite d'un vol commencé la veille (pas un décollage)
             if d and hd and not (not premier and hd == (0, 0)) and not (premier and hd == (0, 0)):
                 r = local(d, jutc, hd)
+                if r and r[1].date() == datetime.date(annee - 1, 12, 31):  # dernier décollage de l'année précédente
+                    if d not in ddep or r[0] > ddep[d][0]: ddep[d] = (r[0], ligne(r[1], a))
+                    if ligne_reg and (not mdern or r[0] > mdern[0]): mdern = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
                 if r and r[1].date() == datetime.date(annee, 1, 1):
                     nb[d] = nb.get(d, 0) + 1
                     if d not in dep or r[0] < dep[d][0]: dep[d] = (r[0], ligne(r[1], a))
@@ -100,22 +103,25 @@ def calculer(annee, AP, OPS, CG):
             # atterrissage : 23:59 la veille = vol encore en l'air à minuit UTC
             if a and ha and not (premier and ha >= (23, 59)):
                 r = local(a, jutc, ha)
+                if r and r[1].date() == datetime.date(annee - 1, 12, 31) and (a not in darr or r[0] > darr[a][0]): darr[a] = (r[0], ligne(r[1], d))
                 if r and r[1].date() == datetime.date(annee, 1, 1):
                     nb[a] = nb.get(a, 0) + 1
                     if a not in arr or r[0] < arr[a][0]: arr[a] = (r[0], ligne(r[1], d))
     aps = {}
     for c in sorted(set(dep) | set(arr)):
         if nb.get(c, 0) < MIN_MOUV: continue
-        aps[c] = {'n': nb[c], 'd': dep[c][1] if c in dep else None, 'a': arr[c][1] if c in arr else None}
+        aps[c] = {'n': nb[c], 'd': dep[c][1] if c in dep else None, 'a': arr[c][1] if c in arr else None,
+                  'dd': ddep[c][1] if c in ddep else None, 'da': darr[c][1] if c in darr else None}
     noms = {}
-    for x in [m[1] for m in ([monde] if monde else [])] + [f[1] for f in fam.values()] + [e['d'] for e in aps.values() if e['d']] + [e['a'] for e in aps.values() if e['a']]:
+    for x in [m[1] for m in ([monde, mdern] if monde and mdern else [monde] if monde else [])] + [f[1] for f in fam.values()] + [e[k] for e in aps.values() for k in ('d', 'a', 'dd', 'da') if e.get(k)]:
         o = OPS.get(x[1][:3])
         if o and o[0]: noms[x[1][:3]] = o[0]
     return {'annee': annee, 'jours_utc': [veille, jour], 'source': 'ADSB.lol (ODbL 1.0), archives Cotes & Routes',
             'regle': "1er janvier en heure locale de l'aéroport ; vols de compagnie seulement, vols militaires écartés ; aéroports d'au moins %d mouvements ce jour-là" % MIN_MOUV,
             'champs_aeroport': ['heure_locale', 'indicatif', 'immatriculation', 'type', 'destination_ou_provenance'],
             'champs_monde': ['heure_locale', 'indicatif', 'immatriculation', 'type', 'depart', 'arrivee', 'utc'],
-            'monde': monde[1] if monde else None, 'familles': {k: v[1] for k, v in sorted(fam.items(), key=lambda kv: kv[1][0])},
+            'monde': monde[1] if monde else None, 'monde_dernier': mdern[1] if mdern else None,
+            'note_derniers': "dd / da : dernier décollage et dernier atterrissage du 31 décembre précédent, heure locale", 'familles': {k: v[1] for k, v in sorted(fam.items(), key=lambda kv: kv[1][0])},
             'compagnies': noms, 'aeroports': aps, 'n_aeroports': len(aps)}
 
 def main():

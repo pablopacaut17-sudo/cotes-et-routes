@@ -26,6 +26,7 @@
     var autre = x[4] ? (sens === 'd' ? ' → ' : ' ← ') + nomAp(A, x[4]) : '';
     return '<b>' + E(x[0]) + '</b> ' + E(x[1]) + (cie(d, x[1]) ? ' <small>' + cie(d, x[1]) + '</small>' : '') + ' · ' + E(x[3] || '?') + ' ' + imm(x[2]) + autre;
   }
+  function dern(d, x, A, sens) { return x ? '<br><small>🌙 dernier du 31/12/' + (d.annee - 1) + ' : ' + vol(d, x, A, sens) + '</small>' : ''; }
   var css = false;
   function styles() {
     if (css) return; css = true;
@@ -45,6 +46,7 @@
     return '<div class="v88an" role="group" aria-label="Année">' + annees.map(function (a) { return '<button type="button" data-v88an="' + a + '" aria-pressed="' + (a === d.annee) + '">' + a + '</button>'; }).join('') + '</div>'
       + '<h3>🎆 Le premier vol de ligne de ' + d.annee + ' dans le monde</h3>'
       + (m ? '<p>' + vol(d, [m[0], m[1], m[2], m[3], ''], A, 'd') + ' au départ de ' + nomAp(A, m[4]) + (m[5] ? ' vers ' + nomAp(A, m[5]) : '') + ' <small>(' + E(m[6]) + ' UTC)</small></p>' : '<p>Non capté.</p>')
+      + (d.monde_dernier ? (function (x) { return '<h3>🌙 Le dernier vol de ligne de ' + (d.annee - 1) + '</h3><p>' + vol(d, [x[0], x[1], x[2], x[3], ''], A, 'd') + ' au départ de ' + nomAp(A, x[4]) + (x[5] ? ' vers ' + nomAp(A, x[5]) : '') + ', le 31 décembre à l’heure locale <small>(' + E(x[6]) + ' UTC)</small></p>'; })(d.monde_dernier) : '')
       + '<h3>✈️ Le premier décollage de chaque famille d’avions</h3><p class="note">Heure locale de l’aéroport de départ, dans l’ordre où ils ont décollé.</p>'
       + '<table><tr><th>Avion</th><th>Premier décollage de ' + d.annee + '</th></tr>' + fam.map(function (x) {
         var v = x[1]; return '<tr><td>' + E(x[0]) + '</td><td>' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></td></tr>';
@@ -52,8 +54,8 @@
       + '<h3>🛫 Aéroport par aéroport : premier décollage et premier atterrissage du 1er janvier ' + d.annee + '</h3>'
       + '<p class="note">' + nf(d.n_aeroports) + ' aéroports d’au moins 20 mouvements ce jour-là, du plus fréquenté au moins fréquenté. Heure locale.</p>'
       + '<p><input id="v88f" type="search" placeholder="Filtrer : Paris, CDG, Japon…" value="' + E(etat.f) + '" aria-label="Filtrer les aéroports"></p>'
-      + '<table><tr><th>Aéroport</th><th>Premier décollage</th><th>Premier atterrissage</th></tr>' + L.slice(0, f ? 400 : 120).map(function (x) {
-        return '<tr><td><a href="#aeroport=' + E(x[0]) + '">' + nomAp(A, x[0]) + '</a><br><small>' + nf(x[1].n) + ' mouvements</small></td><td>' + vol(d, x[1].d, A, 'd') + '</td><td>' + vol(d, x[1].a, A, 'a') + '</td></tr>';
+      + '<table><tr><th>Aéroport</th><th>Premier décollage <small>(et dernier de la veille)</small></th><th>Premier atterrissage <small>(et dernier de la veille)</small></th></tr>' + L.slice(0, f ? 400 : 120).map(function (x) {
+        return '<tr><td><a href="#aeroport=' + E(x[0]) + '">' + nomAp(A, x[0]) + '</a><br><small>' + nf(x[1].n) + ' mouvements</small></td><td>' + vol(d, x[1].d, A, 'd') + dern(d, x[1].dd, A, 'd') + '</td><td>' + vol(d, x[1].a, A, 'a') + dern(d, x[1].da, A, 'a') + '</td></tr>';
       }).join('') + '</table>' + (!L.length ? '<p>Aucun aéroport ne correspond cette année-là (couverture ADS-B plus faible en ' + d.annee + ' pour certains aéroports).</p>' : '') + (!f && L.length > 120 ? '<p class="note">120 premiers affichés : filtrez pour voir les ' + nf(L.length) + '.</p>' : '')
       + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '. Calculé à partir des journées UTC du ' + E((d.jours_utc || []).join(' et du ')) + '.</p>';
   }
@@ -91,7 +93,7 @@
       index().then(function (ix) {
         var L = (ix.annees || []).slice().sort(function (a, b) { return b - a; }).slice(0, 3);
         return Promise.all(L.map(annee).concat([aps()])).then(function (R) {
-          var A = R.pop(), lignes = R.map(function (d) { var x = (d.aeroports || {})[c]; return x ? '<li><b>' + d.annee + '</b> : décollage ' + vol(d, x.d, A, 'd') + ' ; atterrissage ' + vol(d, x.a, A, 'a') + '</li>' : ''; }).join('');
+          var A = R.pop(), lignes = R.map(function (d) { var x = (d.aeroports || {})[c]; return x ? '<li><b>' + d.annee + '</b> : décollage ' + vol(d, x.d, A, 'd') + ' ; atterrissage ' + vol(d, x.a, A, 'a') + dern(d, x.dd, A, 'd') + '</li>' : ''; }).join('');
           var box = $('a75'); if (!lignes || !box || box.dataset.code !== c || $('a75-pf88')) { fait[c] = 0; return; }
           styles();
           var b = document.createElement('details'); b.id = 'a75-pf88'; var p = $('a75plus'); if (p && p.parentNode === box) box.insertBefore(b, p); else box.appendChild(b);
@@ -103,7 +105,7 @@
   }
   function ouvrir() { if (vue() === 'premieres-fois') dessiner(); else if (vue() === 'aeroport') fiche(); }
   /* recherche */
-  var RX = /\b(premiers? vols? de l ?annee|premieres? fois|premier (vol|decollage|atterrissage|a380|747|777|787|a350)( de l ?annee)?( 20\d\d)?|first flight of the year)\b/;
+  var RX = /\b(premiers? vols? de l ?annee|derniers? vols? de l ?annee|premieres? fois|premier (vol|decollage|atterrissage|a380|747|777|787|a350)( de l ?annee)?( 20\d\d)?|first flight of the year)\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
@@ -116,9 +118,10 @@
       return Promise.all([annee(an), aps()]).then(function (r) {
         if (k !== jeton) return;
         var d = r[0], A = r[1], m = d.monde, h = '';
-        if (code && d.aeroports[code]) h = '<p>' + nomAp(A, code) + ', 1er janvier ' + an + ' : décollage ' + vol(d, d.aeroports[code].d, A, 'd') + ' ; atterrissage ' + vol(d, d.aeroports[code].a, A, 'a') + '</p>';
+        if (code && d.aeroports[code]) h = '<p>' + nomAp(A, code) + ', 1er janvier ' + an + ' : décollage ' + vol(d, d.aeroports[code].d, A, 'd') + ' ; atterrissage ' + vol(d, d.aeroports[code].a, A, 'a') + dern(d, d.aeroports[code].dd, A, 'd') + '</p>';
         var fm = Object.keys(d.familles || {}).filter(function (f) { return n.indexOf(N(f).replace(/^(airbus|boeing) /, '')) >= 0; })[0];
         if (fm) { var v = d.familles[fm]; h += '<p>Premier ' + E(fm) + ' de ' + an + ' : ' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></p>'; }
+        if (/dernier/.test(n) && d.monde_dernier) { var w = d.monde_dernier; h += '<p>🌙 Dernier vol de ligne de ' + (an - 1) + ' : ' + vol(d, [w[0], w[1], w[2], w[3], w[5]], A, 'd') + ' <small>de ' + nomAp(A, w[4]) + '</small></p>'; }
         if (m) h += '<p>Premier vol de ligne du monde en ' + an + ' : ' + vol(d, [m[0], m[1], m[2], m[3], m[5]], A, 'd') + ' <small>de ' + nomAp(A, m[4]) + '</small></p>';
         styles();
         b = $('v88r'); if (!b) { b = document.createElement('div'); b.id = 'v88r'; b.className = 'v88'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
