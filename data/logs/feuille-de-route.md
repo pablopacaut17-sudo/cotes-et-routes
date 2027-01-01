@@ -1,7 +1,7 @@
 # Feuille de route de Cotes & Routes
 
 > **🛠️ SÉANCE AMÉLIORATION DU 01/01/2027 (19h15 → 20h10, heure de Paris)** — « **Les avions les plus voyageurs** » et « **Le marathonien du jour** » et « **Les navettes infatigables** » faits (robot voyageurs.yml, rubrique #voyageurs, fiche avion, recherche ; 7 derniers jours + chaque semaine depuis 2023, rattrapage lancé) ; contrôles : le seul « important » (icônes Leaflet) date d'avant le correctif de midi.
-> - RESTE en priorité : vérifier que voyageurs.yml a rattrapé les ≈ 197 semaines (index.json) ; le 02-03/01 : data/premieres-fois/2027.json et premier jour de traj-2027-01 ; vitesse au téléphone (#vols ≈ 15 Mo).
+> - Rattrapage des semaines fait (197, depuis 2023-S08). RESTE en priorité : le 02-03/01 : data/premieres-fois/2027.json et premier jour de traj-2027-01 ; vitesse au téléphone (#vols ≈ 15 Mo).
 
 > **🛠️ SÉANCE AMÉLIORATION DU 01/01/2027 (16h15 → 17h10, heure de Paris)** — « **Les premières fois de l'année** » fait (robot premieres-fois.yml, rubrique #premieres-fois, fiche aéroport, recherche ; 2024-2026 calculées, dernier vol de l'année précédente aussi) ; « Quel avion sur ma ligne ? » par compagnie (types_cie dans top300.json, site-v87 ?v=2) ; 123 rubriques vérifiées à 390 px (copie locale) : rien de plus large que l'écran ; aucun contrôle grave ou important.
 > - RESTE en priorité : vérifier le 02-03/01 que premieres-fois.yml a calculé 2027 (data/premieres-fois/2027.json) et le premier jour de traj-2027-01 ; vérifier que top300.json contient types_cie après le passage de lignes-top300 ; vitesse au téléphone (#vols ≈ 15 Mo).
