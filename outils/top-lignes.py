@@ -129,6 +129,14 @@ def compagnies_alx():
         d = json.loads(m.group(1)) if m else {}
     except Exception as e:
         print('ALX :', e); d = {}
+    # 01/01/2027 : codes absents d'ALX (QLK, JSX, NOZ, HOP… affichés en code seul) : nom et code IATA pris dans
+    # l'annuaire des exploitants data/registre/operateurs.json (robot des registres), sans écraser ALX ni SUPP.
+    try:
+        ops = json.load(open('data/registre/operateurs.json', encoding='utf-8')).get('operateurs') or {}
+        for k, v in ops.items():
+            if k not in d and isinstance(v, list) and v and v[0]: d[k] = [v[0], v[1] if len(v) > 1 else '']
+    except Exception as e:
+        print('exploitants :', e)
     for k, v in SUPP.items(): d[k] = v
     return d
 
