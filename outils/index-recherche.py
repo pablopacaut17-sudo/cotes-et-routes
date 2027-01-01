@@ -29,17 +29,42 @@ def mots(t):
             and not (w.isdigit() and len(w) > 4)}
 
 
+def extrait(t, n=180):
+    """01/01/2027 : début du texte (≈ 180 caractères, coupé à un mot) montré sous chaque résultat de la recherche plein texte."""
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|\[\d+\]|\*\*|__|^#+ ", " ", str(t or ""))).strip()
+    if len(t) <= n:
+        return t
+    c = t[:n].rsplit(" ", 1)[0].rstrip(",;:( ")
+    return c + " …"
+
+
+def ecrire_extraits(racine, extr):
+    """data/recherche/extraits.json.gz : [[titre, extrait]] dans l'ordre des documents de mots.json.gz ; le site (site-v86)
+    ne montre un extrait que si le titre correspond (aucun décalage possible si un seul des deux fichiers est à jour)."""
+    cible = os.path.join(racine, "data/recherche/extraits.json.gz")
+    try:
+        if json.loads(gzip.decompress(open(cible, "rb").read())).get("x") == extr:
+            print("Extraits inchangés"); return
+    except Exception:
+        pass
+    b = json.dumps({"maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "x": extr,
+                    "source": "Début des fiches encyclopédiques (Wikipédia, CC BY-SA) et des questions-réponses du site"},
+                   ensure_ascii=False, separators=(",", ":")).encode()
+    open(cible, "wb").write(gzip.compress(b, 9, mtime=0))
+    print(f"Extraits : {len(extr)} ; {len(b)//1024} Ko → {len(gzip.compress(b, 9))//1024} Ko compressé")
+
+
 def main(racine="."):
-    docs, post = [], collections.defaultdict(list)
-    def ajout(genre, titre, cle, texte, poids_titre=True):
-        i = len(docs); docs.append([genre, titre, cle])
+    docs, post, extr = [], collections.defaultdict(list), []
+    def ajout(genre, titre, cle, texte, poids_titre=True, debut=""):
+        i = len(docs); docs.append([genre, titre, cle]); extr.append([titre, extrait(debut or texte)])
         for w in mots(texte) | mots(titre):
             post[w].append(i)
     for f in sorted(glob.glob(os.path.join(racine, "data/fiches-wp/f*.json"))):
         for k, v in json.load(open(f, encoding="utf-8")).items():
             if not v.get("x"):
                 continue  # fiche sans texte (avions militaires écartés)
-            ajout(v.get("c") or "fiche", v["t"], v["t"], v["x"][:3000])
+            ajout(v.get("c") or "fiche", v["t"], v["t"], v["x"][:3000], debut=v["x"])
     I = json.load(open(os.path.join(racine, "data/faq/index.json"), encoding="utf-8"))
     V = json.load(open(os.path.join(racine, "data/faq/verifiees.json"), encoding="utf-8"))
     rep = {}
@@ -49,7 +74,7 @@ def main(racine="."):
         if str(n) in V.get("rejetees", {}):
             continue
         r = V.get("corrigees", {}).get(str(n)) or (rep.get(str(n)) or [""])[0]
-        ajout("faq", q, n, q + " " + r)
+        ajout("faq", q, n, q + " " + r, debut=r)
     voc = collections.Counter()
     m = datetime.date.today().replace(day=1)
     for mois in (m, (m - datetime.timedelta(days=1)).replace(day=1)):
@@ -77,6 +102,7 @@ def main(racine="."):
     out = {"maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "docs": docs, "mots": mots_ok, "freq": freq, "voc": voc,
            "source": "Fiches encyclopédiques (Wikipédia, CC BY-SA), questions-réponses du site, titres de l'actualité"}
     os.makedirs(os.path.join(racine, "data/recherche"), exist_ok=True)
+    ecrire_extraits(racine, extr)
     cible = os.path.join(racine, "data/recherche/mots.json.gz")
     try:  # rien de changé (hors date) : on ne réécrit pas (pas de Mo inutile dans l'historique du dépôt)
         old = json.loads(gzip.decompress(open(cible, "rb").read()))
