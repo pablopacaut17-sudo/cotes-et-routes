@@ -1,4 +1,4 @@
-Dernier passage : 2026-12-17 11:59 UTC
+Dernier passage : 2027-01-01 06:04 UTC
     Euronext (post) : HTTPError HTTP Error 400: Bad Request
 ✓ Air France-KLM : 105 semaines (Euronext Paris)
     Euronext (post) : HTTPError HTTP Error 400: Bad Request
@@ -11,7 +11,10 @@ Dernier passage : 2026-12-17 11:59 UTC
 ✓ Dassault Aviation : 105 semaines (Euronext Paris)
     Euronext (post) : HTTPError HTTP Error 400: Bad Request
 ✓ Aéroports de Paris : 105 semaines (Euronext Paris)
+    Nasdaq DLAKY (stocks) : TimeoutError The read operation timed out
+    Nasdaq DLAKY (etf) : TimeoutError The read operation timed out
 ✘ Lufthansa : aucune source
+    Nasdaq ICAGY (stocks) : TimeoutError The read operation timed out → Nasdaq abandonné pour ce passage
 ✘ IAG (British Airways, Iberia) : aucune source
 ✘ easyJet : aucune source
 ✘ Rolls-Royce : aucune source
