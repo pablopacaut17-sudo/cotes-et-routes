@@ -34,7 +34,12 @@
   /* ---------- Préfixes de nationalité (pour reconnaître une immatriculation dans un texte) ---------- */
   var PFX = ('A2 A3 A4O A5 A6 A7 A8 A9C AP B C C2 C3 C5 C6 C9 CC CN CP CS CU CX D D2 D4 D6 DQ E3 E5 E7 EC EI EK EL EP ER ES ET EW EX EY EZ F G H4 HA HB HC HH HI HK HL HP HR HS HZ I J2 J3 J5 J6 J7 J8 JA JU JY LN LV LX LY LZ M OB OD OE OH OK OM OO OY P2 P4 PH PJ PK PP PR PS PT PU PZ RA RP S2 S5 S7 S9 SE SP ST SU SX T7 T8A T9 TC TF TG TI TJ TL TN TR TS TT TU TY TZ UK UN UP UR V2 V3 V4 V5 V6 V7 V8 VH VN VP VQ VT XA XB XC XT XU XY YA YI YJ YK YL YN YR YS YU YV Z3 ZA ZK ZP ZS 3A 3B 3C 3D 3X 4K 4L 4O 4R 4X 5A 5B 5H 5N 5R 5T 5U 5V 5W 5X 5Y 6O 6V 6Y 7O 7P 7Q 7T 8P 8Q 8R 9A 9G 9H 9J 9K 9L 9M 9N 9Q 9U 9V 9XR 9Y').split(' ');
   var RE_T = new RegExp('(^|[^A-Za-z0-9-])((?:' + PFX.slice().sort(function (a, b) { return b.length - a.length; }).join('|') + ')-[A-Z0-9]{2,5})(?![A-Za-z0-9-])', 'g');
-  function plausible(s) { var p = s.split('-'); return p.length === 2 && p[1].length <= 5 && /[A-Z]/.test(p[1]) || /^B-\d{4,5}$/.test(s); }  // « BOEING777 » n'est pas « B-OEING777 »
+  // 01/01/2027 : immatriculations SANS tiret au milieu d'un texte : Japon (JA801A, JA8089, JA01KZ), Corée (HL7782),
+  // États-Unis avec lettres finales ou 5 chiffres (N123AB, N12345) ; « N95 » ou « N2 » ne sont pas pris.
+  var RE_S = /(^|[^A-Za-z0-9-])(JA(?:\d{4}|\d{3}[A-Z]|\d{2}[A-Z]{2})|HL\d{4}|N[1-9]\d{0,4}[A-HJ-NP-Z]{1,2}|N[1-9]\d{4})(?![A-Za-z0-9-])/g;
+  // 01/01/2027 : D-30KU, PS-90A (moteurs), G-IV (Gulfstream) ne sont pas des immatriculations : forme exacte pour ces pays.
+  var FORME = { D: /^([A-Z]{4}|\d{4}|[A-Z]\d{4})$/, G: /^[A-Z]{4}$/, F: /^[A-Z]{4}$/, PP: /^[A-Z]{3}$/, PR: /^[A-Z]{3}$/, PS: /^[A-Z]{3}$/, PT: /^[A-Z]{3}$/, PU: /^[A-Z]{3}$/ };
+  function plausible(s) { var p = s.split('-'); if (p.length === 2 && FORME[p[0]] && !FORME[p[0]].test(p[1])) return false; return p.length === 2 && p[1].length <= 5 && /[A-Z]/.test(p[1]) || /^B-\d{4,5}$/.test(s); }  // « BOEING777 » n'est pas « B-OEING777 »
 
   /* ---------- Ce qui a été tapé → clés possibles ---------- */
   function cles(q) {
@@ -395,12 +400,14 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
 
   /* ---------- Liens sur toutes les immatriculations ---------- */
-  var SAUF = 'SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,BUTTON,A,CODE,H1,TITLE,svg,LABEL';
+  // 01/01/2027 : comparaison exacte (avant, indexOf sur la chaîne rejetait aussi P, B, I, U, S : « P » est dans « SCRIPT »,
+  // « B » dans « BUTTON » : aucune immatriculation d'un paragraphe n'était liée).
+  var SAUF = ',SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,BUTTON,A,CODE,H1,TITLE,svg,LABEL,';
   function lier(racine) {
     var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
-        var t = n.nodeValue; if (!t || t.length < 4 || t.indexOf('-') < 0 && !/^\s*N[1-9]\d{0,4}[A-Z]{0,2}\s*$/.test(t)) return NodeFilter.FILTER_REJECT;
-        for (var p = n.parentNode; p && p !== racine.parentNode; p = p.parentNode) { if (p.nodeType === 1 && (SAUF.indexOf(p.nodeName) >= 0 || p.id === 'cr-av-css' || p.isContentEditable || p.classList && p.classList.contains('cr-im-l'))) return NodeFilter.FILTER_REJECT; }
+        var t = n.nodeValue; if (!t || t.length < 4 || t.indexOf('-') < 0 && !/^\s*N[1-9]\d{0,4}[A-Z]{0,2}\s*$/.test(t) && !/(JA\d|HL\d|N[1-9])/.test(t)) return NodeFilter.FILTER_REJECT;
+        for (var p = n.parentNode; p && p !== racine.parentNode; p = p.parentNode) { if (p.nodeType === 1 && (SAUF.indexOf(',' + p.nodeName + ',') >= 0 || p.id === 'cr-av-css' || p.isContentEditable || p.classList && p.classList.contains('cr-im-l'))) return NodeFilter.FILTER_REJECT; }
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -410,7 +417,11 @@
       if (/^\s*N[1-9]\d{0,4}[A-Z]{0,2}\s*$/.test(s) && /^(TD|B|STRONG|SPAN|DD|LI)$/.test(t.parentNode.nodeName)) { out.push(['', s.trim(), s]); }
       else {
         RE_T.lastIndex = 0;
-        while ((m = RE_T.exec(s))) { if (!plausible(m[2])) continue; var st = m.index + m[1].length; out.push([s.slice(last, st), m[2]]); last = st + m[2].length; }
+        var tr = [];
+        while ((m = RE_T.exec(s))) { if (!plausible(m[2])) continue; tr.push([m.index + m[1].length, m[2]]); }
+        RE_S.lastIndex = 0;
+        while ((m = RE_S.exec(s))) tr.push([m.index + m[1].length, m[2]]);
+        tr.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { if (x[0] < last) return; out.push([s.slice(last, x[0]), x[1]]); last = x[0] + x[1].length; });
         if (!out.length) return;
         out.push([s.slice(last), null]);
       }
