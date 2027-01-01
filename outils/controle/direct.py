@@ -149,6 +149,11 @@ with sync_playwright() as p:
                         pb('grave', vue, 'fond de carte absent (aucune tuile chargée)', tuiles['src'][:80], cle)
                     if not n:
                         pb('grave', vue, 'aucun avion sur la carte après 30 s', etat[:120], cle)
+                    elif not pt and re.match(r'\s*0 avion', etat or ''):
+                        # 01/01/2027 : CRCarte.etat().affiches compte les avions filtrés de toute la zone chargée,
+                        # mais aucun n'était dans la partie visible (nuit du Nouvel An à Nice : « 0 avion affiché ») :
+                        # rien à toucher = ciel vide, pas une panne de la fiche.
+                        pb('moyen', vue, 'aucun avion dans la zone visible (ciel vide, nuit ?)', etat[:120], cle)
                     elif not fiche or len(fiche) < 40:
                         pb('important', vue, 'toucher un avion n’ouvre pas de fiche', fiche[:80], cle)
                     elif not re.search(r'Altitude', fiche):
