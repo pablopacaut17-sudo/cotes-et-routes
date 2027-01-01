@@ -677,3 +677,4 @@
 - **Rattrapages** : tous à 0 « à faire » (rapport du 31/12) ; traj-2027-01 (rangement par mois) en place, premier jour attendu demain (ADSB.lol publie la veille). Place : site 317 Mo (fichiers suivis de main), dépôt 2,48 Go.
 - **Questions** : aucune réponse « a_verifier » ni signalement en attente. **Regard du passionné** : idée « Quel avion sur ma ligne ? ».
 - Tests : copie locale en HTTP, Playwright Pixel 7 / 390 px et 1 280 px, aucune erreur de page, aucun débordement ; robots controle-direct et lignes-top300 lancés et réussis.
+- Vérification demandée après « Radar rapide 2 » (copie locale à jour, téléphone Pixel 7, position Nice, services de tuiles bloqués par la machine de la séance) : radar spotting prêt en 0,1 s, 4 avions à 12 s, fond de carte de secours dessiné ; carte en direct #direct : 52 avions affichés (37 en vol), Leaflet servi par le site ; aucun 404, aucune erreur de page. Contrôle direct en ligne de 05:18 UTC : 3 « faible » seulement.
