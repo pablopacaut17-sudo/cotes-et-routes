@@ -3798,7 +3798,9 @@ function gSearch(raw){
   if(!$("gAns").innerHTML&&!faqMatch(raw).length){const ga=glossAnswer(q);if(ga)$("gAns").innerHTML=ga;}
   const fm=faqMatch(raw);if(fm.length)$("gAns").innerHTML=fm.map(f=>`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><h3 style="font-size:1.3rem">${f[0]}</h3><p>${f[1]}</p><p class="note">Source : ${f[3]}</p></div></div>`).join("");
   const toks=q.split(/[^a-z0-9]+/).filter(w=>w&&!QSTOP.has(w));
-  const has=t=>{const n=norm(t);return toks.length?toks.every(w=>n.includes(w)):n.includes(q);}, Q=raw.trim().toUpperCase();
+  const tokRe=toks.map(w=>w.length<=3&&/^[a-z]+$/.test(w)?new RegExp("\\b"+w):null);/* 01/01/2027 : mots courts (NCE…) en début de mot, plus « proviNCE » ni « référeNCE » */
+  const motOk=n=>toks.every((w,i)=>tokRe[i]?tokRe[i].test(n):n.includes(w));
+  const has=t=>{const n=norm(t);return toks.length?motOk(n):n.includes(q);}, Q=raw.trim().toUpperCase();
   const hasAv=t=>{const n=norm(t);return toks.length?toks.every(w=>w.length<=3&&/^[a-z]+$/.test(w)?new RegExp("\\b"+w).test(n):n.includes(w)):n.includes(q);};const avHits=AV.filter(a=>hasAv(a.c+" "+a.n));/* codes courts (NCE…) : début de mot seulement, pas « advaNCEd » */
   if(avHits.length&&avHits.length<=12){const want=/fiche|techni|caracteris|spec|info/.test(q);if(want)$("gAns").innerHTML=avAnswer(avHits)+$("gAns").innerHTML;else if(!$("gAns").innerHTML)$("gAns").innerHTML=avAnswer(avHits);}
   if(!avHits.length&&OUTSCOPE.test(q)&&!$("gAns").innerHTML)$("gAns").innerHTML=`<div class="sheet" style="grid-template-columns:1fr;margin-top:10px"><div><p class="note">Réponse</p><p>Cet appareil est militaire ou c’est un petit avion de tourisme : il est en dehors du périmètre de l’encyclopédie, consacrée aux avions de ligne, avions d’affaires, avions-cargos et hélicoptères civils.</p></div></div>`;
@@ -3817,7 +3819,7 @@ function gSearch(raw){
   EN.forEach(e=>{if(has(e.join(" ")))out.push([1,"Moteur",e[0],`${e[1]} · ${e[5]} · ${e[9]}`,"moteurs",null]);});
   TY.forEach(t=>{if(has(t.join(" ")))out.push([t[1]===Q||t[2]===Q?-1:2,"Code d’avion",t[0],`IATA ${t[1]||"—"} · OACI ${t[2]||"—"}`,"avions",()=>{$("tyQ").value=t[2]||t[1];renderTy();$("tyTable").scrollIntoView({block:"center"});}]);});
   if(!IDX) buildIdx();
-  let n=0; for(const it of IDX){ if(n>=150) break; if(toks.length?toks.every(w=>it.n.includes(w)):it.n.includes(q)){n++;out.push([3,it.title,it.t.length>140?it.t.slice(0,140)+"…":it.t,"",it.v,()=>{if(it.el.isConnected){it.el.scrollIntoView({block:"center"});it.el.classList.add("hit");setTimeout(()=>it.el.classList.remove("hit"),2500);}}]);} }
+  let n=0; for(const it of IDX){ if(n>=150) break; if(toks.length?motOk(it.n):it.n.includes(q)){n++;out.push([3,it.title,it.t.length>140?it.t.slice(0,140)+"…":it.t,"",it.v,()=>{if(it.el.isConnected){it.el.scrollIntoView({block:"center"});it.el.classList.add("hit");setTimeout(()=>it.el.classList.remove("hit"),2500);}}]);} }
   out.sort((a,b)=>a[0]-b[0]);
   window._gr=out;
   $("gCount").textContent=`${out.length} résultat${out.length>1?"s":""}${out.length>200?" ; affichage des 200 premiers, précisez la recherche":""}`;
@@ -5143,7 +5145,7 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v63.js?v=2" defer></script>
 <script src="design/site-v64.js?v=2" defer></script>
 <script src="design/site-v65.js" defer></script>
-<script src="design/site-v66.js?v=2" defer></script>
+<script src="design/site-v66.js?v=3" defer></script>
 <script src="design/site-v67.js" defer></script>
 <script src="design/site-v68.js?v=4" defer></script>
 <script src="spotting/fiche-vol.js?v=9" defer></script>

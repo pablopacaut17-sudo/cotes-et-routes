@@ -25,7 +25,18 @@
     ['tech', /identité|pistes|fréquences|flotte|caractéristiques|moteur|prévision météo|taf\b|vac\b|fret|configuration|sécurité|alliance|heure locale|météo|note de synthèse|consignes|difficultés|collisions/i],
     ['histo', /trafic|passagers|registre/i]
   ];
-  function ranger(t) { t = String(t || ''); for (var i = 0; i < R.length; i++) if (R[i][1].test(t)) return R[i][0]; return ''; }
+  // 01/01/2027 : fiche pays (#fpRes) rangée comme les autres ; ses propres règles passent d'abord.
+  var RP = [
+    ['sources', /^\s*sources?\b/i],
+    ['vols', /connect|vers quels pays|^\s*(les )?lignes|destinations|vols par jour|départs de vols/i],
+    ['histo', /long terme|accident|incident|passagers transportés|touristes|co₂|co2|prix des billets|emplois|histoire/i],
+    ['tech', /météo|compagnies|flotte|aéroports|pistes/i]
+  ];
+  function ranger(t, type) {
+    t = String(t || '');
+    if (type === 'pays') for (var j = 0; j < RP.length; j++) if (RP[j][1].test(t)) return RP[j][0];
+    for (var i = 0; i < R.length; i++) if (R[i][1].test(t)) return R[i][0]; return '';
+  }
   function titre(el) {
     if (/^(H2|H3|H4|SUMMARY)$/.test(el.tagName)) return el.textContent;
     var h = el.querySelector && el.querySelector('h2,h3,h4,summary'); return h ? h.textContent : '';
@@ -74,6 +85,10 @@
       L[0] = txt(box.querySelector('h3'));
       var li = box.querySelector('li'); L[1] = li ? txt(li.querySelector('b')) + ' ' + txt(li).replace(txt(li.querySelector('b')), '').split('(heure')[0].trim() : '';
       var n = li && li.querySelector('.note'); L[2] = n ? txt(n).replace(/^\(heure locale[^)]*\)\s*·\s*/, '') : 'Horaires observés par les antennes ADSB.lol';
+    } else if (type === 'pays') {
+      L[0] = txt(box.querySelector(':scope > h3'));
+      var tu = [].slice.call(box.querySelectorAll('.eco-tiles > div')).map(function (d) { return txt(d).replace(/^(\d[\d\s ]*)/, '$1 ').replace(/\s+/g, ' ').trim(); });
+      L[1] = tu.slice(0, 2).join(' · '); L[2] = tu.slice(2, 4).join(' · ');
     } else {
       L[0] = txt(box.querySelector('.eco-head h3') || box.querySelector('h3'));
       L[1] = txt(box.querySelector('.eco-head p.note'));
@@ -128,10 +143,11 @@
     box.classList.add('cr66'); aplatir(box);
     var els = elements(box).filter(function (c) { return !/(^| )cr66-(res|tabs|g|v|ca)( |$)/.test(c.className); });
     if (!els.length) return;
-    var cur = 'resume', vuTitre = false, compte = {}, seq = 0;
+    var cur = 'resume', vuTitre = false, vuTete = false, compte = {}, seq = 0;
     els.forEach(function (c) {
       var g, t;
-      if (c.classList.contains('cr-av-h')) g = 'tete';
+      if (c.classList.contains('cr-av-h') || (type === 'pays' && c.tagName === 'H3' && c.parentNode === box && !vuTete && (vuTete = true))) g = 'tete';
+      else if (type === 'pays' && (c.classList.contains('v28-act') || c.classList.contains('eco-tiles'))) g = 'resume';
       else if (c.classList.contains('eco-head') || c.classList.contains('cr-av-photo') || c.id === 'v28Sc' || c.id === 'apLiveR') g = 'resume';
       else if (c.classList.contains('eco-map')) g = 'carte';
       else if (type === 'vol' && c.tagName === 'P' && c.classList.contains('note') && c === els[els.length - 1]) g = 'sources';
@@ -139,9 +155,10 @@
       else if (c.tagName === 'H3' || c.tagName === 'H2') {
         t = c.textContent;
         if (!vuTitre && type === 'vol') { vuTitre = true; g = 'resume'; }
-        else { g = ranger(t) || (cur === 'resume' ? 'tech' : cur); cur = g; }
+        else { g = ranger(t, type) || (cur === 'resume' ? 'tech' : cur); cur = g; }
       } else if (c.tagName === 'H4' && type === 'vol') { g = ranger(c.textContent) || cur; cur = g; }
-      else { t = titre(c); g = (t && ranger(t)) || cur; if (c.tagName === 'DETAILS') cur = g === 'sources' ? cur : g; }
+      else if (type === 'pays' && c.tagName !== 'DETAILS' && !c.classList.contains('cr-mgrid') && !(c.firstElementChild && /^(H2|H3|H4)$/.test(c.firstElementChild.tagName))) g = cur; /* bloc sans titre à lui : reste sous le titre qui le précède */
+      else { t = titre(c); g = (t && ranger(t, type)) || cur; if (c.tagName === 'DETAILS') cur = g === 'sources' ? cur : g; }
       if (g === 'tete') { c.style.order = '0'; return; }
       compte[g] = (compte[g] || 0) + 1;
       c.style.order = String((IDX[g] + 1) * 10000 + (++seq));
@@ -210,6 +227,7 @@
   function cibles() {
     var L = [];
     ['apRes', 'ciRes'].forEach(function (id) { var b = document.getElementById(id); if (b && b.querySelector('.eco-head')) L.push([b, id === 'apRes' ? 'aeroport' : 'compagnie']); });
+    var fp = document.getElementById('fpRes'); if (fp && fp.querySelector(':scope > h3') && fp.querySelector('.eco-tiles')) L.push([fp, 'pays']);
     document.querySelectorAll('.cr-av').forEach(function (b) { if (b.querySelector('.cr-av-h')) L.push([b, 'avion']); });
     document.querySelectorAll('.hv-carte > div').forEach(function (b) { if (b.querySelector('h3')) L.push([b, 'vol']); });
     return L;
@@ -221,7 +239,7 @@
       for (var i = 0; i < M.length; i++) {
         var n = M[i].target; if (n.nodeType !== 1) continue;
         if (n.closest && n.closest('.cr66-res,.cr66-tabs')) continue;
-        var bc = n.closest && n.closest('#apRes,#ciRes,.cr-av,.hv-carte');
+        var bc = n.closest && n.closest('#apRes,#ciRes,#fpRes,.cr-av,.hv-carte');
         /* 30/12/2026 (séance 2 « Finition et vitesse ») : premier rangement d'une fiche fait TOUT DE SUITE (avant le prochain dessin) :
            la fiche n'apparaît plus en vrac 0,25 s puis rangée (saut de mise en page ≈ 0,35 sur la fiche avion au téléphone). */
         if (bc && bc.matches('.cr-av') && !bc.querySelector('.cr66-tabs') && Date.now() - dernier > 120) { dernier = Date.now(); passe(); }

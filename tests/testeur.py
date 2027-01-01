@@ -73,6 +73,18 @@ def poser_dme(page, q):
     return page.inner_text(".q-rep")
 
 
+def autres_blocs(page):
+    """01/01/2027 : lit aussi tout bloc de réponse posé à côté de #gRes dont l'identifiant suit la règle du site
+    (lettres + numéro de version + r : v85r, v87r…), pour que chaque nouveau bloc soit testé sans retoucher ce fichier."""
+    deja = ["gAns", "gRes", "v30R", "cru65", "tl73r", "gp75r", "c76r", "h76r", "vl78r"]
+    try:
+        return page.evaluate("""(deja) => { const g = document.getElementById('gRes'); if (!g || !g.parentNode) return '';
+          return [...g.parentNode.querySelectorAll('[id]')].filter(e => /^[a-z]+[0-9]+r$/i.test(e.id) && !deja.includes(e.id))
+            .map(e => '\\n' + (e.textContent || '')).join(''); }""", deja)
+    except Exception:
+        return ""
+
+
 def poser_cr(page, q):
     if "cotes-et-routes" not in page.url:
         page.goto(BASE + "cotes-et-routes/#accueil", wait_until="load")
@@ -90,7 +102,8 @@ def poser_cr(page, q):
     t77 = page.locator("#h76r")  # histoire des compagnies et des aéroports (design/site-v77.js, 30/12/2026)
     t78 = page.locator("#vl78r")  # destinations par ville (design/site-v78.js, 30/12/2026)
     return (page.inner_text("#gAns") + "\n" + page.inner_text("#gRes") + ("\n" + v30.inner_text() if v30.count() else "")
-            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else "") + ("\n" + t75.text_content() if t75.count() else "") + ("\n" + t77.text_content() if t77.count() else "") + ("\n" + t76.text_content() if t76.count() else "") + ("\n" + t78.text_content() if t78.count() else ""))
+            + ("\n" + t65.text_content() if t65.count() else "") + ("\n" + t73.text_content() if t73.count() else "") + ("\n" + t75.text_content() if t75.count() else "") + ("\n" + t77.text_content() if t77.count() else "") + ("\n" + t76.text_content() if t76.count() else "") + ("\n" + t78.text_content() if t78.count() else "")
+            + autres_blocs(page))
 
 
 def temoins_trajet(page, n=3):
