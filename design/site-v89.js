@@ -5,6 +5,7 @@
    Aussi : ligne « 🏅 Classement de la semaine » dans la fiche avion quand l'avion y figure, et recherche :
    « avions les plus voyageurs », « avion qui a le plus volé cette semaine », « A380 le plus voyageur », « voyageurs 2025-S10 ».
    Aussi « 🏃 Le marathonien du jour » (data/voyageurs/jours/, 30 derniers jours, records de l'année).
+   Aussi « 🗺️ Carte de sa semaine » sous chaque avion du classement (trajet escale par escale, 01/01/2027).
    Rien n'est lu tant que la rubrique, la fiche ou la recherche ne le demandent pas. */
 (function () {
   'use strict';
@@ -36,7 +37,8 @@
     return '<tr><td>' + (i + 1) + '</td><td><b>' + imm(x[0], x[1]) + '</b><br><small>' + typ(d, x[2]) + '</small><br><small>' + cie(d, x[3]) + '</small></td>'
       + '<td><b>' + nf(x[5]) + ' km</b><br><small>' + nf(x[4]) + ' vols · ' + String(x[6]).replace('.', ',') + ' h</small></td>'
       + '<td>' + nf(x[7]) + ' aéroports, ' + nf(x[8]) + ' pays<br><small>plus longue étape ' + ap(x[9][0]) + ' → ' + ap(x[9][1]) + ' (' + nf(x[9][2]) + ' km)</small>'
-      + (tr ? '<div class="v89t">' + tr + ((x[10] || []).length >= 25 ? ' …' : '') + '</div>' : '') + '</td></tr>';
+      + (tr ? '<div class="v89t">' + tr + ((x[10] || []).length >= 25 ? ' …' : '') + '</div>' : '')
+      + ((x[10] || []).length > 1 ? '<button type="button" class="v89m" data-v89c="' + E((x[10] || []).join(',')) + '" data-v89n="' + E(x[0] || x[1]) + '">🗺️ Carte de sa semaine</button>' : '') + '</td></tr>';
   }
   function tableau(d, L, n) {
     return '<table><tr><th>#</th><th>Avion</th><th>Parcouru</th><th>Aéroports et trajet</th></tr>' + L.slice(0, n).map(function (x, i) { return ligne(d, x, i); }).join('') + '</table>';
@@ -78,7 +80,48 @@
       return Promise.all([sem(etat.k), m]).then(function (r) { b.innerHTML = r[1] + '<h3>📅 Classement de la semaine</h3>' + page(r[0], ix); });
     }).catch(function () { b.innerHTML = '<p>Classement pas encore calculé : il apparaît après le premier passage du robot.</p>'; });
   }
+  /* 01/01/2027 (Regard du passionné : « La semaine d'un avion en carte ») : toucher « 🗺️ Carte de sa semaine » sous un avion du
+     classement trace son trajet escale par escale (aéroports de data/airports.json, lus seulement au toucher ; Leaflet servi
+     par le site ; lignes droites numérotées dans l'ordre ; 25 premiers aéroports de la semaine au plus, comme la liste). */
+  var GEO = null;
+  function geo() { return GEO = GEO || J('data/airports.json').then(function (d) { var m = {}; ((d && d.airports) || []).forEach(function (a) { if (a[7] != null && a[8] != null) { var g = [+a[7], +a[8], String(a[3] || a[2] || '')]; if (a[0]) m[a[0]] = g; if (a[1] && !m[a[1]]) m[a[1]] = g; } }); return m; }); }
+  function leaflet() {
+    return new Promise(function (ok, ko) {
+      if (window.L && L.map) return ok();
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'design/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
+      var sc = document.createElement('script'); sc.src = 'design/vendor/leaflet/leaflet-cr.js'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    });
+  }
+  function carteSemaine(b) {
+    var codes = (b.getAttribute('data-v89c') || '').split(',').filter(Boolean), nom = b.getAttribute('data-v89n') || '';
+    var el = document.createElement('div'); el.className = 'v89carte';
+    el.style.cssText = 'height:340px;border-radius:12px;border:1px solid var(--line,#C2CED8);margin:6px 0';
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Carte du trajet de la semaine de ' + nom + ' : ' + codes.join(', '));
+    // carte sur toute la largeur visible, dans une ligne à part sous l'avion (la cellule du trajet est étroite au téléphone)
+    var tr = b.closest('tr'), zone = b.closest('.v89') || document.body, lw = Math.max(260, Math.min(900, (zone.clientWidth || innerWidth) - 16));
+    el.style.width = lw + 'px'; el.style.position = 'sticky'; el.style.left = '0';
+    if (tr) { var r2 = document.createElement('tr'), c2 = document.createElement('td'); c2.colSpan = 4; c2.appendChild(el); r2.appendChild(c2); tr.parentNode.insertBefore(r2, tr.nextSibling); }
+    else b.parentNode.insertBefore(el, b.nextSibling);
+    b.remove();
+    Promise.all([geo(), leaflet()]).then(function (r) {
+      var G = r[0], pts = [], M = L.map(el, { worldCopyJump: true, minZoom: 1 });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 9, attribution: '© contributeurs OpenStreetMap' }).addTo(M);
+      codes.forEach(function (c, i) {
+        var g = G[c]; if (!g) return;
+        var p = g.slice(0, 2);
+        if (pts.length) { var q = pts[pts.length - 1]; L.polyline([q, p], { color: '#7A5AE0', weight: 2, opacity: .7 }).bindPopup('Étape ' + pts.length + ' : ' + E(codes[i - 1] || '') + ' → ' + E(c)).addTo(M); }
+        pts.push(p);
+        L.circleMarker(p, { radius: i === 0 ? 7 : 5, color: i === 0 ? '#2E9D62' : '#C2187A', weight: 1, fillOpacity: .8 })
+          .bindPopup('<b>' + (i + 1) + '. ' + E(g[2] || c) + '</b> (' + E(c) + ')<br><a href="#aeroport=' + E(c) + '">Fiche de l’aéroport</a>').addTo(M);
+      });
+      if (pts.length > 1) M.fitBounds(pts, { padding: [20, 20], maxZoom: 6 }); else M.setView(pts[0] || [30, 0], pts.length ? 5 : 2);
+      var n = document.createElement('p'); n.className = 'note';
+      n.textContent = 'Trajet de ' + nom + ' dans l’ordre des escales (point vert : premier aéroport de la semaine' + (codes.length >= 25 ? ' ; 25 premiers aéroports' : '') + '). Lignes droites entre aéroports. Source : archives ADSB.lol (ODbL 1.0) ; fond de carte © contributeurs OpenStreetMap.';
+      n.style.maxWidth = lw + 'px'; el.parentNode.insertBefore(n, el.nextSibling);
+    }).catch(function () { el.textContent = 'Carte indisponible pour le moment.'; });
+  }
   document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-v89c]'); if (m) { carteSemaine(m); return; }
     var t = e.target.closest && e.target.closest('[data-v89v]'); if (!t) return;
     etat.vue = t.getAttribute('data-v89v'); dessiner();
   });
