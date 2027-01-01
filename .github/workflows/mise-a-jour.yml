@@ -27,8 +27,15 @@ jobs:
           FREQ = {'ATIS': 'ATIS', 'TWR': 'Tour', 'GND': 'Sol', 'APP': 'Approche', 'DEP': 'Départ', 'CLD': 'Délivrance', 'DEL': 'Délivrance', 'AFIS': 'AFIS', 'UNIC': 'Unicom', 'CTAF': 'CTAF'}
 
           def fetch(n):
-              with urllib.request.urlopen(BASE + n, timeout=180) as r:
-                  return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
+              # 01/01/2027 : 503 « Backend.max_conn reached » passager de raw.githubusercontent.com (échec du 28/12) : 5 essais espacés
+              import time
+              for k in range(5):
+                  try:
+                      with urllib.request.urlopen(BASE + n, timeout=180) as r:
+                          return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
+                  except Exception as e:
+                      if k == 4: raise
+                      print('nouvel essai', n, type(e).__name__, flush=True); time.sleep(30 * (k + 1))
 
           def surf(s):
               s = (s or '').upper()
@@ -367,8 +374,15 @@ jobs:
           BASE = 'https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/'
 
           def fetch(n):
-              with urllib.request.urlopen(BASE + n, timeout=300) as r:
-                  return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
+              # 01/01/2027 : 503 « Backend.max_conn reached » passager de raw.githubusercontent.com (échec du 28/12) : 5 essais espacés
+              import time
+              for k in range(5):
+                  try:
+                      with urllib.request.urlopen(BASE + n, timeout=300) as r:
+                          return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
+                  except Exception as e:
+                      if k == 4: raise
+                      print('nouvel essai', n, type(e).__name__, flush=True); time.sleep(30 * (k + 1))
 
           def num(x, f=1.0):
               try:
