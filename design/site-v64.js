@@ -116,6 +116,36 @@
     if (!APTS) APTS = json('data/airports.json').then(function (d) { var m = {}; ((d && d.airports) || []).forEach(function (a) { var v = String(a[3] || a[2] || '').split(/[(,\/]/)[0].trim(); if (a[0]) m[a[0]] = v; if (a[1]) m[a[1]] = v; if (a[7] != null && a[8] != null) { var g = [+a[7], +a[8], a[4] || '']; if (a[0]) G[a[0]] = g; if (a[1]) G[a[1]] = g; } }); return m; });
     return APTS;
   }
+  var TDM = null;
+  function chargeCarte(js, css) {
+    return new Promise(function (ok, ko) {
+      if (window.L && L.map) return ok();
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l);
+      var sc = document.createElement('script'); sc.src = js; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    });
+  }
+  // Carte de tous les aéroports de l'avion (chargée seulement au toucher du bouton : rien de plus à lire sinon)
+  window.CRTourDuMonde = function (b) {
+    var T = TDM; if (!T) return;
+    var w = b.parentNode, el = document.createElement('div');
+    el.style.cssText = 'height:360px;border-radius:12px;border:1px solid var(--line,#C2CED8);margin:6px 0';
+    w.parentNode.insertBefore(el, w.nextSibling); w.remove();
+    chargeCarte('design/vendor/leaflet/leaflet-cr.js', 'design/vendor/leaflet/leaflet.css').then(function () {
+      var M = L.map(el, { worldCopyJump: true, minZoom: 1 }), pts = [];
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 9, attribution: '© contributeurs OpenStreetMap' }).addTo(M);
+      Object.keys(T.lg).slice(0, 600).forEach(function (k) {
+        var c = k.split('-'); L.polyline([G[c[0]].slice(0, 2), G[c[1]].slice(0, 2)], { color: '#7A5AE0', weight: 1 + Math.min(T.lg[k], 5) * 0.6, opacity: .55 })
+          .bindPopup('<b>' + E(T.A[c[0]] || c[0]) + ' ↔ ' + E(T.A[c[1]] || c[1]) + '</b><br>' + nb(T.lg[k]) + ' vol' + (T.lg[k] > 1 ? 's' : '')).addTo(M);
+      });
+      Object.keys(T.ap).forEach(function (c) {
+        var g = G[c]; pts.push(g.slice(0, 2));
+        L.circleMarker(g.slice(0, 2), { radius: 3 + Math.min(12, Math.sqrt(T.ap[c]) * 1.2), color: '#C2187A', weight: 1, fillOpacity: .75 })
+          .bindPopup('<b>' + E(T.A[c] || c) + '</b> (' + E(c) + ')<br>' + nb(T.ap[c]) + ' décollages et atterrissages<br><a href="#aeroport=' + E(c) + '">Fiche de l’aéroport</a>').addTo(M);
+      });
+      if (pts.length > 1) M.fitBounds(pts, { padding: [20, 20], maxZoom: 6 }); else M.setView(pts[0] || [30, 0], pts.length ? 5 : 2);
+      var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Lignes droites entre aéroports de départ et d’arrivée reconnus. Source : archives ADSB.lol (ODbL 1.0) ; fond de carte © contributeurs OpenStreetMap.'; el.parentNode.insertBefore(n, el.nextSibling);
+    }).catch(function () { el.textContent = 'Carte indisponible pour le moment.'; });
+  };
   var G = {}; // code IATA ou OACI → [latitude, longitude, pays] (01/01/2027, « Le tour du monde d'un avion »)
   function km(p, q) { var r = Math.PI / 180, x = Math.pow(Math.sin((q[0] - p[0]) * r / 2), 2) + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.pow(Math.sin((q[1] - p[1]) * r / 2), 2); return 12742 * Math.asin(Math.sqrt(x)); }
   var NP = null; try { NP = new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) {}
@@ -131,9 +161,13 @@
     });
     var P = Object.keys(pays).filter(Boolean).sort(function (a, b) { return pays[b] - pays[a]; });
     if (!P.length) return '';
+    var cpt = {}, LG = {};
+    V.forEach(function (v) { [v.de, v.a].forEach(function (c) { if (c && G[c]) cpt[c] = (cpt[c] || 0) + 1; }); if (v.de && v.a && v.de !== v.a && G[v.de] && G[v.a]) { var k = [v.de, v.a].sort().join('-'); LG[k] = (LG[k] || 0) + 1; } });
+    TDM = { ap: cpt, lg: LG, A: A };
     return '<div class="cr-av-tdm"><p><b>🌍 Le tour du monde de cet avion</b> (vols chargés) : <b>' + nb(Object.keys(ap).length) + '</b> aéroports dans <b>' + nb(P.length) + '</b> pays'
       + (n ? ', environ <b>' + nb(Math.round(tot)) + ' km</b> parcourus sur ' + nb(n) + ' étapes connues (distance à vol d’oiseau)' : '') + '.</p>'
       + (max ? '<p>Plus longue étape : <b>' + E(A[max[1].de] || max[1].de) + ' → ' + E(A[max[1].a] || max[1].a) + '</b> (' + nb(Math.round(max[0])) + ' km, le ' + E(dfr(max[1].j)) + ').</p>' : '')
+      + '<p><button type="button" class="cr-btn tdm-c" onclick="window.CRTourDuMonde&&CRTourDuMonde(this)">🗺️ Voir la carte de ses aéroports</button></p>'
       + '<p>Pays (décollages et atterrissages) : ' + P.slice(0, 25).map(function (c) { return E(nomPays(c)) + ' (' + nb(pays[c]) + ')'; }).join(' · ') + (P.length > 25 ? ' · …' : '') + '</p></div>';
   }
   function operateurs() { if (!OPS) OPS = json('data/registre/operateurs.json').then(function (d) { return (d && d.operateurs) || {}; }); return OPS; }
