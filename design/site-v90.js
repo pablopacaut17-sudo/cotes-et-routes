@@ -6,5 +6,7 @@
 s.textContent="@media (max-width:600px){section[data-view] table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}"+
 "section[data-view] table>thead,section[data-view] table>tbody{min-width:max-content}"+
 "section[data-view] :is(b,small,a,strong,span,td,th,li,p){overflow-wrap:anywhere}"+
-"section[data-view] td.num,section[data-view] th.num{overflow-wrap:normal}}";
+"section[data-view] td.num,section[data-view] th.num{overflow-wrap:normal}}"+
+/* contraste (robot vitesse : « tout voir (20) › » de l'accueil à 3,0:1) : couleur de la famille mêlée à celle du texte, lisible en mode jour et nuit */
+"@supports (color:color-mix(in srgb,red 50%,blue)){.v27-fam h3 a{color:color-mix(in srgb,var(--c) 45%,currentColor)!important}}";
 document.head.appendChild(s)}catch(e){}}();
