@@ -94,7 +94,7 @@
             ['v', 'trafic', 'Trafic mondial', 'Passagers et vols, année par année'],
             ['v', 'classements', 'Les grands classements', 'Aéroports, compagnies, lignes'],
             ['v', 'annuel', 'Les chiffres de chaque année', 'Une année en un coup d’œil']],
-      all: ['archives', 'historique', 'trafic', 'mondial', 'classements', 'palmares', 'annuel', 'annee2026', 'coupdoeil', 'graphiques', 'comparer', 'pays', 'fichepays', 'tourisme'] },
+      all: ['archives', 'premieres-fois', 'historique', 'trafic', 'mondial', 'classements', 'palmares', 'annuel', 'annee2026', 'coupdoeil', 'graphiques', 'comparer', 'pays', 'fichepays', 'tourisme'] },
     { id: 'actu', t: 'Actualité', c: 'Actualité', d: 'Nouvelles du jour, la semaine, calendrier, salons', col: '#E0731B',
       ess: [['v', 'actu', 'L’actualité de l’aviation', 'Les dernières nouvelles, mises à jour sans cesse'],
             ['v', 'archives-sources', 'Archives des sources 2000-2026', 'Articles recensés par année, liens vers les archives de chaque journal'],

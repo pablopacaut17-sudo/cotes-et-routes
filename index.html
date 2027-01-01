@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" href="design/site-v79.js?v=4" as="script">
-<link rel="preload" href="design/site-v62.js?v=3" as="script">
+<link rel="preload" href="design/site-v62.js?v=4" as="script">
 <title>Cotes & Routes — l’aviation commerciale au mètre près</title>
 <link rel="stylesheet" href="design/vendor/polices/polices.css">
 <script>/* 31/12 « Radar rapide 2 » : carte en direct ouverte directement : Leaflet (servi par le site) demandé tout de suite, en priorité */
@@ -534,6 +534,7 @@ main{padding-top:52px}
     <a href="#mon-aeroport"><strong>📍 Mon aéroport</strong><span>Votre aéroport d’un coup d’œil : décollages et atterrissages en ce moment, météo, vols et records du jour, gros porteurs et avions rares, lignes.</span></a>
     <a href="#alertes"><strong>🔔 Alertes</strong><span>Prévenez-moi quand un A380, un avion rare ou spécial, un type ou une immatriculation passent près de moi ou de mon aéroport.</span></a>
     <a href="#ville"><strong>🏙️ Destinations par ville</strong><span>Tous les aéroports d’une même ville (Paris, Londres, New York, Tokyo…) : destinations différentes, intérieures et internationales, rangées par pays.</span></a>
+    <a href="#premieres-fois"><strong>🎉 Les premières fois de l’année</strong><span>Le premier vol de l’année dans le monde et dans chaque aéroport, le premier A380, 747, 777… de l’année, depuis 2024.</span></a>
     <a href="#gros-porteurs"><strong>🐋 Aéroports des gros porteurs</strong><span>Les aéroports qui reçoivent le plus d’A380, 747, 777, 787, A350… par jour, le classement par modèle et son évolution.</span></a>
     <a href="#direct"><strong>Trafic en direct</strong><span>Tous les avions en vol autour de vous, ou tous les A380 et 747 du monde en ce moment.</span></a>
     <a href="#robots"><strong>Tableau de bord des robots</strong><span>L’état des robots qui alimentent le site et un autotest.</span></a>
@@ -1903,6 +1904,12 @@ main{padding-top:52px}
   <div id="vl78"><p class="note">Chargement…</p></div>
 </section>
 
+<section data-view="premieres-fois">
+  <h2>🎉 Les premières fois de l’année</h2>
+  <p class="lead">Chaque 1er janvier depuis 2024 : le premier vol de ligne de l’année dans le monde, le premier décollage de chaque famille d’avions (A380, 747, 777…) et, dans chaque aéroport, le premier décollage et le premier atterrissage de l’année, en heure locale, d’après nos archives de vols ADS-B.</p>
+  <div id="pf88"><p class="note">Chargement…</p></div>
+</section>
+
 <section data-view="gros-porteurs">
   <h2>Aéroports des gros porteurs</h2>
   <p class="lead">Les aéroports qui reçoivent le plus de gros porteurs (A380, A350, 777, 787, 747, A330, A340, 767, MD-11…), le nombre par jour pour chaque modèle et l’évolution dans le temps, d’après nos archives de vols, et les records du jour. Touchez un aéroport pour sa fiche complète.</p>
@@ -2309,7 +2316,7 @@ main{padding-top:52px}
 
 </main>
 <script src="design/site-v79.js?v=4"></script>
-<script src="design/site-v62.js?v=3"></script>
+<script src="design/site-v62.js?v=4"></script>
 
 <footer>
   <div class="wrap">
@@ -5134,7 +5141,7 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v59.js" defer></script>
 <script src="design/site-v60.js" defer></script>
 <script src="design/site-v61.js" defer></script>
-<script src="design/site-v62.js?v=3" defer></script>
+<script src="design/site-v62.js?v=4" defer></script>
 <script src="design/recherche-usa.js" defer></script>
 <script src="design/rejeu.js" defer></script>
 <script src="design/meme-jour.js" defer></script>
@@ -5168,5 +5175,6 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v85.js" defer></script>
 <script src="design/site-v86.js" defer></script>
 <script src="design/site-v87.js" defer></script>
+<script src="design/site-v88.js" defer></script>
 </body>
 </html>
