@@ -458,4 +458,9 @@ jobs:
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/
           git diff --cached --quiet || git commit -m "Mise à jour automatique des aéroports et des lignes"
-          git push || (git pull --rebase && git push)
+          # 01/01/2027 : un seul nouvel essai ne suffisait pas (main avance toutes les minutes) : 8 essais espacés
+          for i in 1 2 3 4 5 6 7 8; do
+            git push -q && exit 0
+            sleep $((5 + RANDOM % 20)); git pull -q --rebase -X theirs origin main || { git rebase --abort 2>/dev/null || true; }
+          done
+          exit 1
