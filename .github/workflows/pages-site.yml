@@ -1,0 +1,109 @@
+name: Publication du site (GitHub Pages, radar sans historique)
+
+# 01/01/2027 (demande de Pablo) : monde-direct.yml écrivait spotting/monde-site.json sur main toutes les 30 min
+# (≈ 48 commits et ≈ 2 Mo d'historique par jour). Ce robot publie le site lui-même sur GitHub Pages : contenu de main
+# + dernière photographie mondiale prise dans la branche « direct » (une seule version, force-push), sans aucun commit.
+# Il ne fait rien tant que la source de GitHub Pages n'est pas « GitHub Actions » (réglage basculé par pages-bascule.yml) :
+# avant la bascule, l'ancienne publication depuis main continue seule.
+# Les envois des robots (jeton GITHUB_TOKEN) ne déclenchent pas « push » : le robot se relance donc lui-même tant que main
+# avance, avec un horaire toutes les 10 min en secours (et le battement de cœur).
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages-site
+  cancel-in-progress: false
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - id: m
+        name: Source de GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          m=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" | python3 -c "import json,sys;print(json.load(sys.stdin).get('build_type') or '')" || true)
+          echo "Source de Pages : ${m:-inconnue}"
+          echo "mode=$m" >> "$GITHUB_OUTPUT"
+
+  publier:
+    needs: verif
+    if: needs.verif.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          lfs: false
+      - name: Photographie mondiale la plus récente (branche direct)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/photo.py <<'PYEOF'
+          """Met dans la publication la copie de spotting/monde-site.json la plus récente (branche direct), sans commit."""
+          import json, os, urllib.request, pathlib
+          f = pathlib.Path('spotting/monde-site.json')
+          def t(j):
+              try: return float(j.get('t') or 0)
+              except Exception: return 0
+          vieux = {}
+          try: vieux = json.loads(f.read_text(encoding='utf-8'))
+          except Exception: pass
+          H = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github.raw', 'User-Agent': 'cotes-et-routes'}
+          for essai in range(3):
+              try:
+                  u = 'https://api.github.com/repos/' + os.environ['REPO'] + '/contents/monde-site.json?ref=direct'
+                  with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30) as r: txt = r.read().decode('utf-8')
+                  neuf = json.loads(txt)
+                  if neuf.get('avions') is not None and t(neuf) >= t(vieux):
+                      f.write_text(txt, encoding='utf-8'); print('monde-site.json :', neuf.get('n'), 'avions, t =', neuf.get('t'))
+                  else:
+                      print('monde-site.json : copie de main gardée (plus récente)')
+                  break
+              except Exception as e:
+                  print('monde-site.json : lecture impossible', type(e).__name__, flush=True)
+          PYEOF
+          python3 -c "compile(open('/tmp/photo.py').read(),'photo','exec')" && python3 /tmp/photo.py || echo "Photographie non mise à jour cette fois"
+          git rev-parse HEAD > /tmp/sha-publie
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          retention-days: 1
+      - id: dep
+        uses: actions/deploy-pages@v4
+      - name: Relance si main a avancé pendant la publication
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 60
+          neuf=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/commits/main" | python3 -c "import json,sys;print(json.load(sys.stdin)['sha'])" || true)
+          if [ -n "$neuf" ] && [ "$neuf" != "$(cat /tmp/sha-publie 2>/dev/null)" ]; then
+            curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/pages-site.yml/dispatches" -d '{"ref":"main"}' \
+              && echo "main a avancé : nouvelle publication demandée" || echo "Relance impossible (l'horaire prendra le relais)"
+          else
+            echo "Site à jour"
+          fi

@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pages: read
 
 concurrency:
   group: monde-direct
@@ -93,8 +94,7 @@ jobs:
           print(len(L), 'avions')
           PYEOF
           cat > /tmp/detecte.py <<'PYEOF'
-          """Cotes & Routes : détection des décollages et atterrissages dans le monde entier, à partir des photographies
-          OpenSky des avions en vol (toutes les 5 minutes). Chaque vol complet (départ → arrivée) est ajouté aux archives horaires."""
+          """Détection des décollages et atterrissages (photographies toutes les 5 min) ; vols complets ajoutés aux archives horaires."""
           import json, gzip, math, pathlib, time, datetime, re, sys
           B = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/ancien")
           M = json.loads(pathlib.Path("/tmp/direct/monde.json").read_text())
@@ -152,9 +152,7 @@ jobs:
           print(f"{len(AV)} avions ; {nd} décollages et {na} vols complets détectés ; {len(N)} avions suivis")
           PYEOF
           cat > /tmp/trace.py <<'PYEOF'
-          """15/12/2026 : trace des vols en cours toutes les 10 minutes (branche « traces », une seule version, aujourd'hui et hier
-          seulement : ≈ 10-15 Mo compressés par jour). traces/AAAA-MM-JJ/h_XX.json.gz (XX = 2 premiers caractères de l'adresse OACI) :
-          {icao24: [[minute UTC du jour, lat, lon, altitude ft, vitesse kt, indicatif], …]}. Lu par design/rejeu.js (« Vol en cours »)."""
+          """15/12/2026 : traces des vols en cours (branche traces, aujourd'hui et hier), lues par design/rejeu.js."""
           import json, gzip, pathlib, datetime, shutil
           B = pathlib.Path("/tmp/traces"); M = json.loads(pathlib.Path("/tmp/direct/monde.json").read_text())
           t = int(M["t"]); d = datetime.datetime.utcfromtimestamp(t); jour = d.strftime("%Y-%m-%d"); m = d.hour * 60 + d.minute
@@ -178,17 +176,33 @@ jobs:
           print("traces :", n, "positions ajoutées", jour, d.strftime("%H:%M"))
           PYEOF
           cat > /tmp/site.py <<'PYEOF'
-          """31/12/2026 « Radar rapide 2 » (Chine) : raw.githubusercontent.com est bloqué ou pendant en Chine. Copie légère de la
-          photographie servie par le site lui-même (github.io, même origine que le radar) : spotting/monde-site.json, avions en vol
-          hors Europe et Amérique du Nord (là où le direct ADS-B manque ; ailleurs le direct suffit), coordonnées à 0,01°.
-          Écrite sur main par l'API « contents » (un seul commit, sans clone), toutes les 30 min, ≈ 60 Ko."""
-          import json, os, base64, urllib.request
+          """Copie légère de la photographie (hors Europe et Amérique du Nord) servie par github.io pour le radar en Chine (31/12).
+          01/01/2027 : écrite dans la branche direct ; publiée sans commit par pages-site.yml si Pages est en mode robot, sinon sur main."""
+          import json, os, sys, base64, urllib.request
+          i = int(sys.argv[1]) if len(sys.argv) > 1 else 1
           M = json.load(open('/tmp/direct/monde.json'))
           def loin(a): return not ((34 <= a[2] <= 72 and -25 <= a[3] <= 45) or (24 <= a[2] <= 62 and -130 <= a[3] <= -60))
           L = [[a[0], a[1], round(a[2], 2), round(a[3], 2), None if a[4] is None else int(round(a[4] / 30) * 30), 0, a[6], a[7], a[8]] for a in M['avions'] if not a[5] and loin(a)]
           txt = json.dumps({'t': M['t'], 'n': len(L), 'partielle': 1, 'zone': 'monde hors Europe et Amérique du Nord', 'champs': M['champs'], 'avions': L}, separators=(',', ':'))
-          api = 'https://api.github.com/repos/' + os.environ['REPO'] + '/contents/spotting/monde-site.json'
+          open('/tmp/ancien/monde-site.json', 'w', encoding='utf-8').write(txt)
+          R = 'https://api.github.com/repos/' + os.environ['REPO']
           H = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'User-Agent': 'cotes-et-routes'}
+          mode = ''
+          try:
+              with urllib.request.urlopen(urllib.request.Request(R + '/pages', headers=H), timeout=30) as r: mode = json.loads(r.read()).get('build_type') or ''
+          except Exception as e:
+              print('Source de Pages inconnue :', type(e).__name__)
+          if mode == 'workflow':
+              if i in (1, 4, 7, 10):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(R + '/actions/workflows/pages-site.yml/dispatches', data=b'{"ref":"main"}', headers=H, method='POST'), timeout=30) as r: r.read()
+                      print('monde-site.json :', len(L), 'avions ; publication du site demandée (sans commit sur main)')
+                  except Exception as e:
+                      print('Publication du site : demande impossible', type(e).__name__)
+              raise SystemExit(0)
+          if i not in (1, 7):
+              raise SystemExit(0)
+          api = R + '/contents/spotting/monde-site.json'
           for essai in range(3):
               try:
                   sha = None
@@ -199,7 +213,7 @@ jobs:
                        'committer': {'name': 'robot-cotes-et-routes', 'email': '41898282+github-actions[bot]@users.noreply.github.com'}}
                   if sha: d['sha'] = sha
                   with urllib.request.urlopen(urllib.request.Request(api, data=json.dumps(d).encode(), headers=H, method='PUT'), timeout=60) as r: r.read()
-                  print('monde-site.json :', len(L), 'avions,', len(txt) // 1024, 'Ko'); break
+                  print('monde-site.json :', len(L), 'avions,', len(txt) // 1024, 'Ko (ancienne source : commit sur main)'); break
               except Exception as e:
                   print('monde-site.json : envoi impossible', type(e).__name__, flush=True)
           PYEOF
@@ -216,11 +230,11 @@ jobs:
             if python3 /tmp/monde.py; then
               cp /tmp/direct/monde.json monde.json
               python3 /tmp/detecte.py /tmp/ancien || echo "Détection des vols impossible cette fois"
+              python3 /tmp/site.py "$i" || echo "Copie du site impossible cette fois"
               [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
               git add -A
               if [ "$NEUF" = "1" ]; then git commit -qm "Avions du monde en direct"; NEUF=0; else git commit -q --amend -m "Avions du monde en direct"; fi
               git push -qf "$URL" HEAD:direct || echo "Envoi impossible cette fois"
-              if [ "$i" = 1 ] || [ "$i" = 7 ]; then python3 /tmp/site.py || echo "Copie du site impossible cette fois"; fi
               if [ $((i % 2)) = 1 ] && python3 /tmp/trace.py; then
                 ( cd /tmp/traces && git add -A && { if [ "$TNEUF" = "1" ]; then git commit -qm "Traces des vols en cours"; else git commit -q --amend -m "Traces des vols en cours"; fi; } && git push -qf "$URL" HEAD:traces ) && TNEUF=0 || echo "Traces : envoi impossible cette fois"
               fi
