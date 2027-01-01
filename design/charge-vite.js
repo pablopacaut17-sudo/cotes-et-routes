@@ -31,7 +31,7 @@
     accidents: /accidents|ntsb/, faq: /data\/faq\//, economie: /eurostat|officiel\/(bourse|carburant)|fx\.json|fuel/,
     europe: /eurostat|eurocontrol|retards-europe/, meteo: /weather|climate|sigmet|metar/
   };
-  var LOURD = /data\/(opensky|flights\/stats|wikidata|routes|eurostat|icao24-type|osm-airports|news\/index|cities|accidents\/\d{4}|types-all|faq\/\d+|officiel\/retards-europe|eurocontrol|climate|engine-emissions)\.json/;
+  var LOURD = /data\/(airports|opensky|flights\/stats|wikidata|routes|eurostat|icao24-type|osm-airports|news\/index|cities|accidents\/\d{4}|types-all|faq\/\d+|officiel\/retards-europe|eurocontrol|climate|engine-emissions)\.json/;
   var BESOIN = {
     // 31/12/2026 (soir) : carte, carteciel et direct ne lisent pas opensky.json (moyennes des jours passés, pas le direct) : retiré
     ciel: /opensky/, trafic: /opensky/,
@@ -119,7 +119,10 @@
   // qu'avec ?vite=0 au bout de 13-16 s). Sur les autres, les gros fichiers partent comme avant (au bout de 4 s ou en y arrivant).
   var SANS_LOURD = /^(accidents|accidents-marquants|actu|aerodromes|aeroports|aeroports-remarquables|ailes|airbus|alertes|anim|annee2026|annuaire|annuel|apropos|archives|archives-sources|aviation-loisir|avions|avions-legende|ballons|base|bourse|calendrier|cargo|carte|carteciel|catalogue|ciel|cimetieres|classements|clubs|cmpap|cmpcie|compagnies|compagnies-disparues|comparateur|comparer|comprendre|compteur|constructeurs|contact|controle-aerien|convertisseur|coupdoeil|culture|dangers|devine|direct|dossier|economie|enquetes|environnement|espace|etat|europe|faq|fichepays|fournisseurs|france|graphiques|gros-porteurs|helicopteres|histoire|historique|horaires|immat|industrie|jeux|lexique|lignes|lignesobs|meetings|metar|meteo|meteo-aero|metiers|mon-aeroport|mondial|monespace|moteurs|musees|navigation|nouveautes|organismes|palmares|partir|passagers|photos|pionniers|pistes|plan|ponctualite|popularite|quiz|recherche|records|registre|retards|robots|securite|semaine|sources|spots|technologies|tendances|top-lignes|tourisme|trafic|trajet|trajet-vol|trajets|typesoaci|vols)$/;
   var ATTENTE_OK = /^(vols|compagnies)$/;  // 31/12/2026 (soir) : « Chargement… » sans lien avec les gros fichiers (essai : texte identique à ?vite=0)
-  function besoin(url) { var b = BESOIN[vue()], b2 = BESOIN2[vue()]; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
+  // 01/01/2027 : annuaire des aéroports (data/airports.json, 1 Mo) retenu lui aussi ; essai sur les 121 rubriques au téléphone
+  // (texte à 15 s, ?lourd=0, avec et sans lui) : seules celles-ci changent sans lui (noms des aéroports) → il part d'office pour elles.
+  var AIRPORTS = /^(accidents|actu|annuaire|coupdoeil|europe|graphiques|jeux|lignes|lignesobs|meteo|mondial|palmares|partir|pays|quiz|robots|trajets|vols|aeroport|carte)$/;
+  function besoin(url) { var v = vue(), b = BESOIN[v], b2 = BESOIN2[v]; if (/data\/airports\.json/.test(url) && AIRPORTS.test(v)) return true; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
     var garde = [];
