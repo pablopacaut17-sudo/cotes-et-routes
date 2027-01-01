@@ -94,8 +94,8 @@ def resumer_jour(j, d, cargo_pref, cargo_hex):
         nv += 1
         a, b = sorted((dep, arr)); sens = 0 if dep == a else 1
         x = R.get(a + '-' + b)
-        if x is None: x = R[a + '-' + b] = [0, 0, collections.Counter(), collections.Counter(), 0, 0, 0, 0, 0, 0]
-        x[sens] += 1; x[2][cs[:3]] += 1; x[3][t or '?'] += 1
+        if x is None: x = R[a + '-' + b] = [0, 0, collections.Counter(), collections.Counter(), 0, 0, 0, 0, 0, 0, collections.Counter()]
+        x[sens] += 1; x[2][cs[:3]] += 1; x[3][t or '?'] += 1; x[10][cs[:3] + '|' + (t or '?')] += 1  # 01/01/2027 : types par compagnie
         m1, m2 = minutes(str(g(4) or '')), minutes(str(g(5) or ''))
         km = KM.get(a + '-' + b)
         if km is None:
@@ -110,7 +110,7 @@ def resumer_jour(j, d, cargo_pref, cargo_hex):
     out = {}
     for k, x in R.items():
         if x[0] + x[1] < 3: continue
-        out[k] = [x[0], x[1], dict(x[2].most_common(8)), dict(x[3].most_common(8)), x[4], x[5], x[6], x[7], round(x[8]), x[9]]
+        out[k] = [x[0], x[1], dict(x[2].most_common(8)), dict(x[3].most_common(8)), x[4], x[5], x[6], x[7], round(x[8]), x[9], dict(x[10].most_common(16))]
     return {'jour': j, 'n': len(d.get('vols', [])), 'n_cie': nv, 'r': out}
 
 def lire_jour(j, depot, cargo_pref, cargo_hex):
@@ -191,10 +191,11 @@ def agreger(etat, sortie):
         for j in js:
             for k, x in jours[j]['r'].items():
                 s = S.get(k)
-                if s is None: s = S[k] = [0, 0, collections.Counter(), collections.Counter(), 0, 0, 0, 0, 0, 0, collections.Counter()]
+                if s is None: s = S[k] = [0, 0, collections.Counter(), collections.Counter(), 0, 0, 0, 0, 0, 0, collections.Counter(), collections.Counter()]
                 s[0] += x[0]; s[1] += x[1]; s[2].update(x[2]); s[3].update(x[3])
                 for i in range(4, 10): s[i] += x[i]
                 s[10][j[:7]] += x[0] + x[1]
+                if len(x) > 10 and isinstance(x[10], dict): s[11].update(x[10])  # types par compagnie (journées résumées depuis le 01/01/2027)
         return S
     maj = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
     SRC = 'Archives Cotes & Routes des vols ADS-B (ADSB.lol, ODbL 1.0) : vols de compagnies observés entre deux aéroports reconnus, aviation militaire écartée. Pas les horaires officiels.'
@@ -237,6 +238,12 @@ def agreger(etat, sortie):
                  'min': dm(s[4] + s[6], s[5] + s[7]), 'min_ab': dm(s[4], s[5]), 'min_ba': dm(s[6], s[7]),
                  'cies': cies, 'types': types, 'evo': evo, 'cargo': round(100 * s[9] / n, 1) if s[9] else 0,
                  'pax_est': round(s[8]), 'pax_est_j': round(s[8] / nj)}
+            if s[11]:  # types d'avions de chaque grande compagnie de la ligne : {OACI: [[type, part % de SES vols, nom], …]}
+                tc = {}
+                for ct, v in s[11].items():
+                    p_, t_ = ct.split('|', 1); tc.setdefault(p_, collections.Counter())[t_] += v
+                r['types_cie'] = {c[0]: [[t_, round(100 * v / sum(tc[c[0]].values()), 1), TN.get(t_, '')] for t_, v in tc[c[0]].most_common(4)] for c in cies[:4] if c[0] in tc}
+                r['types_cie_jours'] = sum(1 for j in js if jours[j]['r'].get(k) and len(jours[j]['r'][k]) > 10)
             if comp == 'an': r['mois'] = dict(sorted(s[10].items()))
             bk = BR.get(k)
             if bk and (r['pa'] == 'US' or r['pb'] == 'US'):
@@ -279,6 +286,14 @@ def main():
         r = resumer_jour(j, d, cpref, chex); (J / f'{j}.json.gz').write_bytes(gzip.compress(json.dumps(r, separators=(',', ':')).encode(), 6)); n = 1
     else:
         faits = {p.name[:10] for p in J.glob('*.json.gz')}
+        # 01/01/2027 : les 35 derniers jours résumés avant l'ajout des types par compagnie sont relus une fois (champ 11)
+        lim = (datetime.date.today() - datetime.timedelta(days=35)).isoformat()
+        for p_ in J.glob('*.json.gz'):
+            if p_.name[:10] < lim: continue
+            try:
+                r_ = json.loads(gzip.decompress(p_.read_bytes())).get('r') or {}
+                if r_ and len(next(iter(r_.values()))) < 11: faits.discard(p_.name[:10])
+            except Exception: faits.discard(p_.name[:10])
         a_faire = {}
         for depot in [f'cotes-et-routes-vols-{y}' for y in range(2023, datetime.date.today().year + 1)] + ['cotes-et-routes-vols']:
             ix = get(U + depot + '/main/index.json')

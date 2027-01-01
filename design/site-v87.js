@@ -3,7 +3,8 @@
    « quel avion entre Madrid et Barcelone » → pour chaque ligne du top 300 qui relie les deux villes (ou codes IATA) :
    les types d'avions vus ces 30 derniers jours (part des vols, sièges typiques) et les compagnies, avec lien vers la
    rubrique « Lignes les plus fréquentées ». Données : data/lignes/top300.json (robot lignes-top300.yml, vols observés
-   ADSB.lol ODbL ; archivé chaque jour par l'archiveur, consultable à une date passée). Lu seulement si la question s'y prête. */
+   ADSB.lol ODbL ; archivé chaque jour par l'archiveur, consultable à une date passée). Lu seulement si la question s'y prête.
+   ?v=2 (01/01/2027) : types d'avions de chaque compagnie de la ligne (champ types_cie de top300.json, outils/top-lignes.py). */
 (function () {
   'use strict';
   if (window.CRAvionLigne) return;
@@ -56,7 +57,7 @@
         + ty.map(function (x) {
           return '<tr><td><a href="#" class="v87q" data-q="' + E(x[2] || x[0]) + '">' + E(x[2] || x[0]) + '</a> <small>' + E(x[0]) + '</small></td><td style="text-align:right"><b>' + nf(x[1], 1) + ' %</b></td><td style="text-align:right">' + (x[3] ? nf(x[3]) : '—') + '</td></tr>';
         }).join('') + '</table>' : '<p>Types d’avions non transmis.</p>')
-      + (ci.length ? '<p style="margin:2px 0" class="note">Compagnies : ' + ci.map(function (c) { return E(c[1] || c[0]) + ' ' + nf(c[3], 1) + ' %'; }).join(' · ') + '</p>' : '')
+      + (ci.length ? '<p style="margin:2px 0" class="note">Compagnies : ' + ci.map(function (c) { var tc = (l.types_cie || {})[c[0]]; return E(c[1] || c[0]) + ' ' + nf(c[3], 1) + ' %' + (tc && tc.length ? ' <small>(' + tc.slice(0, 3).map(function (t) { return E(t[2] || t[0]) + ' ' + nf(t[1]) + ' %'; }).join(', ') + ')</small>' : ''); }).join(' · ') + '</p>' : '')
       + '</div>';
   }
   var mt = 0, jeton = 0;
