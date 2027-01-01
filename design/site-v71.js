@@ -75,6 +75,10 @@
     var etag = function (r) { return r && r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; };
     return fetch('index.html?cr-maj=' + t, { method: 'HEAD', cache: 'no-store' }).then(etag, function () { return ''; }).then(function (e) {
       if (e && e === dernierEtag) return false;
+      // 01/01/2027 : première vérification de l'onglet alors que la page vient d'arriver du réseau (pas de la mémoire du
+      // téléphone) et depuis moins de 10 min : elle EST la version en ligne → son ETag sert de référence, sans relire ≈ 330 Ko.
+      if (e && !dernierEtag) { var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+        if (nv.transferSize > 0 && performance.now() < 10 * 60e3) { dernierEtag = e; try { sessionStorage.setItem('cr_maj_etag', e); } catch (x) {} return false; } }
       return fetch('index.html?cr-maj=' + t + 1, { cache: 'no-store' }).then(function (r) { var e2 = etag(r); return r.ok ? r.text().then(function (h) { return [h, e2]; }) : ['', '']; }).then(function (x) {
         var h = x[0], l = h ? fichiers(h) : [], p = presents(), neufs = l.filter(function (u) { return !p[u]; });
         if (l.length > 5 && neufs.length) { bandeau('site:' + neufs.slice(0, 3).join(',')); return true; }
