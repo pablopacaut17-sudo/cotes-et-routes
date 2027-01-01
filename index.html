@@ -3552,7 +3552,7 @@ function resolvePlace(str){
   if(str.length>=5){for(const c in RN.R){const i=apI(c);if(i&&nCity(i.n).includes(str))return {label:apLabel(c),aps:[c]};}}
   return null;}
 function parseNL(raw){
-  if(!RN)return null;const t=nTok(raw);if(t.length<2||t.length>8)return null;
+  if(!RN)return null;const t=nTok(raw);if(t.length<2||t.length>8)return null;if(/^(air|airlines?|airways|aviation|express|jet|cargo|connect|shuttle|lines)$/.test(t[t.length-1]))return null;
   for(let i=1;i<t.length;i++){const A=resolvePlace(t.slice(0,i).join(" ")),B=resolvePlace(t.slice(i).join(" "));if(A&&B&&A.aps.join()!==B.aps.join())return {A,B};}
   return null;}
 function nlAnswer(A,B){
@@ -5184,5 +5184,6 @@ renderAv(); renderAp(); renderAl(); renderGl(); route();
 <script src="design/site-v87.js?v=2" defer></script>
 <script src="design/site-v88.js" defer></script>
 <script src="design/site-v89.js?v=3" defer></script>
+<script src="design/site-v90.js" defer></script>
 </body>
 </html>
