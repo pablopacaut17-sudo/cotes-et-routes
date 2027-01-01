@@ -169,15 +169,32 @@ def main():
             ecrire(S / 'semaines' / f'{k}.json', d); n += 1; print('Semaine', k, ':', d['avions'], 'avions', round(time.time() - T0), 's', flush=True)
     # 3) « Le marathonien du jour » (idée du 01/01/2027 au soir) : chaque journée des 30 derniers jours, gardée une par fichier
     cache.clear(); D = S / 'jours'; D.mkdir(exist_ok=True)
-    for j in [j for j in tous[-30:] if not (D / f'{j}.json').exists()][::-1]:
+    def sans_navettes(j):
+        try: return 'navettes' not in json.loads((D / f'{j}.json').read_text())
+        except Exception: return True
+    for j in [j for j in tous[-30:] if sans_navettes(j)][::-1]:
         if time.time() - T0 > a.budget + 300: break
         _, R = lire_jour(j, depot[j])
         if not R: continue
         d = classer([j], [R], noms)
         d2 = {k: d[k] for k in ('jours', 'du', 'au', 'avions', 'vols', 'km_moyen', 'champs', 'source', 'regle', 'maj')}
         d2['par_vols'] = d['par_vols'][:20]; d2['par_km'] = d['par_km'][:20]
-        utiles = {x[2] for x in d2['par_vols'] + d2['par_km']}; d2['noms_types'] = {t: v for t, v in d['noms_types'].items() if t in utiles}
-        cs = {x[3] for x in d2['par_vols'] + d2['par_km']}; d2['compagnies'] = {c: v for c, v in d['compagnies'].items() if c in cs}
+        # « Les navettes infatigables » : un même avion qui fait la navette entre deux aéroports (au moins 6 étapes, toutes sur la même paire)
+        nv = []
+        for h, x in R.items():
+            et = x[3]
+            if len(et) < 6: continue
+            pr = {tuple(sorted((e[1], e[2]))) for e in et}
+            if len(pr) == 1:
+                a_, b_ = next(iter(pr)); cie_ = x[2].most_common(1)[0][0] if x[2] else ''
+                nv.append([x[0], h, x[1], cie_, len(et), a_, b_, et[0][3]])
+        d2['navettes'] = sorted(nv, key=lambda y: (-y[4], -y[7]))[:20]
+        d2['navettes_champs'] = ['immat', 'hex', 'type', 'compagnie', 'etapes', 'aeroport_a', 'aeroport_b', 'km']
+        for y in d2['navettes']:
+            if y[3] and y[3] in noms and noms[y[3]]: d['compagnies'][y[3]] = noms[y[3]][0]
+            if y[2] in NOMS_TYPES: d['noms_types'][y[2]] = NOMS_TYPES[y[2]]
+        utiles = {x[2] for x in d2['par_vols'] + d2['par_km'] + d2['navettes']}; d2['noms_types'] = {t: v for t, v in d['noms_types'].items() if t in utiles}
+        cs = {x[3] for x in d2['par_vols'] + d2['par_km'] + d2['navettes']}; d2['compagnies'] = {c: v for c, v in d['compagnies'].items() if c in cs}
         ecrire(D / f'{j}.json', d2); print('Jour', j, flush=True)
     Lj, rec = sorted((p.stem for p in D.glob('????-??-??.json')), reverse=True), {}
     for j in Lj:  # records de chaque année parmi les journées calculées : le plus de vols, le plus de km en un jour

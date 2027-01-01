@@ -66,6 +66,8 @@
       + '<p>Le ' + date(d.du) + ', sur ' + nf(d.avions) + ' avions de ligne :</p><ul>'
       + ((d.par_vols || [])[0] ? '<li>🔁 le plus d’étapes : ' + un(d.par_vols[0], 'v') + '</li>' : '') + ((d.par_km || [])[0] ? '<li>📏 le plus de kilomètres : ' + un(d.par_km[0], 'k') + '</li>' : '') + '</ul>'
       + '<details><summary>Les 10 suivants</summary><ol>' + (d.par_vols || []).slice(1, 11).map(function (x) { return '<li>' + un(x, 'v') + '</li>'; }).join('') + '</ol><ol>' + (d.par_km || []).slice(1, 11).map(function (x) { return '<li>' + un(x, 'k') + '</li>'; }).join('') + '</ol></details>'
+      + ((d.navettes || []).length ? '<h3>🔄 Les navettes infatigables du ' + date(d.du) + '</h3><p class="note">Un même avion qui fait la navette toute la journée entre deux aéroports (au moins 6 étapes, toutes sur la même ligne).</p><ol>' + d.navettes.slice(0, 10).map(function (x) {
+        return '<li>' + imm(x[0], x[1]) + ' <small>' + typ(d, x[2]) + ', ' + cie(d, x[3]) + '</small> : <b>' + nf(x[4]) + ' étapes</b> entre ' + ap(x[5]) + ' et ' + ap(x[6]) + ' <small>(' + nf(x[7]) + ' km chacune)</small></li>'; }).join('') + '</ol>' : '')
       + (R ? '<p>🏆 Records de ' + String(d.du).slice(0, 4) + ' parmi les journées calculées : le plus d’étapes ' + rc(R.vols, 'v') + ' ; le plus de kilomètres ' + rc(R.km, 'k') + '.</p>' : '');
   }
   function dessiner() {
@@ -113,7 +115,7 @@
     }, 1200);
   }).observe(document.documentElement, { childList: true, subtree: true });
   /* recherche */
-  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|marathonien|avion qui a fait le plus de vols aujourd ?hui|most travel+ed (aircraft|plane))\b/;
+  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|marathonien|navettes?|avion qui a fait le plus de vols aujourd ?hui|most travel+ed (aircraft|plane))\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
