@@ -68,4 +68,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
           git add data/logs/ia-a-verifier.json
-          git diff --cached --quiet || (git commit -m "Réponses de l'IA à vérifier" && (git push || (git pull --rebase && git push)))
+          git diff --cached --quiet && exit 0
+          git commit -m "Réponses de l'IA à vérifier"
+          for i in 1 2 3 4 5 6 7 8; do
+            git push -q && exit 0
+            sleep $((5 + RANDOM % 20)); git pull -q --rebase -X theirs origin main || { git rebase --abort 2>/dev/null || true; }
+          done
+          exit 1
