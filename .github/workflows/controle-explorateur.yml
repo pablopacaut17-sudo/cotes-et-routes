@@ -69,7 +69,7 @@ jobs:
                if (!sc) larges.push((e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className == 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' (' + Math.round(r.right) + ' px)') }
              if (larges.length > 3) break }
            const imgs = [...s.querySelectorAll('img')].filter(i => i.complete && i.getAttribute('src') && !/^data:/.test(i.getAttribute('src')) && !i.naturalWidth && i.offsetParent).map(i => i.getAttribute('src').slice(0, 120));
-           const vides = [...s.querySelectorAll('[id]')].filter(e => e.offsetParent && e.offsetHeight > 60 && e.children.length < 3 && !(e.innerText || '').trim()
+           const vides = [...s.querySelectorAll('[id]')].filter(e => e.offsetParent && e.offsetHeight > 60 && e.children.length < 3 && !(e.innerText || '').trim() && !(e.textContent || '').trim()
              && !e.querySelector('img,canvas,svg,iframe,video,input,select,textarea') && !/^(CANVAS|SVG|IFRAME|IMG|VIDEO|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && getComputedStyle(e).backgroundImage === 'none' && !/map|carte|leaflet|chart|graph|globe|bg|hero|ban/i.test(e.id + ' ' + e.className)).map(e => e.id).slice(0, 5);
            return { visible: !!s.offsetParent, n: t.length, casse: /Affichage impossible|Erreur de chargement|impossible de charger/i.test(t),
              charge: !!s.querySelector('.v26-sk') || /^\s*Chargement…?\s*$/m.test(s.innerText || '') || /Chargement en cours|Chargement…\s*$/.test(t.slice(-40)),
