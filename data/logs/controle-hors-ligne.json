@@ -1,6 +1,6 @@
 {
  "robot": "hors-ligne",
- "date": "2027-01-01 09:47",
+ "date": "2027-01-01 13:55",
  "controles": {
   "ecrans": 2,
   "scenarios": 7,
@@ -22,7 +22,7 @@
     [
      "aeroport:CDG",
      95,
-     29649859
+     29647287
     ]
    ],
    "hl_accueil": [
@@ -32,10 +32,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 1 janvier à 09 h 48, gardées sur ce téléphone."
+    "Hors connexion : données du 1 janvier à 13 h 56, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 1 janvier à 09 h 48, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 1 janvier à 13 h 56, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -51,7 +51,7 @@
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "JS Cannot read properties of undefined (reading '_leaflet_pos')",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
    ]
   },
@@ -76,7 +76,7 @@
     [
      "aeroport:CDG",
      95,
-     29649859
+     29647287
     ]
    ],
    "hl_accueil": [
@@ -86,10 +86,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 1 janvier à 09 h 49, gardées sur ce téléphone."
+    "Hors connexion : données du 1 janvier à 13 h 57, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 1 janvier à 09 h 49, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 1 janvier à 13 h 57, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -102,7 +102,7 @@
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "JS Cannot read properties of undefined (reading '_leaflet_pos')",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
@@ -114,10 +114,10 @@
    {
     "navigateur": "Chromium (Pixel 7, Android)",
     "service_worker": {
-     "controle_s": 9.952,
-     "pret_s": 13.02,
+     "controle_s": 9.269,
+     "pret_s": 12.341,
      "fichiers": 130,
-     "poids_ko": 1630,
+     "poids_ko": 1632,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
@@ -125,10 +125,10 @@
      ],
      "voyant": "✈️ Hors ligne : prêt — 1 page gardée",
      "requetes": 252,
-     "transfere_ko": 1443
+     "transfere_ko": 1473
     },
     "accueil_en_ligne": {
-     "charge_s": 9.9,
+     "charge_s": 9.3,
      "bon": true
     },
     "voyant_hors_ligne": "✈️ Hors ligne : prêt — 3 pages gardées"
@@ -136,18 +136,18 @@
    {
     "navigateur": "WebKit (iPhone 13, Safari)",
     "service_worker": {
-     "controle_s": 9.937,
-     "pret_s": 14.839,
+     "controle_s": 9.851,
+     "pret_s": 14.319,
      "fichiers": 128,
-     "poids_ko": 1568,
+     "poids_ko": 1570,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
       "cr-data-v1"
      ],
-     "voyant": "Hors ligne : prêt — 1 page gardée",
+     "voyant": "✈️ Hors ligne : prêt — 1 page gardée",
      "requetes": 254,
-     "transfere_ko": 1711
+     "transfere_ko": 1713
     },
     "accueil_en_ligne": {
      "charge_s": 8.8,
@@ -163,7 +163,7 @@
    "vue": "carte",
    "type": "erreur Leaflet (carte quittée pendant une animation)",
    "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
-   "ecran": "ordinateur"
+   "ecran": "telephone"
   }
  ],
  "compte": {
@@ -291,11 +291,23 @@
     "scenarios": 7,
     "scenario_application": 2
    }
+  },
+  {
+   "date": "2027-01-01 13:55",
+   "tranche": "",
+   "compte": {
+    "faible": 1
+   },
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7,
+    "scenario_application": 2
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2027-01-01 09:47",
+   "date": "2027-01-01 13:55",
    "problemes": []
   }
  },
