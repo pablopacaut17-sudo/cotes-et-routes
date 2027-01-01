@@ -158,7 +158,7 @@
     }, 1200);
   }).observe(document.documentElement, { childList: true, subtree: true });
   /* recherche */
-  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|marathonien|navettes?|avion qui a fait le plus de vols aujourd ?hui|most travel+ed (aircraft|plane))\b/;
+  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|marathonien|navettes?|avion qui a fait le plus de vols aujourd ?hui|most travel+ed (aircraft|plane)|combien d(e|es)? ?\w[\w -]{0,20} (volent|vole|en vol|en service|encore en service|dans le ciel))\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
@@ -171,12 +171,21 @@
         if (k !== jeton) return;
         var T = d.par_type || {}, h = '';
         var tp = Object.keys(T).filter(function (t) { var nm = N((d.noms_types || {})[t] || t).replace(/^(airbus|boeing|embraer|bombardier) /, ''); return nm.length > 2 && (' ' + n + ' ').indexOf(' ' + nm + ' ') >= 0 || n.split(' ').indexOf(t.toLowerCase()) >= 0; })[0];
+        // 01/01/2027 (Regard du passionné : « combien d'A380 volent encore ? ») : avions différents de ce type vus en vol dans la semaine
+        var combien = /\bcombien\b/.test(n), fam = [], mot = (n.match(/\bcombien d(?:e|es)? ?(\w[\w ]{0,20}?) (?:volent|vole|en vol|en service|encore|dans le ciel)/) || [])[1] || '';
+        mot = mot.replace(/^(airbus|boeing|embraer|bombardier|avions?) /, '').trim();
+        if (combien && mot) fam = Object.keys(T).filter(function (t) { var nm = N((d.noms_types || {})[t] || t).replace(/^(airbus|boeing|embraer|bombardier|mcdonnell douglas) /, ''); return t.toLowerCase() === mot || nm === mot || nm.indexOf(mot + ' ') === 0 || nm.indexOf(mot + '-') === 0; });
+        if (combien && !fam.length) { if ($('v89r')) $('v89r').remove(); return; }
+        if (combien) tp = fam[0];
+        var nomFam = fam.length > 1 ? E(((d.noms_types || {})[fam[0]] || '').split(' ')[0] + ' ' + mot.toUpperCase()).trim() : (tp ? typ(d, tp) : '');
+        if (combien) h += '<p><b>' + nf(fam.reduce(function (s, t) { return s + (+T[t][7] || 0); }, 0)) + ' ' + nomFam + ' différents</b>' + (fam.length > 1 ? ' <small>(' + fam.map(function (t) { return typ(d, t) + ' : ' + nf(T[t][7]); }).join(' ; ') + ')</small>' : '') + ' ont volé du ' + date(d.du) + ' au ' + date(d.au) + ' d’après nos récepteurs ADS-B (vols entre deux aéroports reconnus ; les avions jamais captés n’y figurent pas, le vrai nombre peut être un peu plus grand).</p>';
+        if (combien && !tp) return;
         if (tp) { var x = T[tp]; h += '<p>' + typ(d, tp) + ' le plus voyageur : ' + imm(x[0], x[1]) + ' (' + cie(d, x[2]) + '), ' + nf(x[4]) + ' km en ' + nf(x[3]) + ' vols.</p>'; }
         h += '<ol>' + (d.par_km || []).slice(0, 5).map(function (x) { return '<li>' + imm(x[0], x[1]) + ' <small>' + typ(d, x[2]) + ', ' + cie(d, x[3]) + '</small> : <b>' + nf(x[5]) + ' km</b>, ' + nf(x[4]) + ' vols</li>'; }).join('') + '</ol>';
         styles();
         b = $('v89r'); if (!b) { b = document.createElement('div'); b.id = 'v89r'; b.className = 'v89'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
         if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
-        b.innerHTML = '<h3 style="margin:0 0 4px">🏅 Avions les plus voyageurs du ' + date(d.du) + ' au ' + date(d.au) + '</h3>' + h + '<p style="margin:4px 0"><a href="#voyageurs">Tout le classement et chaque semaine depuis 2023 →</a></p>';
+        b.innerHTML = (combien ? '<h3 style="margin:0 0 4px">✈️ Combien ' + (/^[aeiouyéèâ]/i.test(nomFam) ? 'd’' : 'de ') + nomFam + ' volent ?</h3>' : '') + '<h3 style="margin:0 0 4px">🏅 Avions les plus voyageurs du ' + date(d.du) + ' au ' + date(d.au) + '</h3>' + h + '<p style="margin:4px 0"><a href="#voyageurs">Tout le classement et chaque semaine depuis 2023 →</a></p>';
       });
     }).catch(function () {});
   }
