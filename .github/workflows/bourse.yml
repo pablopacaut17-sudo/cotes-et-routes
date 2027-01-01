@@ -103,10 +103,14 @@ jobs:
                       continue
               return ('EUR', hebdo(S)) if len(S) > 50 else None
 
+          NQ = {'ko': 0}  # 01/01/2027 : Nasdaq ne répond plus aux machines de GitHub (60 s perdues par essai, robot arrêté à 20 min depuis le 25/12 sans rien enregistrer) : abandon après 3 silences
           def nasdaq(sym):
               for classe in ('stocks', 'etf'):
+                  if NQ['ko'] >= 3: return None
                   try:
-                      j = json.loads(get(f'https://api.nasdaq.com/api/quote/{sym}/historical?assetclass={classe}&fromdate={JOUR.year - 5}-01-01&limit=9999', h={'Accept': 'application/json'}))
+                      req = urllib.request.Request(f'https://api.nasdaq.com/api/quote/{sym}/historical?assetclass={classe}&fromdate={JOUR.year - 5}-01-01&limit=9999', headers={**NAV, 'Accept': 'application/json'})
+                      with urllib.request.urlopen(req, timeout=20) as rr: j = json.loads(rr.read())
+                      NQ['ko'] = 0
                       S = {}
                       for r in ((j.get('data') or {}).get('tradesTable') or {}).get('rows') or []:
                           m, d, a = r['date'].split('/')
@@ -116,7 +120,8 @@ jobs:
                       if len(S) > 50:
                           return ('USD', hebdo(S))
                   except Exception as e:
-                      log(f'    Nasdaq {sym} ({classe}) : {type(e).__name__} {str(e)[:60]}')
+                      if 'imed out' in str(e) or type(e).__name__ in ('TimeoutError', 'URLError'): NQ['ko'] += 1
+                      log(f'    Nasdaq {sym} ({classe}) : {type(e).__name__} {str(e)[:60]}' + (' → Nasdaq abandonné pour ce passage' if NQ['ko'] == 3 else ''))
               return None
 
           def main():
