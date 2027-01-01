@@ -703,3 +703,14 @@
 - **Questions** : aucune réponse « a_verifier » ni signalement en attente.
 - **Place** : site 337 Mo (fichiers suivis, limite 1 Go) ; dépôt 2,50 Go (alerte 3,2 Go).
 - Tests : copie locale servie en HTTP, Playwright 390 px et 1 280 px, services extérieurs coupés : 0 erreur de page, aucun 404 après correction, rien de plus large que l'écran.
+
+## 01/01/2027 (12h35 → 13h00, heure de Paris) — séance « Amélioration » (mode accéléré)
+- **Priorité de Pablo (radar sans historique sur main)** : déjà faite et vérifiée par la séance de 10h30 (aucun commit de monde-site.json depuis 06:15 UTC).
+- **Contrôles** : aucun « grave » ni « important » (cohérence 6 faibles, direct 3, explorateur 0, hors ligne 1, vitesse 19 moyens « page lourde » déjà suivis). Chasseur d'erreurs : 0 erreur, 0 alerte.
+- **Testeur (issue 119, 3 réponses à revoir)** : (1) « NCE » renvoyait 175 résultats dont « Province », « Référence »… (un mot de 3 lettres trouvé au milieu des mots) → index.html : les mots de 3 lettres ou moins ne comptent plus qu'en début de mot (même règle que pour les avions) ; « NCE » : aéroport de Nice en tête, plus de « 727-200 ». (2) et (3) « Lignes extrêmes » et « Quel avion sur cette ligne » étaient bien affichés mais dans des blocs que le testeur ne lisait pas → correction automatique : tests/testeur.py lit aussi tout bloc de réponse voisin de #gRes nommé lettres+numéro+r (v85r, v87r et les prochains). Essai local des 79 recherches témoins (390 px) : 76 bonnes, 3 dépendent de dépôts d'archives non joignables depuis la séance (mêmes échecs sans la modification).
+- **Design et navigation (urgent)** : fiche pays (#fpRes) rangée comme les fiches aéroport, compagnie, avion et vol (design/site-v66.js ?v=3) : résumé de 3 lignes, barre d'onglets, 6 parties (les aéroports connectés et « Vers quels pays » dans Vols, météo et compagnies dans Données techniques, accidents et long terme dans Historique). Testé France (390 px) et Japon (1 280 px) : rien de plus large que l'écran, aucune erreur de page.
+- **Regard du passionné : « Le tour du monde d'un avion »** (en partie) : fiche avion (design/site-v64.js ?v=3) : aéroports, pays, kilomètres parcourus (vol d'oiseau), plus longue étape, pays par nombre de décollages et atterrissages ; ex. F-GSQA : 26 aéroports, 10 pays, ≈ 4,4 millions de km, plus longue étape 11 002 km. Reste : carte de tous les aéroports et classement de la semaine. Nouvelle idée : « Les premières fois de l'année ».
+- **Archives** : rien de nouveau écrasé sans trace (tout data/ suivi par l'archiveur).
+- **Rattrapages** : tous à 0 « à faire » sauf 1 jour en attente dans trajectoires-3 et traj-2026-4 (normal) ; METAR : 6 dépôts en rattrapage, qui avance ; traj-2027-01 : premier jour attendu le 02/01.
+- **Questions** : aucune réponse « a_verifier » ni signalement ni question sans réponse en attente.
+- **Place** : site 337 Mo (fichiers suivis, limite 1 Go) ; dépôt 2,50 Go (alerte 3,2 Go), stable.
