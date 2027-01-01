@@ -266,7 +266,8 @@
   function chargerLignes() {
     if (lignesV) return Promise.resolve(lignesV);
     if (!lignesChg) {
-      var d = new Date(), m1 = d.toISOString().slice(0, 7); d.setDate(0); var m0 = d.toISOString().slice(0, 7);
+      var d = new Date(); if (d.getUTCDate() <= 2) d.setUTCDate(0);  /* 01/01/2027 : les 2 premiers jours, le mois en cours n'a pas encore de fichier (404) → les deux mois d'avant */
+      var m1 = d.toISOString().slice(0, 7); d.setUTCDate(0); var m0 = d.toISOString().slice(0, 7);
       lignesChg = Promise.all([m0, m1].map(function (m) { return fetch('data/vols/lignes/' + m + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }))
         .then(function (L) {
           var t = { lignes: {}, jours: [] };
