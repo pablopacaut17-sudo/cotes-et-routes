@@ -241,7 +241,8 @@
       '<p class="note" style="font-size:.8rem">Source : Wikimedia, consultations mensuelles de l’article de Wikipédia en français (lecteurs humains), <a href="https://wikimedia.org/api/rest_v1/" target="_blank" rel="noopener">API Pageviews</a>, données CC0, mise à jour du ' + dt(P.maj) + '.</p></div>';
   }
   function popularite() {
-    var sec = document.querySelector('section[data-view="popularite"]'); if (!sec || sec.querySelector('#sl-pop')) return;
+    // 01/01/2027 : construit seulement quand la rubrique est ouverte (avant : 0,4 Mo lus sur TOUTES les pages, même cachée)
+    var sec = document.querySelector('section[data-view="popularite"]'); if (!sec || !sec.classList.contains('on') || sec.querySelector('#sl-pop')) return;
     lire(POP).then(function (P) {
       if (!P || sec.querySelector('#sl-pop')) return;
       style(); var g = document.createElement('div'); g.className = 'group sl-zone'; g.id = 'sl-pop';
@@ -336,6 +337,7 @@
   var t = null;
   function go() { clearTimeout(t); t = setTimeout(function () { fiche(); securite(); recherche(); aeroport(); popularite(); recherche2(); sources(); }, 250); }
   var lancer = function () { new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); };
+  window.addEventListener('hashchange', function () { setTimeout(go, 80); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
   window.CRSourcesLibres = { famille: familleQ };
 })();
