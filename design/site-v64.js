@@ -113,8 +113,28 @@
   /* ---------- Noms ---------- */
   var APTS = null, OPS = null;
   function aeroports() {
-    if (!APTS) APTS = json('data/airports.json').then(function (d) { var m = {}; ((d && d.airports) || []).forEach(function (a) { var v = String(a[3] || a[2] || '').split(/[(,\/]/)[0].trim(); if (a[0]) m[a[0]] = v; if (a[1]) m[a[1]] = v; }); return m; });
+    if (!APTS) APTS = json('data/airports.json').then(function (d) { var m = {}; ((d && d.airports) || []).forEach(function (a) { var v = String(a[3] || a[2] || '').split(/[(,\/]/)[0].trim(); if (a[0]) m[a[0]] = v; if (a[1]) m[a[1]] = v; if (a[7] != null && a[8] != null) { var g = [+a[7], +a[8], a[4] || '']; if (a[0]) G[a[0]] = g; if (a[1]) G[a[1]] = g; } }); return m; });
     return APTS;
+  }
+  var G = {}; // code IATA ou OACI → [latitude, longitude, pays] (01/01/2027, « Le tour du monde d'un avion »)
+  function km(p, q) { var r = Math.PI / 180, x = Math.pow(Math.sin((q[0] - p[0]) * r / 2), 2) + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.pow(Math.sin((q[1] - p[1]) * r / 2), 2); return 12742 * Math.asin(Math.sqrt(x)); }
+  var NP = null; try { NP = new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) {}
+  function nomPays(c) { try { return (NP && c && NP.of(c)) || c; } catch (e) { return c; } }
+  /* « Le tour du monde d'un avion » (idée du Regard du passionné, 31/12/2026) : pays, kilomètres et plus longue étape
+     des vols chargés, d'après les aéroports de départ et d'arrivée (data/airports.json). */
+  function tourDuMonde(V, A) {
+    var pays = {}, tot = 0, n = 0, max = null, ap = {};
+    V.forEach(function (v) {
+      var p = G[v.de], q = G[v.a];
+      if (p) { pays[p[2]] = (pays[p[2]] || 0) + 1; ap[v.de] = 1; } if (q) { pays[q[2]] = (pays[q[2]] || 0) + 1; ap[v.a] = 1; }
+      if (p && q && v.de !== v.a) { var d = km(p, q); tot += d; n++; if (!max || d > max[0]) max = [d, v]; }
+    });
+    var P = Object.keys(pays).filter(Boolean).sort(function (a, b) { return pays[b] - pays[a]; });
+    if (!P.length) return '';
+    return '<div class="cr-av-tdm"><p><b>🌍 Le tour du monde de cet avion</b> (vols chargés) : <b>' + nb(Object.keys(ap).length) + '</b> aéroports dans <b>' + nb(P.length) + '</b> pays'
+      + (n ? ', environ <b>' + nb(Math.round(tot)) + ' km</b> parcourus sur ' + nb(n) + ' étapes connues (distance à vol d’oiseau)' : '') + '.</p>'
+      + (max ? '<p>Plus longue étape : <b>' + E(A[max[1].de] || max[1].de) + ' → ' + E(A[max[1].a] || max[1].a) + '</b> (' + nb(Math.round(max[0])) + ' km, le ' + E(dfr(max[1].j)) + ').</p>' : '')
+      + '<p>Pays (décollages et atterrissages) : ' + P.slice(0, 25).map(function (c) { return E(nomPays(c)) + ' (' + nb(pays[c]) + ')'; }).join(' · ') + (P.length > 25 ? ' · …' : '') + '</p></div>';
   }
   function operateurs() { if (!OPS) OPS = json('data/registre/operateurs.json').then(function (d) { return (d && d.operateurs) || {}; }); return OPS; }
   function lieu(A, c) { return c ? '<span title="' + E(c) + '">' + E(A[c] || c) + '</span> <span class="note">' + E(c) + '</span>' : '<span class="note">inconnu</span>'; }
@@ -328,7 +348,8 @@
           + '<div><b>' + nb(Math.round(min / 60)) + ' h</b>de vol (approx.)</div>'
           + (V.length ? '<div><b>' + E(dfr(V[V.length - 1].j)) + '</b>premier vol chargé</div><div><b>' + E(dfr(V[0].j)) + '</b>dernier vol capté</div>' : '') + '</div>';
         if (V.length) html += '<p><b>Aéroports les plus fréquents</b> : ' + top(apt, 8).map(function (c) { return E(A[c] || c) + ' (' + E(c) + ') ' + nb(apt[c]); }).join(' · ') + '</p>'
-          + (top(cies, 5).length ? '<p><b>Compagnies (indicatifs radio)</b> : ' + top(cies, 5).map(function (c) { return E(OP[c][0]) + ' (' + c + ') ' + nb(cies[c]); }).join(' · ') + '</p>' : '');
+          + (top(cies, 5).length ? '<p><b>Compagnies (indicatifs radio)</b> : ' + top(cies, 5).map(function (c) { return E(OP[c][0]) + ' (' + c + ') ' + nb(cies[c]); }).join(' · ') + '</p>' : '')
+          + tourDuMonde(V, A);
         html += '<div class="filtres"><label>Année <select class="f-an"><option value="">toutes</option>' + Object.keys(ans).sort().reverse().map(function (y) { return '<option' + (y === S.an ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>'
           + '<label>Aéroport <input class="f-apt" size="6" maxlength="4" placeholder="CDG" value="' + E(S.apt) + '" style="text-transform:uppercase"></label></div>';
         if (reste.length) html += '<p class="note">' + nb(lus.length - reste.length) + ' mois chargés sur ' + nb(lus.length) + '. <button type="button" class="f-plus">Charger les ' + nb(reste.length) + ' mois plus anciens</button></p>';
