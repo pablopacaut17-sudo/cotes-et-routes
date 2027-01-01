@@ -1,0 +1,133 @@
+/* Cotes & Routes – site-v89 (01/01/2027, « Regard du passionné » : « Le tour du monde d'un avion », reste : classement).
+   Rubrique #voyageurs : les avions de ligne les plus voyageurs des 7 derniers jours et de chaque semaine depuis 2023
+   (kilomètres, nombre de vols, pays touchés, et l'avion le plus voyageur de chaque type). Données : data/voyageurs/
+   (robot voyageurs.yml, archives ADS-B ADSB.lol ODbL ; semaines figées, archivées par l'archiveur).
+   Aussi : ligne « 🏅 Classement de la semaine » dans la fiche avion quand l'avion y figure, et recherche :
+   « avions les plus voyageurs », « avion qui a le plus volé cette semaine », « A380 le plus voyageur », « voyageurs 2025-S10 ».
+   Rien n'est lu tant que la rubrique, la fiche ou la recherche ne le demandent pas. */
+(function () {
+  'use strict';
+  if (window.CRVoyageurs) return;
+  var $ = function (i) { return document.getElementById(i); };
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var N = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var nf = function (x) { return (+x || 0).toLocaleString('fr-FR'); };
+  var C = {};
+  function J(u) { return C[u] = C[u] || fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function (e) { delete C[u]; throw e; }); }
+  function index() { return J('data/voyageurs/index.json'); }
+  function sem(k) { return J(k ? 'data/voyageurs/semaines/' + k + '.json' : 'data/voyageurs/semaine.json'); }
+  function date(j) { var p = String(j || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : E(j); }
+  function imm(r, h) { var x = r || h; return x ? '<a href="#avion=' + encodeURIComponent(x) + '">' + E(r || h) + '</a>' : '?'; }
+  function typ(d, t) { return E((d.noms_types || {})[t] || t || '?'); }
+  function cie(d, c) { return c ? ((d.compagnies || {})[c] ? E(d.compagnies[c]) : E(c)) : '<small>sans indicatif de compagnie</small>'; }
+  function ap(c) { return '<a href="#aeroport=' + E(c) + '">' + E(c) + '</a>'; }
+  var css = false;
+  function styles() {
+    if (css) return; css = true;
+    var s = document.createElement('style');
+    s.textContent = '.v89{overflow-x:auto}.v89 table{width:100%;border-collapse:collapse;font-size:15px}.v89 td,.v89 th{padding:4px 6px;border-bottom:1px solid var(--line,#dde);text-align:left;vertical-align:top;overflow-wrap:anywhere}'
+      + '.v89 .v89b{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}.v89 button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ccd);background:transparent;color:inherit;font:inherit;cursor:pointer}'
+      + '.v89 button[aria-pressed=true]{background:#1B6FD1;color:#fff;border-color:#1B6FD1}.v89 select{font-size:16px;min-height:44px;max-width:100%;border-radius:10px;padding:0 8px}.v89 .v89t{font-size:14px;opacity:.85}';
+    document.head.appendChild(s);
+  }
+  function ligne(d, x, i) {  // [immat, hex, type, compagnie, vols, km, heures, aéroports, pays, étape, trajet, pays]
+    var tr = (x[10] || []).map(ap).join(' → ');
+    return '<tr><td>' + (i + 1) + '</td><td><b>' + imm(x[0], x[1]) + '</b><br><small>' + typ(d, x[2]) + '</small><br><small>' + cie(d, x[3]) + '</small></td>'
+      + '<td><b>' + nf(x[5]) + ' km</b><br><small>' + nf(x[4]) + ' vols · ' + String(x[6]).replace('.', ',') + ' h</small></td>'
+      + '<td>' + nf(x[7]) + ' aéroports, ' + nf(x[8]) + ' pays<br><small>plus longue étape ' + ap(x[9][0]) + ' → ' + ap(x[9][1]) + ' (' + nf(x[9][2]) + ' km)</small>'
+      + (tr ? '<div class="v89t">' + tr + ((x[10] || []).length >= 25 ? ' …' : '') + '</div>' : '') + '</td></tr>';
+  }
+  function tableau(d, L, n) {
+    return '<table><tr><th>#</th><th>Avion</th><th>Parcouru</th><th>Aéroports et trajet</th></tr>' + L.slice(0, n).map(function (x, i) { return ligne(d, x, i); }).join('') + '</table>';
+  }
+  var etat = { k: '', vue: 'km' };
+  function page(d, ix) {
+    var S = (ix.semaines || []);
+    var choix = '<label>Semaine : <select id="v89s"><option value="">7 derniers jours archivés</option>' + S.map(function (k) { return '<option value="' + E(k) + '"' + (k === etat.k ? ' selected' : '') + '>' + E(k.replace('-S', ', semaine ')) + '</option>'; }).join('') + '</select></label>';
+    var v = etat.vue, L = v === 'vols' ? d.par_vols : v === 'pays' ? d.par_pays : d.par_km;
+    var T = d.par_type || {};
+    return '<div class="v89b">' + choix + '</div>'
+      + '<p>Du <b>' + date(d.du) + '</b> au <b>' + date(d.au) + '</b> : ' + nf(d.avions) + ' avions de ligne suivis, ' + nf(d.vols) + ' vols, en moyenne ' + nf(d.km_moyen) + ' km par avion.</p>'
+      + '<div class="v89b" role="group" aria-label="Classer par">' + [['km', '📏 Kilomètres'], ['vols', '🔁 Nombre de vols'], ['pays', '🌍 Pays touchés']].map(function (b) { return '<button type="button" data-v89v="' + b[0] + '" aria-pressed="' + (v === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</div>'
+      + tableau(d, L, v === 'km' ? 50 : 30)
+      + '<h3>🏅 L’avion le plus voyageur de chaque type</h3><table><tr><th>Type</th><th>Avion</th><th>Parcouru</th></tr>' + Object.keys(T).map(function (t) {
+        var x = T[t]; return '<tr><td>' + typ(d, t) + '<br><small>' + nf(x[7]) + ' avions vus</small></td><td>' + imm(x[0], x[1]) + '<br><small>' + cie(d, x[2]) + '</small></td><td>' + nf(x[4]) + ' km<br><small>' + nf(x[3]) + ' vols, ' + nf(x[6]) + ' pays</small></td></tr>';
+      }).join('') + '</table>'
+      + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '. Les avions mal captés (océans, régions sans récepteurs) ont moins d’étapes connues. Calculé le ' + E(d.maj) + '.</p>';
+  }
+  function dessiner() {
+    var b = $('vy89'); if (!b) return;
+    styles(); b.className = 'v89';
+    index().then(function (ix) {
+      return sem(etat.k).then(function (d) { b.innerHTML = page(d, ix); });
+    }).catch(function () { b.innerHTML = '<p>Classement pas encore calculé : il apparaît après le premier passage du robot.</p>'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-v89v]'); if (!t) return;
+    etat.vue = t.getAttribute('data-v89v'); dessiner();
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'v89s') { etat.k = e.target.value; dessiner(); } });
+  function vue() { return (location.hash || '').replace(/^#/, '').split(/[?&=]/)[0]; }
+  /* fiche avion : une ligne quand l'avion figure dans le classement des 7 derniers jours */
+  var cle = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+  function fiche(t) {
+    var box = t.closest('.cr-av'), x; while (box && (x = box.parentElement && box.parentElement.closest('.cr-av'))) box = x;  // la carte entière, pas une partie
+    var h = box && box.querySelector('h3'); if (!h || t.dataset.v89) return;
+    t.dataset.v89 = '1'; if (box.querySelector('.v89f')) return;
+    var ks = {}, mh = /^#avion=(.+)$/.exec(location.hash || '');  // l'immatriculation : adresse #avion=… ou titres de la fiche
+    if (mh) ks[cle(decodeURIComponent(mh[1]))] = 1;
+    box.querySelectorAll('h2,h3').forEach(function (z) { ks[cle(z.textContent.split(/\s/)[0])] = 1; });
+    var egal = function (r) { var c = cle(r); return c.length > 2 && ks[c] === 1; };
+    sem('').then(function (d) {
+      var rang = null;
+      [['par_km', 'kilomètres'], ['par_vols', 'nombre de vols'], ['par_pays', 'pays touchés']].some(function (p) {
+        var L = d[p[0]] || []; for (var i = 0; i < L.length; i++) if (egal(L[i][0])) { rang = [i + 1, p[1], L[i]]; return true; }
+      });
+      var T = d.par_type || {}, tp = Object.keys(T).filter(function (y) { return egal(T[y][0]); })[0];
+      if ((!rang && !tp) || box.querySelector('.v89f') || !t.isConnected) return;
+      var p = document.createElement('p'); p.className = 'v89f';
+      p.innerHTML = '🏅 <b>Classement de la semaine</b> (' + date(d.du) + ' → ' + date(d.au) + ') : '
+        + (rang ? '<b>' + rang[0] + '<sup>' + (rang[0] === 1 ? 'er' : 'e') + '</sup></b> avion de ligne du monde par ' + rang[1] + ' (' + nf(rang[2][5]) + ' km, ' + nf(rang[2][4]) + ' vols)' : '')
+        + (tp ? (rang ? ' ; ' : '') + 'le plus voyageur des ' + nf(T[tp][7]) + ' ' + typ(d, tp) + ' vus' : '') + '. <a href="#voyageurs">Voir le classement →</a>';
+      t.insertAdjacentElement('afterend', p);
+    }).catch(function () {});
+  }
+  var mo = 0;
+  new MutationObserver(function () {
+    if (mo) return; mo = setTimeout(function () { mo = 0;  // la partie est parfois dessinée avant d'être posée dans la fiche
+      var L = document.querySelectorAll('.cr-av-tdm:not([data-v89])'); for (var i = 0; i < L.length; i++) if (L[i].isConnected) fiche(L[i]);
+    }, 1200);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  /* recherche */
+  var RX = /\b(avions? (de ligne )?les plus voyageurs?|plus voyageurs?|avions? qui (a|ont) le plus vol|avions? les plus utilises?|voyageurs 20\d\d|most travel+ed (aircraft|plane))\b/;
+  var jeton = 0, mt = 0;
+  function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
+  function recherche() {
+    var g = $('gRes'), q = question(), n = N(q), b = $('v89r'), k = ++jeton;
+    if (!g || !RX.test(n)) { if (b) b.remove(); return; }
+    var ms = q.match(/\b(20\d\d)-?S(\d\d)\b/i);
+    Promise.all([index(), sem('')]).then(function (r) {
+      var ix = r[0], w = ms ? ms[1] + '-S' + ms[2] : '';
+      return (w && (ix.semaines || []).indexOf(w) >= 0 ? sem(w) : Promise.resolve(r[1])).then(function (d) {
+        if (k !== jeton) return;
+        var T = d.par_type || {}, h = '';
+        var tp = Object.keys(T).filter(function (t) { var nm = N((d.noms_types || {})[t] || t).replace(/^(airbus|boeing|embraer|bombardier) /, ''); return nm.length > 2 && (' ' + n + ' ').indexOf(' ' + nm + ' ') >= 0 || n.split(' ').indexOf(t.toLowerCase()) >= 0; })[0];
+        if (tp) { var x = T[tp]; h += '<p>' + typ(d, tp) + ' le plus voyageur : ' + imm(x[0], x[1]) + ' (' + cie(d, x[2]) + '), ' + nf(x[4]) + ' km en ' + nf(x[3]) + ' vols.</p>'; }
+        h += '<ol>' + (d.par_km || []).slice(0, 5).map(function (x) { return '<li>' + imm(x[0], x[1]) + ' <small>' + typ(d, x[2]) + ', ' + cie(d, x[3]) + '</small> : <b>' + nf(x[5]) + ' km</b>, ' + nf(x[4]) + ' vols</li>'; }).join('') + '</ol>';
+        styles();
+        b = $('v89r'); if (!b) { b = document.createElement('div'); b.id = 'v89r'; b.className = 'v89'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
+        if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
+        b.innerHTML = '<h3 style="margin:0 0 4px">🏅 Avions les plus voyageurs du ' + date(d.du) + ' au ' + date(d.au) + '</h3>' + h + '<p style="margin:4px 0"><a href="#voyageurs">Tout le classement et chaque semaine depuis 2023 →</a></p>';
+      });
+    }).catch(function () {});
+  }
+  function ouvrir() { if (vue() === 'voyageurs') dessiner(); }
+  function demarrer() {
+    ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 450); }); });
+    var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#v89r'))) { clearTimeout(mt); mt = setTimeout(recherche, 200); return; } }).observe(g, { childList: true });
+    ouvrir();
+  }
+  window.addEventListener('hashchange', ouvrir);
+  window.CRVoyageurs = { dessiner: dessiner, recherche: recherche, fiche: fiche };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
