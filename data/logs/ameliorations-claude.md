@@ -748,3 +748,13 @@
 - **Questions** : aucune réponse « a_verifier », aucun signalement, aucune question sans réponse en attente.
 - **Place** : site ≈ 344 Mo (fichiers suivis, limite 1 Go) ; dépôt 2,52 Go (alerte 3,2 Go), stable. Aucun nouveau robot.
 - Tests : copie locale servie en HTTP, Playwright 390 px (écran tactile) et 1 280 px, mode jour et nuit : accueil, #economie, #voyageurs (carte), #premieres-fois, recherches témoins ; aucune erreur de page, rien de plus large que l'écran.
+
+## 02/01/2027 (01h15 → 02h05, heure de Paris) — séance « Amélioration » (mode accéléré)
+- **Priorité de Pablo (radar sans historique sur main)** : déjà faite (séance du 01/01 10h30) ; vérifié : dernier commit de spotting/monde-site.json sur main le 01/01 à 06:15 UTC, aucun depuis.
+- **Contrôles** : (1) explorateur, « grave » du 02/01 00:19 UTC : « n'a pas pu terminer » = passage de 23:29 UTC annulé à 50 min (les contrôles ciblés après le tour des rubriques — cargo, lignes, aéroports, villes, tableaux des vols — ne regardaient pas l'heure). Correction : le tour des rubriques s'arrête à 33 min et chaque contrôle ciblé s'arrête à 43 min (TimeoutError rattrapée, « suite au prochain passage ») ; 2e essai des graves sauté s'il n'y a plus le temps ; robot relancé à la main. (2) explorateur, « moyen » sur 6 rubriques : 404 data/registres/fr.json et data/immat/FH.json (anciens modules site-v21/23/25 qui cherchent des registres fr, gb, ch, nl… jamais produits, et une immatriculation sans tiret). Correction générale dans design/charge-vite.js (?v=12) : un registre hors br/ca/ie/us et un fichier d'annuaire absent de data/immat/index.json (tenu par immat-vus.yml) reçoivent « absent » sans requête ; essai local : plus aucun 404 réseau, fiche #avion=F-HUVN intacte (390 px et 1 280 px, 0 erreur de page). Autres contrôles : rien en « grave » ou « important » (direct 3 faibles, cohérence 6 faibles, questions 1 moyen déjà corrigé le 01/01, hors ligne 1 faible) ; chasseur d'erreurs 0.
+- NB : le commit « virgule manquante dans les règles de rangement » (site-v66 ?v=4) est une fausse alerte de ma part (ligne tronquée à l'affichage) : le fichier était déjà juste ; seul le numéro de version a changé, sans effet.
+- **Chantiers urgents** : rien de neuf coché (temps pris par les contrôles).
+- **Archives** : rien de nouveau écrasé sans trace.
+- **Rattrapages** : rapport du 02/01 pas encore publié ; celui du 01/01 : tout à jour (traj-2027-01 : 3 passages réussis).
+- **Questions** : aucune réponse « a_verifier », aucun signalement, aucune issue « Question » ouverte.
+- **Place** : site 344 Mo (fichiers suivis, limite 1 Go) ; dépôt 2,50 Go (alerte 3,2 Go), stable.

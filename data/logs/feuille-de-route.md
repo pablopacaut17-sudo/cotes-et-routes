@@ -146,6 +146,7 @@ Reste à faire :
 
 
 ## Contrôles automatiques (à lire EN PREMIER par chaque séance Amélioration) — demande de Pablo du 14/12
+- [x] 02/01/2027 : explorateur borné dans le temps (tour des rubriques 33 min, contrôles ciblés 43 min) ; 404 des registres/annuaires inexistants évités dans charge-vite.js (liste data/immat/index.json). À vérifier : passage relancé le 02/01 vers 00:55 UTC « complet » sans annulation.
 Quatre robots gratuits contrôlent le site en ligne comme un visiteur (créés le 15/12) ; chacun écrit `data/logs/controle-<nom>.json` (dernier passage, problèmes des dernières 24 h dans `problemes_24h`, historique) et un résumé daté `data/logs/controles/<nom>/AAAA-MM-JJ.md`, ouvre l'issue « Robot de contrôle : <nom> » quand il trouve un problème grave ou important, et envoie les problèmes graves à `data/logs/veille.json` (via veille.yml) pour la tâche « Veille des pannes ».
 - **explorateur** (controle-explorateur.yml, toutes les 2 h, 6 tranches tournantes) : toutes les rubriques, téléphone 390 px + ordinateur, clics sur boutons/onglets/filtres, liens internes, images, erreurs JS, pages blanches, « undefined/NaN/null », 404, débordements.
 - **questions** (controle-questions.yml, toutes les 3 h) : ≈ 670 questions fabriquées depuis les données (immatriculations, modèles, aéroports, compagnies, accidents, vols, archives, météo, carte, rejeu), ≈ 80 par passage dans la recherche.
