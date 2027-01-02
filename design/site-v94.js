@@ -118,11 +118,20 @@
     }).catch(function () { b.innerHTML = '<h3>📈 La flotte vivante des compagnies</h3><p class="note">Calcul en cours : les courbes apparaissent après le prochain passage du robot.</p>'; });
   }
   // recherche
-  var RX = /\bflottes?\b/, jeton = 0, mt = 0;
+  var RX = /\bflottes?\b/, RXG = /\b(compagnies?|flottes?) qui (grandissent|grossissent|retrecissent|diminuent)|compagnies? (qui croissent|en croissance|en declin)\b/, jeton = 0, mt = 0;
   var VIDES = /\b(la|le|les|de|d|du|des|flottes?|vivantes?|actives?|en|vol|avions?|combien|compagnie|semaine|par|evolution|d avions|qui|volent|dorment)\b/g;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
     var g = $('gRes'), q = question(), n = N(q), b = $('f94r'), k = ++jeton;
+    if (g && RXG.test(n)) {
+      index().then(function (ix) {
+        if (k !== jeton) return; var h = evolution(ix.compagnies || []); if (!h) return; styles();
+        b = $('f94r'); if (!b) { b = document.createElement('div'); b.id = 'f94r'; b.className = 'f94'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
+        if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
+        b.innerHTML = '<h3 style="margin:0 0 4px">📈 La flotte vivante des compagnies (semaine ' + E(ix.semaine) + ')</h3>' + h + '<p><a href="#voyageurs">Courbes de chaque compagnie ›</a></p>';
+      }).catch(function () {});
+      return;
+    }
     if (!g || !RX.test(n)) { if (b) b.remove(); return; }
     var reste = n.replace(VIDES, ' ').replace(/\s+/g, ' ').trim(); if (!reste) { if (b) b.remove(); return; }
     index().then(function (ix) {
