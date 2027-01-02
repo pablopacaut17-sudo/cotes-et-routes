@@ -51,6 +51,37 @@
   function classement(L, titre) {
     return "<h4 style=\"margin:10px 0 4px\">" + titre + "</h4><ol style=\"margin:0 0 0 18px;padding:0\">" + L.slice(0, 10).map(function (t) { return '<li><a href="#locations=' + E(t[0]) + '">' + lc(t[0]) + "</a> : " + t[1] + " avion(s)</li>"; }).join("") + "</ol>";
   }
+
+  /* 02/01/2027 (soir) : « Les avions de l'été » : d'où viennent les avions loués pour l'été, et le mois où la flotte de
+     location est la plus grande (calculé ici à partir de locations.json, aucun fichier de plus). */
+  var PFR = { "Spain": "Espagne", "France": "France", "Germany": "Allemagne", "Italy": "Italie", "Portugal": "Portugal", "United Kingdom": "Royaume-Uni", "Ireland": "Irlande", "Czech Republic": "Tchéquie", "Lithuania": "Lituanie", "Latvia": "Lettonie", "Estonia": "Estonie", "Malta": "Malte", "Turkey": "Turquie", "Greece": "Grèce", "Poland": "Pologne", "Romania": "Roumanie", "Bulgaria": "Bulgarie", "Hungary": "Hongrie", "Slovakia": "Slovaquie", "Sweden": "Suède", "Norway": "Norvège", "Denmark": "Danemark", "Finland": "Finlande", "Netherlands": "Pays-Bas", "Belgium": "Belgique", "Switzerland": "Suisse", "Austria": "Autriche", "Croatia": "Croatie", "Slovenia": "Slovénie", "Cyprus": "Chypre", "Iceland": "Islande", "Ukraine": "Ukraine", "Moldova": "Moldavie", "Israel": "Israël", "Egypt": "Égypte", "Morocco": "Maroc", "Tunisia": "Tunisie", "Algeria": "Algérie", "Saudi Arabia": "Arabie saoudite", "United Arab Emirates": "Émirats arabes unis", "Qatar": "Qatar", "India": "Inde", "China": "Chine", "Japan": "Japon", "South Korea": "Corée du Sud", "Thailand": "Thaïlande", "Indonesia": "Indonésie", "Malaysia": "Malaisie", "Philippines": "Philippines", "Australia": "Australie", "New Zealand": "Nouvelle-Zélande", "United States": "États-Unis", "Canada": "Canada", "Mexico": "Mexique", "Brazil": "Brésil", "Chile": "Chili", "Colombia": "Colombie", "Peru": "Pérou", "Argentina": "Argentine", "South Africa": "Afrique du Sud", "Kenya": "Kenya", "Ethiopia": "Éthiopie", "Nigeria": "Nigeria", "Senegal": "Sénégal", "Serbia": "Serbie", "Albania": "Albanie", "Georgia": "Géorgie", "Armenia": "Arménie", "Azerbaijan": "Azerbaïdjan", "Kazakhstan": "Kazakhstan", "Jordan": "Jordanie", "Lebanon": "Liban" };
+  function paysDe(k) { try { var A = typeof ALX !== "undefined" ? ALX : (window.ALX || {}); var p = A[k] && A[k][3]; return p ? (PFR[p] || p) : ""; } catch (e) { return ""; } }
+  function ete(d, sz) {
+    var C = d.compagnies || {}, mois = {}, de = {}, vers = {}, n = 0, L = {};
+    Object.keys(C).forEach(function (k) {
+      Object.keys(C[k].saisons || {}).forEach(function (z) {
+        if (!/^été/.test(z)) return; L[z] = 1; if (z !== sz) return;
+        C[k].saisons[z].forEach(function (r) {
+          n++;
+          var a = paysDe(r[2]) || "pays non renseigné", b = paysDe(k) || "pays non renseigné"; de[a] = (de[a] || 0) + 1; vers[b] = (vers[b] || 0) + 1;
+          var m0 = +r[3].slice(5, 7); for (var i = 0; i < r[4]; i++) { var m = m0 + i; if (m >= 4 && m <= 10) mois[m] = (mois[m] || 0) + 1; }
+        });
+      });
+    });
+    var Ls = Object.keys(L).sort(); if (!sz) return Ls;
+    var mx = 0, mm = 0; for (var m = 4; m <= 10; m++) if ((mois[m] || 0) > mx) { mx = mois[m]; mm = m; }
+    var top = function (o) { return Object.keys(o).sort(function (x, y) { return o[y] - o[x]; }).slice(0, 8).map(function (p) { return E(p) + " (" + o[p] + ")"; }).join(", "); };
+    var barres = ""; for (var j = 4; j <= 10; j++) { var v = mois[j] || 0; barres += '<div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:44px">' + MOIS[j - 1] + '</span><span style="display:inline-block;height:12px;border-radius:3px;background:var(--accent,#1B6FD1);width:' + (mx ? Math.round(160 * v / mx) : 0) + 'px"></span><small>' + v + "</small></div>"; }
+    return "<p><b>" + n + "</b> avion(s) venus en renfort pour l’" + E(sz) + (mm ? " ; la flotte de location est la plus grande en <b>" + MOIS[mm - 1].replace(".", "") + "</b> (" + mx + " avions en même temps)." : ".") + "</p>" + barres
+      + "<p>D’où ils viennent (pays de la compagnie prêteuse) : " + (top(de) || "–") + ".</p><p>Pour qui ils volent : " + (top(vers) || "–") + ".</p>";
+  }
+  function sectionEte(d) {
+    var s = $("l101"), L = ete(d); if (!s || $("l101e") || !L.length) return;
+    var cur = L[L.length - 1], x = document.createElement("div"); x.id = "l101e";
+    x.innerHTML = '<h4 style="margin:14px 0 4px">☀️ Les avions de l’été</h4><p><label>Saison : <select id="l101es">' + L.map(function (z) { return '<option' + (z === cur ? " selected" : "") + ">" + E(z) + "</option>"; }).join("") + '</select></label></p><div id="l101eb">' + ete(d, cur) + "</div>";
+    var note = s.querySelector(".note"); s.insertBefore(x, note);
+  }
+  document.addEventListener("change", function (e) { if (e.target && e.target.id === "l101es") { var v = e.target.value; charger().then(function (d) { var b = $("l101eb"); if (b) b.innerHTML = ete(d, v); }); } });
   var etat = { k: "", s: "" };
   function section() {
     var t = $("m100s") || $("t99s") || $("h97w") || $("vy89"), s = $("l101");
@@ -63,6 +94,7 @@
         + '<div style="display:flex;flex-wrap:wrap;gap:0 28px"><div>' + classement(d.preneurs, "Louent le plus") + "</div><div>" + classement(d.preteurs, "Prêtent le plus") + "</div></div>"
         + '<p style="margin-top:12px"><label>Compagnie : <input id="l101q" type="search" placeholder="Iberia, IBE, Smartwings…" value="' + E(etat.k) + '" aria-label="Compagnie"></label></p><div id="l101b">' + detail(d, trouver(d, etat.k) || etat.k, etat.s) + "</div>"
         + '<p class="note">Règle : ' + E(d.regle) + ". Une compagnie dont les antennes bénévoles captent peu de vols peut manquer. Source : " + E(d.source) + ".</p>";
+      sectionEte(d);
     }).catch(function () { s.remove(); });
   }
   function maj() { charger().then(function (d) { var b = $("l101b"); if (b) { var k = trouver(d, etat.k); b.innerHTML = k ? detail(d, k, etat.s) : "<p>Compagnie inconnue ou sans séjour court repéré.</p>"; } }); }
@@ -93,7 +125,7 @@
     guetterFiche();
   }
   /* recherche */
-  var RX = /\b(qui a vole pour|qui vole pour|avions? loues?|louent le plus|loue le plus|pretent le plus|prete le plus|locations? d avions|location avec equipage|wet lease|avions? pretes?)\b/;
+  var RX = /\b(avions de l ete|flotte de location|qui a vole pour|qui vole pour|avions? loues?|louent le plus|loue le plus|pretent le plus|prete le plus|locations? d avions|location avec equipage|wet lease|avions? pretes?)\b/;
   var mt = 0;
   function question() { var q = ""; ["gq", "gq2", "gq3"].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   function recherche() {
@@ -105,6 +137,8 @@
       if (S) { var an = (/\b(20\d\d)\b/.exec(n) || [])[1], hiv = /\bhiver\b/.test(n), L = Object.keys(S).filter(function (z) { return (hiv ? /^hiver/ : /^été/).test(z) && (!an || z.indexOf(an) >= 0); }); s = L[L.length - 1] || ""; }
       b = $("l101r"); if (!b) { b = document.createElement("div"); b.id = "l101r"; b.style.cssText = "border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0"; }
       if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
+      if (!k && /(avions de l ete|flotte de location)/.test(n)) { var LE = ete(d), an2 = (/\b(20\d\d)\b/.exec(n) || [])[1], zz = LE.filter(function (z) { return !an2 || z.indexOf(an2) >= 0; }).pop() || LE[LE.length - 1];
+        b.innerHTML = '<h3 style="margin:0 0 4px">☀️ Les avions de l’été (' + E(zz || "") + ')</h3>' + (zz ? ete(d, zz) : "") + '<p><a href="#locations">Tout voir dans « Voyageurs » ›</a></p>'; return; }
       b.innerHTML = '<h3 style="margin:0 0 4px">🤝 ' + (k ? "Avions loués et prêtés : " + E(cie(k) || k) : "Les compagnies qui louent le plus") + "</h3>"
         + (k ? detail(d, k, s).replace('id="l101s"', 'id="l101s2" disabled') : classement(d.preneurs, "Louent le plus"))
         + '<p><a href="#locations' + (k ? "=" + E(k) : "") + '">Tout voir dans « Voyageurs » ›</a></p>';
