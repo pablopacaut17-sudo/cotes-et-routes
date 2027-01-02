@@ -114,6 +114,26 @@ def main():
         except Exception: pass
     (S / "index.json").write_text(json.dumps({"mois": ix, "maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}, ensure_ascii=False, indent=0), encoding="utf-8")
     print("Mois prêts :", len(ix))
+    # 02/01/2027 (Regard du passionné) : « L'avion qui a le plus changé de mains » : parcours de chaque avion
+    # (tous les mois calculés) et classement des avions passés par le plus de compagnies (livraisons : constructeur non compté).
+    av = {}
+    for f in sorted(S.glob("20??-??.json")):
+        try: d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception: continue
+        for r in d.get("transferts", []):
+            x = av.setdefault(r[0], [r[1], []]); x[1].append([d["mois"], r[2], r[3], r[6]])
+    def ncies(p):
+        c = set()
+        for _, ka, kb, rt in p:
+            if rt != 2: c.add(ka)
+            c.add(kb)
+        return len(c)
+    top = sorted(av, key=lambda k: (-ncies(av[k][1]), -len(av[k][1]), k))[:100]
+    (S / "mains.json").write_text(json.dumps({"regle": "compagnies distinctes (indicatif radio dominant) d'un avion depuis 2023, d'après les changements mensuels ; le constructeur d'une livraison n'est pas compté",
+        "champs_parcours": ["mois", "compagnie_avant", "compagnie_apres", "retour"], "source": "ADSB.lol (ODbL 1.0), historique des vols Cotes & Routes",
+        "top": [[k, av[k][0], ncies(av[k][1]), len(av[k][1])] for k in top], "avions": av,
+        "maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("Parcours des avions :", len(av), "avions ; en tête :", top[:3])
 
 
 if __name__ == "__main__":
