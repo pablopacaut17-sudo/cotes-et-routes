@@ -74,8 +74,13 @@ def main():
     ap.add_argument("--jeton", default=""); a = ap.parse_args()
     S = pathlib.Path(a.sortie); S.mkdir(parents=True, exist_ok=True)
     auj = datetime.date.today(); courant = f"{auj.year:04d}-{auj.month:02d}"
+    # un mois n'est calculé (puis figé) que 7 jours après sa fin, et seulement s'il est dans la branche historique-avions
+    h = {"User-Agent": "cotes-et-routes", "Accept": "application/vnd.github+json"}
+    if a.jeton: h["Authorization"] = "Bearer " + a.jeton
+    presents = {x["path"] for x in json.loads(get("https://api.github.com/repos/pablopacaut17-sudo/cotes-et-routes/git/trees/historique-avions", hdr=h)).get("tree", []) if x.get("type") == "tree"}
     tous = []; m = "2023-02"
-    while m < courant: tous.append(m); m = mois_suivant(m)
+    while m < courant and m in presents and datetime.date.fromisoformat(mois_suivant(m) + "-01") + datetime.timedelta(days=7) <= auj:
+        tous.append(m); m = mois_suivant(m)
     a_faire = [m for m in tous[1:] if not (S / f"{m}.json").exists()][: a.max]
     print("À calculer :", a_faire, flush=True)
     cache = {}
