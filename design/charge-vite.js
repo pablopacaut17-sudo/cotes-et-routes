@@ -234,8 +234,24 @@
   // réponse « absent » immédiate, sans requête. Quand un robot produit enfin l'un d'eux, l'enlever de cette liste.
   var ABSENTS = /data\/officiel\/(aeroports-au|boeing|co2-vols|collisions-faune|ets-compagnies|inde|lignes-officielles|mouvements-ca|ponctualite-europe|types-oaci)\.json/;
 
+  // 02/01/2027 (robot explorateur : 404 data/registres/fr.json et data/immat/FH.json sur toutes les rubriques) : les registres
+  // nationaux ouverts n'existent que pour br, ca, ie et us/ ; l'annuaire data/immat/ n'a que les fichiers listés dans son
+  // index.json (tenu à jour par le robot immat-vus.yml). Un fichier hors de ces listes reçoit « absent » sans requête.
+  var REG_ABSENT = /data\/registres\/(?!(?:br|ca|ie)\.json|us\/)[^\/?#]+\.json/, IMM_RE = /data\/immat\/([A-Za-z0-9_]{2})\.json(?:[?#]|$)/, immIdx = null;
+  function absent() { return new Response("null", { status: 404, statusText: "Fichier absent" }); }
+  function indexImmat() {
+    if (!immIdx) immIdx = F("data/immat/index.json").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d && d.fichiers && d.fichiers.length ? new Set(d.fichiers) : null; }, function () { return null; });
+    return immIdx;
+  }
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
+    if (typeof Response === "function" && REG_ABSENT.test(url)) return Promise.resolve(absent());
+    var mi = typeof Response === "function" && typeof Set === "function" && url.match(IMM_RE);
+    if (mi) return indexImmat().then(function (S) { return S && !S.has(mi[1]) ? absent() : suite(input, init, url); });
+    return suite(input, init, url);
+  };
+  function suite(input, init, url) {
     if (ABSENTS.test(url) && typeof Response === "function") return Promise.resolve(new Response("null", { status: 404, statusText: "Fichier pas encore produit" }));
     if (!lourdLibre && libre && LOURD.test(url) && !besoin(url)) return new Promise(function (ok, ko) { lourds.push({ input: input, init: init, url: url, ok: ok, ko: ko }); });
     if (libre || !DONNEE.test(url) || ACCUEIL.test(url) || !surAccueil()) {
@@ -249,7 +265,7 @@
       return F(input, init);
     }
     return new Promise(function (ok, ko) { attente.push({ input: input, init: init, url: url, ok: ok, ko: ko }); });
-  };
+  }
 
   window.CRVite = { liberer: liberer, libererLourds: libererLourds, occupe: function () { return enCours; }, lourdsEnAttente: function () { return lourds.length; },
     // essais (outils/controle/essai_besoin.js) : liste des gros fichiers retenus, et envoi d'un seul d'entre eux
