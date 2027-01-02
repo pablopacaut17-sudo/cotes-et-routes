@@ -1,0 +1,40 @@
+name: "Les avions qui changent de maillot"
+# 02/01/2027 (« Regard du passionné » : « Les avions qui changent de maillot »).
+# Lit les journées de vols ADSB.lol (ODbL) des dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols par raw.githubusercontent.com
+# (jamais clonés) ; compagnie habituelle de chaque avion de ligne semaine par semaine ; changements d'une semaine à l'autre.
+# Sorties : data/maillots/ (semaines/AAAA-Sww.json figées, par-avion.json, index.json, etat.json.gz) — archivées par l'archiveur ;
+# affichage design/site-v92.js (rubrique #voyageurs, fiche avion, recherche « avions qui changent de compagnie »).
+# Rattrapage depuis 2023 en quelques passages, puis au plus 1 commit par semaine (nouvelle semaine complète).
+on:
+  schedule:
+    - cron: "47 4,16 * * *"
+  workflow_dispatch:
+    inputs:
+      semaines: { description: "Semaines à calculer par passage", required: false, default: "80" }
+permissions:
+  contents: write
+concurrency: { group: maillots, cancel-in-progress: false }
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Calculer
+        run: |
+          N="${{ inputs.semaines }}"; [ -z "$N" ] && N=80
+          python3 outils/maillots.py --sortie data/maillots --semaines "$N" --budget 1500
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/maillots
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Avions qui changent de maillot (reste $(cat /tmp/maillots-reste 2>/dev/null) semaines)"
+          for essai in 1 2 3 4 5 6 7 8; do
+            if git push -q; then exit 0; fi
+            sleep $((10 * essai))
+            git pull -q --rebase -X theirs origin main || { git rebase --abort || true; }
+          done
+          exit 1
