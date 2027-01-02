@@ -11,6 +11,9 @@ retrait, démantèlement, longue maintenance, ou vols hors de la couverture des 
 Sorties (branche main, archivées par l'archiveur) dans data/dormeurs/ :
   semaines/AAAA-Sww.json  avions endormis cette semaine-là (dernier vol 4 semaines plus tôt) et réveils (retour après
                           au moins 4 semaines d'absence) — figé une fois calculé
+  flottes/AAAA/CIE.json   « La flotte vivante d'une compagnie » (idée du 02/01/2027) : pour chaque compagnie (préfixe OACI), semaine
+                          par semaine : avions en vol, avions endormis (4 à 104 semaines), avions neufs (usine), avions apparus,
+                          arrivées et départs (compagnie habituelle sûre : ≥ 3 vols et ≥ 75 % des vols de la semaine) ; flottes/index.json
   actuel.json             avions qui dorment à la dernière semaine calculée (absents depuis 4 à 104 semaines),
                           totaux par type, par compagnie et par aéroport de stationnement
   index.json              semaines calculées
@@ -25,6 +28,9 @@ s = importlib.util.spec_from_file_location('voyageurs', ICI / 'voyageurs.py'); v
 MIN_SEM = 8      # semaines vues pour être un avion « régulier »
 SOMMEIL = 4      # semaines sans vol
 MAX_ACTUEL = 104
+REGLE_FL = ("compagnie d'un avion = préfixe OACI le plus fréquent de ses indicatifs dans la semaine ; en vol = au moins un vol capté ; "
+            "endormis = avions de cette compagnie sans vol depuis 4 à 104 semaines ; arrivée / départ = compagnie habituelle sûre "
+            "(≥ 3 vols et ≥ 75 % des vols de la semaine) différente de la précédente ; neufs = premier vol au départ d'une usine")
 REGLE = ("avion de ligne vu au moins 8 semaines, sans aucun vol capté depuis au moins 4 semaines ; "
          "dernier aéroport = arrivée de son dernier vol capté ; aviation militaire écartée")
 SOURCE = 'ADSB.lol (ODbL 1.0), archives Cotes & Routes'
@@ -34,8 +40,13 @@ USINES = {'TLS': 'Airbus / ATR (Toulouse)', 'XFW': 'Airbus (Hambourg-Finkenwerde
           'CHS': 'Boeing (Charleston)', 'SJK': 'Embraer (São José dos Campos)', 'GPX': 'Embraer (Gavião Peixoto)'}
 
 
-def ecrire(p, d):
+def ecrire(p, d, garder_si_pareil=False):
     p = pathlib.Path(p); p.parent.mkdir(parents=True, exist_ok=True)
+    if garder_si_pareil and p.exists():
+        try:
+            v = json.loads(p.read_text(encoding='utf-8'))
+            if {k: x for k, x in v.items() if k != 'maj'} == json.loads(json.dumps({k: x for k, x in d.items() if k != 'maj'})): return
+        except Exception: pass
     p.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 
@@ -64,7 +75,9 @@ def semaine_vue(R_jours):
                 if y[3] is None or e[0] < y[3][0]: y[3] = (e[0], e[1])
                 if y[4] is None or e[0] > y[4][0]: y[4] = (e[0], e[2])
     for h, y in T.items():
-        y[2] = y[2].most_common(1)[0][0] if y[2] else ''
+        m = y[2].most_common(1); tot = sum(y[2].values())
+        y.append(bool(m) and m[0][1] >= 3 and m[0][1] >= 0.75 * tot)   # y[5] : compagnie habituelle sûre
+        y[2] = m[0][0] if m else ''
     return T
 
 
@@ -102,6 +115,13 @@ def main():
     A = E.get('avions') or {}   # hex: [immat, type, cie, première sem., dernière sem., nb sem., dernier aéroport, dernière heure]
     trous = set(E.get('trous') or [])
     a_faire = [k for k in completes if k > E.get('semaine', '')]
+    FL = {}   # cie: {semaine: [en vol, endormis, neufs, apparus, arrivées, départs]}
+    if E.get('semaine'):
+        for f in (S / 'flottes').glob('*/*.json'):
+            try:
+                v = json.loads(f.read_text(encoding='utf-8'))
+                FL.setdefault(f.stem, {}).update({k: r for k, r in zip(v['semaines'], v['l']) if r and k <= E['semaine']})
+            except Exception: pass
 
     def dort(x, i):
         r = rang.get(x[4]); return r is not None and x[5] >= MIN_SEM and i - r - 1 >= SOMMEIL
@@ -128,8 +148,25 @@ def main():
             'compagnies': {c: noms[c][0] for c in set(tc) if c in noms and noms[c]},
             'noms_types': {t: vy.NOMS_TYPES[t] for t in tt if t in vy.NOMS_TYPES},
             'regle': REGLE, 'source': SOURCE, 'maj': maj})
+        flottes(k, maj)
         faites = sorted(p.stem for p in (S / 'semaines').glob('*.json'))
         ecrire(S / 'index.json', {'semaines': faites[::-1], 'derniere': k, 'dormeurs': len(L), 'maj': maj})
+
+    def flottes(k, maj):
+        ks = [w for w in completes if w <= k]; ix = []
+        for c, D in FL.items():
+            pic = max((r[0] for r in D.values()), default=0)
+            if pic < 5 or not re.match(r'^[A-Z]{3}$', c): continue
+            k0 = min(D); der = D.get(k) or [0] * 6
+            # un fichier par compagnie et par année (flottes/AAAA/CIE.json) : chaque semaine ne réécrit que l'année en cours
+            for an in sorted({w[:4] for w in ks if w >= k0}):
+                W = [w for w in ks if w >= k0 and w[:4] == an]
+                ecrire(S / 'flottes' / an / f'{c}.json', {'cie': c, 'nom': (noms.get(c) or [''])[0], 'semaines': W, 'l': [D.get(w) for w in W],
+                       'champs': ['en_vol', 'endormis', 'neufs', 'apparus', 'arrivees', 'departs'], 'regle': REGLE_FL, 'source': SOURCE}, True)
+            an = (D.get(ks[-53]) or [None])[0] if len(ks) > 52 else None
+            ix.append([c, (noms.get(c) or [''])[0], der[0], der[1], pic, k0, an])
+        ix.sort(key=lambda z: -z[2])
+        ecrire(S / 'flottes' / 'index.json', {'semaine': k, 'compagnies': ix, 'champs': ['cie', 'nom', 'en_vol', 'endormis', 'pic_en_vol', 'depuis', 'en_vol_il_y_a_un_an'], 'maj': maj}, True)
 
     n = 0
     for k in a_faire[:a.semaines]:
@@ -144,29 +181,43 @@ def main():
             trous.add(k); print('Semaine', k, 'incomplète, sans conclusion'); E['semaine'] = k; n += 1; continue
         V = semaine_vue(R)
         reveils, neufs = [], []
+        cpt = collections.defaultdict(lambda: [0] * 6)
         for h, y in V.items():
             x = A.get(h)
+            if y[2]: cpt[y[2]][0] += 1
+            if x is None and i >= 8 and y[2]: cpt[y[2]][3] += 1
+            if y[5] and y[2]:
+                sure = x[8] if x is not None and len(x) > 8 else ''
+                if sure and sure != y[2]: cpt[sure][5] += 1; cpt[y[2]][4] += 1
             if x and dort(x, i):
                 ab = i - rang[x[4]] - 1
                 if not any(completes[j] in trous for j in range(rang[x[4]] + 1, i)):
                     reveils.append([y[0] or x[0], h, y[1], y[2] or x[2], x[4], ab, x[6], (y[3] or ('', ''))[1]])
             if x is None and i >= 8 and y[3] and y[3][1] in USINES and NEUFS_TYPES.match(y[1] or ''):
                 neufs.append([y[0], h, y[1], y[2], y[3][0], y[3][1], (y[4] or ('', ''))[1]])
-            if x is None: A[h] = [y[0], y[1], y[2], k, k, 1, (y[4] or ('', ''))[1], (y[4] or ('', ''))[0]]
+            if x is None: A[h] = x = [y[0], y[1], y[2], k, k, 1, (y[4] or ('', ''))[1], (y[4] or ('', ''))[0]]
             else:
                 x[0] = y[0] or x[0]; x[1] = y[1] or x[1]; x[2] = y[2] or x[2]
                 if x[4] != k: x[5] += 1
                 x[4] = k; x[6] = (y[4] or ('', ''))[1] or x[6]; x[7] = (y[4] or ('', ''))[0] or x[7]
+            if y[5] and y[2]:
+                if len(x) > 8: x[8] = y[2]
+                else: x.append(y[2])
         # endormis cette semaine : dernier vol exactement 4 semaines pleines plus tôt, sans trou d'archive entre-temps
         endormis = []
         if i - SOMMEIL - 1 >= 0 and not any(completes[j] in trous for j in range(i - SOMMEIL, i + 1)):
             ref = completes[i - SOMMEIL - 1]
             for h, x in A.items():
                 if x[4] == ref and x[5] >= MIN_SEM: endormis.append([x[0], h, x[1], x[2], x[4], SOMMEIL, x[6], x[7], x[5]])
+        for z in neufs:
+            if z[3]: cpt[z[3]][2] += 1
+        for h, x in A.items():
+            if x[2] and dort(x, i) and i - rang[x[4]] <= MAX_ACTUEL: cpt[x[2]][1] += 1
+        for c, r in cpt.items(): FL.setdefault(c, {})[k] = r
         endormis.sort(key=lambda z: (z[2], z[0])); reveils.sort(key=lambda z: (-z[5], z[0]))
         neufs.sort(key=lambda z: (z[5], z[4]))
         cs = {z[3] for z in endormis + reveils + neufs if z[3]}
-        ecrire(S / 'semaines' / f'{k}.json', {
+        ecrire(S / 'semaines' / f'{k}.json', garder_si_pareil=True, d={
             'semaine': k, 'du': sem[k][0], 'au': sem[k][-1], 'avions_actifs': len(V),
             'endormis': endormis, 'champs_endormis': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine', 'semaines_sans_vol', 'dernier_aeroport', 'dernier_vol_utc', 'semaines_vues'],
             'reveils': reveils, 'champs_reveils': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine_avant', 'semaines_sans_vol', 'aeroport_avant', 'aeroport_retour'],
