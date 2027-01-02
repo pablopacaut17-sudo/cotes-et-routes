@@ -144,8 +144,27 @@
       boite(g).innerHTML = '<h3 style="margin:0 0 4px">📈 Le jour le plus chargé du ciel</h3>' + annees(ix) + recents(ix) + '<p><a href="#voyageurs">Jour par jour, par pays et par compagnie ›</a></p>';
     }).catch(function () {});
   }
+  // accueil, avec « Ce jour-là » (site-v91) : records battus cette semaine et ce jour-là les années passées.
+  // Sur l'accueil, charge-vite.js ne laisse partir les données qu'au premier geste du visiteur : l'encart arrive alors.
+  function accueilJour() {
+    var sec = document.querySelector('section[data-view="accueil"]'); if (!sec || $('j96a0')) return;
+    index().then(function (ix) {
+      if ($('j96a0')) return;
+      var r = ix.records_recents || {}, P = (r.pays || []).slice(0, 3), K = (r.compagnies || []).slice(0, 4), d = new Date(), md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), L = [];
+      P.forEach(function (z) { L.push(E(pays(z[0])) + ' : ' + F(z[1]) + ' avions au départ le ' + E(D(z[2]))); });
+      K.forEach(function (z) { L.push(E(nc(ix, z[0])) + ' : ' + F(z[1]) + ' avions en vol le ' + E(D(z[2]))); });
+      var an = null; (ix.annees || []).forEach(function (a) { (a.top10 || []).forEach(function (t) { if (t[0].slice(5) === md && a.annee < d.getFullYear()) an = [t[0], t[1], a.annee]; }); });
+      if (!L.length && !an) return;
+      styles();
+      var b = document.createElement('div'); b.id = 'j96a0'; b.className = 'j96';
+      b.innerHTML = '<p>' + (an ? '📈 <b>Ce jour-là en ' + an[2] + '</b> : l’une des 10 journées les plus chargées de l’année (' + F(an[1]) + ' avions de ligne captés en vol). ' : '')
+        + (L.length ? '🏆 <b>Records battus cette semaine</b> (depuis 2023) : ' + L.join(' · ') + '. ' : '') + '<a href="#voyageurs">Le jour le plus chargé du ciel ›</a></p>';
+      var ap = $('v91a') || $('v83a') || $('v62Portail');
+      if (ap && ap.parentNode) ap.parentNode.insertBefore(b, ap.nextSibling); else sec.insertBefore(b, sec.firstChild);
+    }).catch(function () {});
+  }
   function vue() { return (location.hash || '').replace(/^#/, '').split(/[?&=]/)[0]; }
-  function ouvrir() { if (vue() === 'voyageurs') { setTimeout(section, 1500); setTimeout(section, 4500); } }
+  function ouvrir() { if (vue() === 'voyageurs') { setTimeout(section, 1500); setTimeout(section, 4500); } if (!vue() || vue() === 'accueil') setTimeout(accueilJour, 2500); }
   function demarrer() {
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 450); }); });
     var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#j96r'))) { clearTimeout(mt); mt = setTimeout(recherche, 280); return; } }).observe(g, { childList: true });
@@ -153,6 +172,6 @@
     ouvrir();
   }
   window.addEventListener('hashchange', ouvrir);
-  window.CRJourCharge = { section: section, recherche: recherche, fiche: fiche };
+  window.CRJourCharge = { accueil: accueilJour, section: section, recherche: recherche, fiche: fiche };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
