@@ -1,24 +1,24 @@
-Contrôle qualité du 2027-01-02T16:20Z
+Contrôle qualité du 2027-01-02T18:24Z
 
-⚠️ Le robot « Veille des pannes graves (les deux sites) » a échoué le 2027-01-02 15:52 UTC.
+✅ Aucun problème
 
 ── Actualité (flux RSS officiels des journaux) : success (2027-01-02T15:31)
 
-── Archivage permanent (Hugging Face) : success (2027-01-02T11:51)
+── Archivage permanent (Hugging Face) : success (2027-01-02T16:29)
 
 ── Archive du trafic mondial (heure par heure) : success (2027-01-02T15:46)
 
 ── Archives - rattrapage d'avant le 16/12/2026 (historique git) : success (2027-01-02T10:54)
 
-── Archiveur (archives de tout, jour par jour) : success (2027-01-02T16:16)
+── Archiveur (archives de tout, jour par jour) : success (2027-01-02T17:45)
 
-── Avions du monde en direct : success (2027-01-02T14:56)
+── Avions du monde en direct : success (2027-01-02T17:27)
 
 ── Avions les plus voyageurs de la semaine : success (2027-01-02T10:38)
 
 ── Base mondiale des accidents et incidents : success (2027-01-02T08:26)
 
-── Battement de cœur (relance des robots oubliés) : success (2027-01-02T13:03)
+── Battement de cœur (relance des robots oubliés) : success (2027-01-02T16:16)
 
 ── Bilan du jour : success (2027-01-02T13:44)
 
@@ -26,13 +26,15 @@ Contrôle qualité du 2027-01-02T16:20Z
 
 ── Chasseur d'erreurs (contrôle automatique) : success (2027-01-02T14:47)
 
-── Chasseur de liens cassés (répare tout seul) : success (2027-01-02T11:53)
+── Chasseur de liens cassés (répare tout seul) : success (2027-01-02T16:33)
 
 ── Compteur de données : success (2027-01-02T14:47)
 
-── Contrôle des fiches avion et de l'historique des vols : success (2027-01-02T11:52)
+── Contrôle des fiches avion et de l'historique des vols : success (2027-01-02T16:32)
 
-── Fiches aéroport et gros porteurs : success (2027-01-02T12:58)
+── Contrôle qualité et alerte des robots : success (2027-01-02T16:20)
+
+── Fiches aéroport et gros porteurs : success (2027-01-02T17:34)
 
 ── Fiches enrichies Wikidata (types, moteurs, musées, anniversaires, groupes) : success (2027-01-02T09:36)
 
@@ -46,7 +48,7 @@ Contrôle qualité du 2027-01-02T16:20Z
 
 ── Immatriculations récentes (avions vus en vol) : success (2027-01-02T15:25)
 
-── Index de l'archive des vols (2023 et suivantes) : success (2027-01-02T11:53)
+── Index de l'archive des vols (2023 et suivantes) : success (2027-01-02T16:27)
 
 ── Index de la recherche dans les textes : success (2027-01-02T14:33)
 
@@ -64,7 +66,7 @@ Contrôle qualité du 2027-01-02T16:20Z
 
 ── Les premières fois de l'année : success (2027-01-02T15:49)
 
-── Lignes les plus fréquentées (top 300) : success (2027-01-02T11:53)
+── Lignes les plus fréquentées (top 300) : success (2027-01-02T16:56)
 
 ── Miroir de secours (Hugging Face) : success (2027-01-02T12:25)
 
@@ -76,13 +78,15 @@ Contrôle qualité du 2027-01-02T16:20Z
 
 ── Prévisions météo des aéroports (TAF) : success (2027-01-02T13:32)
 
-── Publication du site (GitHub Pages, radar sans historique) : success (2027-01-02T16:16)
+── Publication du site (GitHub Pages, radar sans historique) : success (2027-01-02T18:22)
 
 ── Questions-réponses (clé API) : success (2027-01-02T13:54)
 
 ── Rapport du matin (robot, les deux sites) : success (2027-01-02T14:52)
 
 ── Rapports d’enquête BEA, BFU, ATSB, TAIC, JTSB : success (2027-01-02T14:50)
+
+── Rattrapage des journées manquantes (vols OpenSky) : success (2027-01-02T16:20)
 
 ── Registre des avions et résumé de la semaine : success (2027-01-02T14:48)
 
@@ -118,24 +122,22 @@ Contrôle qualité du 2027-01-02T16:20Z
 
 ── Synthèses des données ouvertes (Bourse, retards, trafic, France) : success (2027-01-02T14:40)
 
-── Testeur du site (chaque nuit) : success (2027-01-02T11:55)
+── Testeur du site (chaque nuit) : success (2027-01-02T16:20)
 
 ── Types OACI, popularité, culture, meetings, personnalités, lancements, vacances : success (2027-01-02T10:38)
 
 ── Urgences, gros porteurs en vol et statut FAA : success (2027-01-02T15:39)
 
-── Veille des pannes graves (les deux sites) : cancelled (2027-01-02T15:52)
+── Veille des pannes graves (les deux sites) : success (2027-01-02T16:16)
 
 ── Vols cargo d'après nos archives : success (2027-01-02T15:44)
 
 ── Vols du monde entier : totaux par ligne : success (2027-01-02T14:47)
 
-── Vols observés (ADSB.lol, ex-OpenSky) : success (2027-01-02T12:39)
+── Vols observés (ADSB.lol, ex-OpenSky) : success (2027-01-02T17:04)
 
 ── Vols par aéroport — anciennes journées rangées dans la branche archives : success (2027-01-02T11:26)
 
 ── Vérificateur des valeurs (retire les chiffres impossibles) : success (2027-01-02T15:20)
-
-── Âge de la flotte qui vole vraiment : success (2027-01-02T06:53)
 
 ── Équipements des aéroports (OpenStreetMap) : success (2027-01-02T10:41)
