@@ -1,0 +1,39 @@
+name: "Les premières fois de l'année"
+# 01/01/2027 (idée « Regard du passionné ») : premier décollage et premier atterrissage du 1er janvier (heure locale) dans chaque
+# aéroport, premier vol de ligne du monde et premier vol de chaque gros porteur, d'après nos archives ADS-B (ADSB.lol, ODbL)
+# lues par raw.githubusercontent.com (dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols, jamais clonés).
+# Une année est calculée dès que ses journées UTC du 31/12 et du 01/01 sont archivées (en général le 02 ou le 03/01), puis figée.
+# Sorties : data/premieres-fois/AAAA.json + index.json (archivés par l'archiveur) ; affichage design/site-v88.js (#premieres-fois, recherche).
+on:
+  schedule:
+    - cron: "41 8 * * *"
+  workflow_dispatch:
+    inputs:
+      refaire: { description: "Tout recalculer (oui/non)", required: false, default: "non" }
+permissions:
+  contents: write
+concurrency: { group: premieres-fois, cancel-in-progress: false }
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Calculer les années prêtes
+        run: |
+          OPT=""; [ "${{ inputs.refaire }}" = "oui" ] && OPT="--refaire"
+          python3 outils/premieres-fois.py --sortie data/premieres-fois $OPT
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/premieres-fois
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Les premières fois de l'année : nouvelle année calculée"
+          for essai in 1 2 3 4 5 6 7 8; do
+            if git push -q; then exit 0; fi
+            sleep $((10 * essai))
+            git pull -q --rebase -X theirs origin main || { git rebase --abort || true; }
+          done
+          exit 1
