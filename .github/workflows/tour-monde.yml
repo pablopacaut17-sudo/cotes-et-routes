@@ -1,0 +1,48 @@
+name: Le tour du monde d'un avion en un mois (historique des vols, chaque mois)
+# 02/01/2027 (idée « Regard du passionné ») : outils/tour-monde.py classe, mois par mois, les avions de ligne civils qui
+# ont touché le plus de pays (branche historique-avions, lue par raw.githubusercontent.com, ≈ 6 s par mois)
+# → data/tour-monde/AAAA-MM.json (40 premiers, mois passés figés, ≈ 15 Ko) + index.json ; affichage design/site-v102.js.
+# Un commit seulement quand un mois nouveau est complet (3 passages par mois).
+on:
+  schedule:
+    - cron: "53 7 4,11,21 * *"
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Nombre de mois à calculer au plus (rattrapage)"
+        required: false
+        default: "60"
+permissions:
+  contents: write
+concurrency: { group: tour-monde, cancel-in-progress: false }
+jobs:
+  calculer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            outils
+            data/tour-monde
+            data/airports.json
+          sparse-checkout-cone-mode: false
+      - name: Calculer les mois manquants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX: ${{ github.event.inputs.max }}
+        run: python3 outils/tour-monde.py --sortie data/tour-monde --max "${MAX:-12}" --jeton "$GH_TOKEN"
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add data/tour-monde
+          git diff --cached --quiet && { echo "Rien de nouveau."; exit 0; }
+          git commit -qm "Tour du monde d'un avion en un mois : mois calculés"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git -c push.negotiate=true push -q origin HEAD:main && { echo "Envoyé (essai $i)."; exit 0; }
+            sleep $((i * 20))
+          done
+          exit 1
