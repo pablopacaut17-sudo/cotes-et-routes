@@ -1,0 +1,42 @@
+name: "Le jour le plus chargé du ciel"
+# 02/01/2027 (« Regard du passionné » : « Le jour le plus chargé du ciel »).
+# Lit les journées de vols ADSB.lol (ODbL) des dépôts cotes-et-routes-vols-AAAA et cotes-et-routes-vols par raw.githubusercontent.com
+# (jamais clonés) ; pour chaque journée : avions de ligne captés en vol dans le monde, par pays de départ et par compagnie.
+# Sorties : data/jour-charge/ (AAAA.json par année, années passées figées ; index.json : jour le plus chargé / le plus creux de chaque
+# année, records depuis 2023, records battus cette semaine) — archivées par l'archiveur ; affichage design/site-v96.js
+# (rubrique #voyageurs, fiche compagnie, recherche « jour le plus chargé du ciel », « record Air France »).
+# Petit fichier de l'année en cours réécrit au plus 2 fois par jour (≈ 0,3 Mo) ; rien n'est commité si rien n'a changé.
+on:
+  schedule:
+    - cron: "23 6,18 * * *"
+  workflow_dispatch:
+    inputs:
+      jours: { description: "Journées à calculer par passage", required: false, default: "2000" }
+permissions:
+  contents: write
+concurrency: { group: jour-charge, cancel-in-progress: false }
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1 }
+      - name: Calculer
+        run: |
+          N="${{ inputs.jours }}"; [ -z "$N" ] && N=2000
+          python3 outils/jour-charge.py --sortie data/jour-charge --jours "$N" --budget 1500
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-cotes-et-routes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$GITHUB_WORKSPACE/.github/garde.py" ] && python3 "$GITHUB_WORKSPACE/.github/garde.py" || true
+          git add -A data/jour-charge
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -qm "Le jour le plus chargé du ciel (reste $(cat /tmp/jour-charge-reste 2>/dev/null) journées)"
+          for essai in 1 2 3 4 5 6 7 8; do
+            if git push -q; then exit 0; fi
+            sleep $((10 * essai))
+            git pull -q --rebase -X theirs origin main || { git rebase --abort || true; }
+          done
+          exit 1
