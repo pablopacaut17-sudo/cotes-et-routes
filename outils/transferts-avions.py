@@ -134,6 +134,72 @@ def main():
         "top": [[k, av[k][0], ncies(av[k][1]), len(av[k][1])] for k in top], "avions": av,
         "maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("Parcours des avions :", len(av), "avions ; en tête :", top[:3])
+    locations(S, av)
+
+
+def saison(m):
+    """Saison IATA : été = avril à octobre ; hiver = novembre à mars (ex. « hiver 2025-2026 »)."""
+    a, mo = int(m[:4]), int(m[5:7])
+    if 4 <= mo <= 10: return f"été {a}"
+    return f"hiver {a}-{a + 1}" if mo >= 11 else f"hiver {a - 1}-{a}"
+
+
+# Filiales d'un même groupe : un avion qui passe de l'une à l'autre n'est pas « loué » (compté à part, « groupe »).
+GROUPES = [{"WZZ", "WMT", "WUK", "WAZ", "WVL"}, {"LAN", "TAM", "LPE", "LCO", "LNE", "DSM", "ARE"}, {"NOZ", "NSZ", "NAX", "IBK", "NRS"},
+           {"RYR", "RUK", "MAY", "LDM", "RYS"}, {"EZY", "EJU", "EZS"}, {"IBE", "IBS", "VLG", "BAW", "EIN", "SHT", "CFE", "LEV"},
+           {"DLH", "CLH", "DLA", "EWG", "SWR", "AUA", "BEL", "OCN", "EDW"}, {"TVS", "TVQ", "TVP", "TVR", "TVL"}, {"AFR", "HOP", "KLM", "TRA", "TVF", "KLC"},
+           {"THY", "TKJ"}, {"SAS", "SZS", "CIX", "SCX"}, {"QFA", "JST", "QLK", "NWK"}, {"ANZ", "RLK"}, {"AAL", "ENY", "PDT", "JIA", "RPA", "ASH", "SKW"},
+           {"UAL", "RPA", "SKW", "ASH", "GJS", "AWI"}, {"DAL", "EDV", "SKW", "RPA"}, {"CPA", "HKE", "CRK"}, {"SIA", "TGW"}, {"AIC", "AXB", "IAD", "VTI"},
+           {"CES", "CSH", "CYN"}, {"CSN", "CSZ", "CXA"}, {"CCA", "CSC", "SHZ", "DKH"}, {"AMX", "SLI"}, {"ACA", "ROU", "JZA"}, {"UAE", "FDB"}, {"ETD"},
+           {"JAL", "JTA", "TZP", "JAC"}, {"ANA", "AJX", "APJ"}, {"KAL", "JNA", "AAR", "ABL", "ASV"}, {"VOZ", "VAU"}, {"AVA", "TAI", "LRC"}, {"GLO"},
+           {"TOM", "TUI", "JAF", "TFL", "BLX"}, {"EVA", "UIA"}, {"CAL", "MDA"}, {"JAT", "JES", "JAP"}, {"BCS", "DHK", "DAE", "BDA", "DHX"}, {"FPO", "ABR", "TAY"}, {"AZU"}, {"PGT"}, {"FIN"}, {"TAP"}, {"ITY"}, {"AEE", "OAL"}, {"VOE"}, {"CAI"}]
+
+
+# Indicatifs militaires ou d'État (vols affrétés par une armée : pas d'aviation militaire sur le site)
+ETAT_MIL = {"CMB", "RCH", "RRR", "CNV", "PAT", "SAM", "GAF", "FAF", "CTM", "IAM", "BAF", "NAF", "ASY", "CFC", "RFR", "SHF", "HAF", "PLF", "SVF", "MMF", "KAF", "QAF", "UAF", "RSF", "TUAF"}
+
+
+def meme_groupe(a, b):
+    return any(a in g and b in g for g in GROUPES)
+
+
+def locations(S, av, MAXM=7):
+    """02/01/2027 (Regard du passionné) : « Les compagnies qui louent le plus ». Un séjour court = un avion arrivé chez
+    une compagnie B depuis une compagnie A (pas une livraison) et reparti au plus MAXM mois plus tard : location avec
+    équipage, prêt, renfort de saison. Pour chaque compagnie : avions reçus (preneur) et prêtés (prêteur), saison par saison."""
+    def n(m): return int(m[:4]) * 12 + int(m[5:7]) - 1
+    C = {}
+    def c(k): return C.setdefault(k, {"recus": 0, "pretes": 0, "saisons": {}, "preteurs": {}, "preneurs": {}})
+    for reg, (ty, p) in av.items():
+        p = sorted(p)
+        for i in range(len(p) - 1):
+            m1, ka, kb, rt = p[i]
+            m2, kb2, kc, _ = p[i + 1]
+            if rt == 2 or kb2 != kb or ka == kb or ka in ETAT_MIL or kb in ETAT_MIL: continue
+            d = n(m2) - n(m1)
+            if d < 1 or d > MAXM: continue
+            retour = 1 if kc == ka else 0
+            B, A = c(kb), c(ka)
+            if meme_groupe(ka, kb):
+                B["groupe"] = B.get("groupe", 0) + 1; A["groupe"] = A.get("groupe", 0) + 1
+                continue
+            B["recus"] += 1; A["pretes"] += 1
+            B["preteurs"][ka] = B["preteurs"].get(ka, 0) + 1; A["preneurs"][kb] = A["preneurs"].get(kb, 0) + 1
+            B["saisons"].setdefault(saison(m1), []).append([reg, ty, ka, m1, d, retour])
+    for k, x in C.items():
+        x["preteurs"] = sorted(x["preteurs"].items(), key=lambda t: -t[1])[:8]
+        x["preneurs"] = sorted(x["preneurs"].items(), key=lambda t: -t[1])[:8]
+        x["saisons"] = {s: sorted(v, key=lambda r: r[3]) for s, v in sorted(x["saisons"].items(), key=lambda t: (t[0][-4:], t[0]))}
+    preneurs = sorted((k for k in C if C[k]["recus"]), key=lambda k: -C[k]["recus"])[:60]
+    preteurs = sorted((k for k in C if C[k]["pretes"]), key=lambda k: -C[k]["pretes"])[:60]
+    (S / "locations.json").write_text(json.dumps({
+        "regle": f"séjour court : avion arrivé chez une compagnie depuis une autre d'un autre groupe (livraisons et passages entre filiales exclus, comptés à part) et reparti au plus {MAXM} mois plus tard ; compagnie = indicatif radio dominant du mois (locations avec équipage, prêts, renforts de saison) ; saison IATA : été = avril à octobre",
+        "champs_sejour": ["immatriculation", "type", "venu_de", "mois_arrivee", "duree_mois", "revenu_chez_le_preteur"],
+        "source": "ADSB.lol (ODbL 1.0), historique des vols Cotes & Routes",
+        "preneurs": [[k, C[k]["recus"]] for k in preneurs], "preteurs": [[k, C[k]["pretes"]] for k in preteurs],
+        "compagnies": {k: v for k, v in C.items() if v["recus"] or v["pretes"] or v.get("groupe")},
+        "maj": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("Locations :", sum(C[k]["recus"] for k in C), "séjours courts ; preneurs en tête :", [(k, C[k]["recus"]) for k in preneurs[:5]])
 
 
 if __name__ == "__main__":
