@@ -42,7 +42,8 @@ jobs:
           now = datetime.datetime.now(datetime.timezone.utc)
           TR = int(os.environ.get('TRANCHE') or (now.timetuple().tm_yday * 12 + now.hour // 2) % NT)
           MAXCLICS = int(os.environ.get('MAXCLICS', '30'))
-          FIN = time.time() + 38 * 60  # le robot a 50 min : on garde de quoi écrire le rapport
+          FIN = time.time() + 33 * 60  # le robot a 50 min : on garde de quoi écrire le rapport
+          FIN2 = FIN + 10 * 60  # 02/01/2027 : les contrôles ciblés qui suivent s'arrêtent aussi (passage du 01/01 23:29 annulé à 50 min)
           BLOQUE = re.compile(r'relais-ia|goatcounter|gc\.zgo\.at|google-analytics|plausible', re.I)
           # boutons jamais cliqués : IA payante, envois, effacement, micro, partage, impression, téléchargement, localisation
           INTERDIT = re.compile(r'\bIA\b|Demander|Signaler|Envoyer|Effacer|Supprimer|Vider|Réinitialiser|Oublier|micro|voix|dict|Imprimer|'
@@ -202,6 +203,7 @@ jobs:
               # 29/12/2026 (chantier Cargo) : nos vols cargo — rubrique, fiche compagnie, section cargo de la fiche aéroport
               try:
                   with sync_playwright() as pw:
+                      if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                       b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
                       ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                       for h, sel, attendu, quoi in (('#cargo', '#cr72 .cr72-k', 'vols cargo', 'bloc « Les vols cargo dans nos archives »'),
@@ -223,6 +225,7 @@ jobs:
                   with sync_playwright() as pw:
                       b = pw.chromium.launch()
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
+                          if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                           pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                           pg.goto(BASE + 'index.html#top-lignes', wait_until='domcontentloaded', timeout=90000)
                           try:
@@ -245,6 +248,7 @@ jobs:
                       b = pw.chromium.launch(); C['aeroports75'] = {}
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
                           for code in (('DEL', 'CDG', 'DXB', 'JFK') if ecran == 'téléphone' else ('CDG',)):
+                              if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                               pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                               pg.goto(BASE + 'index.html#aeroport=' + code, wait_until='domcontentloaded', timeout=90000)
                               try:
@@ -259,6 +263,7 @@ jobs:
                               vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]  # carte Leaflet quittée pendant une animation : déjà connu, sans effet
                               if vraies: pb('important', 'aeroport', ecran, f'erreur JavaScript (fiche {code})', vraies[0][:200])
                               pg.close()
+                      if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                       pg = b.new_page(viewport={'width': 390, 'height': 844}); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                       pg.goto(BASE + 'index.html#gros-porteurs?t=A388', wait_until='domcontentloaded', timeout=90000)
                       try:
@@ -277,6 +282,7 @@ jobs:
                       b = pw.chromium.launch(); C['histoire77'] = {}
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
                           for h, sel in (('#compagnie?c=AFR', '#h76cie'), ('#compagnie?c=IGO', '#h76cie'), ('#compagnie?c=BZH', '#h76cie'), ('#aeroport=CDG', '#h76ap'), ('#aeroport=DEL', '#h76ap'), ('#aeroport=AUR', '#h76ap')):
+                              if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                               pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                               pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
                               try:
@@ -289,6 +295,7 @@ jobs:
                               vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]
                               if vraies: pb('important', 'histoire', ecran, f'erreur JavaScript ({h})', vraies[0][:200])
                               pg.close()
+                      if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                       pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(BASE + 'index.html#accueil', wait_until='domcontentloaded', timeout=90000); pg.wait_for_timeout(4000)
                       for q, attendu in (('histoire Air France', '1933'), ('histoire aéroport de Delhi', 'Indira')):
                           try:
@@ -307,6 +314,7 @@ jobs:
                       b = pw.chromium.launch(); C['villes78'] = {}
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
                           for h, sel, attendu in (('#ville=paris', '#vl78 details.v78-p', 'CDG'), ('#ville=londres', '#vl78 details.v78-p', 'LHR'), ('#ville=new-york', '#vl78 details.v78-p', 'JFK'), ('#aeroport=CDG', '#a78-pays', 'internationales'), ('#aeroport=ORY', '#a78-pays', 'internationales'), ('#aeroport=DEL', '#a78-pays', 'Inde')):
+                              if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                               pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                               pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
                               try:
@@ -320,6 +328,7 @@ jobs:
                               vraies = [m for m in ers if not IGNORE.match(m.strip()) and '_leaflet_pos' not in m]
                               if vraies: pb('important', 'villes', ecran, f'erreur JavaScript ({h})', vraies[0][:200])
                               pg.close()
+                      if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                       pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(BASE + 'index.html#accueil', wait_until='domcontentloaded', timeout=90000); pg.wait_for_timeout(4000)
                       for q, attendu in (('Paris destinations', 'CDG'), ('aéroports de Londres', 'LHR'), ('destinations New York', 'JFK')):
                           try:
@@ -340,6 +349,7 @@ jobs:
                       for ecran, vp in (('téléphone', {'width': 390, 'height': 844}), ('ordinateur', {'width': 1366, 'height': 900})):
                           for h, sel, attendu in (('#aeroport=CDG', '#a80-tab', 'Départs'), ('#aeroport=DXB', '#a80-tab', 'Départs'), ('#aeroport=DEL', '#a80-tab', 'vols'),
                                                   ('#gros-porteurs', '#rec80', 'vieux'), ('#compagnie?c=AFR', '#h76cie', 'Histoire'), ('#direct', '#v80age', 'Âge')):
+                              if time.time() > FIN2: raise TimeoutError('temps du robot écoulé : contrôle suivant au prochain passage')
                               pg = b.new_page(viewport=vp); ers = []; pg.on('pageerror', lambda e: ers.append(str(e)))
                               pg.goto(BASE + 'index.html' + h, wait_until='domcontentloaded', timeout=90000)
                               try:
@@ -359,7 +369,7 @@ jobs:
                   print('Contrôle finale Flightradar :', x)
               # deuxième essai des problèmes graves (lenteur passagère du réseau) : on ne garde que ce qui se reproduit
               graves = sorted({p['vue'] for p in P if p['gravite'] == 'grave'})
-              if graves:
+              if graves and time.time() < FIN2:
                   gard = [p for p in P if p['gravite'] == 'grave']; P[:] = [p for p in P if p['gravite'] != 'grave']
                   with sync_playwright() as pw:
                       explorer(pw, 'téléphone', {'width': 390, 'height': 844}, graves, dict(C))
