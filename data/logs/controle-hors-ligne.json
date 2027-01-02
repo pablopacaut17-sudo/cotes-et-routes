@@ -1,6 +1,6 @@
 {
  "robot": "hors-ligne",
- "date": "2027-01-01 13:55",
+ "date": "2027-01-02 06:57",
  "controles": {
   "ecrans": 2,
   "scenarios": 7,
@@ -10,7 +10,7 @@
   "telephone": {
    "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
    "base": {
-    "total": 112,
+    "total": 120,
     "manque": [],
     "caches": [
      "cr-site-v5",
@@ -21,8 +21,8 @@
    "garde": [
     [
      "aeroport:CDG",
-     95,
-     29647287
+     100,
+     29980136
     ]
    ],
    "hl_accueil": [
@@ -32,10 +32,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 1 janvier à 13 h 56, gardées sur ce téléphone."
+    "Hors connexion : données du 2 janvier à 06 h 57, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 1 janvier à 13 h 56, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 2 janvier à 06 h 57, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -50,8 +50,8 @@
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-    "JS Cannot read properties of undefined (reading '_leaflet_pos')",
     "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
    ]
   },
@@ -64,7 +64,7 @@
   "ordinateur": {
    "sw": "https://pablopacaut17-sudo.github.io/cotes-et-routes/sw-site.js",
    "base": {
-    "total": 112,
+    "total": 120,
     "manque": [],
     "caches": [
      "cr-site-v5",
@@ -75,8 +75,8 @@
    "garde": [
     [
      "aeroport:CDG",
-     95,
-     29647287
+     100,
+     29983710
     ]
    ],
    "hl_accueil": [
@@ -86,10 +86,10 @@
    ],
    "hl_garde": [
     "🇫🇷 Charles de Gaulle International Airport CDG · LFPG",
-    "Hors connexion : données du 1 janvier à 13 h 57, gardées sur ce téléphone."
+    "Hors connexion : données du 2 janvier à 06 h 58, gardées sur ce téléphone."
    ],
    "hl_garde_manques": [],
-   "hl_vue": "Hors connexion : données du 1 janvier à 13 h 57, gardées sur ce téléphone.",
+   "hl_vue": "Hors connexion : données du 2 janvier à 06 h 58, gardées sur ce téléphone.",
    "hl_jamais": "Hors connexion : une partie de cette page n’a pas encore été gardée sur ce téléphone. Elle s’affichera dès le retour du réseau. Astuce : la prochaine fois, touchez « 📥 Garder hors ligne ».",
    "hl_f": [
     "https://pablopacaut17-sudo.github.io/cotes-et-routes/f/abx-air.html",
@@ -114,21 +114,21 @@
    {
     "navigateur": "Chromium (Pixel 7, Android)",
     "service_worker": {
-     "controle_s": 9.269,
-     "pret_s": 12.341,
-     "fichiers": 130,
-     "poids_ko": 1632,
+     "controle_s": 9.246,
+     "pret_s": 12.303,
+     "fichiers": 138,
+     "poids_ko": 1672,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
       "cr-data-v1"
      ],
      "voyant": "✈️ Hors ligne : prêt — 1 page gardée",
-     "requetes": 252,
-     "transfere_ko": 1473
+     "requetes": 268,
+     "transfere_ko": 1486
     },
     "accueil_en_ligne": {
-     "charge_s": 9.3,
+     "charge_s": 9.2,
      "bon": true
     },
     "voyant_hors_ligne": "✈️ Hors ligne : prêt — 3 pages gardées"
@@ -136,39 +136,29 @@
    {
     "navigateur": "WebKit (iPhone 13, Safari)",
     "service_worker": {
-     "controle_s": 9.851,
-     "pret_s": 14.319,
-     "fichiers": 128,
-     "poids_ko": 1570,
+     "controle_s": 10.008,
+     "pret_s": 13.389,
+     "fichiers": 136,
+     "poids_ko": 1611,
      "caches": [
       "cr-site-v5",
       "cr-garde-v1",
       "cr-data-v1"
      ],
      "voyant": "✈️ Hors ligne : prêt — 1 page gardée",
-     "requetes": 254,
-     "transfere_ko": 1713
+     "requetes": 270,
+     "transfere_ko": 1754
     },
     "accueil_en_ligne": {
-     "charge_s": 8.8,
+     "charge_s": 8.9,
      "bon": true
     },
     "voyant_hors_ligne": "Hors ligne : prêt — 3 pages gardées"
    }
   ]
  },
- "problemes": [
-  {
-   "gravite": "faible",
-   "vue": "carte",
-   "type": "erreur Leaflet (carte quittée pendant une animation)",
-   "detail": "JS Cannot read properties of undefined (reading '_leaflet_pos')",
-   "ecran": "telephone"
-  }
- ],
- "compte": {
-  "faible": 1
- },
+ "problemes": [],
+ "compte": {},
  "historique": [
   {
    "date": "2026-12-29 14:09",
@@ -303,11 +293,21 @@
     "scenarios": 7,
     "scenario_application": 2
    }
+  },
+  {
+   "date": "2027-01-02 06:57",
+   "tranche": "",
+   "compte": {},
+   "controles": {
+    "ecrans": 2,
+    "scenarios": 7,
+    "scenario_application": 2
+   }
   }
  ],
  "par_tranche": {
   "unique": {
-   "date": "2027-01-01 13:55",
+   "date": "2027-01-02 06:57",
    "problemes": []
   }
  },
