@@ -132,7 +132,7 @@ def vents(S, maj):
                   'ecart_hiver': round(statistics.mean(hiv)) if hiv else None, 'ecart_ete': round(statistics.mean(ete)) if ete else None})
     R.sort(key=lambda r: -r['vols']); R = R[:150]
     ecrire(S / 'vents.json', {'maj': maj, 'lignes': R, 'champs_mois': ['mois', 'duree_aller', 'duree_retour', 'vols_aller', 'vols_retour'],
-                              'regle': "Lignes d'au moins 3 000 km volées dans les deux sens ; durée habituelle (médiane des vols captés) de chaque sens, mois par mois ; écart = aller − retour (ligne écrite dans l'ordre alphabétique des codes) ; hiver = décembre à février, été = juin à août. Vols captés par des récepteurs bénévoles : au-dessus d'un océan mal couvert, un sens peut paraître plus court qu'il n'est.",
+                              'regle': "Lignes d'au moins 3 000 km volées dans les deux sens ; durée habituelle (médiane des vols captés) de chaque sens, mois par mois ; écart = aller − retour (ligne écrite dans l'ordre alphabétique des codes) ; hiver = décembre à février, été = juin à août (saisons de l'hémisphère nord : inversées pour Sydney ou Perth). Vols captés par des récepteurs bénévoles : au-dessus d'un océan mal couvert, un sens peut paraître plus court qu'il n'est.",
                               'source': SOURCE})
     print('Vents :', len(R), 'lignes')
 
