@@ -101,6 +101,40 @@
       });
     });
   }
+
+  // « Les vols qui rallongent l'hiver » (idée du 02/01/2027) : data/horaires-habituels/vents.json
+  function courbe2(L) {
+    if (L.length < 2) return '';
+    var W = 720, H = 180, g = 50, V = []; L.forEach(function (x) { V.push(x[1], x[2]); });
+    var hi = Math.max.apply(null, V), lo = Math.min.apply(null, V); if (hi - lo < 10) { hi += 5; lo -= 5; }
+    var px = function (i) { return (g + i * (W - g - 8) / (L.length - 1)).toFixed(1); }, py = function (v) { return (H - 22 - (v - lo) / (hi - lo) * (H - 36)).toFixed(1); };
+    var a = '', b = '', an = '';
+    L.forEach(function (x, i) { a += (i ? ' L' : 'M') + px(i) + ',' + py(x[1]); b += (i ? ' L' : 'M') + px(i) + ',' + py(x[2]); if (x[0].slice(5) === '01' || !i) an += '<text x="' + px(i) + '" y="' + (H - 6) + '" font-size="11" fill="currentColor">' + x[0].slice(0, 4) + '</text>'; });
+    return '<svg class="h97c" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Durée des deux sens mois par mois">' + an
+      + '<text x="2" y="16" font-size="12" fill="currentColor">' + du(hi) + '</text><text x="2" y="' + (H - 24) + '" font-size="12" fill="currentColor">' + du(lo) + '</text>'
+      + '<path d="' + a + '" fill="none" stroke="#0A7D6B" stroke-width="1.8"/><path d="' + b + '" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="5 3"/></svg>';
+  }
+  function ligneVents(r) {
+    var c = r.ligne.split('-'), d = r.mois[r.mois.length - 1];
+    return '<p><b>' + E(c[0]) + ' → ' + E(c[1]) + '</b> (trait plein) : ' + du(d[1]) + ' · <b>' + E(c[1]) + ' → ' + E(c[0]) + '</b> (pointillés) : ' + du(d[2]) + ' en ' + E(nm(d[0])) + ' (' + F(r.km) + ' km).</p>' + courbe2(r.mois)
+      + '<p class="note"><small>Écart moyen entre les deux sens : ' + (r.ecart_hiver != null ? Math.abs(r.ecart_hiver) + ' min l\'hiver' : '') + (r.ecart_ete != null ? (r.ecart_hiver != null ? ', ' : '') + Math.abs(r.ecart_ete) + ' min l\'été' : '') + '.</small></p>';
+  }
+  function vents(b) {
+    return J(B + 'vents.json').then(function (d) {
+      var L = (d.lignes || []).filter(function (r) { return r.ecart_hiver != null || r.mois.length; });
+      var ec = function (r) { return Math.abs(r.ecart_hiver != null ? r.ecart_hiver : r.mois[r.mois.length - 1][1] - r.mois[r.mois.length - 1][2]); };
+      var T = L.slice().sort(function (x, y) { return ec(y) - ec(x); }).slice(0, 12);
+      b.innerHTML = '<h3>🌬️ Les vols qui rallongent l\'hiver</h3><p>Sur les longues lignes, le vol vers l\'est est plus court : il a le courant-jet (vents d\'ouest d\'altitude, plus forts l\'hiver) dans le dos. Les lignes où l\'écart entre les deux sens est le plus grand :</p>'
+        + '<div class="h97"><table><tr><th>Ligne</th><th>Sens le plus rapide</th><th>Écart l\'hiver</th><th>Écart l\'été</th></tr>' + T.map(function (r) {
+          var c = r.ligne.split('-'), x = r.ecart_hiver != null ? r.ecart_hiver : r.mois[r.mois.length - 1][1] - r.mois[r.mois.length - 1][2];
+          return '<tr><td>' + E(c[0] + '–' + c[1]) + '</td><td>' + E(x < 0 ? c[0] + ' → ' + c[1] : c[1] + ' → ' + c[0]) + '</td><td>' + (r.ecart_hiver != null ? Math.abs(r.ecart_hiver) + ' min' : '–') + '</td><td>' + (r.ecart_ete != null ? Math.abs(r.ecart_ete) + ' min' : '–') + '</td></tr>';
+        }).join('') + '</table></div>'
+        + '<label>Une ligne : <select id="h97v" style="font-size:16px;min-height:44px;max-width:100%;border-radius:10px">' + L.map(function (r, i) { return '<option value="' + i + '">' + E(r.ligne.replace('-', '–')) + ' (' + F(r.km) + ' km)</option>'; }).join('') + '</select></label><div id="h97vb"></div>'
+        + '<p class="note"><small>' + E(d.regle || '') + ' Source : ' + E(d.source || '') + '.</small></p>';
+      var sel = $('h97v'), z = $('h97vb'); if (sel && z) { z.innerHTML = ligneVents(L[0]); sel.addEventListener('change', function () { z.innerHTML = ligneVents(L[+sel.value]); }); }
+      return d;
+    });
+  }
   // recherche
   var mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
@@ -108,6 +142,11 @@
   var dq = null;
   function recherche() {
     var g = $('gRes'), q = question(); if (!g) return;
+    if (/rallong|courant.jet|jet.?stream|vent.{0,20}(dos|face)|sens le plus rapide/i.test(q)) {
+      if (q === dq && $('h97r')) return; dq = q; var t0 = document.createElement('div');
+      vents(t0).then(function () { if (q === question()) boite(g).innerHTML = t0.innerHTML.replace(/<label>[\s\S]*?<\/label><div id="h97vb"><\/div>/, '<p><a href="#voyageurs">Courbe de chaque ligne ›</a></p>'); }).catch(function () {});
+      return;
+    }
     if (!q || !/\d/.test(q) || q.length > 60) { var o = $('h97r'); if (o) o.remove(); dq = null; return; }
     if (q === dq && $('h97r')) return; dq = q;
     var t = document.createElement('div');
@@ -126,6 +165,8 @@
     s.innerHTML = '<h3>🕒 Mon avion est-il à l\'heure d\'habitude ?</h3><p>Tapez un numéro de vol ou un indicatif (« AF2 », « AFR002 », « RYR1AB ») : heure habituelle de décollage, durée habituelle et ce qui a changé depuis un an, mois par mois depuis 2023.</p>'
       + '<form id="h97f"><input id="h97i" aria-label="Numéro de vol" placeholder="AF2" autocomplete="off"><button type="submit">Voir</button></form><div id="h97b" style="margin-top:10px"></div>';
     hote.parentNode.insertBefore(s, hote.nextSibling);
+    var v = document.createElement('section'); v.id = 'h97w'; v.className = 'card h97'; v.style.marginTop = '14px';
+    s.parentNode.insertBefore(v, s.nextSibling); vents(v).catch(function () { v.remove(); });
   }
   function montrer(q, b) {
     b.innerHTML = '<p class="note">Chargement…</p>';

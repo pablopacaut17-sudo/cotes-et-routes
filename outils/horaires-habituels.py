@@ -101,6 +101,42 @@ def calculer_mois(mois, jours, depot, T0, budget):
     return lus, P
 
 
+def vents(S, maj):
+    """« Les vols qui rallongent l'hiver » (idée du 02/01/2027) : lignes de plus de 3 000 km volées dans les deux sens ;
+    durée habituelle de chaque sens mois par mois (médiane pondérée des indicatifs) ; l'écart aller / retour suit le
+    courant-jet (vents d'ouest plus forts l'hiver)."""
+    D = collections.defaultdict(lambda: collections.defaultdict(list))   # (a, b) → mois → [(durée, n)]
+    for f in sorted((S / 'm').glob('*/*.json.gz')):
+        try: d = json.loads(gzip.decompress(f.read_bytes()))
+        except Exception: continue
+        m = d.get('mois')
+        for cs, v in (d.get('indicatifs') or {}).items():
+            a, _, b = str(v[7]).partition('-')
+            if a and b: D[(a, b)][m].append((v[2], v[0]))
+    def med(L):
+        L = sorted(L); t = sum(n for _, n in L); c = 0
+        for x, n in L:
+            c += n
+            if c * 2 >= t: return x
+    R = []
+    for (a, b), Ma in D.items():
+        if a > b or (b, a) not in D: continue
+        k = vy.km(a, b)
+        if k < 3000: continue
+        Mb = D[(b, a)]; mois = sorted(set(Ma) & set(Mb))
+        if len(mois) < 3: continue
+        vols = sum(n for m in mois for _, n in Ma[m] + Mb[m])
+        L = [[m, med(Ma[m]), med(Mb[m]), sum(n for _, n in Ma[m]), sum(n for _, n in Mb[m])] for m in mois]
+        hiv = [x[1] - x[2] for x in L if x[0][5:] in ('12', '01', '02')]; ete = [x[1] - x[2] for x in L if x[0][5:] in ('06', '07', '08')]
+        R.append({'ligne': f'{a}-{b}', 'km': k, 'vols': vols, 'mois': L,
+                  'ecart_hiver': round(statistics.mean(hiv)) if hiv else None, 'ecart_ete': round(statistics.mean(ete)) if ete else None})
+    R.sort(key=lambda r: -r['vols']); R = R[:150]
+    ecrire(S / 'vents.json', {'maj': maj, 'lignes': R, 'champs_mois': ['mois', 'duree_aller', 'duree_retour', 'vols_aller', 'vols_retour'],
+                              'regle': "Lignes d'au moins 3 000 km volées dans les deux sens ; durée habituelle (médiane des vols captés) de chaque sens, mois par mois ; écart = aller − retour (ligne écrite dans l'ordre alphabétique des codes) ; hiver = décembre à février, été = juin à août. Vols captés par des récepteurs bénévoles : au-dessus d'un océan mal couvert, un sens peut paraître plus court qu'il n'est.",
+                              'source': SOURCE})
+    print('Vents :', len(R), 'lignes')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sortie', default='data/horaires-habituels'); ap.add_argument('--mois', type=int, default=12)
@@ -150,6 +186,7 @@ def main():
         n += 1; print(f'{m} : {lus} jours, {M[m]["indicatifs"]} indicatifs, {len(P)} compagnies, {round(time.time() - T0)} s', flush=True)
     reste = len([m for m in parmois if not (M.get(m, {}).get('fini'))]) - (0 if fini(dernier[:7]) else 1)
     pathlib.Path('/tmp/horaires-habituels-reste').write_text(str(max(reste, 0)))
+    vents(S, datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))
     pf = sorted({f.name[:-8] for f in (S / 'm').glob('*/*.json.gz')}) if (S / 'm').exists() else []
     ecrire(idx_f, {'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
                    'mois': dict(sorted(M.items())), 'prefixes': pf, 'dernier_jour': dernier, 'min_vols': MIN,
