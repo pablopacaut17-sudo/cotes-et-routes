@@ -343,3 +343,6 @@ Rythmes de l'archiveur : **heure** = une version par heure (vols en vol, urgence
 
 ## 02/01/2027 — vols par aéroport (data/flights/AAAA-MM-JJ.json.gz)
 - Robot vols-jours-archives.yml (chaque jour 04:23 UTC) : chaque journée de plus de 90 jours est reliée dans la branche `archives` sous `vols-jours/AAAA/MM/AAAA-MM-JJ.json.gz` (même empreinte git : aucun octet renvoyé, place du dépôt inchangée), vérifiée, puis retirée de main (place du site). Liste : data/flights/archives.json. Le site relit ces journées par raw.githubusercontent.com (design/site-v98.js). Premier essai le 02/01 : 2026-11-06 rangée.
+
+## 02/01/2027 (soir) — trafic mondial heure par heure (data/trafic/AAAA-MM-JJ/HH.json.gz)
+- Robot trafic-heures-archives.yml (chaque jour 04:41 UTC) : chaque heure de plus de 14 jours est reliée dans la branche `archives` sous `trafic-heures/AAAA-MM-JJ/HH.json.gz` (même empreinte git : aucun octet renvoyé), vérifiée, puis retirée de main. Liste : data/trafic/archives.json. Le site relit ces heures par raw.githubusercontent.com (design/site-v98.js ?v=4) et les garde dans le choix du jour de la rubrique « anim ». Avant : effacées de main au-delà de 400 Mo (résumé + une heure par semaine seulement). Maintenant : TOUTES les heures gardées, sans limite de place sur le site.
