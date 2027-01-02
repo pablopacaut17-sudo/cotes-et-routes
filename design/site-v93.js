@@ -96,7 +96,8 @@
     if (!RXN.test(N(q))) { if (b) b.remove(); return; }
     J('data/dormeurs/index.json').then(function (ix) { return J('data/dormeurs/semaines/' + ix.derniere + '.json'); }).then(function (d) {
       if (k !== jeton) return;
-      var L = d.neufs || [];
+      var L = d.neufs || [], mq = (N(q).match(/\b(airbus|boeing|embraer|atr)\b/) || [])[1];
+      if (mq) L = L.filter(function (z) { return N((d.usines || {})[z[5]] || '').indexOf(mq) >= 0; });
       styles();
       b = $('d93n2'); if (!b) { b = document.createElement('div'); b.id = 'd93n2'; b.className = 'd93'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
       if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
