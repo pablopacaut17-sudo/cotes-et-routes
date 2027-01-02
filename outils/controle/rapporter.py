@@ -30,6 +30,11 @@ hist.append({'date': R['date'], 'tranche': R.get('tranche', ''), 'compte': compt
 R['historique'] = hist
 # robots à rotation : on garde les problèmes de chaque tranche (24 h) pour juger l'ensemble du site
 pt = {k: v for k, v in (avant.get('par_tranche') or {}).items() if v.get('date', '') >= (now - datetime.timedelta(hours=26)).strftime('%Y-%m-%d %H:%M')}
+# 02/01/2027 : un passage interrompu (rapport de secours sans tranche → « unique ») restait 24 h en panne grave
+# même quand les passages suivants terminaient bien ; un passage complet plus récent efface cette alerte.
+if R.get('complet') and R.get('tranche') and 'unique' in pt and pt['unique'].get('date', '') <= R['date'] \
+        and all('pas pu terminer' in p.get('type', '') for p in pt['unique'].get('problemes', [])):
+    del pt['unique']
 pt[str(R.get('tranche', 'unique'))] = {'date': R['date'], 'problemes': [p for p in pbs if p['gravite'] in ('grave', 'important')]}
 R['par_tranche'] = pt
 R['problemes_24h'] = [p for v in pt.values() for p in v['problemes']]

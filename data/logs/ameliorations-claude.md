@@ -783,3 +783,5 @@
 - **Questions** : aucune réponse « a_verifier », aucun signalement, aucune question sans réponse.
 - **Place** : site 341 Mo (fichiers suivis, limite 1 Go) + 4,6 Mo de flottes ; dépôt 2,50 Go (alerte 3,2 Go), stable. Nouveau : ≈ 0,2 Mo d'historique par semaine (fichiers de l'année en cours seulement).
 - Tests : copie locale servie en HTTP, services extérieurs coupés, Playwright 390 px et 1 280 px : #voyageurs (choix DLH), fiche compagnie AFR, recherche « flotte vivante Air France » : aucune erreur de page, aucun 404, rien de plus large que l'écran.
+
+- 02/01/2027 06h05 (Paris), veille des pannes : fausse panne grave « explorateur n’a pas pu terminer » (passage du 01/01 23:29 arrêté à 50 min, déjà corrigé ; les passages de 00:27 et 02:12 ont bien terminé). Le rapporteur (outils/controle/rapporter.py) efface désormais cette alerte dès qu’un passage complet plus récent arrive ; rapport explorateur nettoyé.
