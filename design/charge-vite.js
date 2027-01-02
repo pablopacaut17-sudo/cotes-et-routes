@@ -35,7 +35,8 @@
   var BESOIN = {
     // 31/12/2026 (soir) : carte, carteciel et direct ne lisent pas opensky.json (moyennes des jours passés, pas le direct) : retiré
     ciel: /opensky/, trafic: /opensky/,
-    vols: /flights\/stats/, archives: /flights\/stats/, "trajet-vol": /flights\/stats/, horaires: /flights\/stats/,
+    vols: /flights\/stats/, archives: /flights\/stats/, "trajet-vol": /flights\/stats|routes/,  // 02/01/2027 (soir) : fuseaux horaires (heure locale) dans routes.json
+    horaires: /flights\/stats/,
     compagnies: /routes|wikidata/, compagnie: /routes|wikidata/, cmpcie: /routes|wikidata/,
     aeroports: /routes|wikidata|osm-airports/, aeroport: /routes|wikidata|osm-airports/, cmpap: /routes|wikidata|osm-airports/,
     reseau: /routes/, lignes: /routes/, "top-lignes": /routes/,
@@ -121,7 +122,7 @@
   var ATTENTE_OK = /^(vols|compagnies)$/;  // 31/12/2026 (soir) : « Chargement… » sans lien avec les gros fichiers (essai : texte identique à ?vite=0)
   // 01/01/2027 : annuaire des aéroports (data/airports.json, 1 Mo) retenu lui aussi ; essai sur les 121 rubriques au téléphone
   // (texte à 15 s, ?lourd=0, avec et sans lui) : seules celles-ci changent sans lui (noms des aéroports) → il part d'office pour elles.
-  var AIRPORTS = /^(accidents|actu|annuaire|coupdoeil|europe|graphiques|jeux|lignes|lignesobs|meteo|mondial|palmares|partir|pays|quiz|robots|trajets|vols|aeroport|carte)$/;
+  var AIRPORTS = /^(accidents|actu|annuaire|coupdoeil|europe|graphiques|jeux|lignes|lignesobs|meteo|mondial|palmares|partir|pays|quiz|robots|trajets|vols|aeroport|carte|trajet-vol)$/;  // 02/01/2027 (soir) : trajet-vol nomme les aéroports de départ et d'arrivée (testeur, issue 130)
   function besoin(url) { var v = vue(), b = BESOIN[v], b2 = BESOIN2[v]; if (/data\/airports\.json/.test(url) && AIRPORTS.test(v)) return true; return !!((b && b.test(url)) || (b2 && b2.test(url))); }
   // Gros fichiers mis de côté : partent ceux de la rubrique ouverte ; tous à la première vraie action.
   function lourdsDeLaVue() {
