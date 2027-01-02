@@ -111,19 +111,26 @@ def temoins_trajet(page, n=3):
     trajectoires d'avant-hier (dépôts cotes-et-routes-trajectoires*) ; la rubrique #trajet-vol doit afficher la carte,
     le cap (°), l'altitude (ft) et la vitesse (km/h)."""
     import datetime as dt
-    j = (dt.date.today() - dt.timedelta(days=2)).isoformat()
-    k = (dt.date.fromisoformat(j) - dt.date(1970, 1, 1)).days % 4
-    base = f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{['', '-2', '-3', '-4'][k]}/main/jours/{j}/"
+    # 02/01/2027 : ADSB.lol publie parfois une journée avec 2 à 3 jours de retard (fêtes) : on essaie avant-hier,
+    # puis les 2 jours d'avant, et on ne signale une panne que si AUCUNE de ces journées n'est lisible.
     vols = []
-    for pref in random.sample(["39", "3c", "40", "48", "4c", "a0", "a4", "ab", "34", "44"], 4):
-        try:
-            D = lire(base + pref + ".json.gz", gz=True)
-        except Exception:
-            continue
-        for h, a in D.items():
-            for i, v in enumerate(a.get("v", [])):
-                if v[0] and len(v[1]) >= 6:
-                    vols.append((h, i, v[0], a.get("r", "")))
+    for recul in (2, 3, 4):
+        j = (dt.date.today() - dt.timedelta(days=recul)).isoformat()
+        k = (dt.date.fromisoformat(j) - dt.date(1970, 1, 1)).days % 4
+        base = f"https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes-trajectoires{['', '-2', '-3', '-4'][k]}/main/jours/{j}/"
+        for pref in random.sample(["39", "3c", "40", "48", "4c", "a0", "a4", "ab", "34", "44"], 4):
+            try:
+                D = lire(base + pref + ".json.gz", gz=True)
+            except Exception:
+                continue
+            for h, a in D.items():
+                for i, v in enumerate(a.get("v", [])):
+                    if v[0] and len(v[1]) >= 6:
+                        vols.append((h, i, v[0], a.get("r", "")))
+        if vols:
+            break
+    if not vols:
+        j = (dt.date.today() - dt.timedelta(days=2)).isoformat()
     random.shuffle(vols)
     res = []
     for h, i, cs, r in vols[:n]:
