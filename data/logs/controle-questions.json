@@ -1,444 +1,443 @@
 {
  "robot": "questions",
- "date": "2027-01-02 02:46 UTC",
- "tranche": "454-524",
+ "date": "2027-01-02 11:39 UTC",
+ "tranche": "664-734",
  "site": "https://pablopacaut17-sudo.github.io/cotes-et-routes/",
  "controles": {
   "banque": 666,
   "posees": 80,
   "bonnes": 80,
   "par_categorie": {
-   "avion (modèle)": "19/19",
-   "aéroport": "14/14",
-   "météo": "6/6",
-   "avion (immatriculation)": "17/17",
-   "accident": "7/7",
+   "aéroport": "17/17",
+   "avion (modèle)": "24/24",
    "compagnie": "9/9",
-   "vol du jour": "5/5",
-   "carte / rejeu": "3/3"
+   "accident": "8/8",
+   "avion (immatriculation)": "17/17",
+   "vol du jour": "2/2",
+   "météo": "3/3"
   }
  },
  "problemes": [],
  "questions": [
   {
-   "q": "Embraer E170 capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · vérifiée\n\nEmbraer\n\nEmbraer est le constructeur aéronautique brésilien, troisième constructeur mondial d'avions de ligne derrière Airbus e"
-  },
-  {
-   "q": "Antonov An-24 capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Vols observés · ADSB.lol\n\nAucun vol de AN-24 n’a été capté le 30/12/2026 ni le 29/12/2026 par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, ou "
-  },
-  {
-   "q": "aéroport TSN",
+   "q": "pistes TRN",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Réponse\n\nTianjin Binhai International Airport TSN\nCodes\nTSN · ZBTJ\nPistes\n2\nAltitude\n3 m\n\nFiche complète de l’aéroport"
+   "debut": "Réponse\n\nTurin Airport TRN\n\nCaselle Torinese (TO), Italie\n\nNombre de pistes\n1\nPiste 18/36\n3 300 m × 60 m, asphalte\n\nFiche complète de l’aéroport\n\n\n Voir aussi d"
   },
   {
-   "q": "météo aéroport HAJ",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Hanover (HAJ)\nTempérature\n0 °C\nVent\ndu 320°, 6 km/h\nConditions de vol\nLIFR\n\nDernier bulletin METAR (1 janvier à 2"
-  },
-  {
-   "q": "immatriculation UR-SLH",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de UR-SLH\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "EC-MXV",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EC-MXV\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "G-SLVA",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de G-SLVA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "McDonnell Douglas MD-90 premier vol",
+   "q": "Airbus A340-300 capacité",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de MD-90\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet"
+   "debut": "Fiche encyclopédique · Avion\n\nAirbus A340\nPhoto : MarcelX42 · CC BY-SA 4.0\n\nL'Airbus A340 est un avion de ligne quadriréacteur long-courrier de grande capacité "
   },
   {
-   "q": "météo aéroport TRN",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Turin (TRN)\nTempérature\n2 °C\nVent\ndirection variable, 4 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (1 jan"
-  },
-  {
-   "q": "UATE",
+   "q": "aéroport de Maun",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international d'Aktaou\nPhoto : Ds02006 · Public domain\n\nL’aéroport international d'Aktaou (kazakh : Ақтау халықаралық "
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Maun\nPhoto : Mirko Raner at English Wikipedia · CC BY 3.0\n\nL'aéroport de Maun (code IATA : MUB • code OACI : FBMN) "
   },
   {
-   "q": "aéroport KOS",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nKosova Airlines\n\nKosova Airlines est une compagnie aérienne régionale kosovare reliant la capitale du Kosovo Prishtin"
-  },
-  {
-   "q": "accident Shahr-e Kurd 2018",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 11/03/2018\n\n11 morts · CANADAIR CL600 2B16 (TC-TRB) · Shahr-e Kurd, IR\n\nCause non renseignée dans la base : u"
-  },
-  {
-   "q": "Boeing 747-300 capacité",
+   "q": "autonomie ATR 72-600F",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Fiche encyclopédique · vérifiée\n\nBoeing 747\n\nLe Boeing 747, surnommé « Jumbo Jet » ou « Reine du ciel », est le premier avion de ligne gros-porteur. Il a fait s"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de 72-600F\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traj"
   },
   {
-   "q": "Leonardo AW139",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nAgustaWestland AW139\nPhoto : Antonio Stellato · CC BY 3.0\n\nL'AgustaWestland AW139 est un hélicoptère moyen polyvalent issu d'une c"
-  },
-  {
-   "q": "TC-DCL",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de TC-DCL\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "aéroport de Francfort",
+   "q": "aéroport YEG",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Francfort-sur-le-Main\nPhoto : Fraport AG · Public domain\n\nL'aéroport de Francfort-sur-le-Main (en allemand : Flugha"
+   "debut": "Réponse\n\nEdmonton International Airport YEG\nCodes\nYEG · CYEG\nPistes\n2\nAltitude\n723 m\n\nFiche complète de l’aéroport"
   },
   {
-   "q": "pistes TRV",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nThiruvananthapuram International Airport TRV\nNombre de pistes\n1\nPiste 14/32\n3 398 m × 46 m, asphalte\n\nFiche complète de l’aéroport\n\n\n Voir aussi dans l"
-  },
-  {
-   "q": "LPPR",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Porto-Francisco Sá Carneiro\nPhoto : Vinci Group · Public domain\n\nL’aéroport Francisco Sá Carneiro (code IATA : OPO "
-  },
-  {
-   "q": "aéroport de Columbus",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Aéroport\nJohn Glenn Columbus International Airport (CMH · KCMH)\nColumbus, Ohio · États-Unis · 2 pistes, la plus longue 3 083 m\nAéroport\nColumbus Airport (CSG · "
-  },
-  {
-   "q": "de Havilland Comet 4 premier vol",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Réponse\n\nde Havilland Comet 4\nPremier vol\n27/07/1949 (Comet)\n\nVoir la fiche complète\n\nFiche encyclopédique · Avion\n\nDe Havilland Comet\nPhoto : BEA_De_Havilland_"
-  },
-  {
-   "q": "McDonnell Douglas MD-11F premier vol",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de MD-11F\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
-  },
-  {
-   "q": "fiche Embraer Praetor 500",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · vérifiée\n\nEmbraer\n\nEmbraer est le constructeur aéronautique brésilien, troisième constructeur mondial d'avions de ligne derrière Airbus e"
-  },
-  {
-   "q": "météo Santa Cruz",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Santa Cruz (VVI)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévision"
-  },
-  {
-   "q": "fiche MD Helicopters MD 902 Explorer",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Constructeur\n\nMD Helicopters\nPhoto : Great Brightstar · Public domain\n\nMD Helicopters Inc. est l’une des dernières sociétés indépendantes"
-  },
-  {
-   "q": "pistes SNA",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nJohn Wayne Orange County International Airport SNA\n\nSanta Ana, États-Unis\n\nNombre de pistes\n2\nPiste 02L/20R\n1 737 m × 46 m, asphalte\nPiste 02R/20L\n880 "
-  },
-  {
-   "q": "flotte Skytrans",
+   "q": "flotte Jeju Air",
    "cat": "compagnie",
    "ok": true,
-   "debut": "Compagnie aérienne\n\nSkytrans (QN)\n\n29 lignes vers 16 aéroports dans le réseau du site.\n\nLignes de SkytransRubrique Compagnies\n\nFaute de frappe ?\n\nVouliez-vous d"
+   "debut": "Compagnie aérienne\n\nJeju Air (7C)\n\n130 lignes vers 52 aéroports dans le réseau du site.\n\nLignes de Jeju AirRubrique Compagnies\n\nFiche encyclopédique · Compagnie"
   },
   {
-   "q": "météo aéroport IST",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Istanbul (IST)\nTempérature\n13 °C\nVent\ndu 210°, 31 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (1 janvier à"
-  },
-  {
-   "q": "aéroport de Prestwick, South Ayrshire",
+   "q": "GBYD",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Glasgow-Prestwick\nPhoto : Billy McCrorie · CC BY-SA 2.0\n\nL'aéroport international de Glasgow Prestwick (code IATA :"
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international de Banjul\nPhoto : Imagery from LANCE FIRMS operated by NASA's Earth Science Data and Information S · Pub"
   },
   {
-   "q": "autonomie Bombardier Global Express",
+   "q": "Bombardier CRJ1000",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Réponse\n\nBombardier Global Express\nAutonomie\n11 100 km\n\nVoir la fiche complète\n\nAutres versions : Global 7500, Global 8000, Global 6500, Global 5500. Précisez l"
+   "debut": "Fiche encyclopédique · Avion\n\nBombardier CRJ1000\nPhoto : moonm · CC BY-SA 2.0\n\nLe Bombardier CRJ1000 est un avion de transport régional à réaction biréacteur pr"
   },
   {
-   "q": "A6-RJC",
+   "q": "accident Samal 2000",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nAirphil Express · 19/04/2000\n\n131 morts · Boeing 737-200 (RPC30) · Samal\n\nCause relevée : vol Air Philippines 541\n\nSource : base d"
+  },
+  {
+   "q": "accident Bengaluru 1990",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nIndian Airlines · 14/02/1990\n\n92 morts · Bengaluru, Inde\n\nCause relevée : vol Indian Airlines 605 : accident aérien survenu en 199"
+  },
+  {
+   "q": "De Havilland Canada Dash 8-100",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de 8-100\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet"
+  },
+  {
+   "q": "CC-COZ",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Immatriculation reconnue · annuaire du site\n\nA6-RJC · Global 5000\nType\nGlobal 5000 (GL5T)\nExploitant\nROJ\nAdresse OACI (icao24)\n89641b\n\nCi-dessous : la fiche com"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de CC-COZ\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
-   "q": "fiche HondaJet Elite II",
+   "q": "immatriculation TC-JTD",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de TC-JTD\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "compagnie Niger Airlines",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Compagnie aérienne\n\nNiger Airlines (6N)\n\n7 lignes vers 4 aéroports dans le réseau du site.\n\nLignes de Niger AirlinesRubrique Compagnies\n\nFiche encyclopédique · "
+  },
+  {
+   "q": "aéroport KTI",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nTecho International Airport KTI\n\nPhnom Penh (Boeng Khyang), Cambodge\n\nCodes\nKTI · VDTI\nPistes\n1\nAltitude\n6 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "accident Volcano 1999",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 26/09/1999\n\n10 morts · Piper PA-31-350 (N411WL) · Volcano, Hi, USA\n\nCause relevée : the pilot's decision to c"
+  },
+  {
+   "q": "Boeing 727-100 premier vol",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Fiche technique\n\nHondaJet Elite II\nConstructeur\nHonda Aircraft\nCatégorie\nAvion d’affaires\nLongueur\n12,99 m\nEnvergure\n12,12 m\nHauteur\n4,54 m\nMasse max. au décoll"
+   "debut": "Réponse\n\nBoeing 727-100\nPremier vol\n09/02/1963\n\nVoir la fiche complète\n\nAutres versions : 727-200 Advanced. Précisez la version pour obtenir sa valeur.\n\nFiche e"
   },
   {
-   "q": "AAL378",
+   "q": "flotte Atsa Airlines",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Compagnie aérienne\n\nAtsa Airlines (4A)\n\n8 lignes vers 5 aéroports dans le réseau du site.\n\nLignes de Atsa AirlinesRubrique Compagnies"
+  },
+  {
+   "q": "autonomie Boeing 717-200",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nBoeing 717-200\nAutonomie\n3 815 km\n\nVoir la fiche complète\n\nFiche encyclopédique · vérifiée\n\nBoeing\n\nBoeing est le constructeur aéronautique américain f"
+  },
+  {
+   "q": "Let L-410 Turbolet capacité",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Avion\n\nLet L-410 Turbolet\nPhoto : The original uploader was Mottld at English Wikipedia. · Public domain\n\nLe LET L-410 Turbolet est un av"
+  },
+  {
+   "q": "fiche Tupolev Tu-104",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de TU-104\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "immatriculation RA-73725",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de RA-73725\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le tra"
+  },
+  {
+   "q": "NZCH",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international de Christchurch\nPhoto : CHCBOY · CC BY-SA 4.0\n\nL'aéroport international de Christchurch (code IATA : CHC"
+  },
+  {
+   "q": "accident Porto Segura 2009",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nMetered Holdings LTDA · 23/05/2009\n\n14 morts · RAYTHEON B-350 (PR-MOZ) · Porto Segura, BR\n\nCause non renseignée dans la base : uti"
+  },
+  {
+   "q": "AZUR air",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nAzur Air\nPhoto : Azur Air · Public domain\n\nAzur Air (en russe : Азур Эйр) est une compagnie aérienne charter russe, b"
+  },
+  {
+   "q": "vol UAL1340",
    "cat": "vol du jour",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AAL378\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL1340\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
   },
   {
-   "q": "compagnie Vietnam Airlines",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Compagnie aérienne\n\nVietnam Airlines (VN)\n\n242 lignes vers 67 aéroports dans le réseau du site.\n\nLignes de Vietnam AirlinesRubrique Compagnies\n\nFiche encyclopéd"
-  },
-  {
-   "q": "DAL1521",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol DAL1521\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
-  },
-  {
-   "q": "compagnie Alexandria Airlines",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Compagnie aérienne\n\nAlexandria Airlines (DQ)\n\n4 lignes vers 3 aéroports dans le réseau du site.\n\nLignes de Alexandria AirlinesRubrique Compagnies\n Classement de"
-  },
-  {
-   "q": "accident Aktau 2024",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nAzerbaijan Airlines · 25/12/2024\n\n38 morts · EMBRAER ERJ190 (4K-AZ65) · Aktau, OF, KZ\n\nCause non renseignée dans la base : utilise"
-  },
-  {
-   "q": "McDonnell Douglas DC-10-10 capacité",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Vols observés · ADSB.lol\n\nAucun vol de DC-10 n’a été capté le 30/12/2026 ni le 29/12/2026 par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, ou "
-  },
-  {
-   "q": "aéroport MZR",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nMazar-i-Sharif International Airport MZR\nCodes\nMZR · OAMS\nPistes\n1\nAltitude\n391 m\n\nFiche complète de l’aéroport"
-  },
-  {
-   "q": "vol DAL2822",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol DAL2822\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
-  },
-  {
-   "q": "Ryanair",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nRyanair\nPhoto : Anna Zvereva from Tallinn, Estonia · CC BY-SA 2.0\n\nRyanair (prononcé en anglais : [ˈɹaɪənɛəɹ]) est un"
-  },
-  {
-   "q": "metar SBFL",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Florianopolis (FLN)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévis"
-  },
-  {
-   "q": "accident New Delhi 2015",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 22/12/2015\n\n10 morts · BEECH 200 (VT-BSA) · New Delhi, Inde\n\nCause non renseignée dans la base : utilisez « D"
-  },
-  {
-   "q": "B-5416",
+   "q": "immatriculation EI-DEI",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de B-5416\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EI-DEI\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
-   "q": "météo Toulouse",
-   "cat": "météo",
-   "ok": true,
-   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Toulouse (TLS)\nTempérature\n13 °C\nVent\ndu 260°, 43 km/h, rafales 63 km/h\nConditions de vol\nVFR\n\nDernier bulletin M"
-  },
-  {
-   "q": "accident aéroport Adisutjipto 2007",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nGaruda Indonesia · 07/03/2007\n\n21 morts · Boeing B737-400 (PK-GZC) · aéroport Adisutjipto, Indonésie\n\nCause relevée : vol Garuda I"
-  },
-  {
-   "q": "pistes HRG",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Réponse\n\nHurghada International Airport HRG\nNombre de pistes\n2\nPiste 16L/34R\n4 015 m × 45 m, asphalte\nPiste 16R/34L\n4 014 m × 60 m, asphalte\n\nFiche complète de "
-  },
-  {
-   "q": "aéroport MAH",
-   "cat": "aéroport",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nMalév\nPhoto : hu:user:misibacsi · CC BY-SA 4.0\n\nMalév Hungarian Airlines (Code AITA : MA ; code OACI : MAH) est une c"
-  },
-  {
-   "q": "easyJet",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nEasyJet\nPhoto : Myself (Adrian Pingstone). · Public domain\n\nEasyJet est une compagnie aérienne à bas prix britannique"
-  },
-  {
-   "q": "vol AAL3176",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AAL3176\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nV"
-  },
-  {
-   "q": "compagnie Thai Airways International",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Compagnie aérienne\n\nThai Airways International (TG)\n\n132 lignes vers 67 aéroports dans le réseau du site.\n\nLignes de Thai Airways InternationalRubrique Compagni"
-  },
-  {
-   "q": "Air France",
-   "cat": "compagnie",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nAir France\n\nAir France (code IATA : AF ; code OACI : AFR) est la compagnie aérienne nationale française, fondée le 30"
-  },
-  {
-   "q": "carte des vols en direct",
-   "cat": "carte / rejeu",
-   "ok": true,
-   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\nFiche aéroport\nTout sur un aéroport en une page : trafic, destinations et compagnies, carte d"
-  },
-  {
-   "q": "accident raïon de Naro-Fominsk 1971",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nAeroflot · 10/10/1971\n\n25 morts · raïon de Naro-Fominsk\n\nCause relevée : vol Aeroflot 773\n\nSource : base des accidents de Cotes & "
-  },
-  {
-   "q": "autonomie Pilatus PC-12 NGX",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de PC-12\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet"
-  },
-  {
-   "q": "immatriculation 5A-ONS",
+   "q": "N12004",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Immatriculation reconnue · annuaire du site\n\n5A-ONS · A300 B4-622RF\nType\nA300 B4-622RF (A306)\nExploitant\nAAW\nAdresse OACI (icao24)\n018089\n\nCi-dessous : la fiche"
+   "debut": "Boeing 787-10 · construit en 2019 (8 ans) · United Airlines (UAL)\n\nconstruit 01/01/2019 · 8 ans · MSN 60139 · immatriculation valide\n\n2 606 vols chargés · 1 251"
   },
   {
-   "q": "pistes ACA",
+   "q": "RPVP",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nAir Canada\nPhoto : Stevenhe1997 · CC BY-SA 4.0\n\nAir Canada (code AITA : AC ; code OACI : ACA) est la plus grande comp"
+   "debut": "RPVP\n\nCette immatriculation n’est ni dans l’annuaire des avions vus en vol, ni dans les registres ouverts (OpenSky, FAA), ni dans l’archive des vols depuis 2023"
   },
   {
-   "q": "autonomie Boeing 737-400",
+   "q": "aéroport de Bogota",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Aéroport\nEl Dorado International Airport (BOG · SKBO)\nBogota, Bogotá Capital District · Colombie · 2 pistes, la plus longue 3 800 m\nCompagnie\nAvianca (AV · AVA)"
+  },
+  {
+   "q": "Nord 262 premier vol",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Réponse\n\nBoeing 737-400\nAutonomie\n4 200 km\n\nVoir la fiche complète\n\nAutres versions : 737-700, 737-800, 737 MAX 7, 737 MAX 8, 737 MAX 9, 737 MAX 10, 737-300, 73"
+   "debut": "Réponse\n\nNord 262\nPremier vol\n24/12/1962\n\nVoir la fiche complète\n\n\n Voir aussi dans les textes du site (5)\n\nLa réponse n’est pas là ?  Demander à l’IA"
   },
   {
-   "q": "flotte SWISS",
+   "q": "immatriculation 9V-SWS",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Immatriculation reconnue · annuaire du site\n\n9V-SWS · 777 312ER\nType\n777 312ER (B77W)\nExploitant\nSingapore Airlines (SIA)\nAdresse OACI (icao24)\n76cef3\n\nCi-desso"
+  },
+  {
+   "q": "Boeing 737-600 capacité",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · vérifiée\n\nBoeing 737\n\nLe Boeing 737 est le moyen-courrier monocouloir de Boeing, produit sans interruption depuis 1967 : premier vol le 9"
+  },
+  {
+   "q": "LAM Mozambique Airlines",
    "cat": "compagnie",
    "ok": true,
-   "debut": "Compagnie aérienne\n\nSWISS (LX)\n\n256 lignes vers 111 aéroports dans le réseau du site.\n\nLignes de SWISSRubrique Compagnies\n\nFiche encyclopédique · Compagnie aéri"
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nLinhas Aéreas de Moçambique\nPhoto : Konstantin von Wedelstaedt · GFDL 1.2\n\nLAM - Mozambique Airlines, S.A. (LAM - Lin"
   },
   {
-   "q": "Dassault Falcon 7X premier vol",
+   "q": "Boeing 747-200B premier vol",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nBoeing 747-200B\nPremier vol\n11/10/1970\n\nVoir la fiche complète\n\nAutres versions : 747-100, 747-400, 747-8 Intercontinental, 747-300, 747-8F, 747-400F, "
+  },
+  {
+   "q": "aéroport GMP",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nSeoul Gimpo International Airport GMP\nCodes\nGMP · RKSS\nPistes\n2\nAltitude\n18 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "FZQA",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport international de Lubumbashi\nPhoto : Jon Worth · CC BY 2.0\n\nL'aéroport international de Lubumbashi est un aéroport situ"
+  },
+  {
+   "q": "autonomie Boeing 737-900ER",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nBoeing 737-900ER\nAutonomie\n5 460 km\n\nVoir la fiche complète\n\nAutres versions : 737-700, 737-800, 737 MAX 7, 737 MAX 8, 737 MAX 9, 737 MAX 10, 737-300, "
+  },
+  {
+   "q": "compagnie Spring Airlines",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Compagnie aérienne\n\nSpring Airlines (9C)\n\n592 lignes vers 115 aéroports dans le réseau du site.\n\nLignes de Spring AirlinesRubrique Compagnies\n\nFiche encyclopédi"
+  },
+  {
+   "q": "FAPE",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Port Elizabeth\nPhoto : Bair175 · CC BY-SA 4.0\n\nL'aéroport International de Port Elizabeth, (code IATA : PLZ • code "
+  },
+  {
+   "q": "pistes FNC",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nCristiano Ronaldo International Airport FNC\n\nFunchal, Portugal\n\nNombre de pistes\n1\nPiste 05/23\n2 777 m × 45 m, asphalte\n\nFiche complète de l’aéroport\n\n"
+  },
+  {
+   "q": "météo aéroport EBL",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Erbil (EBL)\n\nPas de bulletin récent pour cet aéroport dans les données du site.\n\nMétéo complète et prévisions (ME"
+  },
+  {
+   "q": "Transavia",
+   "cat": "compagnie",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nTransavia\n\nTransavia, légalement appelée Transavia Airlines C.V. et anciennement connue sous le nom de transavia.com,"
+  },
+  {
+   "q": "UAL220",
+   "cat": "vol du jour",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol UAL220\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
+  },
+  {
+   "q": "Dassault Falcon 2000LXS",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Avion\n\nDassault Mystère 20\nPhoto : Eddie Maloney from North Las Vegas, USA · CC BY-SA 2.0\n\nLe Mystère 20 ou Falcon 20 est un avion d'affa"
+  },
+  {
+   "q": "vol MH370",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol MH370\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nRép"
+  },
+  {
+   "q": "autonomie Airbus A320",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nAirbus A320neo\nAutonomie\n6 300 km\n\nVoir la fiche complète\n\nFiche encyclopédique · Avion\n\nAirbus A320\nPhoto : wiltshirespotter · CC BY-SA 2.0\n\nLa famill"
+  },
+  {
+   "q": "Dassault Mercure 100",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche technique\n\nDassault Mercure 100\nConstructeur\nDassault\nCatégorie\nMonocouloir\nLongueur\n34,84 m\nEnvergure\n30,55 m\nHauteur\n11,36 m\nMasse max. au décollage\n56,"
+  },
+  {
+   "q": "GMFF",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Aéroport\n\nAéroport de Fès-Saïss\nPhoto : RACHID BAYA · CC0\n\nL'aéroport de Fès-Saïss (code IATA : FEZ • code OACI : GMFF) est un aéroport i"
+  },
+  {
+   "q": "EC-NAY",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EC-NAY\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "aéroport DXB",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nDubai International Airport DXB\nCodes\nDXB · OMDB\nPistes\n2\nAltitude\n19 m\n\nFiche complète de l’aéroport"
+  },
+  {
+   "q": "météo New York",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à New York (EWR)\nTempérature\n2 °C\nVent\ndu 030°, 9 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (2 janvier à 0"
+  },
+  {
+   "q": "pistes ISK",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nInterSky\nPhoto : Dr. Joachim Opitz —Joeopitz 20:35, 1 May 2006 (UTC) · CC BY-SA 3.0\n\nInterSky (code AITA : 3L, code O"
+  },
+  {
+   "q": "accident Rio Branco 2023",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nExploitant inconnu · 29/10/2023\n\n12 morts · CESSNA 208 (PT-MEE) · Rio Branco, Brésil\n\nCause non renseignée dans la base : utilisez"
+  },
+  {
+   "q": "Boeing 777-200",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Avion\n\nBoeing 777\nPhoto : Aero Icarus from Zürich, Switzerland · CC BY-SA 2.0\n\nLe Boeing 777 ou B777, parfois surnommé triple sept dans l"
+  },
+  {
+   "q": "accident aéroport Adnan-Menderes 1974",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nTurkish Airlines · 26/01/1974\n\n66 morts · aéroport Adnan-Menderes, Turquie\n\nCause relevée : vol Turkish Airlines 301 : accident aé"
+  },
+  {
+   "q": "pistes VGA",
+   "cat": "aéroport",
+   "ok": true,
+   "debut": "Réponse\n\nVijayawada International Airport VGA\nNombre de pistes\n1\nPiste 08/26\n3 360 m × 45 m, asphalte\n\nFiche complète de l’aéroport\n\n\n Voir aussi dans les texte"
+  },
+  {
+   "q": "Robinson R66 premier vol",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Réponse\n\nRobinson R66\nPremier vol\n07/11/2007\n\nVoir la fiche complète\n\n\n Voir aussi dans les textes du site (1)\n\nLa réponse n’est pas là ?  Demander à l’IA"
+  },
+  {
+   "q": "fiche Gulfstream G650ER",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche technique\n\nGulfstream G650ER\nConstructeur\nGulfstream\nCatégorie\nAvion d’affaires\nLongueur\n30,41 m\nEnvergure\n30,36 m\nHauteur\n7,82 m\nMasse max. au décollage\n"
+  },
+  {
+   "q": "accident Bukavu 2008",
+   "cat": "accident",
+   "ok": true,
+   "debut": "Réponse · base des accidents\n\nAir Serv International · 01/09/2008\n\n17 morts · BEECH 1900 (ZS-OLD) · Bukavu, CD\n\nCause non renseignée dans la base : utilisez « D"
+  },
+  {
+   "q": "Dassault Falcon 50EX premier vol",
    "cat": "avion (modèle)",
    "ok": true,
    "debut": "Réponse · The Space Devs\n\nProchains lancements spatiaux\n8 janv. 2027, 00:59 : Falcon 9 Block 5 | Amazon Leo (LF-05) (SpaceX)\n9 janv. 2027, 00:02 : Falcon 9 Bloc"
   },
   {
-   "q": "aéroport BRI",
+   "q": "aéroport EBL",
    "cat": "aéroport",
    "ok": true,
-   "debut": "Réponse\n\nBari Karol Wojtyła International Airport BRI\nCodes\nBRI · LIBD\nPistes\n1\nAltitude\n59 m\n\nFiche complète de l’aéroport"
+   "debut": "Réponse\n\nErbil International Airport EBL\n\nArbil, Irak\n\nCodes\nEBL · ORER\nPistes\n1\nAltitude\n409 m\n\nFiche complète de l’aéroport"
   },
   {
-   "q": "accident San Martín 2019",
-   "cat": "accident",
+   "q": "EI-IFF",
+   "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Réponse · base des accidents\n\nPropriétaire privé · 09/03/2019\n\n14 morts · DOUGLAS DC3 (HK2494) · San Martín, Colombie\n\nCause non renseignée dans la base : utili"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EI-IFF\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
-   "q": "radar des avions",
-   "cat": "carte / rejeu",
+   "q": "Airbus Helicopters H130",
+   "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\n\nLexique\n\nRadar météo\n\nRadar dans le nez qui détecte les précipitations et les orages.\nAéropo"
+   "debut": "Fiche encyclopédique · vérifiée\n\nAirbus\n\nAirbus est le premier constructeur mondial d'avions de ligne en nombre de livraisons. Il est né en 1970 d'un groupement"
   },
   {
-   "q": "compagnie Sun Country Airlines",
+   "q": "Cessna (Textron Aviation) Citation CJ3+ capacité",
+   "cat": "avion (modèle)",
+   "ok": true,
+   "debut": "Fiche encyclopédique · Avion\n\nCessna Citation\nPhoto : Loreley28 at English Wikipedia · Public domain\n\nCessna Citation est un nom commercial utilisé par le const"
+  },
+  {
+   "q": "météo Nice",
+   "cat": "météo",
+   "ok": true,
+   "debut": "Météo · bulletins METAR des aéroports\n\nMétéo à Nice (NCE)\nTempérature\n9 °C\nVent\ndu 320°, 19 km/h\nConditions de vol\nVFR\n\nDernier bulletin METAR (2 janvier à 06:0"
+  },
+  {
+   "q": "flotte Hunnu Air",
    "cat": "compagnie",
    "ok": true,
-   "debut": "Compagnie aérienne\n\nSun Country Airlines (SY)\n\n171 lignes vers 79 aéroports dans le réseau du site.\n\nLignes de Sun Country AirlinesRubrique Compagnies\n\nFiche en"
+   "debut": "Compagnie aérienne\n\nHunnu Air (MR)\n\n10 lignes vers 6 aéroports dans le réseau du site.\n\nLignes de Hunnu AirRubrique Compagnies\n\nFiche encyclopédique · Compagnie"
   },
   {
-   "q": "autonomie Hawker 800XP",
+   "q": "British Aerospace Jetstream 41 capacité",
    "cat": "avion (modèle)",
    "ok": true,
-   "debut": "Réponse\n\nHawker 800XP\nAutonomie\n4 900 km\n\nVoir la fiche complète\n\n\n Voir aussi dans les textes du site (4)"
+   "debut": "Fiche encyclopédique · Avion\n\nBritish Aerospace Jetstream 41\nPhoto : Adrian Pingstone (Arpingstone) · Public domain\n\nLe Jetstream 41 est un avion de transport r"
   },
   {
-   "q": "SE-DOZ",
+   "q": "4X-ABW",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de SE-DOZ\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+   "debut": "Immatriculation reconnue · annuaire du site\n\n4X-ABW · A320 214\nType\nA320 214 (A320)\nExploitant\nISR\nAdresse OACI (icao24)\n738289\n\nCi-dessous : la fiche complète "
   },
   {
-   "q": "avions en vol",
-   "cat": "carte / rejeu",
+   "q": "Emirates",
+   "cat": "compagnie",
    "ok": true,
-   "debut": "Rubrique du site\n\nOuvrir la rubrique « Carte du trafic en direct »\n\nRéponse · OpenSky\n\nLes avions en vol en ce moment\n\n6 003 avions en vol suivis au dernier rel"
-  },
-  {
-   "q": "AAL341",
-   "cat": "vol du jour",
-   "ok": true,
-   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet du vol AAL341\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le trajet détaillé\n\nVo"
-  },
-  {
-   "q": "immatriculation A7-ALQ",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Immatriculation reconnue · annuaire du site\n\nA7-ALQ · Airbus A350 941\nType\nAirbus A350 941 (A359)\nExploitant\nQatar Airways (QTR)\nAdresse OACI (icao24)\n06a105\n\nC"
-  },
-  {
-   "q": "fiche Antonov An-148-100",
-   "cat": "avion (modèle)",
-   "ok": true,
-   "debut": "Fiche encyclopédique · Avion\n\nAntonov An-148\nPhoto : Dmitry A. Mottl · Public domain\n\nL'An-148 et l'An-158 sont des avions de ligne régionaux ukrainiens. L'An 1"
-  },
-  {
-   "q": "accident Medan 2005",
-   "cat": "accident",
-   "ok": true,
-   "debut": "Réponse · base des accidents\n\nMandala Airlines · 05/09/2005\n\n100 morts · Boeing B737-200 (PK-RIM) · Medan, Indonésie\n\nCause relevée : vol Mandala Airlines 091 :"
+   "debut": "Fiche encyclopédique · Compagnie aérienne\n\nEmirates\nPhoto : Emirates · Public domain\n\nEmirates (Code AITA : EK ; code OACI : UAE) (en arabe : الإمارات romanisat"
   },
   {
    "q": "F-GKXA",
@@ -456,19 +455,13 @@
    "q": "EI-DCL",
    "cat": "avion (immatriculation)",
    "ok": true,
-   "debut": "Boeing 737-800 · construit en 2004 (23 ans) · Ryanair (RYR)\n\nconstruit 01/01/2004 · 23 ans · MSN 33806\n\n6 674 vols chargés · 1 253 jours de vol · 16/02/2023 pre"
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EI-DCL\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
    "q": "D-AIMA",
    "cat": "avion (immatriculation)",
    "ok": true,
    "debut": "Vols observés · ADSB.lol\n\nAucun vol de D-AIMA n’a été capté le 30/12/2026 ni le 29/12/2026 par le réseau d’antennes ADSB.lol (l’avion n’a peut-être pas volé, ou"
-  },
-  {
-   "q": "N12004",
-   "cat": "avion (immatriculation)",
-   "ok": true,
-   "debut": "Immatriculation reconnue · annuaire du site\n\nN12004 · 787-10\nType\n787-10 (B78X)\nExploitant\nUnited Airlines (UAL)\nAdresse OACI (icao24)\na05627\n\nCi-dessous : la f"
   },
   {
    "q": "G-EUPA",
@@ -487,6 +480,12 @@
    "cat": "avion (immatriculation)",
    "ok": true,
    "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de F-HBXA\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
+  },
+  {
+   "q": "EC-MXV",
+   "cat": "avion (immatriculation)",
+   "ok": true,
+   "debut": "Trajet détaillé · ADSB.lol\n\n Trajet des derniers vols de EC-MXV\n\nCarte, cap et points cardinaux, altitude, vitesse, phases du vol et rejeu animé.\n\nVoir le traje"
   },
   {
    "q": "fiche Airbus A318",
@@ -1792,13 +1791,28 @@
      "carte / rejeu": "3/3"
     }
    }
+  },
+  {
+   "date": "2027-01-02 11:39 UTC",
+   "tranche": "664-734",
+   "compte": {},
+   "controles": {
+    "banque": 666,
+    "posees": 80,
+    "bonnes": 80,
+    "par_categorie": {
+     "aéroport": "17/17",
+     "avion (modèle)": "24/24",
+     "compagnie": "9/9",
+     "accident": "8/8",
+     "avion (immatriculation)": "17/17",
+     "vol du jour": "2/2",
+     "météo": "3/3"
+    }
+   }
   }
  ],
  "par_tranche": {
-  "560-630": {
-   "date": "2027-01-01 02:57 UTC",
-   "problemes": []
-  },
   "174-244": {
    "date": "2027-01-01 13:00 UTC",
    "problemes": []
@@ -1809,6 +1823,10 @@
   },
   "454-524": {
    "date": "2027-01-02 02:46 UTC",
+   "problemes": []
+  },
+  "664-734": {
+   "date": "2027-01-02 11:39 UTC",
    "problemes": []
   }
  },
