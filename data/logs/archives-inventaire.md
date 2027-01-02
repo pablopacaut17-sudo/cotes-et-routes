@@ -340,3 +340,6 @@ Rythmes de l'archiveur : **heure** = une version par heure (vols en vol, urgence
 | data/flights/2026-12-13.json.gz | oui : fichier daté + dépôts cotes-et-routes-vols* | non (déjà daté ailleurs ou index recalculable) | 2025 | 1 | 0.0 |
 | data/recherche/mots.json.gz | non : écrasé à chaque passage | non (déjà daté ailleurs ou index recalculable) | 1092 | 1 | 0.0 |
 | data/trafic/AAAA-MM-JJ/HH.json.gz (164 fichiers) | partiel : fichier daté, effacé de main après ~4 mois | résumé quotidien + 1 h complète le mercredi | 26118 | 1 | 0.0 |
+
+## 02/01/2027 — vols par aéroport (data/flights/AAAA-MM-JJ.json.gz)
+- Robot vols-jours-archives.yml (chaque jour 04:23 UTC) : chaque journée de plus de 90 jours est reliée dans la branche `archives` sous `vols-jours/AAAA/MM/AAAA-MM-JJ.json.gz` (même empreinte git : aucun octet renvoyé, place du dépôt inchangée), vérifiée, puis retirée de main (place du site). Liste : data/flights/archives.json. Le site relit ces journées par raw.githubusercontent.com (design/site-v98.js). Premier essai le 02/01 : 2026-11-06 rangée.
