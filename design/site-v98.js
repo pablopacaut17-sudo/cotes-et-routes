@@ -8,6 +8,27 @@
   var f0 = window.fetch.bind(window);
   var RE = /(?:^|\/)data\/flights\/((\d{4})-(\d\d)-\d\d)\.json\.gz(?:\?.*)?$/;
   var ARC = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/archives/vols-jours/";
+  /* Les anciennes recherches « dans les archives de vols » (site-v11 : un avion ; site-v12 : une zone) lisent TOUTES les
+     journées présentes (≈ 2,2 Mo chacune, jusqu'à 90) : pour elles seules, la liste est ramenée aux 21 derniers jours
+     (l'historique complet d'un avion est dans sa fiche, branche historique-avions). Le choix du jour (site-v13) garde tout. */
+  var RI = /(?:^|\/)data\/flights\/index\.json(?:\?.*)?$/, LOURDS = /site-v1[12]\.js/;
+  function poserLimite() {  // posé APRÈS les autres enveloppes de fetch (site-v16, site-v58 gardent des copies) : il voit l'appelant
+    var f1 = window.fetch;
+    window.fetch = function (u, o) {
+      var s = typeof u === "string" ? u : (u && u.url) || "";
+      if (!RI.test(s)) return f1(u, o);
+      var pile = ""; try { pile = String(new Error().stack || ""); } catch (e) {}
+      if (!LOURDS.test(pile)) return f1(u, o);
+      return f1(u, o).then(function (r) {
+        if (!r.ok) return r;
+        return r.clone().json().then(function (j) {
+          if (j && j.online && j.online.length > 21) j.online = j.online.slice().sort().slice(-21);
+          return new Response(JSON.stringify(j), { status: 200, headers: { "Content-Type": "application/json" } });
+        }, function () { return r; });
+      });
+    };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poserLimite); else poserLimite();
   window.fetch = function (u, o) {
     var s = typeof u === "string" ? u : (u && u.url) || "";
     var m = RE.exec(s);
