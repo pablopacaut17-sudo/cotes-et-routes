@@ -465,7 +465,9 @@
     }
     h += '<div class="fv-g">' + G.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
     var src = R ? 'Ligne d’après la base ouverte des routes par indicatif (ADSB.lol, données Virtual Radar Server CC0)' + (R.plausible ? '' : ' : à confirmer, la position ne colle pas tout à fait') + '.' : [dep && est && d.estime ? 'Départ estimé d’après nos archives (' + E(d.estime.comment) + ')' : '', arrEst ? 'arrivée estimée : aéroport le plus proche droit devant, l’avion descend' : ''].filter(Boolean).join(' ; ') + ' : la base ouverte des routes ne connaît pas ce vol.';
-    if (dep && arr) h += '<div class="fv-liens" style="margin:8px 0 0"><a class="fv-2" href="' + SITE + '#top-lignes?l=' + encodeURIComponent([dep.code, arr.code].sort().join('-')) + '">📊 Cette ligne dans nos archives</a></div>';
+    var csH = String(a.flight || '').trim();   // 02/01/2027 : « Mon avion est-il à l'heure d'habitude ? » (site-v97)
+    if (dep && arr) h += '<div class="fv-liens" style="margin:8px 0 0"><a class="fv-2" href="' + SITE + '#top-lignes?l=' + encodeURIComponent([dep.code, arr.code].sort().join('-')) + '">📊 Cette ligne dans nos archives</a>'
+      + (/^[A-Z]{3}\d[A-Z0-9]{0,5}$/.test(csH) ? ' <a class="fv-2" href="' + SITE + '#habitude=' + encodeURIComponent(csH) + '">🕒 Ce vol d’habitude</a>' : '') + '</div>';
     // 29/12 (séance 2) : fiches aéroport complètes (météo, mouvements, gros porteurs, pistes, en direct)
     var fa = [dep, arr].filter(function (p) { return p && /^[A-Z0-9]{3}$/.test(p.code); });
     if (fa.length) h += '<div class="fv-liens" style="margin:6px 0 0">' + fa.map(function (p) { return '<a class="fv-2" href="' + SITE + '#aeroport=' + E(p.code) + '">🛬 Fiche aéroport ' + E(p.code) + '</a>'; }).join(' ') + '</div>';
