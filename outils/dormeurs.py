@@ -35,6 +35,16 @@ def ecrire(p, d):
     p.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 
+NA = {}
+def noms_aeroports(codes):
+    if not NA:
+        try:
+            for x in json.load(open('data/airports.json'))['airports']:
+                if x[0]: NA[x[0]] = [x[3] or x[2] or '', x[4] or '']
+        except Exception as e: print('noms des aéroports :', e)
+    return {c: NA[c] for c in codes if c in NA}
+
+
 def semaine_vue(R_jours):
     """{hex: [immat, type, compagnie habituelle, premier départ (heure, aéroport), dernière arrivée (heure, aéroport)]}"""
     T = {}
@@ -100,11 +110,7 @@ def main():
         L.sort(key=lambda z: (z[5], z[2], z[0]))
         tt = collections.Counter(z[2] for z in L); tc = collections.Counter(z[3] for z in L if z[3]); ta = collections.Counter(z[6] for z in L if z[6])
         actifs = sum(1 for x in A.values() if x[4] == k)
-        aps = {c: ['', vy.AP[c][2]] for c, _ in ta.most_common(60) if c in vy.AP}
-        try:
-            for x in json.load(open('data/airports.json'))['airports']:
-                if x[0] in aps: aps[x[0]] = [x[3] or x[2], x[4] or '']
-        except Exception: pass
+        aps = noms_aeroports(set(ta))
         maj = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
         ecrire(S / 'actuel.json', {
             'semaine': k, 'du': (sem.get(k) or [''])[0], 'au': (sem.get(k) or [''])[-1], 'avions_actifs_semaine': actifs,
@@ -155,6 +161,7 @@ def main():
             'endormis': endormis, 'champs_endormis': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine', 'semaines_sans_vol', 'dernier_aeroport', 'dernier_vol_utc', 'semaines_vues'],
             'reveils': reveils, 'champs_reveils': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine_avant', 'semaines_sans_vol', 'aeroport_avant', 'aeroport_retour'],
             'compagnies': {c: noms[c][0] for c in cs if c in noms and noms[c]},
+            'aeroports': noms_aeroports({z[6] for z in endormis + reveils} | {z[7] for z in reveils}),
             'noms_types': {t: vy.NOMS_TYPES[t] for t in {z[2] for z in endormis + reveils} if t in vy.NOMS_TYPES},
             'regle': REGLE, 'source': SOURCE, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})
         E['semaine'] = k; n += 1

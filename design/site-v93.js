@@ -57,7 +57,7 @@
         var En = filtre(d, d.endormis || [], etat.f), R = filtre(d, d.reveils || [], etat.f);
         b.innerHTML = tete + '<p>Semaine du ' + date(d.du) + ' au ' + date(d.au) + ' : <b>' + (d.endormis || []).length + ' avions se sont endormis</b> (dernier vol 4 semaines plus tôt) et <b>' + (d.reveils || []).length + ' se sont réveillés</b> après au moins 4 semaines sans vol.</p>'
           + '<h4>Réveils</h4>' + (R.length ? '<table><tr><th>Avion</th><th>Absent</th><th>Aéroports</th></tr>' + R.slice(0, 200).map(function (z) {
-            return '<tr><td>' + imm(z[0], z[1]) + '<br><small>' + typ(d, z[2]) + '</small><br>' + cie(d, z[3]) + '</td><td><b>' + z[5] + ' semaines</b><br><small>depuis ' + E(z[4]) + '</small></td><td>' + E(z[6] || '?') + ' → ' + E(z[7] || '?') + '</td></tr>';
+            return '<tr><td>' + imm(z[0], z[1]) + '<br><small>' + typ(d, z[2]) + '</small><br>' + cie(d, z[3]) + '</td><td><b>' + z[5] + ' semaines</b><br><small>depuis ' + E(z[4]) + '</small></td><td>' + apt(d, z[6]) + ' → ' + apt(d, z[7]) + '</td></tr>';
           }).join('') + '</table>' : '<p class="note">Aucun.</p>')
           + '<h4>Endormis</h4>' + (En.length ? tableauActuel(d, En.slice(0, 200)) : '<p class="note">Aucun.</p>')
           + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '.</p>';
@@ -70,7 +70,7 @@
     var im = decodeURIComponent(m[1]).toUpperCase();
     J('data/dormeurs/actuel.json').then(function (d) {
       var z = (d.dormeurs || []).filter(function (x) { return x[0] === im || x[1] === im.toLowerCase(); })[0]; if (!z) return;
-      var box = document.querySelector('.v64, #avRes, #avionRes') || null;
+      var box = document.querySelector('.cr-av-idc') || null;
       var h = Array.prototype.slice.call(document.querySelectorAll('h2,h3')).filter(function (y) { return y.offsetParent && y.textContent.indexOf(im) >= 0; })[0];
       var hote = box || (h && h.parentNode); if (!hote || hote.querySelector('.d93f')) return;
       var q = document.createElement('div'); q.className = 'd93f';
