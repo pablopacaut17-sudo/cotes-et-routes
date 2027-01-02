@@ -17,4 +17,33 @@
       return f0(ARC + m[2] + "/" + m[3] + "/" + m[1] + ".json.gz").then(function (r2) { return r2.ok ? r2 : r; }, function () { return r; });
     });
   };
+  /* Journées rangées dans la branche archives : proposées aussi dans le choix du jour de la rubrique Vols (#voJ, site-v13),
+     après les journées présentes sur le site (règle « lisible et trouvable »). */
+  var fait = false;
+  function jours() {
+    if (fait) return;
+    var sel = document.getElementById("voJ");
+    if (!sel || !sel.options.length) return;
+    fait = true;
+    Promise.all([f0("data/flights/archives.json").then(function (r) { return r.ok ? r.json() : {}; }),
+                 f0("data/flights/index.json").then(function (r) { return r.ok ? r.json() : {}; })]).then(function (R) {
+      var A = (R[0].jours || []).slice().sort().reverse(), D = R[1].days || {}, deja = {};
+      for (var i = 0; i < sel.options.length; i++) deja[sel.options[i].value] = 1;
+      A.forEach(function (j) {
+        if (deja[j]) return;
+        var o = document.createElement("option"); o.value = j;
+        o.textContent = new Date(j + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+          + (D[j] ? " (" + Number(D[j]).toLocaleString("fr-FR") + " vols, archives)" : " (archives)");
+        sel.appendChild(o);
+      });
+    }).catch(function () { fait = false; });
+  }
+  var essais = 0, minut = 0;
+  function guetter() {
+    if (!/^#vols/.test(location.hash || "")) return;
+    essais = 0; clearInterval(minut);
+    minut = setInterval(function () { jours(); if (fait || ++essais > 40) clearInterval(minut); }, 1000);
+  }
+  window.addEventListener("hashchange", guetter);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", guetter); else guetter();
 })();
