@@ -4,6 +4,8 @@
 //   ?vite=0  : tout comme avant (référence).
 // Une rubrique au texte identique peut se passer des gros fichiers ; sinon ses fichiers doivent aller dans BESOIN.
 // Usage : copie du site servie sur http://localhost:8765 ; node essai_lourds.js vues.txt (une rubrique par ligne).
+// 02/01/2027 : une ligne peut porter des paramètres (« trajet-vol?vol=AFR159&j=2024-06-15 ») : une rubrique vide sans
+// paramètre paraît « complète » à tort (issue 130 : #trajet-vol sans aéroports). Lancer aussi vues-avec-parametres.txt.
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const vues = fs.readFileSync(process.argv[2] || 'vues.txt', 'utf8').trim().split('\n');
 (async () => {
@@ -16,7 +18,7 @@ const vues = fs.readFileSync(process.argv[2] || 'vues.txt', 'utf8').trim().split
       const p = await ctx.newPage();
       try {
         await p.goto('http://localhost:8765/index.html' + mode + '#' + v, { timeout: 60000 }); await p.waitForTimeout(16000);
-        r[mode] = await p.evaluate(v => { const s = document.querySelector('section[data-view="' + v + '"]'); return s ? s.innerText.replace(/\s+/g, ' ').replace(/\d/g, '0').length : 0; }, v);
+        r[mode] = await p.evaluate(v => { const s = document.querySelector('section[data-view="' + v.split(/[?&=]/)[0] + '"]'); return s ? s.innerText.replace(/\s+/g, ' ').replace(/\d/g, '0').length : 0; }, v);
       } catch (e) { r[mode] = -1; }
       await ctx.close();
     }
