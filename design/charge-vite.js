@@ -75,7 +75,7 @@
     enquetes: /faq\/\d/,
     environnement: /faq\/\d/,
     europe: /routes/,
-    fichepays: /eurocontrol|eurostat|faq\/\d|flights\/stats|officiel\/retards\-europe/,
+    fichepays: /eurocontrol|eurostat|faq\/\d|flights\/stats|officiel\/retards\-europe|routes|data\/airports|osm-airports|wikidata/,  // 02/01/2027 : + routes, aéroports (fiche de la France vide sans eux)
     fournisseurs: /engine\-emissions/,
     france: /routes/,
     graphiques: /routes|types\-all/,
@@ -313,7 +313,9 @@
     function essai(n) {
       if (lourdLibre || !lourds.length) return;
       if (/[?&]lourd=0/.test(location.search)) return;  // essais : jamais d'office
-      if (!tel || !SANS_LOURD.test(vue())) return libererLourds("attente");
+      // 02/01/2027 (robot controle-vitesse : 22 à 28 Mo sur chaque rubrique À L'ORDINATEUR) : même règle que sur téléphone
+      // (rubriques vérifiées complètes sans les gros fichiers à 1 280 px : outils/controle/essai_lourds.js) ; ils partent au premier geste.
+      if (!SANS_LOURD.test(vue())) return libererLourds("attente");
       // 31/12/2026 (soir) : « Chargement des archives de vols… » restait affiché ≈ 8 s sur #vols (fichier propre à la rubrique, pas
       // un gros fichier) → tout partait à 4 s (31 Mo). On laisse maintenant 10 s de plus à la rubrique avant de tout envoyer.
       // Seulement sur les rubriques vérifiées (ATTENTE_OK) : ailleurs, « Chargement… » peut venir d'un gros fichier retenu.
