@@ -29,8 +29,27 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poserLimite); else poserLimite();
+  /* 02/01/2027 (soir, ?v=4) : même chose pour le trafic mondial heure par heure (data/trafic/AAAA-MM-JJ/HH.json.gz,
+     robot trafic-heures-archives.yml → branche archives, trafic-heures/…) ; l'index du site est complété par
+     data/trafic/archives.json : les heures rangées restent dans le choix du jour de la rubrique (design/trafic.js). */
+  var RT = /(?:^|\/)data\/trafic\/(\d{4}-\d\d-\d\d)\/(\d\d)\.json\.gz(?:\?.*)?$/, RTI = /(?:^|\/)data\/trafic\/index\.json(?:\?.*)?$/;
+  var ART = "https://raw.githubusercontent.com/pablopacaut17-sudo/cotes-et-routes/archives/trafic-heures/";
   window.fetch = function (u, o) {
     var s = typeof u === "string" ? u : (u && u.url) || "";
+    var t = RT.exec(s);
+    if (t) return f0(u, o).then(function (r) {
+      if (r.ok || r.status !== 404) return r;
+      return f0(ART + t[1] + "/" + t[2] + ".json.gz").then(function (r2) { return r2.ok ? r2 : r; }, function () { return r; });
+    });
+    if (RTI.test(s)) return f0(u, o).then(function (r) {
+      if (!r.ok) return r;
+      return Promise.all([r.clone().json(), f0("data/trafic/archives.json").then(function (x) { return x.ok ? x.json() : {}; }, function () { return {}; })]).then(function (R) {
+        var I = R[0] || {}, A = (R[1] && R[1].jours) || {}, J = I.jours || {};
+        Object.keys(A).forEach(function (j) { var h = {}; (J[j] || []).concat(A[j] || []).forEach(function (x) { h[x] = 1; }); J[j] = Object.keys(h).sort(); });
+        I.jours = J;
+        return new Response(JSON.stringify(I), { status: 200, headers: { "Content-Type": "application/json" } });
+      }, function () { return r; });
+    });
     var m = RE.exec(s);
     if (!m) return f0(u, o);
     return f0(u, o).then(function (r) {

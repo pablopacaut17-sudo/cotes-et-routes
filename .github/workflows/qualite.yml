@@ -79,6 +79,8 @@ jobs:
               for r in runs:
                   w = r["workflowName"]
                   if w in vus or r["status"] != "completed" or r["event"] not in ("schedule", "workflow_dispatch", "push"): continue
+                  # 02/01/2027 : un passage « cancelled » est remplacé par un autre (file d'attente, relais de la veille) : pas une panne
+                  if r["conclusion"] == "cancelled": continue
                   vus[w] = r
               for w, r in sorted(vus.items()):
                   ok = r["conclusion"] in ("success", "skipped")
