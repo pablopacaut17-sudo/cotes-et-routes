@@ -77,6 +77,7 @@ def calculer(annee, AP, OPS, CG):
         return t, t.astimezone(z)
     dep, arr, nb, ddep, darr = {}, {}, {}, {}, {}
     monde, fam, mdern = None, {}, None
+    cdep, cder, cnb = {}, {}, {}  # 02/01/2027 : premier et dernier vol de l'année par compagnie
     for jutc, L, premier in ((veille, V1, True), (jour, V2, False)):
         for v in L:
             hexa = str(v[0] or '').lower(); reg = str(v[1] or '').strip().upper(); t = str(v[2] or '').upper(); cs = str(v[3] or '').strip().upper()
@@ -94,10 +95,14 @@ def calculer(annee, AP, OPS, CG):
                 if r and r[1].date() == datetime.date(annee - 1, 12, 31):  # dernier décollage de l'année précédente
                     if d not in ddep or r[0] > ddep[d][0]: ddep[d] = (r[0], ligne(r[1], a))
                     if ligne_reg and (not mdern or r[0] > mdern[0]): mdern = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
+                    if ligne_reg and (cs[:3] not in cder or r[0] > cder[cs[:3]][0]): cder[cs[:3]] = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
                 if r and r[1].date() == datetime.date(annee, 1, 1):
                     nb[d] = nb.get(d, 0) + 1
                     if d not in dep or r[0] < dep[d][0]: dep[d] = (r[0], ligne(r[1], a))
                     if ligne_reg and (not monde or r[0] < monde[0]): monde = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
+                    if ligne_reg:
+                        cnb[cs[:3]] = cnb.get(cs[:3], 0) + 1
+                        if cs[:3] not in cdep or r[0] < cdep[cs[:3]][0]: cdep[cs[:3]] = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
                     for nom, rx in FAMILLES:
                         if t and re.search(rx, t) and (nom not in fam or r[0] < fam[nom][0]):
                             fam[nom] = (r[0], [r[1].strftime('%H:%M'), cs, reg, t, d, a, r[0].strftime('%d/%m %H:%M')])
@@ -113,8 +118,10 @@ def calculer(annee, AP, OPS, CG):
         if nb.get(c, 0) < MIN_MOUV: continue
         aps[c] = {'n': nb[c], 'd': dep[c][1] if c in dep else None, 'a': arr[c][1] if c in arr else None,
                   'dd': ddep[c][1] if c in ddep else None, 'da': darr[c][1] if c in darr else None}
+    cies = {c: {'n': cnb[c], 'premier': cdep[c][1], 'dernier': cder[c][1] if c in cder else None}
+            for c in sorted(cdep, key=lambda c: -cnb[c]) if cnb[c] >= MIN_MOUV}
     noms = {}
-    for x in [m[1] for m in ([monde, mdern] if monde and mdern else [monde] if monde else [])] + [f[1] for f in fam.values()] + [e[k] for e in aps.values() for k in ('d', 'a', 'dd', 'da') if e.get(k)]:
+    for x in [m[1] for m in ([monde, mdern] if monde and mdern else [monde] if monde else [])] + [f[1] for f in fam.values()] + [x for e in cies.values() for x in (e['premier'], e['dernier']) if x] + [e[k] for e in aps.values() for k in ('d', 'a', 'dd', 'da') if e.get(k)]:
         o = OPS.get(x[1][:3])
         if o and o[0]: noms[x[1][:3]] = o[0]
     return {'annee': annee, 'jours_utc': [veille, jour], 'source': 'ADSB.lol (ODbL 1.0), archives Cotes & Routes',
@@ -123,7 +130,7 @@ def calculer(annee, AP, OPS, CG):
             'champs_monde': ['heure_locale', 'indicatif', 'immatriculation', 'type', 'depart', 'arrivee', 'utc'],
             'monde': monde[1] if monde else None, 'monde_dernier': mdern[1] if mdern else None,
             'note_derniers': "dd / da : dernier décollage et dernier atterrissage du 31 décembre précédent, heure locale", 'familles': {k: v[1] for k, v in sorted(fam.items(), key=lambda kv: kv[1][0])},
-            'compagnies': noms, 'aeroports': aps, 'n_aeroports': len(aps), 'reveillon': reveillon(annee, V1, V2, AP, OPS, CG)}
+            'compagnies': noms, 'par_compagnie': cies, 'note_par_compagnie': "premier décollage du 1er janvier et dernier du 31 décembre précédent (heure locale de l'aéroport de départ), compagnies d'au moins %d départs d'avion de ligne le 1er janvier" % MIN_MOUV, 'aeroports': aps, 'n_aeroports': len(aps), 'reveillon': reveillon(annee, V1, V2, AP, OPS, CG)}
 
 def reveillon(annee, V1, V2, AP, OPS, CG):
     """« Le réveillon dans le ciel » (Regard du passionné, 01/01/2027) : les vols de compagnie EN L'AIR au moment où leur
@@ -206,7 +213,7 @@ def main():
         f = S / f'{y}.json'
         if f.exists() and not a.refaire:
             try:
-                if 'reveillon' in json.loads(f.read_text(encoding='utf-8')): continue
+                if 'par_compagnie' in json.loads(f.read_text(encoding='utf-8')): continue  # 02/01/2027 : années refaites pour le premier/dernier vol par compagnie
             except Exception: pass
         r = calculer(y, AP, OPS, CG)
         if not r: print(f'{y} : journées pas encore archivées, plus tard'); continue

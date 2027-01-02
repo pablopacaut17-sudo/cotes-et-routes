@@ -53,6 +53,20 @@
       + (!court && (r.plus_longs || []).length ? '<details><summary>Les plus longs vols en l’air à minuit</summary><ol>' + r.plus_longs.slice(0, 25).map(function (x) { return '<li>' + rv(d, x, A) + '</li>'; }).join('') + '</ol></details>' : '')
       + (court ? '' : '<p class="note">' + E(r.regle) + '. Durées observées par ADS-B (roulage compris, à quelques minutes près). Source : ADSB.lol (ODbL 1.0), archives Cotes &amp; Routes.</p>');
   }
+  /* 02/01/2027 : premier et dernier vol de l'année de chaque compagnie (outils/premieres-fois.py, par_compagnie) */
+  function pcies(d, A, f) {
+    var P = d.par_compagnie || {}, K = Object.keys(P).sort(function (a, b) { return P[b].n - P[a].n; });
+    if (!K.length) return '';
+    if (f) K = K.filter(function (c) { return N(c + ' ' + ((d.compagnies || {})[c] || '')).indexOf(f) >= 0; });
+    var ligne = function (x) { return x ? vol(d, [x[0], x[1], x[2], x[3], x[5]], A, 'd') + ' <small>de ' + nomAp(A, x[4]) + '</small>' : '—'; };
+    return '<h3>🏷️ Compagnie par compagnie : premier vol de ' + d.annee + ' et dernier de ' + (d.annee - 1) + '</h3>'
+      + '<p class="note">' + E(d.note_par_compagnie || '') + '. Le filtre ci-dessous s’applique aussi aux compagnies.</p>'
+      + '<details' + (f ? ' open' : '') + '><summary>' + nf(K.length) + ' compagnies' + (f ? ' correspondant au filtre' : ' (les plus actives d’abord)') + '</summary>'
+      + '<table><tr><th>Compagnie</th><th>Premier décollage du 1er janvier ' + d.annee + '</th><th>Dernier décollage du 31 décembre ' + (d.annee - 1) + '</th></tr>'
+      + K.slice(0, f ? 300 : 80).map(function (c) {
+        var x = P[c]; return '<tr><td><b>' + E((d.compagnies || {})[c] || c) + '</b> <small>' + E(c) + ' · ' + nf(x.n) + ' départs le 1er janvier</small></td><td>' + ligne(x.premier) + '</td><td>' + ligne(x.dernier) + '</td></tr>';
+      }).join('') + '</table></details>';
+  }
   function page(d, A, annees) {
     var fam = Object.keys(d.familles || {}).map(function (k) { return [k, d.familles[k]]; });
     var L = Object.keys(d.aeroports || {}).map(function (c) { return [c, d.aeroports[c]]; }).sort(function (a, b) { return b[1].n - a[1].n; });
@@ -68,6 +82,7 @@
       + '<table><tr><th>Avion</th><th>Premier décollage de ' + d.annee + '</th></tr>' + fam.map(function (x) {
         var v = x[1]; return '<tr><td>' + E(x[0]) + '</td><td>' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></td></tr>';
       }).join('') + '</table>'
+      + pcies(d, A, f)
       + '<h3>🛫 Aéroport par aéroport : premier décollage et premier atterrissage du 1er janvier ' + d.annee + '</h3>'
       + '<p class="note">' + nf(d.n_aeroports) + ' aéroports d’au moins 20 mouvements ce jour-là, du plus fréquenté au moins fréquenté. Heure locale.</p>'
       + '<p><input id="v88f" type="search" placeholder="Filtrer : Paris, CDG, Japon…" value="' + E(etat.f) + '" aria-label="Filtrer les aéroports"></p>'
@@ -138,6 +153,9 @@
         if (code && d.aeroports[code]) h = '<p>' + nomAp(A, code) + ', 1er janvier ' + an + ' : décollage ' + vol(d, d.aeroports[code].d, A, 'd') + ' ; atterrissage ' + vol(d, d.aeroports[code].a, A, 'a') + dern(d, d.aeroports[code].dd, A, 'd') + '</p>';
         var fm = Object.keys(d.familles || {}).filter(function (f) { return n.indexOf(N(f).replace(/^(airbus|boeing) /, '')) >= 0; })[0];
         if (fm) { var v = d.familles[fm]; h += '<p>Premier ' + E(fm) + ' de ' + an + ' : ' + vol(d, [v[0], v[1], v[2], v[3], v[5]], A, 'd') + ' <small>de ' + nomAp(A, v[4]) + '</small></p>'; }
+        var PC = d.par_compagnie || {}, cc = Object.keys(PC).filter(function (c) { var nm = N((d.compagnies || {})[c] || ''); return (nm.length >= 4 && (' ' + n + ' ').indexOf(' ' + nm + ' ') >= 0) || (code === c); }).sort(function (a, b) { return PC[b].n - PC[a].n; })[0];
+        if (cc) { var pc = PC[cc], lc = function (x) { return x ? vol(d, [x[0], x[1], x[2], x[3], x[5]], A, 'd') + ' <small>de ' + nomAp(A, x[4]) + '</small>' : '—'; };
+          h += '<p>' + E((d.compagnies || {})[cc] || cc) + ' : premier vol de ' + an + ' ' + lc(pc.premier) + ' ; dernier de ' + (an - 1) + ' ' + lc(pc.dernier) + '</p>'; }
         if (/dernier/.test(n) && d.monde_dernier) { var w = d.monde_dernier; h += '<p>🌙 Dernier vol de ligne de ' + (an - 1) + ' : ' + vol(d, [w[0], w[1], w[2], w[3], w[5]], A, 'd') + ' <small>de ' + nomAp(A, w[4]) + '</small></p>'; }
         if (/reveillon|nouvel an|minuit|voyage dans le temps/.test(n) && d.reveillon) { h = reveillon(d, A, true) + h; }
         if (m) h += '<p>Premier vol de ligne du monde en ' + an + ' : ' + vol(d, [m[0], m[1], m[2], m[3], m[5]], A, 'd') + ' <small>de ' + nomAp(A, m[4]) + '</small></p>';
