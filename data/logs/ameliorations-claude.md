@@ -797,7 +797,7 @@
 - **Place** : site 362 Mo (fichiers suivis, limite 1 Go) + 2,2 Mo d'âges ; dépôt 2,51 Go (alerte 3,2 Go), stable. Nouveau : ≈ 0,1 Mo d'historique par semaine.
 - Tests : copie locale servie en HTTP, services extérieurs coupés, Playwright 390 px (tactile) et 1 280 px : #voyageurs (classements, semaine passée), fiche compagnie DAL, 2 recherches témoins : aucune erreur de page liée, rien de plus large que l'écran (seul 404 : cotes-et-routes-vols/compagnies/index.json, chemin du site en ligne, normal en local).
 
-## 02/01/2027 (09h15 → 10h10, heure de Paris) — séance « Amélioration » (mode accéléré)
+## 02/01/2027 (09h15 → 09h55, heure de Paris) — séance « Amélioration » (mode accéléré)
 - **Priorité de Pablo (radar sans historique sur main)** : déjà faite (séance du 01/01 10h30) ; revérifié par l'API : dernier commit de spotting/monde-site.json sur main le 01/01 à 06:15 UTC (le commit du 02/01 02:55 vu dans la copie locale n'est que la limite du clone partiel).
 - **Contrôles** : aucun « grave » ni « important » en cours (cohérence 6 faibles, direct 3 faibles, explorateur 0, hors ligne 0, questions 0, vitesse déjà suivie) ; aucun robot en échec ; chasseur d'erreurs 0.
 - **Urgent** : vérifié et coché le tracé fin des 4 dépôts de trajectoires tournants (586 à 605 Mo chacun, < 1,2 Go ; indicatifs.json.gz présent). Licences vradarserver/standing-data et OpenSky : lecture web refusée faute d'accord (séance automatique sans personne), toujours bloqué, noté.
