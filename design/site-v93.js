@@ -5,7 +5,8 @@
    garde ses « endormis » et ses « réveils » (semaines/AAAA-Sww.json).
    Affichage : section sous « Les avions qui changent de maillot » dans #voyageurs (filtre par type / compagnie / aéroport,
    choix de la semaine pour les archives), ligne dans la fiche avion (#avion=…), recherche « avions qui dorment »,
-   « avions stockés A380 », « avions immobilisés Air France ». Fichiers lus seulement quand on en a besoin. */
+   « avions stockés A380 », « avions immobilisés Air France » ; en plus, « avions neufs » de chaque semaine (premier vol capté
+   au départ d'une usine d'assemblage : livraisons probables), recherche « avions neufs », « livraisons Airbus ». Fichiers lus seulement quand on en a besoin. */
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
@@ -35,6 +36,13 @@
       return '<tr><td>' + imm(z[0], z[1]) + '<br><small>' + typ(d, z[2]) + '</small><br>' + cie(d, z[3]) + '</td><td><b>' + z[5] + ' semaines</b><br><small>dernier vol ' + date(z[7]) + '</small></td><td>' + apt(d, z[6]) + '</td></tr>';
     }).join('') + '</table>';
   }
+  function neufs(d, L) {  // [immat, hex, type, cie, premier vol, usine, arrivée de la semaine]
+    if (!d.neufs) return '';
+    return '<h4>🆕 Avions neufs (livraisons probables)</h4><p class="note">Premier vol jamais capté, au départ d’une usine d’assemblage, pour un type encore construit. ' + (d.nouveaux_avions || 0).toLocaleString('fr-FR') + ' adresses d’avions de ligne vues pour la première fois cette semaine au total.</p>'
+      + (L.length ? '<table><tr><th>Avion</th><th>Premier vol</th><th>Usine → arrivée</th></tr>' + L.slice(0, 200).map(function (z) {
+        return '<tr><td>' + imm(z[0], z[1]) + '<br><small>' + typ(d, z[2]) + '</small><br>' + cie(d, z[3]) + '</td><td>' + date(z[4]) + '</td><td>' + E((d.usines || {})[z[5]] || z[5]) + ' → ' + apt(d, z[6]) + '</td></tr>';
+      }).join('') + '</table>' : '<p class="note">Aucun.</p>');
+  }
   function section() {
     var v = $('m92') || $('vy89'); if (!v) return;
     var b = $('d93'); if (!b) { b = document.createElement('div'); b.id = 'd93'; b.className = 'd93'; v.parentNode.insertBefore(b, v.nextSibling); }
@@ -51,7 +59,8 @@
           + '<p><b>Où dorment-ils ?</b> ' + (d.par_aeroport || []).slice(0, 10).map(function (x) { return apt(d, x[0]) + ' ' + x[1]; }).join(' · ') + '</p>'
           + '<p><b>Types :</b> ' + (d.par_type || []).slice(0, 10).map(function (x) { return typ(d, x[0]) + ' ' + x[1]; }).join(' · ') + '</p>'
           + (etat.f ? '<p>' + L.length + ' avions correspondent au filtre.</p>' : '<p class="note">Les 300 plus récemment endormis (filtrez pour voir les autres) :</p>')
-          + tableauActuel(d, L.slice(0, 300)) + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '. Mis à jour le ' + E(d.maj) + '.</p>';
+          + tableauActuel(d, L.slice(0, 300)) + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '. Mis à jour le ' + E(d.maj) + '.</p><div id="d93n"></div>';
+        return J('data/dormeurs/semaines/' + ix.derniere + '.json').then(function (w) { var z = $('d93n'); if (z) z.innerHTML = neufs(w, filtre(w, w.neufs || [], etat.f)); }).catch(function () {});
       });
       return J('data/dormeurs/semaines/' + etat.k + '.json').then(function (d) {
         var En = filtre(d, d.endormis || [], etat.f), R = filtre(d, d.reveils || [], etat.f);
@@ -60,6 +69,7 @@
             return '<tr><td>' + imm(z[0], z[1]) + '<br><small>' + typ(d, z[2]) + '</small><br>' + cie(d, z[3]) + '</td><td><b>' + z[5] + ' semaines</b><br><small>depuis ' + E(z[4]) + '</small></td><td>' + apt(d, z[6]) + ' → ' + apt(d, z[7]) + '</td></tr>';
           }).join('') + '</table>' : '<p class="note">Aucun.</p>')
           + '<h4>Endormis</h4>' + (En.length ? tableauActuel(d, En.slice(0, 200)) : '<p class="note">Aucun.</p>')
+          + neufs(d, filtre(d, d.neufs || [], etat.f))
           + '<p class="note">Source : ' + E(d.source) + '. Règle : ' + E(d.regle) + '.</p>';
       });
     }).catch(function () { b.innerHTML = '<h3>😴 Les avions qui dorment</h3><p class="note">Calcul en cours : la liste apparaît après le premier passage du robot.</p>'; });
@@ -80,12 +90,28 @@
     }).catch(function () {});
   }
   /* recherche */
+  var RXN = /\b(avions? neufs?|nouveaux avions?|livraisons? d avions?|avions? livres?|livraisons? (airbus|boeing|embraer|atr)|premiers? vols? d un avion neuf)\b/;
+  function rechercheNeufs(g, q, k) {
+    var b = $('d93n2');
+    if (!RXN.test(N(q))) { if (b) b.remove(); return; }
+    J('data/dormeurs/index.json').then(function (ix) { return J('data/dormeurs/semaines/' + ix.derniere + '.json'); }).then(function (d) {
+      if (k !== jeton) return;
+      var L = d.neufs || [];
+      styles();
+      b = $('d93n2'); if (!b) { b = document.createElement('div'); b.id = 'd93n2'; b.className = 'd93'; b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin:10px 0'; }
+      if (b.nextElementSibling !== g) g.parentNode.insertBefore(b, g);
+      b.innerHTML = '<h3 style="margin:0 0 4px">🆕 Avions neufs de la semaine</h3><p>Semaine du ' + date(d.du) + ' au ' + date(d.au) + ' : <b>' + L.length + ' livraisons probables</b> (premier vol capté au départ d’une usine).</p><ul>'
+        + L.slice(0, 8).map(function (z) { return '<li>' + imm(z[0], z[1]) + ' (' + typ(d, z[2]) + ', ' + cie(d, z[3]) + ') : ' + E((d.usines || {})[z[5]] || z[5]) + ' → ' + apt(d, z[6]) + ', le ' + date(z[4]) + '</li>'; }).join('') + '</ul>'
+        + '<p style="margin:4px 0 0"><a href="#voyageurs">Semaine par semaine, dans « Les avions qui dorment » ›</a></p>';
+    }).catch(function () {});
+  }
   var RX = /\b(avions? qui dort|avions? qui dorment|dormeurs?|avions? (stockes?|immobilises?|au sol|gares?|parques?|remises?|retires?)|stockage d avions?|cimetieres? d avions?|avions? en stockage|avions? stockes?)\b/;
   var jeton = 0, mt = 0;
   function question() { var q = ''; ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x && x.value.trim().length > q.length) q = x.value.trim(); }); return q; }
   var VIDES = /\b(les?|la|des|d|du|de|qui|avions?|dort|dorment|dormeurs?|stockes?|immobilises?|au|sol|gares?|parques?|remises?|retires?|stockage|cimetieres?|en|a|chez|combien|y|il|quels?|sont)\b/g;
   function recherche() {
     var g = $('gRes'), q = question(), n = N(q), b = $('d93r'), k = ++jeton;
+    if (g) rechercheNeufs(g, q, k);
     if (!g || !RX.test(n)) { if (b) b.remove(); return; }
     var reste = n.replace(VIDES, ' ').replace(/\s+/g, ' ').trim();
     J('data/dormeurs/actuel.json').then(function (d) {
@@ -107,7 +133,7 @@
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'd93f') { etat.f = e.target.value; clearTimeout(ft); ft = setTimeout(function () { section(); setTimeout(function () { var f = $('d93f'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 50); }, 400); } });
   function demarrer() {
     ['gq', 'gq2', 'gq3'].forEach(function (id) { var x = $(id); if (x) x.addEventListener('input', function () { clearTimeout(mt); mt = setTimeout(recherche, 450); }); });
-    var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#d93r'))) { clearTimeout(mt); mt = setTimeout(recherche, 250); return; } }).observe(g, { childList: true });
+    var g = $('gRes'); if (g) new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) if (!(M[i].target.closest && M[i].target.closest('#d93r,#d93n2'))) { clearTimeout(mt); mt = setTimeout(recherche, 250); return; } }).observe(g, { childList: true });
     ouvrir();
   }
   window.addEventListener('hashchange', ouvrir);

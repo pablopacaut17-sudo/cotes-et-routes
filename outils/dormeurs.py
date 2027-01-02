@@ -28,6 +28,10 @@ MAX_ACTUEL = 104
 REGLE = ("avion de ligne vu au moins 8 semaines, sans aucun vol capté depuis au moins 4 semaines ; "
          "dernier aéroport = arrivée de son dernier vol capté ; aviation militaire écartée")
 SOURCE = 'ADSB.lol (ODbL 1.0), archives Cotes & Routes'
+# aéroports des usines d'assemblage (premier vol capté au départ de l'un d'eux, pour un type encore construit = avion neuf, livraison probable)
+USINES = {'TLS': 'Airbus / ATR (Toulouse)', 'XFW': 'Airbus (Hambourg-Finkenwerder)', 'TSN': 'Airbus (Tianjin)', 'MOB': 'Airbus (Mobile)',
+          'YMX': 'Airbus A220 (Mirabel)', 'PAE': 'Boeing (Everett)', 'BFI': 'Boeing (Boeing Field)', 'RNT': 'Boeing (Renton)',
+          'CHS': 'Boeing (Charleston)', 'SJK': 'Embraer (São José dos Campos)', 'GPX': 'Embraer (Gavião Peixoto)'}
 
 
 def ecrire(p, d):
@@ -36,6 +40,9 @@ def ecrire(p, d):
 
 
 NA = {}
+NEUFS_TYPES = re.compile(r'^(A19N|A20N|A21N|A32[01]|A33[0-9]|A35[9K]|A388|BCS[13]|B3[789X]M|B76[234]|B77[LW89]|B78[89X]|B748|E17[05]|E19[05]|E29[05]|E75[LS]|AT7[2-6]|AT4[3-6]|C919|C909)$')
+
+
 def noms_aeroports(codes):
     if not NA:
         try:
@@ -136,13 +143,15 @@ def main():
             # semaine absente ou trop incomplète : on ne conclut rien (personne ne « s'endort » à cause d'un trou)
             trous.add(k); print('Semaine', k, 'incomplète, sans conclusion'); E['semaine'] = k; n += 1; continue
         V = semaine_vue(R)
-        reveils = []
+        reveils, neufs = [], []
         for h, y in V.items():
             x = A.get(h)
             if x and dort(x, i):
                 ab = i - rang[x[4]] - 1
                 if not any(completes[j] in trous for j in range(rang[x[4]] + 1, i)):
                     reveils.append([y[0] or x[0], h, y[1], y[2] or x[2], x[4], ab, x[6], (y[3] or ('', ''))[1]])
+            if x is None and i >= 8 and y[3] and y[3][1] in USINES and NEUFS_TYPES.match(y[1] or ''):
+                neufs.append([y[0], h, y[1], y[2], y[3][0], y[3][1], (y[4] or ('', ''))[1]])
             if x is None: A[h] = [y[0], y[1], y[2], k, k, 1, (y[4] or ('', ''))[1], (y[4] or ('', ''))[0]]
             else:
                 x[0] = y[0] or x[0]; x[1] = y[1] or x[1]; x[2] = y[2] or x[2]
@@ -155,18 +164,21 @@ def main():
             for h, x in A.items():
                 if x[4] == ref and x[5] >= MIN_SEM: endormis.append([x[0], h, x[1], x[2], x[4], SOMMEIL, x[6], x[7], x[5]])
         endormis.sort(key=lambda z: (z[2], z[0])); reveils.sort(key=lambda z: (-z[5], z[0]))
-        cs = {z[3] for z in endormis + reveils if z[3]}
+        neufs.sort(key=lambda z: (z[5], z[4]))
+        cs = {z[3] for z in endormis + reveils + neufs if z[3]}
         ecrire(S / 'semaines' / f'{k}.json', {
             'semaine': k, 'du': sem[k][0], 'au': sem[k][-1], 'avions_actifs': len(V),
             'endormis': endormis, 'champs_endormis': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine', 'semaines_sans_vol', 'dernier_aeroport', 'dernier_vol_utc', 'semaines_vues'],
             'reveils': reveils, 'champs_reveils': ['immat', 'hex', 'type', 'compagnie', 'derniere_semaine_avant', 'semaines_sans_vol', 'aeroport_avant', 'aeroport_retour'],
+            'neufs': neufs, 'champs_neufs': ['immat', 'hex', 'type', 'compagnie', 'premier_vol_utc', 'usine', 'arrivee_semaine'],
+            'nouveaux_avions': sum(1 for h in V if A.get(h, [0] * 8)[3] == k), 'usines': USINES,
             'compagnies': {c: noms[c][0] for c in cs if c in noms and noms[c]},
-            'aeroports': noms_aeroports({z[6] for z in endormis + reveils} | {z[7] for z in reveils}),
-            'noms_types': {t: vy.NOMS_TYPES[t] for t in {z[2] for z in endormis + reveils} if t in vy.NOMS_TYPES},
+            'aeroports': noms_aeroports({z[6] for z in endormis + reveils + neufs} | {z[7] for z in reveils}),
+            'noms_types': {t: vy.NOMS_TYPES[t] for t in {z[2] for z in endormis + reveils + neufs} if t in vy.NOMS_TYPES},
             'regle': REGLE, 'source': SOURCE, 'maj': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})
         E['semaine'] = k; n += 1
         if n % 20 == 0: sauver(k)
-        print('Semaine', k, ':', len(V), 'avions,', len(endormis), 'endormis,', len(reveils), 'réveils', round(time.time() - T0), 's', flush=True)
+        print('Semaine', k, ':', len(V), 'avions,', len(endormis), 'endormis,', len(reveils), 'réveils,', len(neufs), 'neufs', round(time.time() - T0), 's', flush=True)
     if n: sauver(E['semaine'])
     reste = len([k for k in completes if k > E.get('semaine', '')])
     pathlib.Path('/tmp/dormeurs-reste').write_text(str(reste))
